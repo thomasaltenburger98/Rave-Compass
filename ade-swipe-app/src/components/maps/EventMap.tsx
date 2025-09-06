@@ -78,12 +78,19 @@ export function EventMap({ events = [], onEventSelected, style }: EventMapProps)
       const newMarkers = createEventMarkers(events);
       setMarkers(newMarkers);
       
+      console.log(`📍 Updating markers: ${newMarkers.length} markers for ${events.length} events`);
+      
       // Clear existing markers and add new ones
       mapRef.current.clearMarkers().then(() => {
         newMarkers.forEach(marker => {
+          console.log(`📍 Adding marker: ${marker.id} - ${marker.title}`);
           mapRef.current?.addMarker(marker);
         });
+      }).catch(error => {
+        console.error('❌ Error clearing/adding markers:', error);
       });
+    } else {
+      console.log(`📍 Map not ready or ref not available. Ready: ${isMapReady}, Ref: ${!!mapRef.current}`);
     }
   }, [events, isMapReady, createEventMarkers]);
 
@@ -102,10 +109,15 @@ export function EventMap({ events = [], onEventSelected, style }: EventMapProps)
     console.log('🗺️ Native Apple Maps is ready');
     setIsMapReady(true);
     
-    // Enable user location
-    mapRef.current?.setMyLocationEnabled(true);
-    mapRef.current?.setZoomControlsEnabled(true);
-    mapRef.current?.setCompassEnabled(true);
+    // Enable user location and controls with error handling
+    try {
+      mapRef.current?.setMyLocationEnabled(true);
+      mapRef.current?.setZoomControlsEnabled(true);
+      mapRef.current?.setCompassEnabled(true);
+      console.log('✅ Map controls enabled successfully');
+    } catch (error) {
+      console.error('❌ Error enabling map controls:', error);
+    }
   }, []);
 
   const handleMarkerPressed = useCallback((marker: MarkerData) => {
@@ -161,18 +173,25 @@ export function EventMap({ events = [], onEventSelected, style }: EventMapProps)
   return (
     <View style={[styles.container, style]}>
       {Platform.OS === 'ios' ? (
-        <NativeAppleMaps
-          ref={mapRef}
-          style={styles.map}
-          initialRegion={getInitialRegion()}
-          showsUserLocation
-          showsMyLocationButton
-          showsCompass
-          showsZoomControls
-          onMapReady={handleMapReady}
-          onMarkerPressed={handleMarkerPressed}
-          onCameraChanged={handleCameraChanged}
-        />
+        <>
+          <NativeAppleMaps
+            ref={mapRef}
+            style={styles.map}
+            initialRegion={getInitialRegion()}
+            showsUserLocation
+            showsMyLocationButton
+            showsCompass
+            showsZoomControls
+            onMapReady={handleMapReady}
+            onMarkerPressed={handleMarkerPressed}
+            onCameraChanged={handleCameraChanged}
+          />
+          {!isMapReady && (
+            <View style={styles.loadingOverlay}>
+              <Text style={styles.loadingText}>Loading Apple Maps...</Text>
+            </View>
+          )}
+        </>
       ) : (
         <View
           style={[
@@ -197,5 +216,22 @@ const styles = StyleSheet.create({
   },
   map: {
     flex: 1,
+  },
+  loadingOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: colors.bg[0],
+    zIndex: 1000,
+  },
+  loadingText: {
+    color: colors.bg[2],
+    fontSize: 16,
+    fontFamily: 'Inter_400Regular',
+    textAlign: 'center',
   },
 });

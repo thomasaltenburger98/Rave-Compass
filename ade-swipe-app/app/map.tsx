@@ -45,9 +45,7 @@ export default function MapScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={{ color: 'white' }}>Map</Text>
-    </View>
+    <EventMap events={events} onEventSelected={handleEventSelected} style={styles.map} />
   );
 }
 

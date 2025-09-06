@@ -19,6 +19,9 @@ const AppleMapsViewNative = CustomMapsNativeModuleView;
 // Note: This module now uses Apple Maps (MKMapView) instead of Google Maps
 const AppleMapsModule = CustomMapsNativeModule;
 
+console.log('🗺️ AppleMapsModule loaded:', !!AppleMapsModule);
+console.log('🗺️ AppleMapsViewNative loaded:', !!AppleMapsViewNative);
+
 // Define the event emitter with null check
 // Note: CustomMapsNativeModule may not have all required NativeModule methods
 // We'll handle this gracefully by checking if the module exists
@@ -68,6 +71,8 @@ export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsPro
   (props, ref) => {
     const viewRef = useRef<any>(null);
     const eventListeners = useRef<any[]>([]);
+    
+    console.log('🗺️ NativeAppleMaps component rendering with props:', props);
 
     // Expose methods to parent components
     useImperativeHandle(ref, () => ({
@@ -171,8 +176,10 @@ export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsPro
       };
     }, [props.onMarkerPressed, props.onMapReady, props.onCameraChanged]);
 
+    console.log('🗺️ Rendering AppleMapsViewNative with style:', props.style);
+    
     return (
-      <View style={props.style}>
+      <View style={[{ backgroundColor: 'lightblue', flex: 1 }, props.style]}>
         <AppleMapsViewNative
           initialRegion={props.initialRegion}
           mapType={props.mapType}
@@ -181,6 +188,7 @@ export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsPro
           showsCompass={props.showsCompass}
           showsZoomControls={props.showsZoomControls}
           onMarkerPressed={(event) => {
+            console.log('📍 Marker pressed event received:', event);
             const marker: MarkerData = {
               id: event.nativeEvent.markerId,
               latitude: event.nativeEvent.latitude,
@@ -191,9 +199,11 @@ export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsPro
             props.onMarkerPressed?.(marker);
           }}
           onMapReady={() => {
+            console.log('🗺️ onMapReady event received from native view');
             props.onMapReady?.();
           }}
           onCameraChanged={(event) => {
+            console.log('📷 Camera changed event received:', event);
             const region: Region = {
               latitude: event.nativeEvent.latitude,
               longitude: event.nativeEvent.longitude,
