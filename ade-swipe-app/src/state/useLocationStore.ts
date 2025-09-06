@@ -1,0 +1,206 @@
+import { create } from 'zustand';
+import { LocationData, LocationServiceConfig, locationService } from '@/services/LocationService';
+
+interface LocationState {
+  // Location data
+  currentLocation: LocationData | null;
+  lastKnownLocation: LocationData | null;
+  
+  // Service status
+  isInitialized: boolean;
+  isLocationEnabled: boolean;
+  hasLocationPermission: boolean;
+  hasBackgroundPermission: boolean;
+  
+  // Configuration
+  config: LocationServiceConfig;
+  
+  // Loading states
+  isLoading: boolean;
+  isUpdating: boolean;
+  
+  // Error handling
+  error: string | null;
+  
+  // Actions
+  initialize: () => Promise<boolean>;
+  requestLocationUpdate: () => Promise<LocationData | null>;
+  updateConfig: (config: Partial<LocationServiceConfig>) => void;
+  setLocation: (location: LocationData) => void;
+  clearError: () => void;
+  cleanup: () => Promise<void>;
+}
+
+export const useLocationStore = create<LocationState>((set, get) => ({
+  // Initial state
+  currentLocation: null,
+  lastKnownLocation: null,
+  isInitialized: false,
+  isLocationEnabled: false,
+  hasLocationPermission: false,
+  hasBackgroundPermission: false,
+  config: {
+    enableBackgroundUpdates: true,
+    coarseDistanceInterval: 2000,
+    cooldownMs: 120000,
+    hysteresisMeters: 100,
+    mode: 'walk',
+    etaMinMinutes: 2,
+    etaPercent: 0.2,
+    significantChangesOnly: true,
+    //enableGPSBursts: true,
+    coarseTimeIntervalMs: 20 * 60 * 1000, // 20 minutes
+    gpsBurstTimeoutMs: 30 * 1000, // 30 seconds
+  },
+  isLoading: false,
+  isUpdating: false,
+  error: null,
+
+  // Initialize location service
+  initialize: async () => {
+    try {
+      set({ isLoading: true, error: null });
+      
+      // Initialize the location service
+      const success = await locationService.initialize();
+      
+      if (success) {
+        // Set up location change callback
+        locationService.onLocationChange((location) => {
+          get().setLocation(location);
+        });
+        
+        // Get initial location
+        const initialLocation = await locationService.requestLocationUpdate();
+        if (initialLocation) {
+          get().setLocation(initialLocation);
+        }
+        
+        set({ 
+          isInitialized: true,
+          isLocationEnabled: true,
+          hasLocationPermission: true,
+          hasBackgroundPermission: true, // Assume true for now, will be updated by service
+          isLoading: false,
+        });
+        
+        console.log('Location store initialized successfully');
+        return true;
+      } else {
+        set({ 
+          isInitialized: false,
+          isLocationEnabled: false,
+          hasLocationPermission: false,
+          hasBackgroundPermission: false,
+          isLoading: false,
+          error: 'Failed to initialize location service',
+        });
+        return false;
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      set({ 
+        isInitialized: false,
+        isLocationEnabled: false,
+        hasLocationPermission: false,
+        hasBackgroundPermission: false,
+        isLoading: false,
+        error: errorMessage,
+      });
+      console.error('Failed to initialize location store:', error);
+      return false;
+    }
+  },
+
+  // Request a location update
+  requestLocationUpdate: async () => {
+    try {
+      set({ isUpdating: true, error: null });
+      
+      const location = await locationService.requestLocationUpdate();
+      
+      if (location) {
+        get().setLocation(location);
+        set({ isUpdating: false });
+        return location;
+      } else {
+        set({ 
+          isUpdating: false,
+          error: 'Failed to get location update',
+        });
+        return null;
+      }
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      set({ 
+        isUpdating: false,
+        error: errorMessage,
+      });
+      console.error('Failed to request location update:', error);
+      return null;
+    }
+  },
+
+  // Update configuration
+  updateConfig: (newConfig: Partial<LocationServiceConfig>) => {
+    const currentConfig = get().config;
+    const updatedConfig = { ...currentConfig, ...newConfig };
+    
+    set({ config: updatedConfig });
+    
+    // Update the service configuration
+    locationService.updateConfig(updatedConfig);
+    
+    console.log('Location configuration updated:', updatedConfig);
+  },
+
+  // Set location data
+  setLocation: (location: LocationData) => {
+    const currentLocation = get().currentLocation;
+    
+    set({ 
+      currentLocation: location,
+      lastKnownLocation: currentLocation || location,
+      isLocationEnabled: true,
+    });
+    
+    console.log('Location updated:', {
+      lat: location.latitude,
+      lng: location.longitude,
+      accuracy: location.accuracy,
+      isHighAccuracy: location.isHighAccuracy,
+    });
+  },
+
+  // Clear error
+  clearError: () => {
+    set({ error: null });
+  },
+
+  // Cleanup resources
+  cleanup: async () => {
+    try {
+      await locationService.cleanup();
+      set({ 
+        isInitialized: false,
+        isLocationEnabled: false,
+        currentLocation: null,
+        lastKnownLocation: null,
+      });
+      console.log('Location store cleaned up');
+    } catch (error) {
+      console.error('Failed to cleanup location store:', error);
+    }
+  },
+}));
+
+// Stable selectors to prevent infinite loops
+export const useCurrentLocation = () => useLocationStore((state) => state.currentLocation);
+export const useLocationStatus = () => useLocationStore((state) => state.isInitialized);
+export const useLocationConfig = () => useLocationStore((state) => state.config);
+export const useLocationLoading = () => useLocationStore((state) => state.isLoading);
+export const useLocationUpdating = () => useLocationStore((state) => state.isUpdating);
+export const useLocationError = () => useLocationStore((state) => state.error);
+export const useLocationEnabled = () => useLocationStore((state) => state.isLocationEnabled);
+export const useLocationPermission = () => useLocationStore((state) => state.hasLocationPermission);
+export const useBackgroundPermission = () => useLocationStore((state) => state.hasBackgroundPermission);

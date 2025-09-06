@@ -1,0 +1,57 @@
+import { ExpoConfig } from 'expo/config';
+
+const config: ExpoConfig = {
+  name: 'ade-swipe-app',
+  slug: 'ade-swipe-app',
+  scheme: 'adeswipe',
+  extra: {
+    API_BASE_URL: process.env.API_BASE_URL ?? 'http://localhost:3000/api',
+    SOUNDCLOUD_OEMBED_URL: process.env.SOUNDCLOUD_OEMBED_URL ?? 'https://soundcloud.com/oembed',
+  },
+  plugins: [
+    'expo-dev-client',
+    [
+      'expo-location',
+      {
+        locationAlwaysAndWhenInUsePermission: 'Allow $(PRODUCT_NAME) to use your location to show nearby events and calculate ETAs.',
+        locationAlwaysPermission: 'Allow $(PRODUCT_NAME) to use your location in the background to provide location-based updates.',
+        locationWhenInUsePermission: 'Allow $(PRODUCT_NAME) to use your location to show nearby events.',
+        isIosBackgroundLocationEnabled: true,
+        isAndroidBackgroundLocationEnabled: true,
+      },
+    ],
+    [
+      'expo-background-fetch',
+      {
+        minimumInterval: 900, // 15 minutes minimum
+      },
+    ],
+  ],
+  ios: {
+    bundleIdentifier: 'com.anonymous.adeswipeapp',
+    infoPlist: {
+      UIBackgroundModes: [
+        'location',
+        'background-fetch',
+        'background-processing',
+      ],
+      NSLocationAlwaysAndWhenInUseUsageDescription: 'ADE Swipe App needs access to location to show nearby events and provide location-based features.',
+      NSLocationAlwaysUsageDescription: 'ADE Swipe App needs background location access to provide location updates even when the app is not active.',
+      NSLocationWhenInUseUsageDescription: 'ADE Swipe App needs access to location to show nearby events and provide location-based features.',
+    },
+  },
+  android: {
+    package: 'com.anonymous.adeswipeapp',
+    permissions: [
+      'ACCESS_FINE_LOCATION',
+      'ACCESS_COARSE_LOCATION',
+      'ACCESS_BACKGROUND_LOCATION',
+      'WAKE_LOCK',
+      'FOREGROUND_SERVICE',
+    ],
+  },
+};
+
+export default config;
+
+

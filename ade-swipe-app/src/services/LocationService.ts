@@ -1,0 +1,691 @@
+// locationService.expo.ts — Brain-Friendly Refactor
+// Focus: Reduce cognitive load, clearer variable names, early returns, simpler conditions
+
+import * as Location from 'expo-location';
+import * as TaskManager from 'expo-task-manager';
+import * as BackgroundTask from 'expo-background-task';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Alert, Linking, Platform } from 'react-native';
+
+/** Task names */
+export const LOCATION_TASK_NAME = 'background-location-task';
+export const BACKGROUND_FETCH_TASK = 'background-fetch-task';
+
+/** Storage keys */
+const KEY_LAST_FIX = '@loc:lastFix';
+const KEY_LAST_ETA = '@loc:lastEta';
+const KEY_LAST_BURST_AT = '@loc:lastBurstAt';
+
+/** Types */
+export type TravelMode = 'walk' | 'bike' | 'transit' | 'car';
+export type LatLng = { latitude: number; longitude: number };
+export interface LocationData extends LatLng { 
+  accuracy: number; 
+  timestamp: number; 
+  isHighAccuracy: boolean;
+}
+
+export interface LocationServiceConfig {
+  enableBackgroundUpdates: boolean;
+  coarseDistanceInterval: number;
+  coarseTimeIntervalMs: number;
+  gpsBurstTimeoutMs: number;
+  cooldownMs: number;
+  hysteresisMeters: number;
+  mode: TravelMode;
+  etaMinMinutes: number;
+  etaPercent: number;
+  significantChangesOnly: boolean;
+}
+
+/** Mode thresholds */
+export const THRESHOLDS: Record<TravelMode, { dist: number; etaMin: number; etaPct: number; cooldownMs: number }> = {
+  walk:   { dist: 220,  etaMin: 2, etaPct: 0.20, cooldownMs: 120_000 },
+  bike:   { dist: 420,  etaMin: 3, etaPct: 0.25, cooldownMs: 120_000 },
+  transit:{ dist: 520,  etaMin: 5, etaPct: 0.25, cooldownMs: 180_000 },
+  car:    { dist: 1000, etaMin: 5, etaPct: 0.30, cooldownMs: 180_000 },
+};
+
+/** Accuracy targets */
+const HIGH_ACCURACY_TARGET_M = Platform.select({
+  ios: __DEV__ ? 100 : 50,
+  android: 50,
+});
+
+/** Internal singleton reference used by tasks */
+let _singleton: LocationService | null = null;
+
+/** Top-level TaskManager handlers */
+TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }) => {
+  console.log('[TASK] Location task started');
+  if (error) { 
+    console.warn('[TASK] Location error', error); 
+    return; 
+  }
+  
+  const svc = _singleton ?? LocationService.getInstance();
+  try {
+    const { locations } = (data ?? {}) as { locations?: Location.LocationObject[] };
+    const hasLocations = locations && locations.length > 0;
+    if (hasLocations) {
+      await svc._handleBgLocation(locations[0]);
+    }
+  } catch (e) {
+    console.warn('[TASK] Location handler failed', e);
+  }
+});
+
+TaskManager.defineTask(BACKGROUND_FETCH_TASK, async () => {
+  console.log('[TASK] Background fetch task started');
+  const svc = _singleton ?? LocationService.getInstance();
+  try {
+    await svc.triggerGpsBurst();
+    return BackgroundTask.BackgroundTaskResult.Success;
+  } catch (e) {
+    console.warn('[TASK] Background fetch error', e);
+    return BackgroundTask.BackgroundTaskResult.Failed;
+  }
+});
+
+/** Utility: Haversine distance in meters */
+export function distanceMeters(a: LatLng, b: LatLng): number {
+  const EARTH_RADIUS_M = 6371e3;
+  const lat1Rad = a.latitude * Math.PI / 180;
+  const lat2Rad = b.latitude * Math.PI / 180;
+  const deltaLatRad = (b.latitude - a.latitude) * Math.PI / 180;
+  const deltaLngRad = (b.longitude - a.longitude) * Math.PI / 180;
+  
+  const a_calc = Math.sin(deltaLatRad/2)**2 + Math.cos(lat1Rad) * Math.cos(lat2Rad) * Math.sin(deltaLngRad/2)**2;
+  return 2 * EARTH_RADIUS_M * Math.atan2(Math.sqrt(a_calc), Math.sqrt(1 - a_calc));
+}
+
+/** Check if ETA change is significant */
+function isEtaChangeSignificant(oldMinutes: number, newMinutes: number, percentThreshold: number, absoluteThreshold: number): boolean {
+  const absoluteChange = Math.abs(newMinutes - oldMinutes);
+  const relativeChange = oldMinutes > 0 ? absoluteChange / oldMinutes : 1;
+  
+  const absoluteThresholdMet = absoluteChange >= absoluteThreshold;
+  const relativeThresholdMet = relativeChange >= percentThreshold;
+  
+  return absoluteThresholdMet || relativeThresholdMet;
+}
+
+/** Pluggable ETA provider */
+export type EtaProvider = (origin: LatLng) => Promise<number>; // minutes
+
+export class LocationService {
+  private static _instance: LocationService | null = null;
+  static getInstance() { 
+    if (!this._instance) this._instance = new LocationService(); 
+    return this._instance; 
+  }
+
+  private current: LocationData | null = null;
+  private lastEtaMin = 0;
+  private lastBurstAt = 0;
+  private isBurstActive = false;
+  private etaProvider: EtaProvider | null = null;
+  private locationChangeCb: ((loc: LocationData) => void) | null = null;
+  private fgWatchSub: Location.LocationSubscription | null = null;
+
+  public config: LocationServiceConfig = {
+    enableBackgroundUpdates: true,
+    coarseDistanceInterval: 2000,
+    coarseTimeIntervalMs: 60_000,
+    gpsBurstTimeoutMs: 30_000,
+    cooldownMs: THRESHOLDS.walk.cooldownMs,
+    hysteresisMeters: 200,
+    mode: 'walk',
+    etaMinMinutes: THRESHOLDS.walk.etaMin,
+    etaPercent: THRESHOLDS.walk.etaPct,
+    significantChangesOnly: false,
+  };
+
+  private constructor() {
+    _singleton = this;
+  }
+
+  /** Public API */
+  public onLocationChange(cb: (location: LocationData) => void) { 
+    this.locationChangeCb = cb; 
+  }
+  
+  public setTravelMode(mode: TravelMode) {
+    this.config.mode = mode;
+    this.config.cooldownMs = THRESHOLDS[mode].cooldownMs;
+    this.config.etaMinMinutes = THRESHOLDS[mode].etaMin;
+    this.config.etaPercent = THRESHOLDS[mode].etaPct;
+  }
+  
+  public setEtaProvider(provider: EtaProvider) { 
+    this.etaProvider = provider; 
+  }
+
+  /** Main initialization - early returns for cleaner flow */
+  public async initialize(): Promise<boolean> {
+    try {
+      console.log(`[INIT] Starting LocationService initialization...`);
+      
+      const hasForegroundPermission = await this.requestForegroundPermission();
+      if (!hasForegroundPermission) {
+        return false;
+      }
+
+      await this.requestBackgroundPermission();
+      await this.restoreState();
+      await this.registerBackgroundTasks();
+      await this.startBackgroundLocation();
+      await this.startForegroundCoarseWatch();
+
+      console.log(`[INIT] LocationService initialization completed successfully`);
+      return true;
+    } catch (e) {
+      console.error('[INIT] LocationService initialization failed:', e);
+      return false;
+    }
+  }
+
+  /** Request foreground permission - extracted for clarity */
+  private async requestForegroundPermission(): Promise<boolean> {
+    const fg = await Location.requestForegroundPermissionsAsync();
+    const isGranted = fg.status === 'granted';
+    
+    if (!isGranted) {
+      console.warn('[INIT] Foreground permission denied');
+      return false;
+    }
+    
+    console.log(`[INIT] Foreground permission granted`);
+    return true;
+  }
+
+  /** Request background permission based on platform */
+  private async requestBackgroundPermission(): Promise<void> {
+    const isAndroid = Platform.OS === 'android';
+    
+    if (isAndroid) {
+      await this.handleAndroidBackgroundPermission();
+    } else {
+      await this.handleIosBackgroundPermission();
+    }
+  }
+
+  /** Handle iOS background permission - simple case */
+  private async handleIosBackgroundPermission(): Promise<void> {
+    const bg = await Location.requestBackgroundPermissionsAsync();
+    const isGranted = bg.status === 'granted';
+    
+    if (!isGranted) {
+      console.warn('[INIT] iOS Background permission denied — running foreground only');
+      this.config.enableBackgroundUpdates = false;
+    } else {
+      console.log(`[INIT] iOS Background permission granted`);
+    }
+  }
+
+  /** Handle Android background permission - complex case with early returns */
+  private async handleAndroidBackgroundPermission(): Promise<void> {
+    try {
+      console.log('[ANDROID-PERMISSION] Requesting Android background location...');
+      
+      const currentBg = await Location.getBackgroundPermissionsAsync();
+      console.log('[ANDROID-PERMISSION] Current background status:', currentBg.status);
+      
+      const alreadyHasPermission = currentBg.status === 'granted';
+      if (alreadyHasPermission) {
+        console.log('[ANDROID-PERMISSION] Background permission already granted');
+        return;
+      }
+
+      const isAndroid10Plus = (Platform.Version as number) >= 29;
+      if (!isAndroid10Plus) {
+        console.log('[ANDROID-PERMISSION] Android < 10 - background included with foreground');
+        return;
+      }
+
+      // Android 10+ flow
+      console.log('[ANDROID-PERMISSION] Android 10+ detected - requesting background permission...');
+      await this.showBackgroundPermissionRationale();
+      
+      const bg = await Location.requestBackgroundPermissionsAsync();
+      const backgroundGranted = bg.status === 'granted';
+      
+      if (backgroundGranted) {
+        console.log('[ANDROID-PERMISSION] Android background permission granted!');
+        return;
+      }
+
+      // Permission denied
+      console.warn('[ANDROID-PERMISSION] Background permission denied');
+      const cannotAskAgain = bg.canAskAgain === false;
+      
+      if (cannotAskAgain) {
+        console.log('[ANDROID-PERMISSION] Cannot ask again - directing to settings');
+        await this.promptSettingsForBackgroundLocation();
+      }
+      
+      this.config.enableBackgroundUpdates = false;
+      
+    } catch (error) {
+      console.error('[ANDROID-PERMISSION] Background permission request failed:', error);
+      this.config.enableBackgroundUpdates = false;
+    }
+  }
+
+  /** Show rationale for background permission */
+  private async showBackgroundPermissionRationale(): Promise<void> {
+    return new Promise((resolve) => {
+      Alert.alert(
+        "Hintergrund-Standort erlauben",
+        "Diese App benötigt Zugriff auf den Standort im Hintergrund für automatische ETA-Updates und Benachrichtigungen.",
+        [
+          { text: "Abbrechen", onPress: () => resolve() },
+          { text: "Erlauben", onPress: () => resolve() }
+        ]
+      );
+    });
+  }
+
+  /** Prompt user to go to settings */
+  private async promptSettingsForBackgroundLocation(): Promise<void> {
+    Alert.alert(
+      "Einstellungen öffnen",
+      "Bitte aktivieren Sie 'Immer erlauben' für den Standort in den App-Einstellungen.",
+      [
+        { text: "Abbrechen" },
+        { text: "Einstellungen", onPress: () => Linking.openSettings() }
+      ]
+    );
+  }
+
+  /** Check if background permission is available */
+  public async hasBackgroundLocationPermission(): Promise<boolean> {
+    try {
+      const bg = await Location.getBackgroundPermissionsAsync();
+      return bg.status === 'granted';
+    } catch {
+      return false;
+    }
+  }
+
+  /** Re-check background permission after settings return */
+  public async recheckBackgroundPermission(): Promise<boolean> {
+    const isAndroid = Platform.OS === 'android';
+    if (!isAndroid) {
+      return this.config.enableBackgroundUpdates;
+    }
+
+    const hasPermission = await this.hasBackgroundLocationPermission();
+    const needsToEnable = hasPermission && !this.config.enableBackgroundUpdates;
+    
+    if (needsToEnable) {
+      console.log('[RECHECK] Background permission now available - enabling background updates');
+      this.config.enableBackgroundUpdates = true;
+      await this.startBackgroundLocation();
+    }
+    
+    return hasPermission;
+  }
+
+  /** Start background location monitoring */
+  private async startBackgroundLocation() {
+    const backgroundDisabled = !this.config.enableBackgroundUpdates;
+    if (backgroundDisabled) {
+      console.log(`[BACKGROUND] Background updates disabled, skipping`);
+      return;
+    }
+
+    console.log(`[BACKGROUND] Starting background location monitoring`);
+
+    const options: Location.LocationTaskOptions = {
+      accuracy: Location.Accuracy.Low,
+      distanceInterval: this.config.coarseDistanceInterval,
+      pausesUpdatesAutomatically: true,
+      showsBackgroundLocationIndicator: false,
+      foregroundService: Platform.select({
+        android: {
+          notificationTitle: 'Standort aktiv',
+          notificationBody: 'ETA-Updates im Hintergrund',
+        },
+        default: undefined,
+      }),
+    };
+
+    const isAlreadyStarted = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME);
+    
+    if (isAlreadyStarted) {
+      await Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME);
+    }
+    
+    await Location.startLocationUpdatesAsync(LOCATION_TASK_NAME, options);
+  }
+
+  /** Start foreground location watching */
+  private async startForegroundCoarseWatch() {
+    const alreadyWatching = this.fgWatchSub !== null;
+    if (alreadyWatching) {
+      console.log(`[FOREGROUND] Foreground watch already active, skipping`);
+      return;
+    }
+    
+    console.log(`[FOREGROUND] Starting foreground coarse location watch`);
+    
+    this.fgWatchSub = await Location.watchPositionAsync(
+      { 
+        accuracy: Location.Accuracy.Balanced, 
+        distanceInterval: this.config.coarseDistanceInterval, 
+        timeInterval: this.config.coarseTimeIntervalMs 
+      },
+      (loc) => this.handleIncomingLocation(loc, 'coarse-fg')
+    );
+    
+    console.log(`[FOREGROUND] Foreground location watch started`);
+  }
+
+  /** Background task entry point */
+  public async _handleBgLocation(loc: Location.LocationObject) {
+    await this.handleIncomingLocation(loc, 'bg');
+  }
+
+  /** Main location processing pipeline */
+  private async handleIncomingLocation(loc: Location.LocationObject, source: 'bg'|'coarse-fg'|'burst') {
+    const data = this.createLocationData(loc);
+    this.logLocationUpdate(data, source);
+
+    const isSignificant = this.isLocationSignificant(data);
+    if (!isSignificant) {
+      console.log(`[LOCATION] Update ignored - not significant`);
+      return;
+    }
+
+    await this.processSignificantLocation(data, source);
+  }
+
+  /** Create LocationData from raw location */
+  private createLocationData(loc: Location.LocationObject): LocationData {
+    const accuracy = loc.coords.accuracy ?? 9999;
+    const highAccuracyThreshold = HIGH_ACCURACY_TARGET_M ?? 9999;
+    
+    return {
+      latitude: loc.coords.latitude,
+      longitude: loc.coords.longitude,
+      accuracy: accuracy,
+      timestamp: loc.timestamp ?? Date.now(),
+      isHighAccuracy: accuracy <= highAccuracyThreshold,
+    };
+  }
+
+  /** Log location update for debugging */
+  private logLocationUpdate(data: LocationData, source: string) {
+    console.log(`[LOCATION] ${source.toUpperCase()} update received:`, {
+      lat: data.latitude.toFixed(6),
+      lng: data.longitude.toFixed(6),
+      accuracy: `${data.accuracy}m`,
+      isHighAccuracy: data.isHighAccuracy,
+      timestamp: new Date(data.timestamp).toLocaleTimeString(),
+    });
+  }
+
+  /** Process location that passed significance test */
+  private async processSignificantLocation(data: LocationData, source: string) {
+    const shouldBurst = source !== 'burst' && this.shouldStartGpsBurst(data);
+
+
+    this.current = data;
+    //this.lastAcceptedAt = Date.now();
+    await this.persistState();
+
+    console.log(`[LOCATION] Location accepted from ${source}`);
+    this.locationChangeCb?.(data);
+
+    if (source === 'burst') {
+        await this.updateEtaWithGpsData(data);
+        return;
+      }
+    
+      // await this.maybeUpdateEtaFromCoarse(data);
+    
+      if (shouldBurst) {
+        await this.triggerGpsBurst();
+      }
+  }
+
+  /** Update ETA using high-accuracy GPS data */
+  private async updateEtaWithGpsData(data: LocationData) {
+    console.log(`[LOCATION] Updating ETA with GPS data...`);
+    const eta = await this.safeGetEta({ latitude: data.latitude, longitude: data.longitude });
+    this.lastEtaMin = eta;
+    await AsyncStorage.setItem(KEY_LAST_ETA, String(eta));
+    console.log(`[LOCATION] ETA updated: ${eta} minutes`);
+  }
+
+  /** Check if location change is significant - early returns */
+  private isLocationSignificant(next: LocationData): boolean {
+    const isFirstLocation = !this.current;
+    if (isFirstLocation) {
+      console.log(`[SIGNIFICANCE] First location, accepting`);
+      return true;
+    }
+    
+    const distance = distanceMeters(this.current!, next);
+    const distanceThreshold = this.config.coarseDistanceInterval;
+    const distanceIsTooSmall = distance < distanceThreshold;
+    
+    if (distanceIsTooSmall) {
+      console.log(`[SIGNIFICANCE] Distance too small (${distance.toFixed(0)}m < ${distanceThreshold}m)`);
+      return false;
+    }
+
+    const timeSinceLastUpdate = Date.now() - (this.current?.timestamp ?? 0);
+    const cooldownPeriod = 60_000; // 60 seconds
+    const stillInCooldown = timeSinceLastUpdate < cooldownPeriod;
+    
+    if (stillInCooldown) {
+      console.log(`[SIGNIFICANCE] Cooldown active (${Math.round(timeSinceLastUpdate/1000)}s < 60s)`);
+      return false;
+    }
+
+    console.log(`[SIGNIFICANCE] Location change is significant`);
+    return true;
+  }
+
+  /** Decide if we should start GPS burst - simplified logic */
+  private shouldStartGpsBurst(candidate: LocationData): boolean {
+    const burstAlreadyActive = this.isBurstActive;
+    if (burstAlreadyActive) {
+      console.log(`[BURST-CHECK] GPS burst already active, skipping`);
+      return false;
+    }
+
+    const timeSinceLastBurst = Date.now() - this.lastBurstAt;
+    const burstInCooldown = timeSinceLastBurst < this.config.cooldownMs;
+    
+    if (burstInCooldown) {
+      console.log(`[BURST-CHECK] Burst cooldown active`);
+      return false;
+    }
+
+    const hasMovedEnough = this.hasMovedEnoughForBurst(candidate);
+    console.log(`[BURST-CHECK] Should burst: ${hasMovedEnough}`);
+    
+    return hasMovedEnough;
+  }
+
+  /** Check if movement justifies GPS burst */
+  private hasMovedEnoughForBurst(candidate: LocationData): boolean {
+    const noPreviousLocation = !this.current;
+    if (noPreviousLocation) {
+      return true;
+    }
+
+    console.log('[BURST-CHECK] Current location:', this.current);
+    console.log('[BURST-CHECK] Candidate location:', candidate);
+    const distance = distanceMeters(this.current!, candidate);
+    const mode = this.config.mode;
+    const distanceThreshold = THRESHOLDS[mode].dist;
+    
+    return distance >= distanceThreshold;
+  }
+
+  /** Trigger GPS burst for precise location */
+  public async triggerGpsBurst() {
+    const burstAlreadyActive = this.isBurstActive;
+    if (burstAlreadyActive) {
+      console.log(`[GPS-BURST] Already active, skipping`);
+      return;
+    }
+    
+    console.log(`[GPS-BURST] Starting high-accuracy GPS burst...`);
+    this.isBurstActive = true;
+    this.lastBurstAt = Date.now();
+    await AsyncStorage.setItem(KEY_LAST_BURST_AT, String(this.lastBurstAt));
+
+    try {
+      const precise = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High
+      });
+
+      console.log(`[GPS-BURST] GPS position acquired successfully`);
+      await this.handleIncomingLocation(precise, 'burst');
+
+    } catch (e) {
+      console.warn('[GPS-BURST] GPS burst failed:', e);
+    } finally {
+      this.isBurstActive = false;
+      console.log(`[GPS-BURST] GPS burst completed`);
+    }
+  }
+
+  /** Get ETA safely with error handling */
+  private async safeGetEta(origin: LatLng): Promise<number> {
+    const noEtaProvider = !this.etaProvider;
+    if (noEtaProvider) {
+      return this.lastEtaMin;
+    }
+
+    try {
+      // const eta = await this.etaProvider(origin);
+      const eta = 10; // TODO: implement ETA
+      const isValidEta = isFinite(eta);
+      return isValidEta ? eta : this.lastEtaMin;
+    } catch {
+      return this.lastEtaMin;
+    }
+  }
+
+  
+
+  /** Register background tasks */
+  private async registerBackgroundTasks() {
+    await this.ensureBackgroundTask();
+  }
+
+  /** Ensure background fetch is registered */
+  private async ensureBackgroundTask() {
+    const status = await BackgroundTask.getStatusAsync();
+    const isRestricted = status === BackgroundTask.BackgroundTaskStatus.Restricted;
+    const isDenied = status === BackgroundTask.BackgroundTaskStatus.Restricted;
+        
+    if (isRestricted || isDenied) {
+      console.warn('BackgroundTask not available');
+      return;
+    }
+
+    try {
+      await BackgroundTask.registerTaskAsync(BACKGROUND_FETCH_TASK, {
+        minimumInterval: 60 * 60,
+        //stopOnTerminate: false,
+        //startOnBoot: true,
+      });
+    } catch (e) {
+      console.warn('registerTaskAsync error', e);
+    }
+  }
+
+  /** Persist current state */
+  private async persistState() {
+    const hasCurrentLocation = this.current !== null;
+    if (!hasCurrentLocation) {
+      return;
+    }
+
+    try {
+      await AsyncStorage.setItem(KEY_LAST_FIX, JSON.stringify(this.current));
+    } catch {
+      // Silent fail for persistence
+    }
+  }
+
+  /** Restore state from storage */
+  private async restoreState() {
+    try {
+      const fix = await AsyncStorage.getItem(KEY_LAST_FIX);
+      if (fix) this.current = JSON.parse(fix);
+      
+      const eta = await AsyncStorage.getItem(KEY_LAST_ETA);
+      if (eta) this.lastEtaMin = Number(eta) || 0;
+      
+      const burstAt = await AsyncStorage.getItem(KEY_LAST_BURST_AT);
+      if (burstAt) this.lastBurstAt = Number(burstAt) || 0;
+    } catch {
+      // Silent fail for restore
+    }
+  }
+
+  /** Request coarse location fix */
+  public async requestCoarseFix(): Promise<LocationData | null> {
+    try {
+      const loc = await Location.getCurrentPositionAsync({ 
+        accuracy: Location.Accuracy.Low 
+      });
+      await this.handleIncomingLocation(loc, 'coarse-fg');
+      return this.current;
+    } catch (e) {
+      console.warn('requestCoarseFix failed', e);
+      return null;
+    }
+  }
+
+  /** Public API: Request location update */
+  public async requestLocationUpdate(): Promise<LocationData | null> {
+    return this.requestCoarseFix();
+  }
+
+  /** Public getters */
+  public getCurrent(): LocationData | null { 
+    return this.current; 
+  }
+
+  /** Update configuration */
+  public async updateConfig(updates: Partial<LocationServiceConfig>) {
+    this.config = { ...this.config, ...updates };
+    await this.startBackgroundLocation();
+  }
+
+  /** Cleanup resources */
+  public async cleanup() {
+    try {
+      const hasLocationTask = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME);
+      if (hasLocationTask) {
+        await Location.stopLocationUpdatesAsync(LOCATION_TASK_NAME);
+      }
+      
+      const hasForegroundWatch = this.fgWatchSub !== null;
+      if (hasForegroundWatch) { 
+        this.fgWatchSub!.remove(); 
+        this.fgWatchSub = null; 
+      }
+      
+      try { 
+        await BackgroundTask.unregisterTaskAsync(BACKGROUND_FETCH_TASK); 
+      } catch {
+        // Silent fail for cleanup
+      }
+    } catch {
+      // Silent fail for cleanup
+    }
+  }
+}
+
+// Export singleton
+export const locationService = LocationService.getInstance();
