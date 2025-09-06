@@ -1,6 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { View, StyleSheet, Button, Alert, Text, Platform } from 'react-native';
-import { NativeAppleMaps, NativeAppleMapsRef, MarkerData } from './NativeAppleMaps';
+import {
+  NativeAppleMaps,
+  NativeAppleMapsRef,
+  MarkerData,
+} from './NativeAppleMaps';
+import { NativeGoogleMaps, NativeGoogleMapsRef } from './NativeGoogleMaps';
 import { colors } from '@/theme/tokens';
 
 // Test coordinates for Amsterdam
@@ -29,7 +34,7 @@ const TEST_MARKERS: MarkerData[] = [
 ];
 
 export function MapTestComponent() {
-  const mapRef = useRef<NativeAppleMapsRef>(null);
+  const mapRef = useRef<NativeAppleMapsRef | NativeGoogleMapsRef>(null);
   const [isMapReady, setIsMapReady] = useState(false);
 
   const handleMapReady = () => {
@@ -99,11 +104,28 @@ export function MapTestComponent() {
             onMapReady={handleMapReady}
             onMarkerPressed={handleMarkerPressed}
           />
+        ) : Platform.OS === 'android' ? (
+          <NativeGoogleMaps
+            ref={mapRef}
+            style={styles.map}
+            initialRegion={TEST_COORDINATES}
+            mapType="normal"
+            showsUserLocation={true}
+            showsMyLocationButton={true}
+            showsCompass={true}
+            showsZoomControls={true}
+            onMapReady={handleMapReady}
+            onMarkerPressed={handleMarkerPressed}
+          />
         ) : (
-          <View style={[styles.map, { justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg[1] }]}>
+          <View
+            style={[
+              styles.map,
+              { justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg[1] },
+            ]}
+          >
             <Text style={{ color: colors.bg[2], fontSize: 16, textAlign: 'center' }}>
-              Maps are currently only available on iOS.{'\n'}
-              Android support coming soon!
+              Maps are not supported on this platform.
             </Text>
           </View>
         )}

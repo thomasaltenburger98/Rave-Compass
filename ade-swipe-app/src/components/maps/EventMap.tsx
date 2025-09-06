@@ -1,6 +1,12 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { View, StyleSheet, Alert, Linking, Platform, Text } from 'react-native';
-import { NativeAppleMaps, NativeAppleMapsRef, MarkerData, Region } from './NativeAppleMaps';
+import {
+  NativeAppleMaps,
+  NativeAppleMapsRef,
+  MarkerData,
+  Region,
+} from './NativeAppleMaps';
+import { NativeGoogleMaps, NativeGoogleMapsRef } from './NativeGoogleMaps';
 import { useLocationStore, useCurrentLocation } from '@/state/useLocationStore';
 import { Event } from '@/utils/types';
 import { colors } from '@/theme/tokens';
@@ -36,7 +42,7 @@ const VENUE_COORDINATES: Record<string, { latitude: number; longitude: number }>
 };
 
 export function EventMap({ events = [], onEventSelected, style, mapType = 'normal', showsUserLocation = true, showHeatmap = false }: EventMapProps) {
-  const mapRef = useRef<NativeAppleMapsRef>(null);
+  const mapRef = useRef<NativeAppleMapsRef | NativeGoogleMapsRef>(null);
   const currentLocation = useCurrentLocation();
   const { initialize: initializeLocation } = useLocationStore();
   const [isMapReady, setIsMapReady] = useState(false);
@@ -204,16 +210,33 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
           onMarkerPressed={handleMarkerPressed}
           onCameraChanged={handleCameraChanged}
         />
+      ) : Platform.OS === 'android' ? (
+        <NativeGoogleMaps
+          ref={mapRef}
+          style={styles.map}
+          initialRegion={getInitialRegion()}
+          mapType={mapType}
+          showsUserLocation={showsUserLocation}
+          showsMyLocationButton
+          showsCompass
+          showsZoomControls
+          onMapReady={handleMapReady}
+          onMarkerPressed={handleMarkerPressed}
+          onCameraChanged={handleCameraChanged}
+        />
       ) : (
         <View
           style={[
             styles.map,
-            { justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg[1] },
+            {
+              justifyContent: 'center',
+              alignItems: 'center',
+              backgroundColor: colors.bg[1],
+            },
           ]}
         >
           <Text style={{ color: colors.bg[2], fontSize: 16, textAlign: 'center' }}>
-            Maps are currently only available on iOS.{'\n'}
-            Android support coming soon!
+            Maps are not supported on this platform.
           </Text>
         </View>
       )}

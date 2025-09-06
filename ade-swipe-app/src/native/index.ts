@@ -11,4 +11,5 @@ export const AppleMapsEventEmitter = new NativeEventEmitter(AppleMapsModule);
 
 // Export types and components
 export * from '../components/maps/NativeAppleMaps';
+export * from '../components/maps/NativeGoogleMaps';
 export * from '../components/maps/EventMap';

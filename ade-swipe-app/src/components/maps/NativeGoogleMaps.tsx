@@ -1,9 +1,11 @@
 import React, { useRef, useEffect, useImperativeHandle, forwardRef } from 'react';
-import { View, NativeModules, NativeEventEmitter, Platform } from 'react-native';
-import CustomMapsNativeModule, { CustomMapsNativeModuleView } from '../../../modules/custom-maps-native-module';
+import { NativeEventEmitter } from 'react-native';
+import CustomMapsNativeModule, {
+  CustomMapsNativeModuleView,
+} from '../../../modules/custom-maps-native-module';
 
 // Define the native component props interface
-interface AppleMapsViewNativeProps {
+interface GoogleMapsViewNativeProps {
   initialRegion?: Region;
   mapType?: 'normal' | 'satellite' | 'hybrid' | 'terrain';
   showsUserLocation?: boolean;
@@ -12,17 +14,14 @@ interface AppleMapsViewNativeProps {
   showsZoomControls?: boolean;
 }
 
-// Use the existing CustomMapsNativeModuleView as the native component
-const AppleMapsViewNative = CustomMapsNativeModuleView;
+// Native view and module exposed from the custom native module
+const GoogleMapsViewNative = CustomMapsNativeModuleView;
+const GoogleMapsModule = CustomMapsNativeModule;
 
-// Define the native module - use the actual CustomMapsNativeModule
-// Note: This module now uses Apple Maps (MKMapView) instead of Google Maps
-const AppleMapsModule = CustomMapsNativeModule;
-
-// Define the event emitter with null check
-// Note: CustomMapsNativeModule may not have all required NativeModule methods
-// We'll handle this gracefully by checking if the module exists
-const eventEmitter = AppleMapsModule ? new NativeEventEmitter(AppleMapsModule as any) : null;
+// Event emitter to listen for native map events
+const eventEmitter = GoogleMapsModule
+  ? new NativeEventEmitter(GoogleMapsModule as any)
+  : null;
 
 // Define types
 export interface MarkerData {
@@ -40,7 +39,7 @@ export interface Region {
   longitudeDelta: number;
 }
 
-export interface NativeAppleMapsProps {
+export interface NativeGoogleMapsProps {
   style?: any;
   initialRegion?: Region;
   mapType?: 'normal' | 'satellite' | 'hybrid' | 'terrain';
@@ -53,7 +52,7 @@ export interface NativeAppleMapsProps {
   onCameraChanged?: (region: Region) => void;
 }
 
-export interface NativeAppleMapsRef {
+export interface NativeGoogleMapsRef {
   addMarker: (marker: MarkerData) => Promise<void>;
   removeMarker: (markerId: string) => Promise<void>;
   clearMarkers: () => Promise<void>;
@@ -62,9 +61,15 @@ export interface NativeAppleMapsRef {
   setMyLocationEnabled: (enabled: boolean) => Promise<void>;
   setZoomControlsEnabled: (enabled: boolean) => Promise<void>;
   setCompassEnabled: (enabled: boolean) => Promise<void>;
+  addHeatmap: (
+    heatmapData: {
+      points: Array<{ latitude: number; longitude: number; weight: number; radius?: number }>;
+    }
+  ) => Promise<void>;
+  removeHeatmap: () => Promise<void>;
 }
 
-export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsProps>(
+export const NativeGoogleMaps = forwardRef<NativeGoogleMapsRef, NativeGoogleMapsProps>(
   (props, ref) => {
     const viewRef = useRef<any>(null);
     const eventListeners = useRef<any[]>([]);
@@ -72,60 +77,85 @@ export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsPro
     // Expose methods to parent components
     useImperativeHandle(ref, () => ({
       addMarker: async (marker: MarkerData) => {
-        if (!AppleMapsModule || !AppleMapsModule.addMarker) {
-          console.warn('AppleMapsModule.addMarker not available');
+        if (!GoogleMapsModule || !GoogleMapsModule.addMarker) {
+          console.warn('GoogleMapsModule.addMarker not available');
           return;
         }
-        return AppleMapsModule.addMarker(marker);
+        return GoogleMapsModule.addMarker(marker);
       },
       removeMarker: async (markerId: string) => {
-        if (!AppleMapsModule || !AppleMapsModule.removeMarker) {
-          console.warn('AppleMapsModule.removeMarker not available');
+        if (!GoogleMapsModule || !GoogleMapsModule.removeMarker) {
+          console.warn('GoogleMapsModule.removeMarker not available');
           return;
         }
-        return AppleMapsModule.removeMarker(markerId);
+        return GoogleMapsModule.removeMarker(markerId);
       },
       clearMarkers: async () => {
-        if (!AppleMapsModule || !AppleMapsModule.clearMarkers) {
-          console.warn('AppleMapsModule.clearMarkers not available');
+        if (!GoogleMapsModule || !GoogleMapsModule.clearMarkers) {
+          console.warn('GoogleMapsModule.clearMarkers not available');
           return;
         }
-        return AppleMapsModule.clearMarkers();
+        return GoogleMapsModule.clearMarkers();
       },
-      animateToLocation: async (latitude: number, longitude: number, zoom: number) => {
-        if (!AppleMapsModule || !AppleMapsModule.animateToLocation) {
-          console.warn('AppleMapsModule.animateToLocation not available');
+      animateToLocation: async (
+        latitude: number,
+        longitude: number,
+        zoom: number
+      ) => {
+        if (!GoogleMapsModule || !GoogleMapsModule.animateToLocation) {
+          console.warn('GoogleMapsModule.animateToLocation not available');
           return;
         }
-        return AppleMapsModule.animateToLocation(latitude, longitude, zoom);
+        return GoogleMapsModule.animateToLocation(latitude, longitude, zoom);
       },
       setMapType: async (mapType: string) => {
-        if (!AppleMapsModule || !AppleMapsModule.setMapType) {
-          console.warn('AppleMapsModule.setMapType not available');
+        if (!GoogleMapsModule || !GoogleMapsModule.setMapType) {
+          console.warn('GoogleMapsModule.setMapType not available');
           return;
         }
-        return AppleMapsModule.setMapType(mapType);
+        return GoogleMapsModule.setMapType(mapType);
       },
       setMyLocationEnabled: async (enabled: boolean) => {
-        if (!AppleMapsModule || !AppleMapsModule.setMyLocationEnabled) {
-          console.warn('AppleMapsModule.setMyLocationEnabled not available');
+        if (!GoogleMapsModule || !GoogleMapsModule.setMyLocationEnabled) {
+          console.warn('GoogleMapsModule.setMyLocationEnabled not available');
           return;
         }
-        return AppleMapsModule.setMyLocationEnabled(enabled);
+        return GoogleMapsModule.setMyLocationEnabled(enabled);
       },
       setZoomControlsEnabled: async (enabled: boolean) => {
-        if (!AppleMapsModule || !AppleMapsModule.setZoomControlsEnabled) {
-          console.warn('AppleMapsModule.setZoomControlsEnabled not available');
+        if (!GoogleMapsModule || !GoogleMapsModule.setZoomControlsEnabled) {
+          console.warn('GoogleMapsModule.setZoomControlsEnabled not available');
           return;
         }
-        return AppleMapsModule.setZoomControlsEnabled(enabled);
+        return GoogleMapsModule.setZoomControlsEnabled(enabled);
       },
       setCompassEnabled: async (enabled: boolean) => {
-        if (!AppleMapsModule || !AppleMapsModule.setCompassEnabled) {
-          console.warn('AppleMapsModule.setCompassEnabled not available');
+        if (!GoogleMapsModule || !GoogleMapsModule.setCompassEnabled) {
+          console.warn('GoogleMapsModule.setCompassEnabled not available');
           return;
         }
-        return AppleMapsModule.setCompassEnabled(enabled);
+        return GoogleMapsModule.setCompassEnabled(enabled);
+      },
+      addHeatmap: async (heatmapData: {
+        points: Array<{
+          latitude: number;
+          longitude: number;
+          weight: number;
+          radius?: number;
+        }>;
+      }) => {
+        if (!GoogleMapsModule || !GoogleMapsModule.addHeatmap) {
+          console.warn('GoogleMapsModule.addHeatmap not available');
+          return;
+        }
+        return GoogleMapsModule.addHeatmap(heatmapData);
+      },
+      removeHeatmap: async () => {
+        if (!GoogleMapsModule || !GoogleMapsModule.removeHeatmap) {
+          console.warn('GoogleMapsModule.removeHeatmap not available');
+          return;
+        }
+        return GoogleMapsModule.removeHeatmap();
       },
     }));
 
@@ -134,7 +164,9 @@ export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsPro
       const setupEventListeners = () => {
         // Only set up event listeners if the event emitter is available
         if (!eventEmitter) {
-          console.warn('NativeEventEmitter not available - event listeners will not be set up');
+          console.warn(
+            'NativeEventEmitter not available - event listeners will not be set up'
+          );
           return;
         }
 
@@ -149,17 +181,24 @@ export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsPro
         });
 
         // Camera changed event
-        const cameraChangedListener = eventEmitter.addListener('onCameraChanged', (event) => {
-          const region: Region = {
-            latitude: event.latitude,
-            longitude: event.longitude,
-            latitudeDelta: 0.01, // Default delta
-            longitudeDelta: 0.01, // Default delta
-          };
-          props.onCameraChanged?.(region);
-        });
+        const cameraChangedListener = eventEmitter.addListener(
+          'onCameraChanged',
+          (event) => {
+            const region: Region = {
+              latitude: event.latitude,
+              longitude: event.longitude,
+              latitudeDelta: 0.01, // Default delta
+              longitudeDelta: 0.01, // Default delta
+            };
+            props.onCameraChanged?.(region);
+          }
+        );
 
-        eventListeners.current = [markerPressedListener, mapReadyListener, cameraChangedListener];
+        eventListeners.current = [
+          markerPressedListener,
+          mapReadyListener,
+          cameraChangedListener,
+        ];
       };
 
       setupEventListeners();
@@ -172,40 +211,40 @@ export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsPro
     }, [props.onMarkerPressed, props.onMapReady, props.onCameraChanged]);
 
     return (
-      <View style={props.style}>
-        <AppleMapsViewNative
-          initialRegion={props.initialRegion}
-          mapType={props.mapType}
-          showsUserLocation={props.showsUserLocation}
-          showsMyLocationButton={props.showsMyLocationButton}
-          showsCompass={props.showsCompass}
-          showsZoomControls={props.showsZoomControls}
-          onMarkerPressed={(event) => {
-            const marker: MarkerData = {
-              id: event.nativeEvent.markerId,
-              latitude: event.nativeEvent.latitude,
-              longitude: event.nativeEvent.longitude,
-              title: event.nativeEvent.title,
-              snippet: event.nativeEvent.snippet,
-            };
-            props.onMarkerPressed?.(marker);
-          }}
-          onMapReady={() => {
-            props.onMapReady?.();
-          }}
-          onCameraChanged={(event) => {
-            const region: Region = {
-              latitude: event.nativeEvent.latitude,
-              longitude: event.nativeEvent.longitude,
-              latitudeDelta: event.nativeEvent.latitudeDelta,
-              longitudeDelta: event.nativeEvent.longitudeDelta,
-            };
-            props.onCameraChanged?.(region);
-          }}
-        />
-      </View>
+      <GoogleMapsViewNative
+        ref={viewRef}
+        style={props.style}
+        initialRegion={props.initialRegion}
+        mapType={props.mapType}
+        showsUserLocation={props.showsUserLocation}
+        showsMyLocationButton={props.showsMyLocationButton}
+        showsCompass={props.showsCompass}
+        showsZoomControls={props.showsZoomControls}
+        onMarkerPressed={(event) => {
+          const marker: MarkerData = {
+            id: event.nativeEvent.markerId,
+            latitude: event.nativeEvent.latitude,
+            longitude: event.nativeEvent.longitude,
+            title: event.nativeEvent.title,
+            snippet: event.nativeEvent.snippet,
+          };
+          props.onMarkerPressed?.(marker);
+        }}
+        onMapReady={() => {
+          props.onMapReady?.();
+        }}
+        onCameraChanged={(event) => {
+          const region: Region = {
+            latitude: event.nativeEvent.latitude,
+            longitude: event.nativeEvent.longitude,
+            latitudeDelta: event.nativeEvent.latitudeDelta,
+            longitudeDelta: event.nativeEvent.longitudeDelta,
+          };
+          props.onCameraChanged?.(region);
+        }}
+      />
     );
   }
 );
 
-NativeAppleMaps.displayName = 'NativeAppleMaps';
+NativeGoogleMaps.displayName = 'NativeGoogleMaps';
