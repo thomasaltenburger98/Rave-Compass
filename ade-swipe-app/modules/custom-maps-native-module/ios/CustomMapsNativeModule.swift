@@ -119,36 +119,39 @@ public class CustomMapsNativeModule: Module {
       }
       
       print("🔥 Adding heatmap with \(points.count) points")
-      
-      // Remove existing heatmap overlay
-      if let existingOverlay = self.heatmapOverlay {
-        self.appleMap?.removeOverlay(existingOverlay)
-        print("🔥 Removed existing heatmap overlay")
-      }
-      
-      // Create heatmap overlay
+
+      // Create heatmap overlay outside of UI thread
       let heatmapOverlay = HeatmapOverlay(points: points)
-      self.heatmapOverlay = heatmapOverlay
-      
-      guard let mapView = self.appleMap else {
-        print("❌ No map view available for heatmap")
-        return
-      }
-      
-      mapView.addOverlay(heatmapOverlay)
-      print("🔥 Heatmap overlay added to map view")
-      
-      // Force a refresh of the map
+
       DispatchQueue.main.async {
+        // Remove existing heatmap overlay
+        if let existingOverlay = self.heatmapOverlay {
+          self.appleMap?.removeOverlay(existingOverlay)
+          print("🔥 Removed existing heatmap overlay")
+        }
+
+        self.heatmapOverlay = heatmapOverlay
+
+        guard let mapView = self.appleMap else {
+          print("❌ No map view available for heatmap")
+          return
+        }
+
+        mapView.addOverlay(heatmapOverlay)
+        print("🔥 Heatmap overlay added to map view")
+
+        // Force a refresh of the map
         mapView.setNeedsDisplay()
       }
     }
 
     AsyncFunction("removeHeatmap") { () -> Void in
-      if let overlay = self.heatmapOverlay {
-        self.appleMap?.removeOverlay(overlay)
-        self.heatmapOverlay = nil
-        print("🔥 Heatmap overlay removed")
+      DispatchQueue.main.async {
+        if let overlay = self.heatmapOverlay {
+          self.appleMap?.removeOverlay(overlay)
+          self.heatmapOverlay = nil
+          print("🔥 Heatmap overlay removed")
+        }
       }
     }
 
