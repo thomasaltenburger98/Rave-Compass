@@ -3,6 +3,7 @@ import MapKit
 
 public class CustomMapsNativeModule: Module {
   private var appleMap: MKMapView?
+  private var mapView: CustomMapsNativeModuleView?
   private var markers: [String: MKPointAnnotation] = [:]
   private var heatmapOverlay: MKOverlay?
 
@@ -167,6 +168,7 @@ public class CustomMapsNativeModule: Module {
     View(CustomMapsNativeModuleView.self) {
       OnViewDidUpdateProps { (view: CustomMapsNativeModuleView) in
         // Connect the map view to the module when it's created
+        self.mapView = view
         self.appleMap = view.mapView
         print("🗺️ Connected map view to module")
       }
