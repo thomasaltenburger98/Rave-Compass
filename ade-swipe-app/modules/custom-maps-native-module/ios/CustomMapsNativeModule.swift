@@ -299,26 +299,28 @@ class HeatmapRenderer: MKOverlayRenderer {
         continue
       }
       
-      // Convert radius from meters to map points (make it larger for visibility)
-      let radiusInMapPoints = max(50, radius * MKMapPointsPerMeterAtLatitude(lat) * 2)
-      
+      // Convert radius from meters to map points and then to screen rect
+      let metersPerMapPoint = MKMetersPerMapPointAtLatitude(lat)
+      let radiusMapPoints = max(50, radius / metersPerMapPoint)
+      let circleMapRect = MKMapRect(
+        x: mapPoint.x - radiusMapPoints,
+        y: mapPoint.y - radiusMapPoints,
+        width: radiusMapPoints * 2,
+        height: radiusMapPoints * 2
+      )
+      let circleRect = self.rect(for: circleMapRect)
+
       // Calculate color based on weight
       let color = getHeatmapColor(for: weight)
       context.setFillColor(color.cgColor)
-      
-      // Draw circle with stroke for better visibility
-      let rect = CGRect(x: mapPoint.x - radiusInMapPoints/2,
-                       y: mapPoint.y - radiusInMapPoints/2,
-                       width: radiusInMapPoints,
-                       height: radiusInMapPoints)
-      
+
       // Fill the circle
-      context.fillEllipse(in: rect)
-      
+      context.fillEllipse(in: circleRect)
+
       // Add a stroke for better visibility
       context.setStrokeColor(UIColor.white.withAlphaComponent(0.3).cgColor)
-      context.setLineWidth(2.0)
-      context.strokeEllipse(in: rect)
+      context.setLineWidth(2.0 / zoomScale)
+      context.strokeEllipse(in: circleRect)
       
       if index < 5 { // Log first few points for debugging
         print("🔥 HeatmapRenderer: Drew point \(index) at (\(lat), \(lng)) with weight \(weight)")
@@ -327,15 +329,15 @@ class HeatmapRenderer: MKOverlayRenderer {
   }
   
   private func getHeatmapColor(for weight: Double) -> UIColor {
-    // Color gradient from blue (low) to red (high) - make colors more vibrant
+    // Color gradient from yellow (few people) to red (crowded)
     if weight >= 0.7 {
-      return UIColor(red: 1.0, green: 0.0, blue: 0.0, alpha: 0.9) // Bright Red
+      return UIColor(red: 1.0, green: 0.27, blue: 0.27, alpha: 0.9) // #FF4444
     } else if weight >= 0.4 {
-      return UIColor(red: 1.0, green: 0.4, blue: 0.0, alpha: 0.8) // Orange
+      return UIColor(red: 1.0, green: 0.53, blue: 0.27, alpha: 0.8) // #FF8844
     } else if weight >= 0.2 {
-      return UIColor(red: 1.0, green: 0.8, blue: 0.0, alpha: 0.7) // Yellow
+      return UIColor(red: 1.0, green: 0.67, blue: 0.27, alpha: 0.7) // #FFAA44
     } else {
-      return UIColor(red: 0.0, green: 0.6, blue: 1.0, alpha: 0.6) // Blue
+      return UIColor(red: 1.0, green: 0.87, blue: 0.27, alpha: 0.6) // #FFDD44
     }
   }
 }
