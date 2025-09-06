@@ -111,16 +111,23 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
 
   // Handle heatmap display
   useEffect(() => {
+    let cancelled = false;
     if (isMapReady && mapRef.current) {
       if (showHeatmap) {
-        const heatmapData = getFullHeatmapData();
-        mapRef.current.addHeatmap(heatmapData);
-        console.log('🔥 Heatmap added to map');
+        getFullHeatmapData().then((heatmapData) => {
+          if (!cancelled) {
+            mapRef.current?.addHeatmap(heatmapData);
+            console.log('🔥 Heatmap added to map');
+          }
+        }).catch((error) => {
+          console.error('Failed to load heatmap', error);
+        });
       } else {
         mapRef.current.removeHeatmap();
         console.log('🔥 Heatmap removed from map');
       }
     }
+    return () => { cancelled = true; };
   }, [showHeatmap, isMapReady]);
 
   const handleMapReady = useCallback(() => {

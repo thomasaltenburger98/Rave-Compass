@@ -2,6 +2,13 @@ import { FeedItem, FeedbackAction, Event, Comment } from '@/utils/types';
 import { api, API_BASE_URL } from './client';
 import EventSource from "react-native-sse";
 
+export interface HeatmapPoint {
+  latitude: number;
+  longitude: number;
+  weight: number;
+  radius?: number;
+}
+
 
 // In-memory mock data loaded from seed.json (fallback for feed)
 import seed from '@/mocks/seed.json';
@@ -208,5 +215,16 @@ export async function updateUserLocation(userId: string, location: { latitude: n
   } catch (error) {
     console.error('Failed to update user location:', error);
     throw error;
+  }
+}
+
+// Heatmap API endpoint
+export async function getHeatmapPoints(): Promise<HeatmapPoint[]> {
+  try {
+    const response = await api.get('/heatmap');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch heatmap data:', error);
+    return [];
   }
 }
