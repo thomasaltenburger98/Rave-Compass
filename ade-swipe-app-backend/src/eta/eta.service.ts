@@ -195,19 +195,77 @@ export class ETAService {
       throw new NotFoundException(`User not found`);
     }
 
+    // Use the actual user ID from the database, not the parameter
+    const actualUserId = user.id;
+
     // Get user location from user (longitude, latitude)
     if (!user.latitude || !user.longitude) {
       this.logger.error(`User ${userId} missing location coordinates`);
       throw new NotFoundException(`User location not available`);
     }
 
+    var recalculateEvents: Event[] = [];
+    var restEventsETAs: ETA[] = [];
+
+    console.log('ETA count: ' + await this.prisma.eTA.count());
+
+    for (let i = 0; i < events.length; i++) {
+      const event = events[i];
+      const eta = await this.prisma.eTA.findUnique({
+        where: { userId_eventId: { userId: actualUserId, eventId: event.id } },
+      });
+      if (!eta) {
+        recalculateEvents.push(event);
+      } else {
+        restEventsETAs.push(eta);
+      }
+    }
 
     let routeData = await this.googleMapsService.calculateRoutes(
       user.latitude,
       user.longitude,
-      events,
+      recalculateEvents,
       transportMode
     );
+    console.log('Route data length: ' + routeData?.length);
+    // save routeData into DB asynchronously (don't await for performance)
+    if (routeData && routeData.length > 0) {
+      const savePromises = routeData.map((e) => {
+        console.log('Event ID: ' + e.eventId);
+        if (e.eventId) {
+          console.log('Saving ETA for event: ' + e.eventId);
+            return this.prisma.eTA.create({
+              data: {
+                userId: actualUserId,
+                eventId: e.eventId,
+                estimatedMinutes: e.estimatedMinutes,
+                distanceKm: e.distanceKm,
+                transportMode: e.transportMode,
+                lastUpdated: new Date(),
+                createdAt: new Date(),
+              },
+            });
+        }
+      });
+      
+      // Fire and forget - don't await, but handle errors in background
+      Promise.all(savePromises).catch(error => {
+        this.logger.error('Failed to save ETA records:', error);
+      });
+    }
+    
+    if (!routeData) {
+      routeData = [];
+    }
+    console.log('Rest events ETAs length: ' + restEventsETAs.length);
+    // TODO: merge routeData with restEventsETAs
+    restEventsETAs.forEach(e => routeData?.push({
+      distanceKm: e.distanceKm ?? 0,
+      estimatedMinutes: e.estimatedMinutes,
+      transportMode: e.transportMode,
+      eventId: e.eventId
+    }))
+    console.log('Route data length: ' + routeData?.length);
 
     if (!routeData) {
       this.logger.warn('Google Maps API failed!');

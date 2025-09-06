@@ -434,16 +434,17 @@ export class LocationService {
   private async processSignificantLocation(data: LocationData, source: string) {
     const shouldBurst = source !== 'burst' && this.shouldStartGpsBurst(data);
 
-
-    this.current = data;
     //this.lastAcceptedAt = Date.now();
     await this.persistState();
 
     console.log(`[LOCATION] Location accepted from ${source}`);
-    this.locationChangeCb?.(data);
+    console.log(`[LOCATION] shouldBurst: ${shouldBurst}`);
 
     if (source === 'burst') {
-        await this.updateBackendWithGpsData(data);
+        await this.updateBackendWithGpsData(data).then(() => {
+          this.locationChangeCb?.(data);
+        });
+        this.current = data;
         return;
       }
     

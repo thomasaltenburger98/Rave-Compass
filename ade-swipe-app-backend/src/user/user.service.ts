@@ -8,10 +8,10 @@ import { LocationDto } from './dto/location.dto';
 export class UserService {
   private readonly logger = new Logger(UserService.name);
 
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService) { }
 
   async create(dto: CreateUserDto) {
-    
+
     // Check if user exists
     const existingUser = await this.prisma.user.findUnique({
       where: { email: dto.email },
@@ -36,19 +36,57 @@ export class UserService {
   }
 
   async setLocation(userId: string, location: LocationDto) {
-    this.prisma.user.findFirst().then(user => {
-      console.log('[setLocation] user', user);
-      return this.prisma.user.update({
-        where: { id: user?.id },
-        data: { latitude: location.latitude, longitude: location.longitude },
-      });
-    }); 
+    // TODO: get user by userId
+    const user = await this.prisma.user.findFirst();
+
+    if (user?.latitude && user?.longitude) {
+      console.log('[setLocation] user has location');
+      const distance = this.calcDistanceOfLocation({ latitude: user.latitude, longitude: user.longitude }, location);
+      console.log('[setLocation] distance: ' + distance);
+      if (distance < 150) {
+        return;
+      }
+    }
+
+    console.log('[setLocation] user', user);
+
+    // TODO: delete all ETAs for user
+    await this.prisma.eTA.deleteMany({
+      where: { userId: user?.id },
+    });
+    console.log('[setLocation] deleted ETAs for user: ' + user?.id);
+
+    return this.prisma.user.update({
+      where: { id: user?.id },
+      data: { latitude: location.latitude, longitude: location.longitude },
+    });
+  }
+
+  private calcDistanceOfLocation(oldLocation: LocationDto, newLocation: LocationDto) {
+    // Use the Haversine formula to get distance in meters between two lat/lon points
+    const toRad = (value: number) => (value * Math.PI) / 180;
+    const R = 6371000; // Earth's radius in meters
+
+    const dLat = toRad(newLocation.latitude - oldLocation.latitude);
+    const dLon = toRad(newLocation.longitude - oldLocation.longitude);
+
+    const lat1 = toRad(oldLocation.latitude);
+    const lat2 = toRad(newLocation.latitude);
+
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1) * Math.cos(lat2) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return R * c; // distance in meters
   }
 
   async findOne(userId: string) {
     // temporary solution to get user
     return await this.prisma.user.findFirst();
-    
+
     /*return this.prisma.user.findUnique({
       where: { id: userId },
     });*/
