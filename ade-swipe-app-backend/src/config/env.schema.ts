@@ -14,6 +14,7 @@ export const envSchema = z.object({
   DISCOGS_TOKEN: z.string().min(1),
   DEEZER_APP_ID: z.string().min(1),
   DEEZER_SECRET: z.string().min(1),
+  GOOGLE_MAPS_API_KEY: z.string().min(1),
   
   // JWT
   JWT_SECRET: z.string().min(32),

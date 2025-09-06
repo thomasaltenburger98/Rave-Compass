@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UsePipes, Sse, MessageEvent, UseGuards, Request } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { EventsService } from './events.service';
+import { ETAService } from '../eta/eta.service';
 import type { CreateEventDto, UpdateEventDto, SearchEventDto } from './dto/event.dto';
 import { CreateEventDtoSchema, UpdateEventDtoSchema } from './dto/event.dto';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
@@ -15,7 +16,10 @@ interface AuthenticatedRequest {
 
 @Controller('events')
 export class EventsController {
-  constructor(private eventsService: EventsService) {}
+  constructor(
+    private eventsService: EventsService,
+    private etaService: ETAService
+  ) {}
 
   @Post()
   @UsePipes(new ZodValidationPipe(CreateEventDtoSchema))
@@ -54,8 +58,8 @@ export class EventsController {
     return this.eventsService.search(dto);
   }
 
-  @Get('upcoming')
-  findUpcoming(
+  // @Get('upcoming')
+/*   findUpcoming(
     @Query('city') city?: string,
     @Query('limit') limit?: string,
     @Query('skip') skip?: string,
@@ -65,6 +69,23 @@ export class EventsController {
       limit ? parseInt(limit) : 20,
       skip ? parseInt(skip) : 0,
     );
+  } */
+
+  @Get('upcoming')
+  //@UseGuards(JwtAuthGuard)
+  findUpcomingWithETA(
+    //@Request() req: AuthenticatedRequest,
+    @Query('city') city?: string,
+    @Query('limit') limit?: string,
+    @Query('skip') skip?: string,
+  ) {
+    const events = this.eventsService.findUpcoming(
+      city,
+      limit ? parseInt(limit) : 20,
+      skip ? parseInt(skip) : 0,
+    );
+
+    return this.mergeEventsWithETA(events, '1');
   }
 
   @Get(':id')
@@ -112,5 +133,29 @@ export class EventsController {
   @Sse(':id/comments/sse')
   commentsSse(@Param('id') id: string): Observable<MessageEvent> {
     return this.eventsService.commentStream(id);
+  }
+
+  /**
+   * Merges ETA data with events for a specific user
+   * @param eventsPromise Promise that resolves to events array
+   * @param userId User ID to fetch ETA data for
+   * @returns Events with ETA data merged in
+   */
+  private async mergeEventsWithETA(eventsPromise: Promise<any[]>, userId: string) {
+    console.log('[mergeEventsWithETA]', userId);
+    const events = await eventsPromise;
+    
+    // Process events in parallel to get ETA data
+    const etaData = await this.etaService.findByUserAndEvents(userId, events, 'walking');
+    
+    const eventsWithETA = events.map((event) => {
+      const eta = etaData.find((eta) => eta.eventId === event.id);
+      return {
+        ...event,
+        eta: eta?.estimatedMinutes || null,
+      };
+    });
+
+    return eventsWithETA;
   }
 }

@@ -342,7 +342,7 @@ export class EventsService {
       };
     }
 
-    return this.findAll({
+    return await this.findAll({
       skip: skip,
       take: limit,
       where,
@@ -523,4 +523,6 @@ export class EventsService {
       isLiked: false,
     }));
   }
+
+  
 }

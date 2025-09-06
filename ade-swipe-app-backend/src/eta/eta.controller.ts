@@ -1,6 +1,6 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Request, UsePipes } from '@nestjs/common';
 import { ETAService } from './eta.service';
-import { CreateETADto, UpdateETADto, GetETAQuery } from './dto/eta.dto';
+import * as etaDto from './dto/eta.dto';
 import { CreateETADtoSchema, UpdateETADtoSchema, GetETAQuerySchema } from './dto/eta.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
@@ -19,31 +19,31 @@ export class ETAController {
 
   @Post()
   @UsePipes(new ZodValidationPipe(CreateETADtoSchema))
-  create(@Body() createETADto: CreateETADto, @Request() req: AuthenticatedRequest) {
+  create(@Body() createETADto: etaDto.CreateETADto, @Request() req: AuthenticatedRequest) {
     const userId = req.user.userId;
     return this.etaService.create(userId, createETADto);
   }
 
-  @Get('my-etas')
+  /* @Get('my-etas')
   getMyETAs(
     @Query('limit') limit?: string,
     @Query('skip') skip?: string,
-    @Request() req: AuthenticatedRequest,
+   // @Request() req: AuthenticatedRequest,
   ) {
-    const userId = req.user.userId;
+    const userId = '1';
     return this.etaService.findAllByUser(
       userId,
       limit ? parseInt(limit) : 20,
       skip ? parseInt(skip) : 0,
     );
-  }
+  } */
 
   @Get('event/:eventId')
   getETAForEvent(
     @Param('eventId') eventId: string,
-    @Request() req: AuthenticatedRequest,
+   // @Request() req: AuthenticatedRequest,
   ) {
-    const userId = req.user.userId;
+    const userId = '1';
     return this.etaService.findByUserAndEvent(userId, eventId);
   }
 
@@ -60,23 +60,39 @@ export class ETAController {
     );
   } */
 
-  @Put('event/:eventId')
+  /* @Put('event/:eventId')
   @UsePipes(new ZodValidationPipe(UpdateETADtoSchema))
   updateETA(
     @Param('eventId') eventId: string,
-    @Body() updateETADto: UpdateETADto,
-    @Request() req: AuthenticatedRequest,
+    @Body() updateETADto: etaDto.UpdateETADto,
+   // @Request() req: AuthenticatedRequest,
   ) {
-    const userId = req.user.userId;
+    const userId = '1';
     return this.etaService.update(userId, eventId, updateETADto);
-  }
+  } */
 
-  @Delete('event/:eventId')
+  /* @Delete('event/:eventId')
   deleteETA(
     @Param('eventId') eventId: string,
-    @Request() req: AuthenticatedRequest,
+   // @Request() req: AuthenticatedRequest,
   ) {
-    const userId = req.user.userId;
+    const userId = '1';
     return this.etaService.delete(userId, eventId);
+  } */
+
+  @Post('calculate')
+  calculateETAFromLocation(
+    @Body() body: { userLat: number; userLng: number; eventId: string; transportMode?: string },
+  ) {
+    const { userLat, userLng, eventId, transportMode = 'walking' } = body;
+    return this.etaService.calculateETAFromLocation(userLat, userLng, eventId, transportMode);
+  }
+
+  @Post('refresh')
+  refreshAllETAs(
+   // @Request() req: AuthenticatedRequest,
+  ) {
+    const userId = '1';
+    return this.etaService.refreshETAsForUser(userId);
   }
 }

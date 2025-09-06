@@ -421,7 +421,9 @@ async function createEvents(artists: any[]) {
       endAt: new Date('2025-10-24T07:00:00Z'),
       ticketUrl: 'https://awakenings.com/ade',
       lineup: ['Charlotte de Witte', 'Amelie Lens', 'Tale of Us'],
-      likes: 10
+      likes: 10,
+      latitude: 52.3861,
+      longitude: 4.8776,
     },
     {
       name: 'Liquid DnB Sessions',
@@ -431,7 +433,9 @@ async function createEvents(artists: any[]) {
       endAt: new Date('2025-10-25T03:00:00Z'),
       ticketUrl: 'https://liquid-sessions.com',
       lineup: ['Netsky', 'LTJ Bukem'],
-      likes: 20
+      likes: 20,
+      latitude: 52.3635,
+      longitude: 4.8811,
     },
     {
       name: 'Neuro DnB Underground',
@@ -441,7 +445,9 @@ async function createEvents(artists: any[]) {
       endAt: new Date('2025-10-26T06:00:00Z'),
       ticketUrl: 'https://neuro-underground.com',
       lineup: ['Sub Focus', 'Noisia'],
-      likes: 30
+      likes: 30,
+      latitude: 52.3840,
+      longitude: 4.9003,
     },
     {
       name: 'Progressive House Journey',
@@ -451,7 +457,9 @@ async function createEvents(artists: any[]) {
       endAt: new Date('2025-10-25T05:00:00Z'),
       ticketUrl: 'https://progressive-journey.com',
       lineup: ['Eric Prydz', 'Solomun'],
-      likes: 45
+      likes: 45,
+      latitude: 52.3638,
+      longitude: 4.8835,
     },
     {
       name: 'Trance Classics',
@@ -461,7 +469,9 @@ async function createEvents(artists: any[]) {
       endAt: new Date('2025-10-27T04:00:00Z'),
       ticketUrl: 'https://trance-classics.com',
       lineup: ['Armin van Buuren', 'Above & Beyond'],
-      likes: 55
+      likes: 55,
+      latitude: 52.3122,
+      longitude: 4.9371,
     },
     {
       name: 'Hard Dance Madness',
@@ -471,7 +481,9 @@ async function createEvents(artists: any[]) {
       endAt: new Date('2025-10-28T03:00:00Z'),
       ticketUrl: 'https://hard-dance.com',
       lineup: ['Headhunterz', 'Radical Redemption'],
-      likes: 60
+      likes: 60,
+      latitude: 52.3134,
+      longitude: 4.9370,
     },
   ];
 

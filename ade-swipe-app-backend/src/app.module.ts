@@ -10,6 +10,7 @@ import { RecommendModule } from './recommend/recommend.module';
 import { IngestionModule } from './ingestion/ingestion.module';
 import { HealthModule } from './health/health.module';
 import { ETAModule } from './eta/eta.module';
+import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { ETAModule } from './eta/eta.module';
     IngestionModule,
     HealthModule,
     ETAModule,
+    UserModule,
   ],
 })
 export class AppModule {}
