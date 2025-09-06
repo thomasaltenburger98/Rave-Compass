@@ -145,4 +145,12 @@ extension CustomMapsNativeModuleView: MKMapViewDelegate {
     mapView.removeAnnotations(mapView.annotations)
     print("📍 Cleared all markers")
   }
+  
+  // Handle overlay rendering for heatmap
+  func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+    if let heatmapOverlay = overlay as? HeatmapOverlay {
+      return HeatmapRenderer(overlay: heatmapOverlay)
+    }
+    return MKOverlayRenderer(overlay: overlay)
+  }
 }

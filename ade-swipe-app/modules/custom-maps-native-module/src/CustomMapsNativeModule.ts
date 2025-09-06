@@ -16,6 +16,10 @@ declare class CustomMapsNativeModule extends NativeModule<CustomMapsNativeModule
   setMyLocationEnabled(enabled: boolean): Promise<void>;
   setZoomControlsEnabled(enabled: boolean): Promise<void>;
   setCompassEnabled(enabled: boolean): Promise<void>;
+  
+  // Heatmap methods
+  addHeatmap(heatmapData: { points: Array<{ latitude: number; longitude: number; weight: number; radius?: number }> }): Promise<void>;
+  removeHeatmap(): Promise<void>;
 }
 
 // This call loads the native module object from the JSI.
