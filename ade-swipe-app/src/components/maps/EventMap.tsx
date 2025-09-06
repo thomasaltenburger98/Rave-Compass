@@ -161,14 +161,25 @@ export function EventMap({ events = [], onEventSelected, style }: EventMapProps)
   return (
     <View style={[styles.container, style]}>
       {Platform.OS === 'ios' ? (
-        <View style={[styles.map, { justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg[1] }]}>
-        <Text style={{ color: colors.bg[2], fontSize: 16, textAlign: 'center' }}>
-          Maps are currently only available on iOS.{'\n'}
-          iOS support coming soon!
-        </Text>
-      </View>
+        <NativeAppleMaps
+          ref={mapRef}
+          style={styles.map}
+          initialRegion={getInitialRegion()}
+          showsUserLocation
+          showsMyLocationButton
+          showsCompass
+          showsZoomControls
+          onMapReady={handleMapReady}
+          onMarkerPressed={handleMarkerPressed}
+          onCameraChanged={handleCameraChanged}
+        />
       ) : (
-        <View style={[styles.map, { justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg[1] }]}>
+        <View
+          style={[
+            styles.map,
+            { justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg[1] },
+          ]}
+        >
           <Text style={{ color: colors.bg[2], fontSize: 16, textAlign: 'center' }}>
             Maps are currently only available on iOS.{'\n'}
             Android support coming soon!
