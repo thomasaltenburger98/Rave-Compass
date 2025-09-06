@@ -172,7 +172,64 @@ async calculateETA(destination: LatLng): Promise<number | null> {
 }
 ```
 
-#### 5. GPS Burst System
+#### 5. Backend-Integration
+
+```typescript
+/** Update ETA using high-accuracy GPS data */
+private async updateBackendWithGpsData(data: LocationData) {
+  try {
+    const userId = "1"; // For testing
+    
+    await updateUserLocation(userId, {
+      latitude: data.latitude,
+      longitude: data.longitude
+    });
+    
+    this.lastBackendUpdate = new Date();
+    console.log(`[LOCATION] Backend updated with GPS data for user ${userId}`);
+  } catch (error) {
+    console.error(`[LOCATION] Failed to update backend with GPS data:`, error);
+    
+    // Add to failed updates queue for retry
+    this.failedBackendUpdates.push({
+      data,
+      timestamp: Date.now(),
+      retryCount: 0
+    });
+  }
+}
+```
+
+#### 6. Retry-Mechanismus
+
+```typescript
+/** Process failed backend updates with retry logic */
+private async processFailedUpdates() {
+  const updatesToRetry = this.failedBackendUpdates.filter(
+    update => now - update.timestamp > this.retryDelayMs && update.retryCount < this.maxRetries
+  );
+  
+  for (const update of updatesToRetry) {
+    try {
+      await updateUserLocation("1", {
+        latitude: update.data.latitude,
+        longitude: update.data.longitude
+      });
+      
+      // Remove from failed updates
+      this.failedBackendUpdates = this.failedBackendUpdates.filter(u => u !== update);
+    } catch (error) {
+      update.retryCount++;
+      if (update.retryCount >= this.maxRetries) {
+        // Remove if max retries reached
+        this.failedBackendUpdates = this.failedBackendUpdates.filter(u => u !== update);
+      }
+    }
+  }
+}
+```
+
+#### 7. GPS Burst System
 
 ```typescript
 async triggerGpsBurst(): Promise<void> {
@@ -199,6 +256,54 @@ async triggerGpsBurst(): Promise<void> {
     subscription.remove();
     this.setLastBurstTime(now);
   }, this.config.gpsBurstTimeoutMs);
+}
+```
+
+#### 8. Öffentliche Methoden für Backend-Integration
+
+```typescript
+/** Manually trigger retry of failed backend updates */
+public async retryFailedBackendUpdates(): Promise<void> {
+  await this.processFailedUpdates();
+}
+
+/** Get status of failed backend updates */
+public getFailedBackendUpdatesStatus(): { count: number; oldestTimestamp?: number } {
+  if (this.failedBackendUpdates.length === 0) {
+    return { count: 0 };
+  }
+  
+  const oldestTimestamp = Math.min(...this.failedBackendUpdates.map(u => u.timestamp));
+  return {
+    count: this.failedBackendUpdates.length,
+    oldestTimestamp
+  };
+}
+
+/** Clear old failed updates (older than 1 hour) */
+public clearOldFailedUpdates(): void {
+  const oneHourAgo = Date.now() - (60 * 60 * 1000);
+  const initialCount = this.failedBackendUpdates.length;
+  
+  this.failedBackendUpdates = this.failedBackendUpdates.filter(
+    update => update.timestamp > oneHourAgo
+  );
+  
+  const clearedCount = initialCount - this.failedBackendUpdates.length;
+  if (clearedCount > 0) {
+    console.log(`[LOCATION] Cleared ${clearedCount} old failed backend updates`);
+  }
+}
+
+/** Test method to manually trigger a backend update (for testing purposes) */
+public async testBackendUpdate(): Promise<void> {
+  if (!this.current) {
+    console.warn('[LOCATION] No current location available for testing');
+    return;
+  }
+  
+  console.log('[LOCATION] Testing backend update with current location...');
+  await this.updateBackendWithGpsData(this.current);
 }
 ```
 
@@ -522,6 +627,19 @@ export async function postFeedback(payload: {
   } catch (error) {
     console.error('Failed to post feedback:', error);
     return { ok: true }; // Graceful fallback
+  }
+}
+```
+
+#### Location-API
+
+```typescript
+export async function updateUserLocation(userId: string, location: { latitude: number; longitude: number }): Promise<void> {
+  try {
+    await api.post(`/user/${userId}/location`, location);
+  } catch (error) {
+    console.error('Failed to update user location:', error);
+    throw error;
   }
 }
 ```

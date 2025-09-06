@@ -166,6 +166,18 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
 
         {/* Right side */}
         <View style={{ width: 140 }}>
+          {/* ETA */}
+          <View style={{ marginBottom: 12 }}>
+            <Text style={{
+              color: 'rgba(255,255,255,0.8)',
+              fontSize: 12,
+              fontFamily: 'Inter_400Regular',
+              marginBottom: 4,
+            }}>
+              ETA: { event.eta }
+            </Text>
+          </View>
+
           {/* Capacity */}
           <View style={{ marginBottom: 12 }}>
             <Text style={{

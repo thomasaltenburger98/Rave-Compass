@@ -200,3 +200,13 @@ export async function postComment(eventId: string, comment: string): Promise<voi
     throw error;
   }
 }
+
+// Location API endpoints
+export async function updateUserLocation(userId: string, location: { latitude: number; longitude: number }): Promise<void> {
+  try {
+    await api.post(`/user/${userId}/location`, location);
+  } catch (error) {
+    console.error('Failed to update user location:', error);
+    throw error;
+  }
+}

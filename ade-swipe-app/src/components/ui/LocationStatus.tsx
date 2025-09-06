@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocationStore, useCurrentLocation, useLocationStatus, useLocationConfig, useLocationLoading, useLocationUpdating, useLocationError, useLocationEnabled, useLocationPermission, useBackgroundPermission } from '@/state/useLocationStore';
+import { locationService } from '@/services/LocationService';
 import { colors } from '@/theme/tokens';
 
 export const LocationStatus: React.FC = () => {
@@ -15,9 +16,51 @@ export const LocationStatus: React.FC = () => {
   const hasLocationPermission = useLocationPermission();
   const hasBackgroundPermission = useBackgroundPermission();
   const { requestLocationUpdate, updateConfig } = useLocationStore();
+  
+  // Backend status tracking
+  const [backendStatus, setBackendStatus] = useState<{ count: number; oldestTimestamp?: number }>({ count: 0 });
+  const [lastBackendUpdate, setLastBackendUpdate] = useState<Date | null>(null);
+
+  // Update backend status periodically
+  useEffect(() => {
+    const updateBackendStatus = () => {
+      const status = locationService.getFailedBackendUpdatesStatus();
+      setBackendStatus(status);
+    };
+
+    // Update immediately
+    updateBackendStatus();
+
+    // Update every 5 seconds
+    const interval = setInterval(updateBackendStatus, 5000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const handleRefreshLocation = async () => {
     await requestLocationUpdate();
+  };
+
+  const handleRetryFailedUpdates = async () => {
+    try {
+      await locationService.retryFailedBackendUpdates();
+      // Update status after retry
+      const status = locationService.getFailedBackendUpdatesStatus();
+      setBackendStatus(status);
+    } catch (error) {
+      console.error('Failed to retry backend updates:', error);
+    }
+  };
+
+  const handleTestBackendUpdate = async () => {
+    try {
+      await locationService.testBackendUpdate();
+      // Update status after test
+      const status = locationService.getFailedBackendUpdatesStatus();
+      setBackendStatus(status);
+    } catch (error) {
+      console.error('Failed to test backend update:', error);
+    }
   };
 
   const toggleBackgroundUpdates = () => {
@@ -147,6 +190,45 @@ export const LocationStatus: React.FC = () => {
         <View style={styles.configRow}>
           <Text style={styles.configText}>
             GPS Burst Duration: {Math.round(config.gpsBurstDuration / 1000)}s
+          </Text>
+        </View>
+      </View>
+
+      {/* Backend Status */}
+      <View style={styles.sectionContainer}>
+        <Text style={styles.sectionTitle}>Backend Status</Text>
+        
+        <View style={styles.configRow}>
+          <Text style={styles.configText}>
+            Failed Updates: {backendStatus.count}
+          </Text>
+        </View>
+        
+        {backendStatus.count > 0 && (
+          <View style={styles.configRow}>
+            <TouchableOpacity 
+              style={styles.retryButton} 
+              onPress={handleRetryFailedUpdates}
+            >
+              <Ionicons name="refresh" size={16} color="white" />
+              <Text style={styles.retryButtonText}>Retry Failed Updates</Text>
+            </TouchableOpacity>
+          </View>
+        )}
+        
+        <View style={styles.configRow}>
+          <TouchableOpacity 
+            style={styles.testButton} 
+            onPress={handleTestBackendUpdate}
+          >
+            <Ionicons name="send" size={16} color="white" />
+            <Text style={styles.testButtonText}>Test Backend Update</Text>
+          </TouchableOpacity>
+        </View>
+        
+        <View style={styles.configRow}>
+          <Text style={styles.configText}>
+            User ID: 1 (Testing)
           </Text>
         </View>
       </View>
@@ -306,5 +388,35 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: 'Inter_500Medium',
     marginLeft: 8,
+  },
+  retryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FF6B6B',
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 16,
+    alignSelf: 'flex-start',
+  },
+  retryButtonText: {
+    color: 'white',
+    fontSize: 12,
+    fontFamily: 'Inter_500Medium',
+    marginLeft: 6,
+  },
+  testButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.accent.techno,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 16,
+    alignSelf: 'flex-start',
+  },
+  testButtonText: {
+    color: 'white',
+    fontSize: 12,
+    fontFamily: 'Inter_500Medium',
+    marginLeft: 6,
   },
 });

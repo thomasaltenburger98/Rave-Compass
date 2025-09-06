@@ -6,6 +6,7 @@ import * as TaskManager from 'expo-task-manager';
 import * as BackgroundTask from 'expo-background-task';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, Linking, Platform } from 'react-native';
+import { updateUserLocation } from '@/api/endpoints';
 
 /** Task names */
 export const LOCATION_TASK_NAME = 'background-location-task';
@@ -121,11 +122,14 @@ export class LocationService {
   }
 
   private current: LocationData | null = null;
-  private lastEtaMin = 0;
+  private lastBackendUpdate: Date | undefined = undefined;
   private lastBurstAt = 0;
   private isBurstActive = false;
   private etaProvider: EtaProvider | null = null;
   private locationChangeCb: ((loc: LocationData) => void) | null = null;
+  private failedBackendUpdates: Array<{ data: LocationData; timestamp: number; retryCount: number }> = [];
+  private maxRetries = 3;
+  private retryDelayMs = 5000; // 5 seconds
   private fgWatchSub: Location.LocationSubscription | null = null;
 
   public config: LocationServiceConfig = {
@@ -439,7 +443,7 @@ export class LocationService {
     this.locationChangeCb?.(data);
 
     if (source === 'burst') {
-        await this.updateEtaWithGpsData(data);
+        await this.updateBackendWithGpsData(data);
         return;
       }
     
@@ -451,12 +455,123 @@ export class LocationService {
   }
 
   /** Update ETA using high-accuracy GPS data */
-  private async updateEtaWithGpsData(data: LocationData) {
-    console.log(`[LOCATION] Updating ETA with GPS data...`);
-    const eta = await this.safeGetEta({ latitude: data.latitude, longitude: data.longitude });
-    this.lastEtaMin = eta;
-    await AsyncStorage.setItem(KEY_LAST_ETA, String(eta));
-    console.log(`[LOCATION] ETA updated: ${eta} minutes`);
+  private async updateBackendWithGpsData(data: LocationData) {
+    console.log(`[LOCATION] Updating backend with GPS data...`);
+    
+    try {
+      // For testing, use hardcoded user_id "1"
+      const userId = "1";
+      
+      await updateUserLocation(userId, {
+        latitude: data.latitude,
+        longitude: data.longitude
+      });
+      
+      this.lastBackendUpdate = new Date();
+      console.log(`[LOCATION] Backend updated with GPS data for user ${userId}:`, {
+        lat: data.latitude,
+        lng: data.longitude,
+        accuracy: data.accuracy,
+        timestamp: new Date(data.timestamp).toISOString()
+      });
+      
+      // Process any failed updates in the background
+      this.processFailedUpdates();
+    } catch (error) {
+      console.error(`[LOCATION] Failed to update backend with GPS data:`, error);
+      
+      // Add to failed updates queue for retry
+      this.failedBackendUpdates.push({
+        data,
+        timestamp: Date.now(),
+        retryCount: 0
+      });
+      
+      // Don't throw error to prevent breaking the location service
+      // The location update will still be processed locally
+    }
+  }
+
+  /** Process failed backend updates with retry logic */
+  private async processFailedUpdates() {
+    if (this.failedBackendUpdates.length === 0) return;
+    
+    const now = Date.now();
+    const updatesToRetry = this.failedBackendUpdates.filter(
+      update => now - update.timestamp > this.retryDelayMs && update.retryCount < this.maxRetries
+    );
+    
+    if (updatesToRetry.length === 0) return;
+    
+    console.log(`[LOCATION] Retrying ${updatesToRetry.length} failed backend updates...`);
+    
+    for (const update of updatesToRetry) {
+      try {
+        const userId = "1"; // For testing
+        
+        await updateUserLocation(userId, {
+          latitude: update.data.latitude,
+          longitude: update.data.longitude
+        });
+        
+        // Remove from failed updates
+        this.failedBackendUpdates = this.failedBackendUpdates.filter(u => u !== update);
+        console.log(`[LOCATION] Successfully retried backend update for user ${userId}`);
+      } catch (error) {
+        update.retryCount++;
+        console.error(`[LOCATION] Retry ${update.retryCount} failed for backend update:`, error);
+        
+        // Remove if max retries reached
+        if (update.retryCount >= this.maxRetries) {
+          this.failedBackendUpdates = this.failedBackendUpdates.filter(u => u !== update);
+          console.warn(`[LOCATION] Max retries reached for backend update, giving up`);
+        }
+      }
+    }
+  }
+
+  /** Manually trigger retry of failed backend updates */
+  public async retryFailedBackendUpdates(): Promise<void> {
+    await this.processFailedUpdates();
+  }
+
+  /** Get status of failed backend updates */
+  public getFailedBackendUpdatesStatus(): { count: number; oldestTimestamp?: number } {
+    if (this.failedBackendUpdates.length === 0) {
+      return { count: 0 };
+    }
+    
+    const oldestTimestamp = Math.min(...this.failedBackendUpdates.map(u => u.timestamp));
+    return {
+      count: this.failedBackendUpdates.length,
+      oldestTimestamp
+    };
+  }
+
+  /** Clear old failed updates (older than 1 hour) */
+  public clearOldFailedUpdates(): void {
+    const oneHourAgo = Date.now() - (60 * 60 * 1000);
+    const initialCount = this.failedBackendUpdates.length;
+    
+    this.failedBackendUpdates = this.failedBackendUpdates.filter(
+      update => update.timestamp > oneHourAgo
+    );
+    
+    const clearedCount = initialCount - this.failedBackendUpdates.length;
+    if (clearedCount > 0) {
+      console.log(`[LOCATION] Cleared ${clearedCount} old failed backend updates`);
+    }
+  }
+
+  /** Test method to manually trigger a backend update (for testing purposes) */
+  public async testBackendUpdate(): Promise<void> {
+    if (!this.current) {
+      console.warn('[LOCATION] No current location available for testing');
+      return;
+    }
+    
+    console.log('[LOCATION] Testing backend update with current location...');
+    await this.updateBackendWithGpsData(this.current);
   }
 
   /** Check if location change is significant - early returns */
@@ -556,25 +671,6 @@ export class LocationService {
     }
   }
 
-  /** Get ETA safely with error handling */
-  private async safeGetEta(origin: LatLng): Promise<number> {
-    const noEtaProvider = !this.etaProvider;
-    if (noEtaProvider) {
-      return this.lastEtaMin;
-    }
-
-    try {
-      // const eta = await this.etaProvider(origin);
-      const eta = 10; // TODO: implement ETA
-      const isValidEta = isFinite(eta);
-      return isValidEta ? eta : this.lastEtaMin;
-    } catch {
-      return this.lastEtaMin;
-    }
-  }
-
-  
-
   /** Register background tasks */
   private async registerBackgroundTasks() {
     await this.ensureBackgroundTask();
@@ -623,7 +719,7 @@ export class LocationService {
       if (fix) this.current = JSON.parse(fix);
       
       const eta = await AsyncStorage.getItem(KEY_LAST_ETA);
-      if (eta) this.lastEtaMin = Number(eta) || 0;
+      if (eta) this.lastBackendUpdate = undefined;
       
       const burstAt = await AsyncStorage.getItem(KEY_LAST_BURST_AT);
       if (burstAt) this.lastBurstAt = Number(burstAt) || 0;
@@ -681,6 +777,9 @@ export class LocationService {
       } catch {
         // Silent fail for cleanup
       }
+      
+      // Clear old failed updates
+      this.clearOldFailedUpdates();
     } catch {
       // Silent fail for cleanup
     }

@@ -70,6 +70,7 @@ export type Event = {
   capacity?: number; // TODO: backend
   mood?: number; // TODO: backend
   facets?: EventFacet[] | string[]; // Support both API format and mock format
+  eta?: number;
 };
 
 export type Lineup = { 

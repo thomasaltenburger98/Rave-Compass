@@ -320,6 +320,56 @@ if ((track.source === 'apple' || track.source === 'spotify') && track.previewUrl
 }
 ```
 
+#### LocationStatus (`src/components/ui/LocationStatus.tsx`)
+
+**Zweck**: UI-Komponente für Location-Service-Status und Backend-Integration
+
+**Funktionalitäten**:
+- **Location Status**: Zeigt aktuellen Standort und Service-Status
+- **Configuration**: Toggle für Background-Updates und GPS-Bursts
+- **Backend Status**: Echtzeit-Anzeige der Backend-Update-Status
+- **Retry Functionality**: Manuelle Wiederholung fehlgeschlagener Updates
+- **Testing**: Test-Button für manuelle Backend-Updates
+
+**Backend-Integration Features**:
+```typescript
+// Backend status tracking
+const [backendStatus, setBackendStatus] = useState<{ count: number; oldestTimestamp?: number }>({ count: 0 });
+
+// Update backend status periodically
+useEffect(() => {
+  const updateBackendStatus = () => {
+    const status = locationService.getFailedBackendUpdatesStatus();
+    setBackendStatus(status);
+  };
+
+  updateBackendStatus();
+  const interval = setInterval(updateBackendStatus, 5000);
+  return () => clearInterval(interval);
+}, []);
+
+// Retry failed updates
+const handleRetryFailedUpdates = async () => {
+  await locationService.retryFailedBackendUpdates();
+  const status = locationService.getFailedBackendUpdatesStatus();
+  setBackendStatus(status);
+};
+
+// Test backend update
+const handleTestBackendUpdate = async () => {
+  await locationService.testBackendUpdate();
+  const status = locationService.getFailedBackendUpdatesStatus();
+  setBackendStatus(status);
+};
+```
+
+**UI-Elemente**:
+- **Status-Anzeige**: Aktueller Standort, Genauigkeit, Zeitstempel
+- **Configuration Toggles**: Background-Updates, GPS-Bursts
+- **Backend Status**: Anzahl fehlgeschlagener Updates
+- **Action Buttons**: Refresh Location, Retry Failed Updates, Test Backend Update
+- **User ID Display**: Zeigt "1 (Testing)" für Test-Zwecke
+
 ---
 
 ## Services
@@ -368,6 +418,76 @@ export function distanceMeters(a: LatLng, b: LatLng): number {
   const EARTH_RADIUS_M = 6371e3;
   // ... Berechnung
 }
+```
+
+#### 5. Backend-Integration
+```typescript
+/** Update ETA using high-accuracy GPS data */
+private async updateBackendWithGpsData(data: LocationData) {
+  try {
+    const userId = "1"; // For testing
+    
+    await updateUserLocation(userId, {
+      latitude: data.latitude,
+      longitude: data.longitude
+    });
+    
+    this.lastBackendUpdate = new Date();
+    console.log(`[LOCATION] Backend updated with GPS data for user ${userId}`);
+  } catch (error) {
+    console.error(`[LOCATION] Failed to update backend with GPS data:`, error);
+    
+    // Add to failed updates queue for retry
+    this.failedBackendUpdates.push({
+      data,
+      timestamp: Date.now(),
+      retryCount: 0
+    });
+  }
+}
+```
+
+#### 6. Retry-Mechanismus
+```typescript
+/** Process failed backend updates with retry logic */
+private async processFailedUpdates() {
+  const updatesToRetry = this.failedBackendUpdates.filter(
+    update => now - update.timestamp > this.retryDelayMs && update.retryCount < this.maxRetries
+  );
+  
+  for (const update of updatesToRetry) {
+    try {
+      await updateUserLocation("1", {
+        latitude: update.data.latitude,
+        longitude: update.data.longitude
+      });
+      
+      // Remove from failed updates
+      this.failedBackendUpdates = this.failedBackendUpdates.filter(u => u !== update);
+    } catch (error) {
+      update.retryCount++;
+      if (update.retryCount >= this.maxRetries) {
+        // Remove if max retries reached
+        this.failedBackendUpdates = this.failedBackendUpdates.filter(u => u !== update);
+      }
+    }
+  }
+}
+```
+
+#### 7. Öffentliche Methoden
+```typescript
+// Manually trigger retry of failed backend updates
+public async retryFailedBackendUpdates(): Promise<void>
+
+// Get status of failed backend updates
+public getFailedBackendUpdatesStatus(): { count: number; oldestTimestamp?: number }
+
+// Clear old failed updates (older than 1 hour)
+public clearOldFailedUpdates(): void
+
+// Test method to manually trigger a backend update
+public async testBackendUpdate(): Promise<void>
 ```
 
 ### LikesService (`src/services/likesService.ts`)
@@ -511,6 +631,11 @@ export const api = axios.create({
 ```typescript
 export async function getFeedNext(userId?: string): Promise<FeedItem[]>
 export async function postFeedback(payload): Promise<{ ok: true }>
+```
+
+**Location-API**:
+```typescript
+export async function updateUserLocation(userId: string, location: { latitude: number; longitude: number }): Promise<void>
 ```
 
 **Event-API**:

@@ -130,6 +130,42 @@ interface LocationData {
 - **FusedLocation**: Intelligente Standort-Updates basierend auf Bewegungsmustern
 - **Background Fetch**: Regelmäßige Updates alle 15+ Minuten
 
+## 🔗 Backend-Integration
+
+### Automatische Location-Updates
+Der Location Service sendet automatisch GPS-Daten an das Backend:
+
+```typescript
+// Backend-Update wird automatisch bei GPS-Bursts ausgelöst
+await locationService.updateBackendWithGpsData(locationData);
+```
+
+### API-Endpoint
+- **URL**: `POST /user/{userId}/location`
+- **Payload**: `{ latitude: number, longitude: number }`
+- **User ID**: Aktuell hardcoded als "1" für Testing
+
+### Retry-Mechanismus
+- **Automatische Wiederholung**: Bis zu 3 Versuche bei Fehlern
+- **Verzögerung**: 5 Sekunden zwischen Wiederholungen
+- **Queue-Management**: Fehlgeschlagene Updates werden in einer Queue gespeichert
+- **Cleanup**: Alte fehlgeschlagene Updates (>1 Stunde) werden automatisch gelöscht
+
+### Status-Monitoring
+```typescript
+// Status der fehlgeschlagenen Updates abrufen
+const status = locationService.getFailedBackendUpdatesStatus();
+console.log(`Failed updates: ${status.count}`);
+
+// Manuell fehlgeschlagene Updates wiederholen
+await locationService.retryFailedBackendUpdates();
+```
+
+### Testing
+- **Test-Button**: In der LocationStatus-Komponente verfügbar
+- **Manuelle Updates**: `locationService.testBackendUpdate()`
+- **Status-Anzeige**: Echtzeit-Anzeige der Backend-Status in der UI
+
 ## 🚀 Nächste Schritte
 
 ### Phase 1: Grundfunktionalität ✅
@@ -137,6 +173,7 @@ interface LocationData {
 - [x] Background-Processing
 - [x] Stromsparende Location-Updates
 - [x] UI-Integration (LocationStatus)
+- [x] Backend-Integration für Location-Updates
 
 ### Phase 2: ETA-Integration (Später)
 - [ ] ETA-Berechnung basierend auf Standort
