@@ -4,11 +4,15 @@ import { NativeAppleMaps, NativeAppleMapsRef, MarkerData, Region } from './Nativ
 import { useLocationStore, useCurrentLocation } from '@/state/useLocationStore';
 import { Event } from '@/utils/types';
 import { colors } from '@/theme/tokens';
+import { getFullHeatmapData } from '@/utils/heatmapData';
 
 interface EventMapProps {
   events?: Event[];
   onEventSelected?: (event: Event) => void;
   style?: any;
+  mapType?: 'normal' | 'satellite' | 'hybrid';
+  showsUserLocation?: boolean;
+  showHeatmap?: boolean;
 }
 
 // Amsterdam coordinates as default
@@ -31,7 +35,7 @@ const VENUE_COORDINATES: Record<string, { latitude: number; longitude: number }>
   'Canvas': { latitude: 52.3547, longitude: 4.8339 },
 };
 
-export function EventMap({ events = [], onEventSelected, style }: EventMapProps) {
+export function EventMap({ events = [], onEventSelected, style, mapType = 'normal', showsUserLocation = true, showHeatmap = false }: EventMapProps) {
   const mapRef = useRef<NativeAppleMapsRef>(null);
   const currentLocation = useCurrentLocation();
   const { initialize: initializeLocation } = useLocationStore();
@@ -97,6 +101,20 @@ export function EventMap({ events = [], onEventSelected, style }: EventMapProps)
       );
     }
   }, [currentLocation, isMapReady]);
+
+  // Handle heatmap display
+  useEffect(() => {
+    if (isMapReady && mapRef.current) {
+      if (showHeatmap) {
+        const heatmapData = getFullHeatmapData();
+        mapRef.current.addHeatmap(heatmapData);
+        console.log('🔥 Heatmap added to map');
+      } else {
+        mapRef.current.removeHeatmap();
+        console.log('🔥 Heatmap removed from map');
+      }
+    }
+  }, [showHeatmap, isMapReady]);
 
   const handleMapReady = useCallback(() => {
     console.log('🗺️ Native Apple Maps is ready');
@@ -165,7 +183,8 @@ export function EventMap({ events = [], onEventSelected, style }: EventMapProps)
           ref={mapRef}
           style={styles.map}
           initialRegion={getInitialRegion()}
-          showsUserLocation
+          mapType={mapType}
+          showsUserLocation={showsUserLocation}
           showsMyLocationButton
           showsCompass
           showsZoomControls

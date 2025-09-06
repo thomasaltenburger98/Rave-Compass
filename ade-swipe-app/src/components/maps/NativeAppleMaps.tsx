@@ -62,6 +62,8 @@ export interface NativeAppleMapsRef {
   setMyLocationEnabled: (enabled: boolean) => Promise<void>;
   setZoomControlsEnabled: (enabled: boolean) => Promise<void>;
   setCompassEnabled: (enabled: boolean) => Promise<void>;
+  addHeatmap: (heatmapData: { points: Array<{ latitude: number; longitude: number; weight: number; radius?: number }> }) => Promise<void>;
+  removeHeatmap: () => Promise<void>;
 }
 
 export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsProps>(
@@ -126,6 +128,20 @@ export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsPro
           return;
         }
         return AppleMapsModule.setCompassEnabled(enabled);
+      },
+      addHeatmap: async (heatmapData: { points: Array<{ latitude: number; longitude: number; weight: number; radius?: number }> }) => {
+        if (!AppleMapsModule || !AppleMapsModule.addHeatmap) {
+          console.warn('AppleMapsModule.addHeatmap not available');
+          return;
+        }
+        return AppleMapsModule.addHeatmap(heatmapData);
+      },
+      removeHeatmap: async () => {
+        if (!AppleMapsModule || !AppleMapsModule.removeHeatmap) {
+          console.warn('AppleMapsModule.removeHeatmap not available');
+          return;
+        }
+        return AppleMapsModule.removeHeatmap();
       },
     }));
 

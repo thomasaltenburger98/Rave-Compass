@@ -58,4 +58,12 @@ extension CustomMapsNativeModuleView: MKMapViewDelegate {
   func mapViewDidFinishLoadingMap(_ mapView: MKMapView) {
     onMapReady([:])
   }
+  
+  // Handle overlay rendering for heatmap
+  func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+    if let heatmapOverlay = overlay as? HeatmapOverlay {
+      return HeatmapRenderer(overlay: heatmapOverlay)
+    }
+    return MKOverlayRenderer(overlay: overlay)
+  }
 }
