@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useImperativeHandle, forwardRef } from 'react';
-import { View, NativeModules, NativeEventEmitter, Platform } from 'react-native';
+import { NativeModules, NativeEventEmitter, Platform } from 'react-native';
 import CustomMapsNativeModule, { CustomMapsNativeModuleView } from '../../../modules/custom-maps-native-module';
 
 // Define the native component props interface
@@ -172,38 +172,38 @@ export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsPro
     }, [props.onMarkerPressed, props.onMapReady, props.onCameraChanged]);
 
     return (
-      <View style={props.style}>
-        <AppleMapsViewNative
-          initialRegion={props.initialRegion}
-          mapType={props.mapType}
-          showsUserLocation={props.showsUserLocation}
-          showsMyLocationButton={props.showsMyLocationButton}
-          showsCompass={props.showsCompass}
-          showsZoomControls={props.showsZoomControls}
-          onMarkerPressed={(event) => {
-            const marker: MarkerData = {
-              id: event.nativeEvent.markerId,
-              latitude: event.nativeEvent.latitude,
-              longitude: event.nativeEvent.longitude,
-              title: event.nativeEvent.title,
-              snippet: event.nativeEvent.snippet,
-            };
-            props.onMarkerPressed?.(marker);
-          }}
-          onMapReady={() => {
-            props.onMapReady?.();
-          }}
-          onCameraChanged={(event) => {
-            const region: Region = {
-              latitude: event.nativeEvent.latitude,
-              longitude: event.nativeEvent.longitude,
-              latitudeDelta: event.nativeEvent.latitudeDelta,
-              longitudeDelta: event.nativeEvent.longitudeDelta,
-            };
-            props.onCameraChanged?.(region);
-          }}
-        />
-      </View>
+      <AppleMapsViewNative
+        ref={viewRef}
+        style={props.style}
+        initialRegion={props.initialRegion}
+        mapType={props.mapType}
+        showsUserLocation={props.showsUserLocation}
+        showsMyLocationButton={props.showsMyLocationButton}
+        showsCompass={props.showsCompass}
+        showsZoomControls={props.showsZoomControls}
+        onMarkerPressed={(event) => {
+          const marker: MarkerData = {
+            id: event.nativeEvent.markerId,
+            latitude: event.nativeEvent.latitude,
+            longitude: event.nativeEvent.longitude,
+            title: event.nativeEvent.title,
+            snippet: event.nativeEvent.snippet,
+          };
+          props.onMarkerPressed?.(marker);
+        }}
+        onMapReady={() => {
+          props.onMapReady?.();
+        }}
+        onCameraChanged={(event) => {
+          const region: Region = {
+            latitude: event.nativeEvent.latitude,
+            longitude: event.nativeEvent.longitude,
+            latitudeDelta: event.nativeEvent.latitudeDelta,
+            longitudeDelta: event.nativeEvent.longitudeDelta,
+          };
+          props.onCameraChanged?.(region);
+        }}
+      />
     );
   }
 );

@@ -8,24 +8,26 @@ import { useFeedQuery } from '@/api/hooks';
 export default function MapScreen() {
   const [events, setEvents] = useState<Event[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  
+
   // Fetch events data
   const { data: feedData, isLoading: feedLoading } = useFeedQuery();
 
   useEffect(() => {
-    if (feedData) {
-      // Extract unique events from feed data
-      const uniqueEvents = feedData
-        .filter(item => item.event)
-        .map(item => item.event!)
-        .filter((event, index, self) => 
-          index === self.findIndex(e => e.id === event.id)
-        );
-      
-      setEvents(uniqueEvents);
+    if (!feedLoading) {
+      if (feedData) {
+        // Extract unique events from feed data
+        const uniqueEvents = feedData
+          .filter(item => item.event)
+          .map(item => item.event!)
+          .filter((event, index, self) =>
+            index === self.findIndex(e => e.id === event.id)
+          );
+
+        setEvents(uniqueEvents);
+      }
       setIsLoading(false);
     }
-  }, [feedData]);
+  }, [feedData, feedLoading]);
 
   const handleEventSelected = (event: Event) => {
     console.log('🎪 Event selected:', event.name);
@@ -44,7 +46,7 @@ export default function MapScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={{ color: 'white' }}>Map</Text>
+      <EventMap events={events} onEventSelected={handleEventSelected} style={styles.map} />
     </View>
   );
 }
