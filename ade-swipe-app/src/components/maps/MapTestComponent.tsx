@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { View, StyleSheet, Button, Alert, Text } from 'react-native';
-import { NativeGoogleMaps, NativeGoogleMapsRef, MarkerData } from './NativeGoogleMaps';
+import { View, StyleSheet, Button, Alert, Text, Platform } from 'react-native';
+import { NativeAppleMaps, NativeAppleMapsRef, MarkerData } from './NativeAppleMaps';
 import { colors } from '@/theme/tokens';
 
 // Test coordinates for Amsterdam
@@ -29,7 +29,7 @@ const TEST_MARKERS: MarkerData[] = [
 ];
 
 export function MapTestComponent() {
-  const mapRef = useRef<NativeGoogleMapsRef>(null);
+  const mapRef = useRef<NativeAppleMapsRef>(null);
   const [isMapReady, setIsMapReady] = useState(false);
 
   const handleMapReady = () => {
@@ -86,18 +86,27 @@ export function MapTestComponent() {
   return (
     <View style={styles.container}>
       <View style={styles.mapContainer}>
-        <NativeGoogleMaps
-          ref={mapRef}
-          style={styles.map}
-          initialRegion={TEST_COORDINATES}
-          mapType="normal"
-          showsUserLocation={true}
-          showsMyLocationButton={true}
-          showsCompass={true}
-          showsZoomControls={true}
-          onMapReady={handleMapReady}
-          onMarkerPressed={handleMarkerPressed}
-        />
+        {Platform.OS === 'ios' ? (
+          <NativeAppleMaps
+            ref={mapRef}
+            style={styles.map}
+            initialRegion={TEST_COORDINATES}
+            mapType="normal"
+            showsUserLocation={true}
+            showsMyLocationButton={true}
+            showsCompass={true}
+            showsZoomControls={true}
+            onMapReady={handleMapReady}
+            onMarkerPressed={handleMarkerPressed}
+          />
+        ) : (
+          <View style={[styles.map, { justifyContent: 'center', alignItems: 'center', backgroundColor: colors.bg[1] }]}>
+            <Text style={{ color: colors.bg[2], fontSize: 16, textAlign: 'center' }}>
+              Maps are currently only available on iOS.{'\n'}
+              Android support coming soon!
+            </Text>
+          </View>
+        )}
       </View>
       
       <View style={styles.controlsContainer}>

@@ -1,11 +1,21 @@
 import { NativeModule, requireNativeModule } from 'expo';
 
-import { CustomMapsNativeModuleEvents } from './CustomMapsNativeModule.types';
+import { CustomMapsNativeModuleEvents, MarkerData } from './CustomMapsNativeModule.types';
 
 declare class CustomMapsNativeModule extends NativeModule<CustomMapsNativeModuleEvents> {
   PI: number;
   hello(): string;
   setValueAsync(value: string): Promise<void>;
+  
+  // Apple Maps methods
+  addMarker(marker: MarkerData): Promise<void>;
+  removeMarker(markerId: string): Promise<void>;
+  clearMarkers(): Promise<void>;
+  animateToLocation(latitude: number, longitude: number, zoom: number): Promise<void>;
+  setMapType(mapType: string): Promise<void>;
+  setMyLocationEnabled(enabled: boolean): Promise<void>;
+  setZoomControlsEnabled(enabled: boolean): Promise<void>;
+  setCompassEnabled(enabled: boolean): Promise<void>;
 }
 
 // This call loads the native module object from the JSI.

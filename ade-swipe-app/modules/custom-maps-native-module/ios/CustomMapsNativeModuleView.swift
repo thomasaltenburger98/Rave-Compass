@@ -1,38 +1,61 @@
 import ExpoModulesCore
-import WebKit
+import MapKit
 
 // This view will be used as a native component. Make sure to inherit from `ExpoView`
 // to apply the proper styling (e.g. border radius and shadows).
 class CustomMapsNativeModuleView: ExpoView {
-  let webView = WKWebView()
-  let onLoad = EventDispatcher()
-  var delegate: WebViewDelegate?
+  let mapView = MKMapView()
+  let onMarkerPressed = EventDispatcher()
+  let onMapReady = EventDispatcher()
+  let onCameraChanged = EventDispatcher()
 
   required init(appContext: AppContext? = nil) {
     super.init(appContext: appContext)
     clipsToBounds = true
-    delegate = WebViewDelegate { url in
-      self.onLoad(["url": url])
-    }
-    webView.navigationDelegate = delegate
-    addSubview(webView)
+    
+    // Initialize Apple Maps with default location (Amsterdam)
+    let center = CLLocationCoordinate2D(latitude: 52.3676, longitude: 4.9041)
+    let region = MKCoordinateRegion(center: center, latitudinalMeters: 10000, longitudinalMeters: 10000)
+    mapView.setRegion(region, animated: false)
+    
+    // Set up map view
+    mapView.delegate = self
+    addSubview(mapView)
   }
 
   override func layoutSubviews() {
-    webView.frame = bounds
+    mapView.frame = bounds
   }
 }
 
-class WebViewDelegate: NSObject, WKNavigationDelegate {
-  let onUrlChange: (String) -> Void
-
-  init(onUrlChange: @escaping (String) -> Void) {
-    self.onUrlChange = onUrlChange
+extension CustomMapsNativeModuleView: MKMapViewDelegate {
+  func mapView(_ mapView: MKMapView, didSelect view: MKAnnotationView) {
+    guard let annotation = view.annotation as? MKPointAnnotation else { return }
+    
+    let eventData: [String: Any] = [
+      "markerId": "", // We'll need to track this differently for Apple Maps
+      "latitude": annotation.coordinate.latitude,
+      "longitude": annotation.coordinate.longitude,
+      "title": annotation.title ?? "",
+      "snippet": annotation.subtitle ?? ""
+    ]
+    
+    onMarkerPressed(eventData)
   }
 
-  func webView(_ webView: WKWebView, didFinish navigation: WKNavigation) {
-    if let url = webView.url {
-      onUrlChange(url.absoluteString)
-    }
+  func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) {
+    let region = mapView.region
+    let eventData: [String: Any] = [
+      "latitude": region.center.latitude,
+      "longitude": region.center.longitude,
+      "latitudeDelta": region.span.latitudeDelta,
+      "longitudeDelta": region.span.longitudeDelta
+    ]
+    
+    onCameraChanged(eventData)
+  }
+
+  func mapViewDidFinishLoadingMap(_ mapView: MKMapView) {
+    onMapReady([:])
   }
 }
