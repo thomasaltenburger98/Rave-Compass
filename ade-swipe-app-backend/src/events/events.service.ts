@@ -1,0 +1,526 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
+import { CreateEventDto, UpdateEventDto, SearchEventDto } from './dto/event.dto';
+import { Prisma } from '@prisma/client';
+import { Subject, interval, merge } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
+
+@Injectable()
+export class EventsService {
+  constructor(private prisma: PrismaService) {}
+
+  private commentSubject = new Subject<{ eventId: string; comment: any }>();
+
+  commentStream(eventId: string) {
+    // Heartbeat to keep SSE connections alive through proxies and RN fetch
+    const heartbeat$ = interval(15000).pipe(
+      map(() => ({ data: JSON.stringify({ type: 'keepalive', message: 'ping' }) })),
+    );
+
+    console.log('Init stream for event:', eventId);
+    const comments$ = this.commentSubject.pipe(
+      filter((e) => e.eventId === eventId),
+      map((e) => ({ data: JSON.stringify(e.comment) })),
+    );
+
+    this.commentSubject.subscribe({
+      next: (e) => {
+        console.log('NEW COMMENT:', e.comment);
+      },
+      error: (error) => {
+        console.error('Error in comment stream:', error);
+      },
+    });
+
+    return merge(heartbeat$, comments$);
+  }
+
+  async create(dto: CreateEventDto) {
+    const { lineup, ...eventData } = dto;
+
+    return this.prisma.event.create({
+      data: {
+        ...eventData,
+        startAt: new Date(eventData.startAt),
+        endAt: eventData.endAt ? new Date(eventData.endAt) : undefined,
+        lineup: lineup ? {
+          create: lineup.map(l => ({
+            artistId: l.artistId,
+            stage: l.stage,
+            slotTime: l.slotTime ? new Date(l.slotTime) : undefined,
+          })),
+        } : undefined,
+      },
+      include: {
+        lineup: {
+          include: {
+            artist: {
+              include: {
+                genre: true,
+                subgenres: {
+                  include: {
+                    subgenre: true,
+                  },
+                },
+                facets: {
+                  include: {
+                    facet: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async findAll(params?: {
+    skip?: number;
+    take?: number;
+    where?: Prisma.EventWhereInput;
+    orderBy?: Prisma.EventOrderByWithRelationInput;
+  }) {
+    const { skip, take, where, orderBy } = params || {};
+
+    const events = await this.prisma.event.findMany({
+      skip: skip,
+      take: take,
+      where: where,
+      orderBy: orderBy || { startAt: 'asc' },
+      include: {
+        lineup: {
+          include: {
+            artist: {
+              include: {
+                genre: true,
+                subgenres: {
+                  include: {
+                    subgenre: true,
+                  },
+                },
+                facets: {
+                  include: {
+                    facet: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+        _count: {
+          select: {
+            lineup: true,
+          },
+        },
+        EventRating: {
+          select: {
+            mood: true,
+            capacity: true,
+          },
+        },
+      },
+    });
+
+    // Add top 5 facets for each event
+    return events.map(event => {
+      // Calculate facet weights from all lineup artists
+      const facetWeights = new Map<string, { facet: any; totalWeight: number }>();
+      
+      event.lineup.forEach(lineupItem => {
+        lineupItem.artist.facets.forEach(artistFacet => {
+          const facetId = artistFacet.facet.id;
+          const existing = facetWeights.get(facetId);
+          
+          if (existing) {
+            existing.totalWeight += artistFacet.weight;
+          } else {
+            facetWeights.set(facetId, {
+              facet: artistFacet.facet,
+              totalWeight: artistFacet.weight,
+            });
+          }
+        });
+      });
+
+      // Get top 5 facets sorted by total weight
+      const topFacets = Array.from(facetWeights.values())
+        .sort((a, b) => b.totalWeight - a.totalWeight)
+        .slice(0, 5)
+        .map(item => ({
+          ...item.facet,
+          totalWeight: item.totalWeight,
+        }));
+
+      return {
+        ...event,
+        facets: topFacets,
+        mood: event.EventRating[0]?.mood,
+        capacity: event.EventRating[0]?.capacity,
+      };
+    });
+  }
+
+  async findOne(id: string) {
+    const event = await this.prisma.event.findUnique({
+      where: { id },
+      include: {
+        lineup: {
+          include: {
+            artist: {
+              include: {
+                genre: true,
+                subgenres: {
+                  include: {
+                    subgenre: true,
+                  },
+                },
+                facets: {
+                  include: {
+                    facet: true,
+                  },
+                },
+              },
+            },
+          },
+          orderBy: {
+            slotTime: 'asc',
+          },
+        },
+        EventRating: {
+          select: {
+            mood: true,
+            capacity: true,
+          },
+        }
+      },
+    });
+
+    if (!event) {
+      throw new NotFoundException(`Event with ID ${id} not found`);
+    }
+
+    // Calculate top 5 facets from all lineup artists
+    const facetWeights = new Map<string, { facet: any; totalWeight: number }>();
+    
+    event.lineup.forEach(lineupItem => {
+      lineupItem.artist.facets.forEach(artistFacet => {
+        const facetId = artistFacet.facet.id;
+        const existing = facetWeights.get(facetId);
+        
+        if (existing) {
+          existing.totalWeight += artistFacet.weight;
+        } else {
+          facetWeights.set(facetId, {
+            facet: artistFacet.facet,
+            totalWeight: artistFacet.weight,
+          });
+        }
+      });
+    });
+
+    // Get top 5 facets sorted by total weight
+    const topFacets = Array.from(facetWeights.values())
+      .sort((a, b) => b.totalWeight - a.totalWeight)
+      .slice(0, 5)
+      .map(item => ({
+        ...item.facet,
+        totalWeight: item.totalWeight,
+      }));
+
+    return {
+      ...event,
+      facets: topFacets,
+      mood: event.EventRating[0]?.mood,
+      capacity: event.EventRating[0]?.capacity,
+    };
+  }
+
+  async update(id: string, dto: UpdateEventDto) {
+    const { lineup, ...eventData } = dto;
+
+    // Check if event exists
+    await this.findOne(id);
+
+    // If lineup is provided, replace it
+    if (lineup) {
+      await this.prisma.lineup.deleteMany({
+        where: { eventId: id },
+      });
+    }
+
+    return this.prisma.event.update({
+      where: { id },
+      data: {
+        ...eventData,
+        startAt: eventData.startAt ? new Date(eventData.startAt) : undefined,
+        endAt: eventData.endAt ? new Date(eventData.endAt) : undefined,
+        lineup: lineup ? {
+          create: lineup.map(l => ({
+            artistId: l.artistId,
+            stage: l.stage,
+            slotTime: l.slotTime ? new Date(l.slotTime) : undefined,
+          })),
+        } : undefined,
+      },
+      include: {
+        lineup: {
+          include: {
+            artist: {
+              include: {
+                genre: true,
+                subgenres: {
+                  include: {
+                    subgenre: true,
+                  },
+                },
+                facets: {
+                  include: {
+                    facet: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+  }
+
+  async remove(id: string) {
+    await this.findOne(id);
+    return this.prisma.event.delete({
+      where: { id },
+    });
+  }
+
+  async search(dto: SearchEventDto) {
+    const where: Prisma.EventWhereInput = {};
+
+    if (dto.city) {
+      where.city = {
+        contains: dto.city,
+        mode: 'insensitive',
+      };
+    }
+
+    if (dto.from || dto.to) {
+      where.startAt = {};
+      if (dto.from) {
+        where.startAt.gte = new Date(dto.from);
+      }
+      if (dto.to) {
+        where.startAt.lte = new Date(dto.to);
+      }
+    }
+
+    if (dto.q) {
+      where.OR = [
+        { name: { contains: dto.q, mode: 'insensitive' } },
+        { venue: { contains: dto.q, mode: 'insensitive' } },
+      ];
+    }
+
+    return this.findAll({
+      skip: dto.skip,
+      take: dto.take || 20,
+      where,
+    });
+  }
+
+  async findUpcoming(city?: string, limit = 20, skip = 0) {
+    const where: Prisma.EventWhereInput = {
+      startAt: {
+        gte: new Date(),
+      },
+    };
+
+    if (city) {
+      where.city = {
+        contains: city,
+        mode: 'insensitive',
+      };
+    }
+
+    return this.findAll({
+      skip: skip,
+      take: limit,
+      where,
+      orderBy: { startAt: 'asc' },
+    });
+  }
+
+  async findByArtist(artistId: string) {
+    return this.prisma.event.findMany({
+      where: {
+        lineup: {
+          some: {
+            artistId,
+          },
+        },
+      },
+      include: {
+        lineup: {
+          where: {
+            artistId,
+          },
+        },
+      },
+      orderBy: {
+        startAt: 'asc',
+      },
+    });
+  }
+
+  async like(id: string) {
+    return this.prisma.event.update({
+      where: { id },
+      data: { 
+        likes: { increment: 1 } },
+    });
+  }
+
+  async dislike(id: string) {
+    return this.prisma.event.update({
+      where: { id },
+      data: { likes: { decrement: 1 } },
+    });
+  }
+
+  async rateEvent(eventId: string, mood: number, capacity: number) {
+    let newMood: number | undefined = undefined;
+    let countMoodRated: number | undefined = undefined;
+    let newCapacity: number | undefined = undefined;
+    let countCapacityRated: number | undefined = undefined;
+    // Exponential moving average weighting to emphasize recent ratings (~last 5)
+    const RECENT_WEIGHT_ALPHA = 2 / 6; // 2/(N+1) where N=5
+
+    if (mood) {
+      const ratedMood = await this.prisma.eventRating.findFirst({
+        where: { eventId }
+      });
+      countMoodRated = ratedMood?.countMoodRated;
+  
+      // If this is the first rating, just use the new mood value.
+      // Otherwise, calculate the new average incrementally.
+      if (ratedMood && typeof ratedMood.mood === 'number' && ratedMood.countMoodRated > 0) {
+        newMood = ratedMood.mood * (1 - RECENT_WEIGHT_ALPHA) + mood * RECENT_WEIGHT_ALPHA;
+      } else {
+        newMood = mood;
+      }
+  
+      if (!ratedMood) {
+        await this.prisma.eventRating.create({
+          data: { eventId, mood, countMoodRated: 1 },
+        });
+      }
+    }
+    if (capacity) {
+      const ratedCapacity = await this.prisma.eventRating.findFirst({
+        where: { eventId }
+      });
+      countCapacityRated = ratedCapacity?.countCapacityRated;
+  
+      // If this is the first rating, just use the new mood value.
+      // Otherwise, calculate the new average incrementally.
+      if (ratedCapacity && typeof ratedCapacity.capacity === 'number' && ratedCapacity.countCapacityRated > 0) {
+        newCapacity = ratedCapacity.capacity * (1 - RECENT_WEIGHT_ALPHA) + capacity * RECENT_WEIGHT_ALPHA;
+      } else {
+        newCapacity = capacity;
+      }
+
+      if (!ratedCapacity) {
+        await this.prisma.eventRating.create({
+          data: { eventId, capacity, countCapacityRated: 1 },
+        });
+      }
+    }
+
+    let data = {};
+    if (newMood !== undefined && countMoodRated !== undefined) {
+      data['mood'] = newMood;
+      data['countMoodRated'] = (countMoodRated ?? 0) + 1;
+    }
+    if (newCapacity !== undefined && countCapacityRated !== undefined) {
+      data['capacity'] = newCapacity;
+      data['countCapacityRated'] = (countCapacityRated ?? 0) + 1;
+    }
+
+    console.log(data);
+    console.log(capacity);
+    console.log(newCapacity);
+    console.log(countCapacityRated);
+
+    return this.prisma.eventRating.update({
+      where: { eventId },
+      data: data,
+    });
+  }
+
+  async addComment(eventId: string, userId: string, comment: string) {
+    // TODO: remove this when we have a proper authentication system
+    if (userId === '1') {
+      userId = (await this.prisma.user.findFirst())?.id ?? '1';
+    } 
+    
+    const created = await this.prisma.eventComment.create({
+      data: { eventId, userId, comment },
+      include: {
+        event: false,
+        user: {
+          select: {
+            id: true,
+            email: true,
+          },
+        },
+      },
+    });
+
+    // Create the complete comment object for SSE
+    const commentForSSE = {
+      id: created.id,
+      userId: created.userId,
+      eventId: created.eventId,
+      userName: created.user?.email.split('@')[0] || 'Anonymous', // Use email prefix as username
+      userAvatar: undefined, // No avatar field in schema
+      comment: created.comment,
+      createdAt: created.createdAt.toISOString(),
+      likes: 0,
+      isLiked: false,
+    };
+
+    this.commentSubject.next({ eventId, comment: commentForSSE });
+    return created;
+  }
+
+  async getComments(eventId: string, skip = 0, take = 10) {
+    const comments = await this.prisma.eventComment.findMany({
+      where: { eventId },
+      skip,
+      take,
+      orderBy: ({ createdAt: 'asc' } as any),
+      include: {
+        event: false,
+        user: {
+          select: {
+            id: true,
+            email: true,
+          },
+        },
+      },
+    });
+
+    // Transform to match Comment type structure
+    return comments.map(comment => ({
+      id: comment.id,
+      userId: comment.userId,
+      eventId: comment.eventId,
+      userName: comment.user?.email.split('@')[0] || 'Anonymous',
+      userAvatar: undefined,
+      comment: comment.comment,
+      createdAt: comment.createdAt.toISOString(),
+      likes: 0,
+      isLiked: false,
+    }));
+  }
+}

@@ -1,0 +1,116 @@
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UsePipes, Sse, MessageEvent, UseGuards, Request } from '@nestjs/common';
+import { Observable } from 'rxjs';
+import { EventsService } from './events.service';
+import type { CreateEventDto, UpdateEventDto, SearchEventDto } from './dto/event.dto';
+import { CreateEventDtoSchema, UpdateEventDtoSchema } from './dto/event.dto';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+
+interface AuthenticatedRequest {
+  user: {
+    userId: string;
+    email: string;
+  };
+}
+
+@Controller('events')
+export class EventsController {
+  constructor(private eventsService: EventsService) {}
+
+  @Post()
+  @UsePipes(new ZodValidationPipe(CreateEventDtoSchema))
+  create(@Body() createEventDto: CreateEventDto) {
+    return this.eventsService.create(createEventDto);
+  }
+
+  @Get()
+  findAll(
+    @Query('skip') skip?: string,
+    @Query('take') take?: string,
+  ) {
+    return this.eventsService.findAll({
+      skip: skip ? parseInt(skip) : undefined,
+      take: take ? parseInt(take) : undefined,
+    });
+  }
+
+  @Get('search')
+  search(
+    @Query('city') city?: string,
+    @Query('from') from?: string,
+    @Query('to') to?: string,
+    @Query('q') q?: string,
+    @Query('skip') skip?: string,
+    @Query('take') take?: string,
+  ) {
+    const dto: SearchEventDto = {
+      city,
+      from,
+      to,
+      q,
+      skip: skip ? parseInt(skip) : undefined,
+      take: take ? parseInt(take) : undefined,
+    };
+    return this.eventsService.search(dto);
+  }
+
+  @Get('upcoming')
+  findUpcoming(
+    @Query('city') city?: string,
+    @Query('limit') limit?: string,
+    @Query('skip') skip?: string,
+  ) {
+    return this.eventsService.findUpcoming(
+      city,
+      limit ? parseInt(limit) : 20,
+      skip ? parseInt(skip) : 0,
+    );
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.eventsService.findOne(id);
+  }
+
+  @Patch(':id')
+  @UsePipes(new ZodValidationPipe(UpdateEventDtoSchema))
+  update(@Param('id') id: string, @Body() updateEventDto: UpdateEventDto) {
+    return this.eventsService.update(id, updateEventDto);
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return this.eventsService.remove(id);
+  }
+
+  @Post(':id/like')
+  like(@Param('id') id: string, @Body() body: { like: boolean }) {
+    if (body.like) {
+      return this.eventsService.like(id);
+    } else {
+      return this.eventsService.dislike(id);
+    }
+  }
+
+  @Post(':id/rate')
+  rate(@Param('id') id: string, @Body() body: { mood: number, capacity: number }) {
+    return this.eventsService.rateEvent(id, body.mood, body.capacity);
+  }
+
+  @Get(':id/comments')
+  comments(@Param('id') id: string, @Query('skip') skip?: string, @Query('take') take?: string) {
+    return this.eventsService.getComments(id, skip ? parseInt(skip) : 0, take ? parseInt(take) : 10);
+  }
+
+  @Post(':id/comment')
+  //@UseGuards(JwtAuthGuard)
+  comment(@Param('id') id: string, @Body() body: { comment: string }, @Request() req: AuthenticatedRequest) {
+    const userId = req.user.userId; // Extract authenticated user ID from JWT token
+    return this.eventsService.addComment(id, userId, body.comment);
+  }
+
+  @Sse(':id/comments/sse')
+  commentsSse(@Param('id') id: string): Observable<MessageEvent> {
+    return this.eventsService.commentStream(id);
+  }
+}

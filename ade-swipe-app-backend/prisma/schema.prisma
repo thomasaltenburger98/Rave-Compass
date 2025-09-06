@@ -1,0 +1,234 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String            @id @default(cuid())
+  email        String            @unique
+  passwordHash String
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  profile      UserGenreProfile?
+  latitude     Float?
+  longitude    Float?
+  feedbacks    Feedback[]
+  EventComment EventComment[]
+  etas         ETA[]
+}
+
+model Genre {
+  id        String     @id // e.g. "dnb", "techno", "trance" (main genres)
+  label     String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  subgenres SubGenre[]
+  artists   Artist[]
+}
+
+model SubGenre {
+  id        String           @id // e.g. "dnb.liquid", "dnb.neuro", "techno.melodic"
+  genreId   String
+  label     String
+  genre     Genre            @relation(fields: [genreId], references: [id])
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  artists   ArtistSubgenre[]
+
+  @@index([genreId])
+}
+
+model Facet {
+  id        String        @id // e.g. "melodic", "dark", "vocals", "energetic"
+  label     String
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  artists   ArtistFacet[]
+}
+
+model Song {
+  id            String       @id @default(cuid())
+  name          String
+  soundcloudUrl String?
+  appleId       String?
+  spotifyId     String?
+  artists       SongArtist[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([name])
+}
+
+model SongArtist {
+  songId   String
+  artistId String
+  song     Song   @relation(fields: [songId], references: [id], onDelete: Cascade)
+  artist   Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@id([songId, artistId])
+  @@index([artistId])
+}
+
+model Artist {
+  id            String           @id @default(cuid())
+  name          String
+  image         String?
+  musicBrainzId String?          @unique
+  discogsId     String?          @unique
+  lastfmName    String? // Normalized Last.fm label
+  deezerId      String?          @unique
+  soundcloudUrl String?
+  appleId       String?
+  spotifyId     String?
+  // Main genre (optional, derived from most common subgenre)
+  genreId       String?
+  genre         Genre?           @relation(fields: [genreId], references: [id])
+  // Detailed tags
+  subgenres     ArtistSubgenre[]
+  facets        ArtistFacet[]
+  songs         SongArtist[]
+  lineups       Lineup[]
+  feedbacks     Feedback[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@index([name])
+  @@index([genreId])
+}
+
+model ArtistSubgenre {
+  artistId   String
+  subgenreId String
+  weight     Float // 1.0 main, 0.5 secondary, 0.25 tertiary
+  artist     Artist   @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  subgenre   SubGenre @relation(fields: [subgenreId], references: [id], onDelete: Cascade)
+
+  @@id([artistId, subgenreId])
+  @@index([subgenreId])
+}
+
+model ArtistFacet {
+  artistId String
+  facetId  String
+  weight   Float // 1.0, 0.5, 0.25
+  artist   Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  facet    Facet  @relation(fields: [facetId], references: [id], onDelete: Cascade)
+
+  @@id([artistId, facetId])
+  @@index([facetId])
+}
+
+model Event {
+  id           String        @id @default(cuid())
+  name         String
+  city         String
+  venue        String?
+  startAt      DateTime
+  endAt        DateTime?
+  image        String?
+  ticketUrl    String?
+  sourceUrl    String?
+  lineup       Lineup[]
+  likes        Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  EventRating  EventRating[]
+  EventComment EventComment[]
+  latitude     Float?
+  longitude    Float?
+  etas         ETA[]
+
+  @@index([city])
+  @@index([startAt])
+}
+
+model EventRating {
+  id                 String @id @default(cuid())
+  event              Event  @relation(fields: [eventId], references: [id])
+  mood               Float  @default(0.0)
+  countMoodRated     Int    @default(0)
+  capacity           Float  @default(0.0)
+  countCapacityRated Int    @default(0)
+  eventId            String @unique
+}
+
+model EventComment {
+  id           String @id @default(cuid())
+  event        Event  @relation(fields: [eventId], references: [id])
+  user         User   @relation(fields: [userId], references: [id])
+  comment      String
+  createdAt    DateTime @default(now())
+  eventId      String
+  userId       String
+
+  @@index([eventId])
+  @@index([userId])
+}
+
+model Lineup {
+  eventId  String
+  artistId String
+  stage    String?
+  slotTime DateTime?
+  event    Event     @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  artist   Artist    @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, artistId])
+  @@index([artistId])
+}
+
+model Feedback {
+  id        String         @id @default(cuid())
+  userId    String
+  artistId  String
+  action    FeedbackAction // 'LIKE' | 'DISLIKE'
+  createdAt DateTime       @default(now())
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artist    Artist         @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, artistId]) // Prevent duplicate feedback for same artist
+  @@index([userId, createdAt])
+  @@index([artistId])
+}
+
+enum FeedbackAction {
+  LIKE
+  DISLIKE
+}
+
+model UserGenreProfile {
+  userId         String   @id
+  // JSON Maps: id -> score (float)
+  genreScores    Json // {"dnb": 0.5, "techno": 1.2, ...}
+  subgenreScores Json // {"dnb.liquid": 2.1, "dnb.neuro": -0.8, ...}
+  facetScores    Json // {"melodic": 1.7, "dark": -1.1, ...}
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ETA {
+  id                String   @id @default(cuid())
+  userId            String
+  eventId           String
+  estimatedMinutes  Int      // ETA in minutes
+  distanceKm        Float?   // Distance in kilometers
+  transportMode     String   @default("walking") // walking, driving, public_transport, cycling
+  lastUpdated       DateTime @default(now())
+  createdAt         DateTime @default(now())
+  
+  // Relations
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event             Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, eventId]) // One ETA per user per event
+  @@index([userId])
+  @@index([eventId])
+  @@index([lastUpdated])
+}

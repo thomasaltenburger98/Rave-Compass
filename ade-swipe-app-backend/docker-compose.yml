@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: festival-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: festival
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - festival-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: festival-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - festival-network
+
+volumes:
+  postgres_data:
+
+networks:
+  festival-network:
+    driver: bridge

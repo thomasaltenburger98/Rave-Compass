@@ -1,0 +1,29 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule } from './config/config.module';
+import { PrismaModule } from './prisma/prisma.module';
+import { AuthModule } from './auth/auth.module';
+import { GenresModule } from './genres/genres.module';
+import { ArtistsModule } from './artists/artists.module';
+import { EventsModule } from './events/events.module';
+import { FeedbackModule } from './feedback/feedback.module';
+import { RecommendModule } from './recommend/recommend.module';
+import { IngestionModule } from './ingestion/ingestion.module';
+import { HealthModule } from './health/health.module';
+import { ETAModule } from './eta/eta.module';
+
+@Module({
+  imports: [
+    ConfigModule,
+    PrismaModule,
+    AuthModule,
+    GenresModule,
+    ArtistsModule,
+    EventsModule,
+    FeedbackModule,
+    RecommendModule,
+    IngestionModule,
+    HealthModule,
+    ETAModule,
+  ],
+})
+export class AppModule {}
