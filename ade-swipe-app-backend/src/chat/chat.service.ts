@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-interface Message {
+export interface Message {
   id: string;
   fromUserId: string;
   toUserId: string;
