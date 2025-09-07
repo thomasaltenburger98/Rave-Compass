@@ -11,6 +11,11 @@ export class MeetupsController {
     return this.service.findAll(filter);
   }
 
+  @Get(':id')
+  getOne(@Param('id') id: string) {
+    return this.service.findOne(id);
+  }
+
   @Post(':id/like')
   like(@Param('id') id: string, @Body('from') from?: string) {
     return this.service.like(id, from);

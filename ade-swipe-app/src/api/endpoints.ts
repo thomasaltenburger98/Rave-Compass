@@ -230,7 +230,7 @@ export async function getHeatmapPoints(): Promise<HeatmapPoint[]> {
 }
 
 // Meet-ups API
-import type { MeetupUser } from '@/utils/types';
+import type { MeetupUser, ChatMessage } from '@/utils/types';
 
 export async function getMeetups(params?: { taste?: boolean }): Promise<MeetupUser[]> {
   try {
@@ -247,6 +247,36 @@ export async function likeMeetup(userId: string): Promise<void> {
     await api.post(`/meetups/${userId}/like`);
   } catch (error) {
     console.error('Failed to like user:', error);
+    throw error;
+  }
+}
+
+export async function getMeetup(id: string): Promise<MeetupUser> {
+  try {
+    const response = await api.get(`/meetups/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch meetup user:', error);
+    throw error;
+  }
+}
+
+// Chat API
+export async function getChat(userId: string): Promise<ChatMessage[]> {
+  try {
+    const response = await api.get(`/chat/${userId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch chat:', error);
+    throw error;
+  }
+}
+
+export async function postChatMessage(userId: string, message: string): Promise<void> {
+  try {
+    await api.post(`/chat/${userId}`, { message });
+  } catch (error) {
+    console.error('Failed to send chat message:', error);
     throw error;
   }
 }

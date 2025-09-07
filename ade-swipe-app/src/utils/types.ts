@@ -105,4 +105,12 @@ export type MeetupUser = {
   eventHint?: string;
 };
 
+export type ChatMessage = {
+  id: string;
+  fromUserId: string;
+  toUserId: string;
+  message: string;
+  timestamp: string;
+};
+
 

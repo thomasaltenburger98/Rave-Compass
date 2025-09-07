@@ -5,6 +5,7 @@ import { MeetupCard } from '@/components/meetups/MeetupCard';
 import { useMeetupsQuery, useLikeMeetupMutation } from '@/api/hooks';
 import { colors } from '@/theme/tokens';
 import type { MeetupUser } from '@/utils/types';
+import { router } from 'expo-router';
 
 export default function MeetupsScreen() {
   const [taste, setTaste] = useState(false);
@@ -83,7 +84,8 @@ export default function MeetupsScreen() {
               user={item}
               viewerGenres={viewerGenres}
               onLike={() => likeMutation.mutate(item.id)}
-              onMessage={() => {}}
+              onMessage={() => router.push(`/chat/${item.id}`)}
+              onPress={() => router.push(`/meetup/${item.id}`)}
             />
           )}
           ItemSeparatorComponent={() => <View style={{ height: 16 }} />}

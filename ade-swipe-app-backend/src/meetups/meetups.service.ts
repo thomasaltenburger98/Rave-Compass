@@ -44,6 +44,10 @@ export class MeetupsService {
     return this.users;
   }
 
+  findOne(id: string): MeetupUser | undefined {
+    return this.users.find((u) => u.id === id);
+  }
+
   like(userId: string, fromUser?: string) {
     // TODO: persist like and calculate compatibility
     console.log(`${fromUser ?? 'Ein Nutzer'} liked ${userId}`);
