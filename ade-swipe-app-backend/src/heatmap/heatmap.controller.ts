@@ -5,7 +5,7 @@ import { HeatmapService } from './heatmap.service';
 export class HeatmapController {
   constructor(private readonly heatmapService: HeatmapService) {}
 
-  @Get()
+  @Get('')
   getHeatmap() {
     return this.heatmapService.getHeatmapData();
   }

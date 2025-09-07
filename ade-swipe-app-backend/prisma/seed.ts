@@ -126,10 +126,10 @@ async function createTaxonomy() {
 
 async function createUsers() {
   const userData = [
-    { email: 'demo@example.com', password: 'demo123' },
-    { email: 'techno.lover@example.com', password: 'techno123' },
-    { email: 'trance.fan@example.com', password: 'trance123' },
-    { email: 'dnb.head@example.com', password: 'dnb123' },
+    { email: 'demo@example.com', password: 'demo123', latitude: 52.3702, longitude: 4.8952 },
+    { email: 'techno.lover@example.com', password: 'techno123', latitude: 52.3602, longitude: 4.8852 },
+    { email: 'trance.fan@example.com', password: 'trance123', latitude: 52.3602, longitude: 4.8852 },
+    { email: 'dnb.head@example.com', password: 'dnb123', latitude: 52.3652, longitude: 4.8902 },
   ];
 
   const users: any[] = [];
@@ -139,6 +139,8 @@ async function createUsers() {
       data: {
         email: user.email,
         passwordHash: hashedPassword,
+        latitude: user.latitude,
+        longitude: user.longitude,
       },
     });
     users.push(created);

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
-interface HeatmapPoint {
+export interface HeatmapPoint {
   latitude: number;
   longitude: number;
   weight: number;
