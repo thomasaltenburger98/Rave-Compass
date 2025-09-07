@@ -11,6 +11,7 @@ import { useUpcomingEventsQuery, useEventsSearchQuery, useLikeEventMutation } fr
 import { Event } from '@/utils/types';
 import { LikeBurst } from '@/components/ui/LikeBurst';
 import { useLikesStore } from '@/state/useLikesStore';
+import { useFilterStore } from '@/state/useFilterStore';
 import { LikesService } from '@/services/likesService';
 import { EventCard } from '../components/eventcard';
 
@@ -440,15 +441,28 @@ const GenreVibeModal = ({ visible, onClose, items, selectedItems, onToggle, titl
 );
 
 export default function DiscoverScreen() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
-  const [selectedVibes, setSelectedVibes] = useState<string[]>([]);
   const [showGenreModal, setShowGenreModal] = useState(false);
   const [showVibeModal, setShowVibeModal] = useState(false);
-  const [distanceFilter, setDistanceFilter] = useState<'15' | '30' | null>(null);
-  const [personalizedEvents, setPersonalizedEvents] = useState(false);
-  const [sortBy, setSortBy] = useState<'likes' | 'time'>('likes');
   const [showLikeAnimation, setShowLikeAnimation] = useState<Record<string, boolean>>({});
+
+  const [tempSelectedGenres, setTempSelectedGenres] = useState<string[]>([]);
+  const [tempSelectedVibes, setTempSelectedVibes] = useState<string[]>([]);
+
+  // Use shared filter store
+  const {
+    searchQuery,
+    selectedGenres,
+    selectedVibes,
+    distanceFilter,
+    personalizedEvents,
+    sortBy,
+    setSearchQuery,
+    setSelectedGenres,
+    setSelectedVibes,
+    setDistanceFilter,
+    setPersonalizedEvents,
+    setSortBy,
+  } = useFilterStore();
 
   // Get likes store state
   const { isLiked, toggleLike } = useLikesStore();
@@ -736,11 +750,20 @@ export default function DiscoverScreen() {
       {/* Modals */}
       <GenreVibeModal
         visible={showGenreModal}
+<<<<<<< Updated upstream
         onClose={() => setShowGenreModal(false)}
         items={mockGenres}
         selectedItems={selectedGenres}
+=======
+        onClose={() => {
+          setSelectedGenres(tempSelectedGenres);
+          setShowGenreModal(false)
+        }}
+        items={availableGenres}
+        selectedItems={tempSelectedGenres}
+>>>>>>> Stashed changes
         onToggle={(genre) => {
-          setSelectedGenres(prev => 
+          setTempSelectedGenres(prev => 
             prev.includes(genre) 
               ? prev.filter(g => g !== genre)
               : [...prev, genre]
@@ -751,11 +774,20 @@ export default function DiscoverScreen() {
 
       <GenreVibeModal
         visible={showVibeModal}
+<<<<<<< Updated upstream
         onClose={() => setShowVibeModal(false)}
         items={mockVibes}
         selectedItems={selectedVibes}
+=======
+        onClose={() => {
+          setSelectedVibes(tempSelectedVibes);
+          setShowVibeModal(false)
+        }}
+        items={availableVibes}
+        selectedItems={tempSelectedVibes}
+>>>>>>> Stashed changes
         onToggle={(vibe) => {
-          setSelectedVibes(prev => 
+          setTempSelectedVibes(prev => 
             prev.includes(vibe) 
               ? prev.filter(v => v !== vibe)
               : [...prev, vibe]

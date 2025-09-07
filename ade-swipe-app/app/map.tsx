@@ -7,34 +7,45 @@ import { router } from 'expo-router';
 import { EventMap } from '@/components/maps/EventMap';
 import { Event } from '@/utils/types';
 import { colors } from '@/theme/tokens';
-import { useFeedQuery } from '@/api/hooks';
+import { useEventsSearchQuery } from '@/api/hooks';
+import { useFilterStore } from '@/state/useFilterStore';
 
 export default function MapScreen() {
-  const [events, setEvents] = useState<Event[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [mapType, setMapType] = useState<'normal' | 'satellite' | 'hybrid'>('normal');
   const [showUserLocation, setShowUserLocation] = useState(true);
   const [showHeatmap, setShowHeatmap] = useState(false);
 
-  // Fetch events data
-  const { data: feedData, isLoading: feedLoading } = useFeedQuery();
+  // Use shared filter store
+  const {
+    searchQuery,
+    selectedGenres,
+    selectedVibes,
+    distanceFilter,
+    personalizedEvents,
+  } = useFilterStore();
 
-  useEffect(() => {
-    if (!feedLoading) {
-      if (feedData) {
-        // Extract unique events from feed data
-        const uniqueEvents = feedData
-          .filter(item => item.event)
-          .map(item => item.event!)
-          .filter((event, index, self) =>
-            index === self.findIndex(e => e.id === event.id)
-          );
+  // Fetch events using the same query as Discover page
+  const { data: searchData, isLoading, error } = useEventsSearchQuery({
+    q: searchQuery || undefined,
+    genres: selectedGenres,
+    vibes: selectedVibes,
+    take: 20, // Get more events for map view
+    skip: 0,
+  });
 
-        setEvents(uniqueEvents);
-      }
-      setIsLoading(false);
-    }
-  }, [feedData, feedLoading]);
+  console.log('--------------------------------');
+  console.log('MapScreen: useEventsSearchQuery called with params:', {
+    q: searchQuery || undefined,
+    genres: selectedGenres,
+    vibes: selectedVibes,
+    take: 20,
+    skip: 0,
+  });
+  console.log('MapScreen: isLoading:', isLoading, 'data:', searchData);
+  console.log('--------------------------------');
+
+  const events = searchData?.events || [];
+
 
   const handleEventSelected = (event: Event) => {
     console.log('🎪 Event selected:', event.name);
@@ -57,7 +68,7 @@ export default function MapScreen() {
     setShowHeatmap(!showHeatmap);
   };
 
-  if (isLoading || feedLoading) {
+  if (isLoading) {
     return (
       <View style={styles.container}>
         <LinearGradient
@@ -298,6 +309,25 @@ const styles = StyleSheet.create({
     marginTop: 16,
     fontSize: 16,
     color: 'rgba(255,255,255,0.7)',
+    fontFamily: 'Inter_400Regular',
+  },
+  filterSummary: {
+    paddingHorizontal: 24,
+    paddingBottom: 12,
+    zIndex: 1000,
+  },
+  filterChip: {
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 15,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  filterChipText: {
+    color: 'rgba(255,255,255,0.9)',
+    fontSize: 12,
     fontFamily: 'Inter_400Regular',
   },
 });

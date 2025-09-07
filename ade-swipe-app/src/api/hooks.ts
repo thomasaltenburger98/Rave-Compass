@@ -49,7 +49,12 @@ export function useEventsSearchQuery(params: {
   return useQuery<Event[]>({ 
     queryKey: ['events', 'search', params], 
     queryFn: () => searchEvents(params),
+<<<<<<< Updated upstream
     enabled: !!(params.q || params.city || params.from || params.to) // Only run if we have search criteria
+=======
+    staleTime: 5 * 60 * 1000, 
+    gcTime: 10 * 60 * 1000,
+>>>>>>> Stashed changes
   });
 }
 
