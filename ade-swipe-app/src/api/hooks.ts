@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FeedItem, FeedbackAction, Event, Comment } from '@/utils/types';
-import { 
-  getFeedNext, 
-  postFeedback, 
-  searchEvents, 
-  getAllEvents, 
-  getUpcomingEvents, 
+import { FeedItem, FeedbackAction, Event, Comment, MeetupUser } from '@/utils/types';
+import {
+  getFeedNext,
+  postFeedback,
+  searchEvents,
+  getAllEvents,
+  getUpcomingEvents,
   getEventById,
   likeEvent,
   rateEvent,
   subscribeToComments,
   getComments,
-  postComment
+  postComment,
+  getMeetups,
+  likeMeetup
 } from './endpoints';
 
 export function useFeedQuery() {
@@ -153,6 +155,24 @@ export function usePostCommentMutation() {
     onError: (error, { eventId }) => {
       console.error(`Failed to post comment for event ${eventId}:`, error);
     }
+  });
+}
+
+// Meet-ups hooks
+export function useMeetupsQuery(params?: { taste?: boolean }) {
+  return useQuery<MeetupUser[]>({
+    queryKey: ['meetups', params?.taste],
+    queryFn: () => getMeetups(params),
+  });
+}
+
+export function useLikeMeetupMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => likeMeetup(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['meetups'] });
+    },
   });
 }
 

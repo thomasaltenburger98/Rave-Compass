@@ -228,3 +228,25 @@ export async function getHeatmapPoints(): Promise<HeatmapPoint[]> {
     return [];
   }
 }
+
+// Meet-ups API
+import type { MeetupUser } from '@/utils/types';
+
+export async function getMeetups(params?: { taste?: boolean }): Promise<MeetupUser[]> {
+  try {
+    const response = await api.get('/meetups', { params });
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch meet-ups:', error);
+    throw error;
+  }
+}
+
+export async function likeMeetup(userId: string): Promise<void> {
+  try {
+    await api.post(`/meetups/${userId}/like`);
+  } catch (error) {
+    console.error('Failed to like user:', error);
+    throw error;
+  }
+}

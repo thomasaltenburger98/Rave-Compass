@@ -1,0 +1,53 @@
+import { Injectable } from '@nestjs/common';
+
+export interface MeetupUser {
+  id: string;
+  username: string;
+  age: number;
+  image?: string;
+  genres: string[];
+  distance: string;
+  match?: number;
+  matchText?: string;
+  eventHint?: string;
+}
+
+@Injectable()
+export class MeetupsService {
+  // TODO: Replace with database queries and real matching
+  private users: MeetupUser[] = [
+    {
+      id: '1',
+      username: 'Anna',
+      age: 24,
+      image: 'https://placekitten.com/200/200',
+      genres: ['Techno', 'Melodic House'],
+      distance: '500',
+      match: 82,
+      eventHint: 'Ihr geht beide zu Event X – trefft euch dort',
+    },
+    {
+      id: '2',
+      username: 'Ben',
+      age: 28,
+      image: 'https://placekitten.com/210/210',
+      genres: ['Hardstyle', 'Techno'],
+      distance: '1200',
+      matchText: 'Ihr beide mögt Techno + Melodic House',
+    },
+  ];
+
+  findAll(filterTaste?: boolean): MeetupUser[] {
+    if (filterTaste) {
+      return this.users.filter((u) => u.genres.includes('Techno'));
+    }
+    return this.users;
+  }
+
+  like(userId: string, fromUser?: string) {
+    // TODO: persist like and calculate compatibility
+    console.log(`${fromUser ?? 'Ein Nutzer'} liked ${userId}`);
+    // TODO: trigger push notification "X hat Interesse"
+    return { ok: true };
+  }
+}
