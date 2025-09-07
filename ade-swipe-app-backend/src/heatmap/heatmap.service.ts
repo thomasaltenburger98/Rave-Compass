@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
 
 export interface HeatmapPoint {
@@ -10,6 +11,8 @@ export interface HeatmapPoint {
 
 @Injectable()
 export class HeatmapService {
+  private readonly logger = new Logger(HeatmapService.name);
+
   constructor(private prisma: PrismaService) {}
 
   async getHeatmapData(): Promise<HeatmapPoint[]> {
@@ -47,6 +50,33 @@ export class HeatmapService {
         radius: 100 + weight * 100,
       };
     });
+  }
+
+  // Cron-Jobs für Cleanup
+
+  // Cleanup alte User Locations (älter als 5 Stunden)
+  @Cron('*/30 * * * *') // Alle 30 Minuten
+  async cleanupOldUserLocations() {
+    try {
+      const cutoffDate = new Date(Date.now() - 5 * 60 * 60 * 1000); // 5 Stunden
+      
+      const updatedCount = await this.prisma.user.updateMany({
+        where: {
+          updatedAt: { lt: cutoffDate },
+          // Only update users who have location data
+          latitude: { not: null },
+          longitude: { not: null },
+        },
+        data: {
+          latitude: null,
+          longitude: null,
+        },
+      });
+
+      this.logger.log(`Cleaned up location data for ${updatedCount.count} users`);
+    } catch (error) {
+      this.logger.error('Failed to cleanup old user locations', error);
+    }
   }
 }
 
