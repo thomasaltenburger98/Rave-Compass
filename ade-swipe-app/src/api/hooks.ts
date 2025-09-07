@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FeedItem, FeedbackAction, Event, Comment } from '@/utils/types';
-import { 
-  getFeedNext, 
-  postFeedback, 
-  searchEvents, 
-  getAllEvents, 
-  getUpcomingEvents, 
+import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet } from '@/utils/types';
+import {
+  getFeedNext,
+  postFeedback,
+  searchEvents,
+  getAllEvents,
+  getUpcomingEvents,
   getEventById,
   likeEvent,
   rateEvent,
   subscribeToComments,
   getComments,
-  postComment
+  postComment,
+  getGenres,
+  getVibes
 } from './endpoints';
 
 export function useFeedQuery() {
@@ -38,32 +40,38 @@ export function useAllEventsQuery(params?: { skip?: number; take?: number }) {
   });
 }
 
-export function useEventsSearchQuery(params: { 
-  q?: string; 
-  city?: string; 
-  from?: string; 
-  to?: string; 
-  skip?: number; 
-  take?: number; 
+export function useEventsSearchQuery(params: {
+  q?: string;
+  city?: string;
+  from?: string;
+  to?: string;
+  genres?: string[];
+  vibes?: string[];
+  skip?: number;
+  take?: number;
 }) {
-  return useQuery<Event[]>({ 
-    queryKey: ['events', 'search', params], 
+  return useQuery<{ events: Event[]; availableGenres: string[]; availableVibes: string[] }>({
+    queryKey: ['events', 'search', params],
     queryFn: () => searchEvents(params),
-<<<<<<< Updated upstream
-    enabled: !!(params.q || params.city || params.from || params.to) // Only run if we have search criteria
-=======
     staleTime: 5 * 60 * 1000, 
     gcTime: 10 * 60 * 1000,
->>>>>>> Stashed changes
   });
 }
 
 export function useUpcomingEventsQuery(params?: { city?: string; limit?: number; skip?: number }) {
   const { city, limit, skip } = params || {};
-  return useQuery<Event[]>({ 
+  return useQuery<Event[]>({
     queryKey: ['events', 'upcoming', city, limit, skip], 
     queryFn: () => getUpcomingEvents(city, limit, skip) 
   });
+}
+
+export function useGenresQuery() {
+  return useQuery<Genre[]>({ queryKey: ['genres'], queryFn: () => getGenres() });
+}
+
+export function useVibesQuery() {
+  return useQuery<EventFacet[]>({ queryKey: ['vibes'], queryFn: () => getVibes() });
 }
 
 export function useEventQuery(id: string) {

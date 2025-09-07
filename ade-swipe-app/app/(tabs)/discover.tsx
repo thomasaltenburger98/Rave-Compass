@@ -1,13 +1,13 @@
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Modal, FlatList, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { colors } from '@/theme/tokens';
 import { formatDate } from '@/utils/format';
-import { useUpcomingEventsQuery, useEventsSearchQuery, useLikeEventMutation } from '@/api/hooks';
+import { useEventsSearchQuery, useLikeEventMutation, useGenresQuery, useVibesQuery } from '@/api/hooks';
 import { Event } from '@/utils/types';
 import { LikeBurst } from '@/components/ui/LikeBurst';
 import { useLikesStore } from '@/state/useLikesStore';
@@ -15,342 +15,12 @@ import { useFilterStore } from '@/state/useFilterStore';
 import { LikesService } from '@/services/likesService';
 import { EventCard } from '../components/eventcard';
 
-// Mock data
-const mockGenres = ['Techno', 'House', 'Trance', 'Progressive', 'Deep House', 'Tech House', 'Minimal'];
-const mockVibes = ['Energetic', 'Melodic', 'Dark', 'Uplifting', 'Atmospheric', 'Driving', 'Hypnotic'];
-
-const mockEvents = [
-  {
-    id: '1',
-    name: 'Warehouse Rave',
-    venue: 'Shelter Amsterdam',
-    startAt: new Date('2025-10-23T15:00:00Z'),
-    endAt: new Date('2025-10-23T18:00:00Z'),
-    lineup: [
-      {
-        id: 'cmepyqy3y0005lwq2bcnt8kvx',
-        artist: {
-          id: 'cmepyqy3y0005lwq2bcnt8kvx',
-          name: 'Charlotte de Witte',
-          image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
-          aliases: ['Charlotte de Witte'],
-          soundcloudUrl: 'https://soundcloud.com/charlotte-de-witte',
-          appleId: '1234567890',
-          spotifyId: '1234567890',
-          genre: {
-            id: "techno",
-            label: "Techno"
-          },
-          subgenres: [
-            {
-              artistId: "cmepyqy3y0005lwq2bcnt8kvx",
-              subgenreId: "techno.peak",
-              weight: 1,
-              subgenre: {
-                  id: "techno.peak",
-                  genreId: "techno",
-                  label: "Peak Time Techno",
-                  createdAt: "2025-08-24T17:29:41.106Z",
-                  updatedAt: "2025-08-24T17:29:41.106Z"
-              }
-            },
-            {
-              artistId: "cmepyqy3y0005lwq2bcnt8kvx",
-              subgenreId: "techno.hard",
-              weight: 0.5,
-              subgenre: {
-                  id: "techno.hard",
-                  genreId: "techno",
-                  label: "Hard Techno",
-                  createdAt: "2025-08-24T17:29:41.110Z",
-                  updatedAt: "2025-08-24T17:29:41.110Z"
-              }
-            }
-          ],
-          facets: [
-            {
-              artistId: "cmepyqy3y0005lwq2bcnt8kvx",
-              facetId: "dark",
-              weight: 1,
-              facet: {
-                  id: "dark",
-                  label: "Dark",
-                  createdAt: "2025-08-24T17:29:41.124Z",
-                  updatedAt: "2025-08-24T17:29:41.124Z"
-              }
-            },
-            {
-              artistId: "cmepyqy3y0005lwq2bcnt8kvx",
-              facetId: "driving",
-              weight: 0.5,
-              facet: {
-                  id: "driving",
-                  label: "Driving",
-                  createdAt: "2025-08-24T17:29:41.131Z",
-                  updatedAt: "2025-08-24T17:29:41.131Z"
-              }
-            }
-          ],
-          personalized: true // TODO backend
-        }
-      },
-      {
-        id: 'cmepyqy3y0005lwq2bcnt8kvx',
-        artist: {
-          id: 'cmepyqy3y0005lwq2bcnt8kvx',
-          name: 'Amelie Lens',
-          image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
-          aliases: ['Amelie Lens'],
-          soundcloudUrl: 'https://soundcloud.com/amelie-lens',
-          personalized: false
-        }
-      },
-      {
-        id: '3',
-        artist: {
-          id: 'cmepyqy3y0005lwq2bcnt8kvx',
-          name: 'ANNA',
-          image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
-          aliases: ['ANNA'],
-          soundcloudUrl: 'https://soundcloud.com/anna',
-          personalized: false
-        }
-      }
-    ],
-    genre: 'Techno', // TODO backend
-    facets: ['Energetic', 'Melodic', 'Dark', 'Uplifting', 'Atmospheric', 'Driving', 'Hypnotic'], // TODO backend
-    likes: 234,
-    capacity: 0.8,
-    mood: 0.9,
-    comments: [
-      { text: 'Stimmung brilliant', time: 'vor 3 Minuten' },
-      { text: 'Sound ist perfekt!', time: 'vor 7 Minuten' },
-      { text: 'Crowd ist amazing', time: 'vor 12 Minuten' }
-    ]
-  },
-  {
-    id: '2',
-    name: 'Progressive Night',
-    venue: 'Melkweg',
-    startAt: new Date('2025-10-24T20:00:00Z'),
-    endAt: new Date('2025-10-24T23:00:00Z'),
-    lineup: [
-      {
-        id: 'cmepyqy3y0005lwq2bcnt8kvx',
-        artist: {
-          id: 'cmepyqy3y0005lwq2bcnt8kvx',
-          name: 'RÜFÜS DU SOL',
-          image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
-          aliases: ['RÜFÜS DU SOL'],
-          soundcloudUrl: 'https://soundcloud.com/rufus-du-sol',
-          appleId: '1234567890',
-          spotifyId: '1234567890',
-          genre: {
-            id: "progressive",
-            label: "Progressive"
-          },
-          subgenres: [
-            {
-              artistId: "cmepyqy3y0005lwq2bcnt8kvx",
-              subgenreId: "progressive.peak",
-              weight: 1,
-              subgenre: {
-                  id: "progressive.peak",
-                  genreId: "progressive",
-                  label: "Peak Time Progressive",
-                  createdAt: "2025-08-24T17:29:41.106Z",
-                  updatedAt: "2025-08-24T17:29:41.106Z"
-              }
-            },
-            {
-              artistId: "cmepyqy3y0005lwq2bcnt8kvx",
-              subgenreId: "progressive.hard",
-              weight: 0.5,
-              subgenre: {
-                  id: "progressive.hard",
-                  genreId: "progressive",
-                  label: "Hard Progressive",
-                  createdAt: "2025-08-24T17:29:41.110Z",
-                  updatedAt: "2025-08-24T17:29:41.110Z"
-              }
-            }
-          ],
-          facets: [
-            {
-              artistId: "cmepyqy3y0005lwq2bcnt8kvx",
-              facetId: "melodic",
-              weight: 1,
-              facet: {
-                  id: "melodic",
-                  label: "Melodic",
-                  createdAt: "2025-08-24T17:29:41.124Z",
-                  updatedAt: "2025-08-24T17:29:41.124Z"
-              }
-            },
-            {
-              artistId: "cmepyqy3y0005lwq2bcnt8kvx",
-              facetId: "atmospheric",
-              weight: 0.5,
-              facet: {
-                  id: "atmospheric",
-                  label: "Atmospheric",
-                  createdAt: "2025-08-24T17:29:41.131Z",
-                  updatedAt: "2025-08-24T17:29:41.131Z"
-              }
-            }
-          ],
-          personalized: false
-        }
-      },
-      {
-        id: 'cmepyqy3y0005lwq2bcnt8kvx',
-        artist: {
-          id: 'cmepyqy3y0005lwq2bcnt8kvx',
-          name: 'Amelie Lens',
-          image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
-          aliases: ['Amelie Lens'],
-          soundcloudUrl: 'https://soundcloud.com/amelie-lens',
-          personalized: false
-        }
-      },
-      {
-        id: '3',
-        artist: {
-          id: 'cmepyqy3y0005lwq2bcnt8kvx',
-          name: 'ANNA',
-          image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
-          aliases: ['ANNA'],
-          soundcloudUrl: 'https://soundcloud.com/anna',
-          personalized: false
-        }
-      }
-    ],
-    facets: ['Melodic', 'Atmospheric', 'Uplifting'],
-    likes: 156,
-    capacity: 0.6,
-    mood: 0.7,
-    comments: [
-      { text: 'Perfekte Vibes', time: 'vor 5 Minuten' },
-      { text: 'Musik ist unglaublich', time: 'vor 9 Minuten' },
-      { text: 'Beste Location', time: 'vor 15 Minuten' }
-    ]
-  },
-  {
-    id: '3',
-    name: 'Deep House Night',
-    venue: 'De School',
-    startAt: new Date('2025-10-24T20:00:00Z'),
-    endAt: new Date('2025-10-24T23:00:00Z'),
-    lineup: [
-      {
-        id: 'cmepyqy3y0005lwq2bcnt8kvx',
-        artist: {
-          id: 'cmepyqy3y0005lwq2bcnt8kvx',
-          name: 'Charlotte de Witte',
-          image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
-          aliases: ['Charlotte de Witte'],
-          soundcloudUrl: 'https://soundcloud.com/charlotte-de-witte',
-          appleId: '1234567890',
-          spotifyId: '1234567890',
-          genre: {
-            id: "deep-house",
-            label: "Deep House"
-          },
-          subgenres: [
-            {
-              artistId: "cmepyqy3y0005lwq2bcnt8kvx",
-              subgenreId: "deep-house.peak",
-              weight: 1,
-              subgenre: {
-                  id: "deep-house.peak",
-                  genreId: "deep-house",
-                  label: "Peak Time Deep House",
-                  createdAt: "2025-08-24T17:29:41.106Z",
-                  updatedAt: "2025-08-24T17:29:41.106Z"
-              }
-            },
-            {
-              artistId: "cmepyqy3y0005lwq2bcnt8kvx",
-              subgenreId: "deep-house.hard",
-              weight: 0.5,
-              subgenre: {
-                  id: "deep-house.hard",
-                  genreId: "deep-house",
-                  label: "Hard Deep House",
-                  createdAt: "2025-08-24T17:29:41.110Z",
-                  updatedAt: "2025-08-24T17:29:41.110Z"
-              }
-            }
-          ],
-          facets: [
-            {
-              artistId: "cmepyqy3y0005lwq2bcnt8kvx",
-              facetId: "dark",
-              weight: 1,
-              facet: {
-                  id: "dark",
-                  label: "Melodic",
-                  createdAt: "2025-08-24T17:29:41.124Z",
-                  updatedAt: "2025-08-24T17:29:41.124Z"
-              }
-            },
-            {
-              artistId: "cmepyqy3y0005lwq2bcnt8kvx",
-              facetId: "atmospheric",
-              weight: 0.5,
-              facet: {
-                  id: "atmospheric",
-                  label: "Atmospheric",
-                  createdAt: "2025-08-24T17:29:41.131Z",
-                  updatedAt: "2025-08-24T17:29:41.131Z"
-              }
-            }
-          ],
-          personalized: false
-        }
-      },
-      {
-        id: 'cmepyqy3y0005lwq2bcnt8kvx',
-        artist: {
-          id: 'cmepyqy3y0005lwq2bcnt8kvx',
-          name: 'Amelie Lens',
-          image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
-          aliases: ['Amelie Lens'],
-          soundcloudUrl: 'https://soundcloud.com/amelie-lens',
-          personalized: false
-        }
-      },
-      {
-        id: '3',
-        artist: {
-          id: 'cmepyqy3y0005lwq2bcnt8kvx',
-          name: 'ANNA',
-          image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
-          aliases: ['ANNA'],
-          soundcloudUrl: 'https://soundcloud.com/anna',
-          personalized: false
-        }
-      }
-    ],
-    facets: ['Melodic', 'Atmospheric', 'Uplifting'],
-    likes: 156,
-    capacity: 0.6,
-    mood: 0.7,
-    comments: [
-      { text: 'Perfekte Vibes', time: 'vor 5 Minuten' },
-      { text: 'Musik ist unglaublich', time: 'vor 9 Minuten' },
-      { text: 'Beste Location', time: 'vor 15 Minuten' }
-    ]
-  }
-];
-
-// TODO: get events from backend
-
+type FilterItem = { id: string; label: string; disabled?: boolean };
 
 const GenreVibeModal = ({ visible, onClose, items, selectedItems, onToggle, title }: {
   visible: boolean;
   onClose: () => void;
-  items: string[];
+  items: FilterItem[];
   selectedItems: string[];
   onToggle: (item: string) => void;
   title: string;
@@ -392,25 +62,27 @@ const GenreVibeModal = ({ visible, onClose, items, selectedItems, onToggle, titl
           <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
             {items.map((item) => (
               <TouchableOpacity
-                key={item}
-                onPress={() => onToggle(item)}
+                key={item.id}
+                disabled={item.disabled}
+                onPress={() => !item.disabled && onToggle(item.id)}
                 style={{
-                  backgroundColor: selectedItems.includes(item) ? colors.accent.techno : 'rgba(255,255,255,0.1)',
+                  backgroundColor: selectedItems.includes(item.id) ? colors.accent.techno : 'rgba(255,255,255,0.1)',
                   paddingHorizontal: 16,
                   paddingVertical: 10,
                   borderRadius: 20,
                   marginRight: 8,
                   marginBottom: 8,
                   borderWidth: 1,
-                  borderColor: selectedItems.includes(item) ? colors.accent.techno : 'rgba(255,255,255,0.2)',
+                  borderColor: selectedItems.includes(item.id) ? colors.accent.techno : 'rgba(255,255,255,0.2)',
+                  opacity: item.disabled ? 0.3 : 1,
                 }}
               >
                 <Text style={{
-                  color: selectedItems.includes(item) ? 'white' : 'rgba(255,255,255,0.8)',
+                  color: selectedItems.includes(item.id) ? 'white' : 'rgba(255,255,255,0.8)',
                   fontSize: 14,
                   fontFamily: 'Inter_400Regular',
                 }}>
-                  {item}
+                  {item.label}
                 </Text>
               </TouchableOpacity>
             ))}
@@ -505,26 +177,34 @@ export default function DiscoverScreen() {
   };
 
   // API queries
-  const searchParams = useMemo(() => ({
-    q: searchQuery || undefined,
-    city: undefined, // Could be derived from user location or filter
-    take: 20,
-    skip: 0
-  }), [searchQuery]);
+  const { data: genresData } = useGenresQuery();
+  const { data: vibesData } = useVibesQuery();
 
-  const { data: upcomingEvents, isLoading: isLoadingUpcoming, error: upcomingError } = useUpcomingEventsQuery({
-    limit: 20,
-    skip: 0
+  const { data: searchData, isLoading, error } = useEventsSearchQuery({
+    q: searchQuery || undefined,
+    genres: selectedGenres,
+    vibes: selectedVibes,
+    take: 20,
+    skip: 0,
   });
 
-  const { data: searchResults, isLoading: isSearching, error: searchError } = useEventsSearchQuery(searchParams);
+  const events = searchData?.events || [];
 
-  // Use search results if there's a search query, otherwise use upcoming events
-  const events = searchQuery ? searchResults : upcomingEvents;
-  console.log('events: ');
-  console.log(events);
-  const isLoading = searchQuery ? isSearching : isLoadingUpcoming;
-  const error = searchQuery ? searchError : upcomingError;
+  const availableGenres = useMemo(() => {
+    return (genresData ?? []).map(g => ({
+      id: g.id,
+      label: g.label,
+      disabled: !(searchData?.availableGenres || []).includes(g.id),
+    }));
+  }, [genresData, searchData]);
+
+  const availableVibes = useMemo(() => {
+    return (vibesData ?? []).map(v => ({
+      id: v.id,
+      label: v.label,
+      disabled: !(searchData?.availableVibes || []).includes(v.id),
+    }));
+  }, [vibesData, searchData]);
 
   const FilterButton = ({ title, active, onPress, icon, bgColorGradient }: { title: string; active?: boolean; onPress: () => void; icon?: string; bgColorGradient?: string[] }) => {
     const buttonContent = (
@@ -726,9 +406,9 @@ export default function DiscoverScreen() {
             </View>
           ) : events && events.length > 0 ? (
             events.map((event) => (
-              <EventCard 
-                key={event.id} 
-                event={event} 
+              <EventCard
+                key={event.id}
+                event={event}
                 showLikeAnimation={showLikeAnimation[event.id] || false}
                 onLikePress={handleLikePress}
               />
@@ -750,18 +430,12 @@ export default function DiscoverScreen() {
       {/* Modals */}
       <GenreVibeModal
         visible={showGenreModal}
-<<<<<<< Updated upstream
-        onClose={() => setShowGenreModal(false)}
-        items={mockGenres}
-        selectedItems={selectedGenres}
-=======
         onClose={() => {
           setSelectedGenres(tempSelectedGenres);
           setShowGenreModal(false)
         }}
         items={availableGenres}
         selectedItems={tempSelectedGenres}
->>>>>>> Stashed changes
         onToggle={(genre) => {
           setTempSelectedGenres(prev => 
             prev.includes(genre) 
@@ -774,18 +448,12 @@ export default function DiscoverScreen() {
 
       <GenreVibeModal
         visible={showVibeModal}
-<<<<<<< Updated upstream
-        onClose={() => setShowVibeModal(false)}
-        items={mockVibes}
-        selectedItems={selectedVibes}
-=======
         onClose={() => {
           setSelectedVibes(tempSelectedVibes);
           setShowVibeModal(false)
         }}
         items={availableVibes}
         selectedItems={tempSelectedVibes}
->>>>>>> Stashed changes
         onToggle={(vibe) => {
           setTempSelectedVibes(prev => 
             prev.includes(vibe) 
