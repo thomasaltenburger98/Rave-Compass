@@ -1,4 +1,4 @@
-import { FeedItem, FeedbackAction, Event, Comment } from '@/utils/types';
+import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet } from '@/utils/types';
 import { api, API_BASE_URL } from './client';
 import EventSource from "react-native-sse";
 
@@ -39,6 +39,25 @@ export async function postFeedback(payload: {
 }
 
 // Event API endpoints
+export async function getGenres(): Promise<Genre[]> {
+  try {
+    const response = await api.get('/genres');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch genres:', error);
+    throw error;
+  }
+}
+
+export async function getVibes(): Promise<EventFacet[]> {
+  try {
+    const response = await api.get('/vibes');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch vibes:', error);
+    throw error;
+  }
+}
 export async function getAllEvents(skip?: number, take?: number): Promise<Event[]> {
   try {
     const params = new URLSearchParams();
@@ -58,17 +77,23 @@ export async function searchEvents(params: {
   city?: string;
   from?: string;
   to?: string;
+  genres?: string[];
+  vibes?: string[];
   skip?: number;
   take?: number;
-}): Promise<Event[]> {
+}): Promise<{ events: Event[]; availableGenres: string[]; availableVibes: string[] }> {
   try {
     const searchParams = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
       if (value !== undefined) {
-        searchParams.append(key, value.toString());
+        if (Array.isArray(value)) {
+          if (value.length > 0) searchParams.append(key, value.join(','));
+        } else {
+          searchParams.append(key, value.toString());
+        }
       }
     });
-    
+
     const response = await api.get(`/events/search?${searchParams.toString()}`);
     return response.data;
   } catch (error) {

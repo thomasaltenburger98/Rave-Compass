@@ -27,6 +27,8 @@ export const SearchEventDtoSchema = z.object({
   from: z.string().datetime().optional(),
   to: z.string().datetime().optional(),
   q: z.string().optional(),
+  genres: z.array(z.string()).optional(),
+  vibes: z.array(z.string()).optional(),
   skip: z.number().int().min(0).optional(),
   take: z.number().int().min(1).max(100).optional(),
 });

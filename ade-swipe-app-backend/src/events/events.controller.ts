@@ -44,6 +44,8 @@ export class EventsController {
     @Query('from') from?: string,
     @Query('to') to?: string,
     @Query('q') q?: string,
+    @Query('genres') genres?: string,
+    @Query('vibes') vibes?: string,
     @Query('skip') skip?: string,
     @Query('take') take?: string,
   ) {
@@ -52,6 +54,8 @@ export class EventsController {
       from,
       to,
       q,
+      genres: genres ? genres.split(',') : undefined,
+      vibes: vibes ? vibes.split(',') : undefined,
       skip: skip ? parseInt(skip) : undefined,
       take: take ? parseInt(take) : undefined,
     };
