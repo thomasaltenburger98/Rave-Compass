@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UsePipes, Sse
 import { Observable } from 'rxjs';
 import { EventsService } from './events.service';
 import { ETAService } from '../eta/eta.service';
-import type { CreateEventDto, UpdateEventDto, SearchEventDto } from './dto/event.dto';
+import type { CreateEventDto, UpdateEventDto, SearchEventDto, SearchEventResultDto } from './dto/event.dto';
 import { CreateEventDtoSchema, UpdateEventDtoSchema } from './dto/event.dto';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -39,7 +39,7 @@ export class EventsController {
   }
 
   @Get('search')
-  search(
+  async search(
     @Query('city') city?: string,
     @Query('from') from?: string,
     @Query('to') to?: string,
@@ -48,7 +48,7 @@ export class EventsController {
     @Query('vibes') vibes?: string,
     @Query('skip') skip?: string,
     @Query('take') take?: string,
-  ) {
+  ): Promise<SearchEventResultDto> {
     const dto: SearchEventDto = {
       city,
       from,
@@ -59,7 +59,10 @@ export class EventsController {
       skip: skip ? parseInt(skip) : undefined,
       take: take ? parseInt(take) : undefined,
     };
-    return this.eventsService.search(dto);
+    let result = await this.eventsService.search(dto);
+    result.events = await this.mergeEventsWithETA(result.events, '1');
+
+    return result;
   }
 
   // @Get('upcoming')
@@ -141,17 +144,18 @@ export class EventsController {
 
   /**
    * Merges ETA data with events for a specific user
-   * @param eventsPromise Promise that resolves to events array
+   * @param eventsParam Promise that resolves to events array
    * @param userId User ID to fetch ETA data for
    * @returns Events with ETA data merged in
    */
-  private async mergeEventsWithETA(eventsPromise: Promise<any[]>, userId: string) {
+  private async mergeEventsWithETA(eventsParam: Promise<any[]> | any[], userId: string) {
     console.log('[mergeEventsWithETA]', userId);
-    const events = await eventsPromise;
+    const events = await eventsParam;
     
     // Process events in parallel to get ETA data
     let etaData;
     try {
+      console.log('[mergeEventsWithETA] findByUserAndEvents: ');
       etaData = await this.etaService.findByUserAndEvents(userId, events, 'walking');
     } catch (error) {
       return events;

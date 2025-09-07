@@ -34,3 +34,11 @@ export const SearchEventDtoSchema = z.object({
 });
 
 export type SearchEventDto = z.infer<typeof SearchEventDtoSchema>;
+
+export const SearchEventResultDtoSchema = z.object({
+  events: z.array(z.any()), // Event objects with full structure
+  availableGenres: z.array(z.string()),
+  availableVibes: z.array(z.string()),
+});
+
+export type SearchEventResultDto = z.infer<typeof SearchEventResultDtoSchema>;

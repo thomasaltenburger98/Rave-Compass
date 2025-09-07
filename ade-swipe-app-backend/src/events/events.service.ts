@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateEventDto, UpdateEventDto, SearchEventDto } from './dto/event.dto';
+import { CreateEventDto, UpdateEventDto, SearchEventDto, SearchEventResultDto } from './dto/event.dto';
 import { Prisma } from '@prisma/client';
 import { Subject, interval, merge } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
@@ -294,7 +294,7 @@ export class EventsService {
     });
   }
 
-  async search(dto: SearchEventDto) {
+  async search(dto: SearchEventDto): Promise<SearchEventResultDto> {
     const AND: Prisma.EventWhereInput[] = [];
 
     if (dto.city) {
