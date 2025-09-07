@@ -146,7 +146,12 @@ export class EventsController {
     const events = await eventsPromise;
     
     // Process events in parallel to get ETA data
-    const etaData = await this.etaService.findByUserAndEvents(userId, events, 'walking');
+    let etaData;
+    try {
+      etaData = await this.etaService.findByUserAndEvents(userId, events, 'walking');
+    } catch (error) {
+      return events;
+    }
     
     const eventsWithETA = events.map((event) => {
       const eta = etaData.find((eta) => eta.eventId === event.id);

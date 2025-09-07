@@ -11,6 +11,7 @@ import { IngestionModule } from './ingestion/ingestion.module';
 import { HealthModule } from './health/health.module';
 import { ETAModule } from './eta/eta.module';
 import { UserModule } from './user/user.module';
+import { HeatmapModule } from './heatmap/heatmap.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { UserModule } from './user/user.module';
     HealthModule,
     ETAModule,
     UserModule,
+    HeatmapModule,
   ],
 })
 export class AppModule {}
