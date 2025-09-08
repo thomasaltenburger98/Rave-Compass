@@ -11,17 +11,19 @@ datasource db {
 }
 
 model User {
-  id           String            @id @default(cuid())
-  email        String            @unique
-  passwordHash String
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
-  profile      UserGenreProfile?
-  latitude     Float?
-  longitude    Float?
-  feedbacks    Feedback[]
-  EventComment EventComment[]
-  etas         ETA[]
+  id              String            @id @default(uuid())
+  email           String?           @unique
+  passwordHash    String?
+  isGuest         Boolean           @default(true)
+  refreshTokenHash String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  profile         UserGenreProfile?
+  latitude        Float?
+  longitude       Float?
+  feedbacks       Feedback[]
+  EventComment    EventComment[]
+  etas            ETA[]
 }
 
 model Genre {
