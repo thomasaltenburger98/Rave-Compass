@@ -481,7 +481,7 @@ export class EventsService {
       id: created.id,
       userId: created.userId,
       eventId: created.eventId,
-      userName: created.user?.email.split('@')[0] || 'Anonymous', // Use email prefix as username
+      userName: created.user?.email?.split('@')[0] || 'Anonymous', // Use email prefix as username
       userAvatar: undefined, // No avatar field in schema
       comment: created.comment,
       createdAt: created.createdAt.toISOString(),
@@ -515,7 +515,7 @@ export class EventsService {
       id: comment.id,
       userId: comment.userId,
       eventId: comment.eventId,
-      userName: comment.user?.email.split('@')[0] || 'Anonymous',
+      userName: comment.user?.email?.split('@')[0] || 'Anonymous',
       userAvatar: undefined,
       comment: comment.comment,
       createdAt: comment.createdAt.toISOString(),
