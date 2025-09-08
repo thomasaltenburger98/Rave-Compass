@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-type PlayerSource = 'apple' | 'soundcloud' | 'spotify' | 'youtube' | undefined;
+type PlayerSource = 'youtube' | undefined;
 
 type PlayerState = {
   current?: { 

@@ -458,7 +458,7 @@ type Props = {
 
 #### Features
 
-- **Multi-Platform**: SoundCloud, Apple Music, Spotify Support
+- **YouTube Integration**: Video- oder Audio-Stream via YouTube
 - **Auto-Play**: Automatisches Abspielen bei Aktivierung
 - **Source Detection**: Automatische Erkennung der Audio-Quelle
 - **Lifecycle Management**: Cleanup beim Unmount
@@ -467,68 +467,24 @@ type Props = {
 #### Source-Handling
 
 ```typescript
-// SoundCloud
-if (track.source === 'soundcloud') {
-  return <SoundCloudEmbed embedHtml={embedHtml} />;
-}
-
-// Apple Music / Spotify
-if ((track.source === 'apple' || track.source === 'spotify') && track.previewUrl) {
-  return <ApplePreviewPlayer previewUrl={track.previewUrl} />;
+if (track.source === 'youtube') {
+  return <YouTubePlayer videoId={track.youtubeId || track.previewUrl} />;
 }
 ```
 
 ---
 
-### SoundCloudEmbed
+### YouTubePlayer
 
-**Datei**: `src/components/media/SoundCloudEmbed.tsx`
+**Datei**: `src/components/media/YouTubePlayer.tsx`
 
-**Zweck**: SoundCloud-Embed-Player
-
-#### Props
-
-```typescript
-type Props = {
-  embedHtml: string;             // SoundCloud Embed HTML
-  trackId: string;               // Track-ID
-  onReady?: () => void;          // Ready-Callback
-  onEnd?: () => void;            // End-Callback
-};
-```
+**Zweck**: YouTube Video-/Audio-Player
 
 #### Features
 
-- **WebView Integration**: Verwendet WebView für SoundCloud-Player
-- **Auto-Play**: Automatisches Abspielen
-- **Event Handling**: Ready und End-Events
-- **Hidden Rendering**: Unsichtbarer Player (position: absolute, off-screen)
-
----
-
-### ApplePreviewPlayer
-
-**Datei**: `src/components/media/ApplePreviewPlayer.tsx`
-
-**Zweck**: Apple Music/Spotify Preview-Player
-
-#### Props
-
-```typescript
-type Props = {
-  previewUrl: string;            // Preview-URL
-  trackId: string;               // Track-ID
-  onReady?: () => void;          // Ready-Callback
-  onEnd?: () => void;            // End-Callback
-};
-```
-
-#### Features
-
-- **Expo AV**: Verwendet Expo AV für Audio-Playback
-- **Preview Support**: 30-Sekunden-Previews
-- **Event Handling**: Ready und End-Events
-- **Background Playback**: Unterstützt Background-Playback
+- `react-native-youtube-iframe` Integration
+- Optionales Video mit Hinweis "Stream via YouTube"
+- Callbacks für Ready und End
 
 ---
 

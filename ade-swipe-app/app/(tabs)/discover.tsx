@@ -8,7 +8,7 @@ import { router } from 'expo-router';
 import { colors } from '@/theme/tokens';
 import { formatDate } from '@/utils/format';
 import { useUpcomingEventsQuery, useEventsSearchQuery, useLikeEventMutation } from '@/api/hooks';
-import { Event } from '@/utils/types';
+import { Event, Track } from '@/utils/types';
 import { LikeBurst } from '@/components/ui/LikeBurst';
 import { useLikesStore } from '@/state/useLikesStore';
 import { LikesService } from '@/services/likesService';
@@ -18,7 +18,7 @@ import { EventCard } from '../components/eventcard';
 const mockGenres = ['Techno', 'House', 'Trance', 'Progressive', 'Deep House', 'Tech House', 'Minimal'];
 const mockVibes = ['Energetic', 'Melodic', 'Dark', 'Uplifting', 'Atmospheric', 'Driving', 'Hypnotic'];
 
-const mockEvents = [
+const mockEvents: (Event & { track: Track })[] = [
   {
     id: '1',
     name: 'Warehouse Rave',
@@ -33,9 +33,7 @@ const mockEvents = [
           name: 'Charlotte de Witte',
           image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
           aliases: ['Charlotte de Witte'],
-          soundcloudUrl: 'https://soundcloud.com/charlotte-de-witte',
-          appleId: '1234567890',
-          spotifyId: '1234567890',
+          youtubeChannelUrl: 'https://www.youtube.com/channel/UC5-4qtvdWoo35umSg6Xz4gA',
           genre: {
             id: "techno",
             label: "Techno"
@@ -100,7 +98,7 @@ const mockEvents = [
           name: 'Amelie Lens',
           image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
           aliases: ['Amelie Lens'],
-          soundcloudUrl: 'https://soundcloud.com/amelie-lens',
+          youtubeChannelUrl: 'https://www.youtube.com/channel/UCedrVhX5g1eC5wxYlOEBG1g',
           personalized: false
         }
       },
@@ -111,11 +109,12 @@ const mockEvents = [
           name: 'ANNA',
           image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
           aliases: ['ANNA'],
-          soundcloudUrl: 'https://soundcloud.com/anna',
+          youtubeChannelUrl: 'https://www.youtube.com/channel/UCpAXzZ1bQ3x-jdzdrEFyw1g',
           personalized: false
         }
       }
     ],
+    track: { id: 't1', artistId: 'a1', title: 'Warehouse Stream', source: 'youtube', youtubeId: 'dQw4w9WgXcQ' },
     genre: 'Techno', // TODO backend
     facets: ['Energetic', 'Melodic', 'Dark', 'Uplifting', 'Atmospheric', 'Driving', 'Hypnotic'], // TODO backend
     likes: 234,
@@ -141,9 +140,7 @@ const mockEvents = [
           name: 'RÜFÜS DU SOL',
           image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
           aliases: ['RÜFÜS DU SOL'],
-          soundcloudUrl: 'https://soundcloud.com/rufus-du-sol',
-          appleId: '1234567890',
-          spotifyId: '1234567890',
+          youtubeChannelUrl: 'https://www.youtube.com/channel/UC4wALJXcMmIB4b9sLhY1J1g',
           genre: {
             id: "progressive",
             label: "Progressive"
@@ -208,7 +205,7 @@ const mockEvents = [
           name: 'Amelie Lens',
           image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
           aliases: ['Amelie Lens'],
-          soundcloudUrl: 'https://soundcloud.com/amelie-lens',
+          youtubeChannelUrl: 'https://www.youtube.com/channel/UCedrVhX5g1eC5wxYlOEBG1g',
           personalized: false
         }
       },
@@ -219,11 +216,12 @@ const mockEvents = [
           name: 'ANNA',
           image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
           aliases: ['ANNA'],
-          soundcloudUrl: 'https://soundcloud.com/anna',
+          youtubeChannelUrl: 'https://www.youtube.com/channel/UCpAXzZ1bQ3x-jdzdrEFyw1g',
           personalized: false
         }
       }
     ],
+    track: { id: 't2', artistId: 'a2', title: 'Progressive Stream', source: 'youtube', youtubeId: 'M7lc1UVf-VE' },
     facets: ['Melodic', 'Atmospheric', 'Uplifting'],
     likes: 156,
     capacity: 0.6,
@@ -248,9 +246,7 @@ const mockEvents = [
           name: 'Charlotte de Witte',
           image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
           aliases: ['Charlotte de Witte'],
-          soundcloudUrl: 'https://soundcloud.com/charlotte-de-witte',
-          appleId: '1234567890',
-          spotifyId: '1234567890',
+          youtubeChannelUrl: 'https://www.youtube.com/channel/UC5-4qtvdWoo35umSg6Xz4gA',
           genre: {
             id: "deep-house",
             label: "Deep House"
@@ -315,7 +311,7 @@ const mockEvents = [
           name: 'Amelie Lens',
           image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
           aliases: ['Amelie Lens'],
-          soundcloudUrl: 'https://soundcloud.com/amelie-lens',
+          youtubeChannelUrl: 'https://www.youtube.com/channel/UCedrVhX5g1eC5wxYlOEBG1g',
           personalized: false
         }
       },
@@ -326,11 +322,12 @@ const mockEvents = [
           name: 'ANNA',
           image: 'https://i1.sndcdn.com/avatars-000000000000-000000000000-d46444444444-s-t500x500.jpg',
           aliases: ['ANNA'],
-          soundcloudUrl: 'https://soundcloud.com/anna',
+          youtubeChannelUrl: 'https://www.youtube.com/channel/UCpAXzZ1bQ3x-jdzdrEFyw1g',
           personalized: false
         }
       }
     ],
+    track: { id: 't3', artistId: 'a3', title: 'Deep Stream', source: 'youtube', youtubeId: 'eY52Zsg-KVI' },
     facets: ['Melodic', 'Atmospheric', 'Uplifting'],
     likes: 156,
     capacity: 0.6,
@@ -710,26 +707,16 @@ export default function DiscoverScreen() {
                 Fehler beim Laden der Events. Bitte versuche es später erneut.
               </Text>
             </View>
-          ) : events && events.length > 0 ? (
-            events.map((event) => (
-              <EventCard 
-                key={event.id} 
-                event={event} 
+          ) : (events && events.length > 0 ? events : mockEvents).map((event, index) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                track={(event as any).track}
+                showVideo={index === 0}
                 showLikeAnimation={showLikeAnimation[event.id] || false}
                 onLikePress={handleLikePress}
               />
-            ))
-          ) : (
-            <View style={{ padding: 40, alignItems: 'center' }}>
-              <Text style={{ 
-                color: 'rgba(255,255,255,0.7)', 
-                textAlign: 'center',
-                fontFamily: 'Inter_400Regular' 
-              }}>
-                Keine Events gefunden.
-              </Text>
-            </View>
-          )}
+            ))}
         </View>
       </ScrollView>
 

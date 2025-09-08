@@ -3,9 +3,7 @@ export type Artist = {
   name: string;
   image?: string;
   aliases?: string[];
-  soundcloudUrl?: string;
-  appleId?: string;
-  spotifyId?: string;
+  youtubeChannelUrl?: string;
   genre?: Genre;
   subgenres?: Subgenre[];
   facets?: Facet[];
@@ -38,9 +36,9 @@ export type Track = {
   id: string;
   artistId: string;
   title: string;
-  source: 'apple' | 'soundcloud' | 'spotify' | 'youtube';
+  source: 'youtube';
   previewUrl?: string;
-  embedHtml?: string;
+  youtubeId?: string;
   releaseDate?: string;
   popularity?: number;
   bpm?: number;

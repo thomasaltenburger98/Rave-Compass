@@ -304,19 +304,14 @@ const filled = Math.round(progress * bars);
 
 **Funktionalitäten**:
 - **Source Detection**: Automatische Erkennung der Audio-Quelle
-- **SoundCloud**: Embed-Integration
-- **Apple/Spotify**: Preview-URL-Support
+- **YouTube**: Video- oder Audio-Stream via YouTube
 - **Auto-Play**: Automatisches Abspielen bei Aktivierung
 - **Lifecycle**: Cleanup beim Unmount
 
 **Source-Handling**:
 ```typescript
-if (track.source === 'soundcloud') {
-  return <SoundCloudEmbed embedHtml={embedHtml} />;
-}
-
-if ((track.source === 'apple' || track.source === 'spotify') && track.previewUrl) {
-  return <ApplePreviewPlayer previewUrl={track.previewUrl} />;
+if (track.source === 'youtube') {
+  return <YouTubePlayer videoId={track.youtubeId || track.previewUrl} />;
 }
 ```
 
@@ -699,9 +694,7 @@ export type Artist = {
   name: string;
   image?: string;
   aliases?: string[];
-  soundcloudUrl?: string;
-  appleId?: string;
-  spotifyId?: string;
+  youtubeChannelUrl?: string;
   genre?: Genre;
   subgenres?: Subgenre[];
   facets?: Facet[];
@@ -729,9 +722,9 @@ export type Track = {
   id: string;
   artistId: string;
   title: string;
-  source: 'apple' | 'soundcloud' | 'spotify' | 'youtube';
+  source: 'youtube';
   previewUrl?: string;
-  embedHtml?: string;
+  youtubeId?: string;
   releaseDate?: string;
   popularity?: number;
   bpm?: number;

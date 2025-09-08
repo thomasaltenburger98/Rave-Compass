@@ -4,17 +4,20 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { colors } from '@/theme/tokens';
-import { Event } from '@/utils/types';
+import { Event, Track } from '@/utils/types';
+import { YouTubePlayer } from '@/components/media/YouTubePlayer';
 import { LikeBurst } from '@/components/ui/LikeBurst';
 import { useLikesStore } from '@/state/useLikesStore';
 
 interface EventCardProps {
   event: Event;
+  track?: Track;
+  showVideo?: boolean;
   showLikeAnimation?: boolean;
   onLikePress: (event: Event) => void;
 }
 
-export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: EventCardProps) => {
+export const EventCard = ({ event, track, showVideo = false, showLikeAnimation = false, onLikePress }: EventCardProps) => {
   // For now, we'll use mock comments since the backend Event type doesn't include them yet
   const mockComments = [
     { text: 'Stimmung brilliant', time: 'vor 3 Minuten' },
@@ -84,6 +87,9 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
       <View style={{ flexDirection: 'row' }}>
         {/* Left side */}
         <View style={{ flex: 1, marginRight: 16 }}>
+          {track && (
+            <YouTubePlayer videoId={track.youtubeId || track.previewUrl || ''} showVideo={showVideo} />
+          )}
           {/* Artists */}
           <View style={{ marginBottom: 12 }}>
             <Text style={{

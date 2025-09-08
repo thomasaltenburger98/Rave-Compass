@@ -12,39 +12,39 @@
     { "id": "a5", "name": "Beat Machine" }
   ],
   "tracks": [
-    { "id": "t1", "artistId": "a1", "title": "Hyperlight", "source": "soundcloud", "previewUrl": "https://soundcloud.com/forss/flickermood" },
-    { "id": "t2", "artistId": "a2", "title": "Voltage Rush", "source": "soundcloud", "previewUrl": "https://soundcloud.com/tycho/a-walk" },
-    { "id": "t3", "artistId": "a3", "title": "Submerge", "source": "soundcloud", "previewUrl": "https://soundcloud.com/bonobo/kiara" },
-    { "id": "t4", "artistId": "a4", "title": "Neon Dreams", "source": "soundcloud", "previewUrl": "https://soundcloud.com/emancipator/soon-it-will-be-cold-enough" },
-    { "id": "t5", "artistId": "a5", "title": "Digital Storm", "source": "soundcloud", "previewUrl": "https://soundcloud.com/odesza/say-my-name-feat-zyra" }
+    { "id": "t1", "artistId": "a1", "title": "Hyperlight", "source": "youtube", "youtubeId": "dQw4w9WgXcQ" },
+    { "id": "t2", "artistId": "a2", "title": "Voltage Rush", "source": "youtube", "youtubeId": "M7lc1UVf-VE" },
+    { "id": "t3", "artistId": "a3", "title": "Submerge", "source": "youtube", "youtubeId": "eY52Zsg-KVI" },
+    { "id": "t4", "artistId": "a4", "title": "Neon Dreams", "source": "youtube", "youtubeId": "9bZkp7q19f0" },
+    { "id": "t5", "artistId": "a5", "title": "Digital Storm", "source": "youtube", "youtubeId": "V-_O7nl0Ii0" }
   ],
   "feed": [
     {
-      "track": { "id": "t1", "artistId": "a1", "title": "Hyperlight", "source": "soundcloud", "previewUrl": "https://soundcloud.com/forss/flickermood" },
+      "track": { "id": "t1", "artistId": "a1", "title": "Hyperlight", "source": "youtube", "youtubeId": "dQw4w9WgXcQ" },
       "artist": { "id": "a1", "name": "Nova Pulse" },
       "event": { "id": "e1", "name": "ADE Opening Night", "city": "Amsterdam", "startAt": "2025-10-15T20:00:00Z" },
       "score": 0.8
     },
     {
-      "track": { "id": "t2", "artistId": "a2", "title": "Voltage Rush", "source": "soundcloud", "previewUrl": "https://soundcloud.com/tycho/a-walk" },
+      "track": { "id": "t2", "artistId": "a2", "title": "Voltage Rush", "source": "youtube", "youtubeId": "M7lc1UVf-VE" },
       "artist": { "id": "a2", "name": "Hard Prism" },
       "event": { "id": "e2", "name": "Techno Marathon", "city": "Amsterdam", "startAt": "2025-10-16T22:00:00Z" },
       "score": 0.7
     },
     {
-      "track": { "id": "t3", "artistId": "a3", "title": "Submerge", "source": "soundcloud", "previewUrl": "https://soundcloud.com/bonobo/kiara" },
+      "track": { "id": "t3", "artistId": "a3", "title": "Submerge", "source": "youtube", "youtubeId": "eY52Zsg-KVI" },
       "artist": { "id": "a3", "name": "DNB Ghost" },
       "event": { "id": "e3", "name": "Bass Underground", "city": "Amsterdam", "startAt": "2025-10-17T23:00:00Z" },
       "score": 0.6
     },
     {
-      "track": { "id": "t4", "artistId": "a4", "title": "Neon Dreams", "source": "soundcloud", "previewUrl": "https://soundcloud.com/emancipator/soon-it-will-be-cold-enough" },
+      "track": { "id": "t4", "artistId": "a4", "title": "Neon Dreams", "source": "youtube", "youtubeId": "9bZkp7q19f0" },
       "artist": { "id": "a4", "name": "Synth Wave" },
       "event": { "id": "e1", "name": "ADE Opening Night", "city": "Amsterdam", "startAt": "2025-10-15T20:00:00Z" },
       "score": 0.9
     },
     {
-      "track": { "id": "t5", "artistId": "a5", "title": "Digital Storm", "source": "soundcloud", "previewUrl": "https://soundcloud.com/odesza/say-my-name-feat-zyra" },
+      "track": { "id": "t5", "artistId": "a5", "title": "Digital Storm", "source": "youtube", "youtubeId": "V-_O7nl0Ii0" },
       "artist": { "id": "a5", "name": "Beat Machine" },
       "event": { "id": "e2", "name": "Techno Marathon", "city": "Amsterdam", "startAt": "2025-10-16T22:00:00Z" },
       "score": 0.75

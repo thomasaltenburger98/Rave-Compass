@@ -5,8 +5,7 @@ const config: ExpoConfig = {
   slug: 'ade-swipe-app',
   scheme: 'adeswipe',
   extra: {
-    API_BASE_URL: process.env.API_BASE_URL ?? 'http://localhost:3000/api',
-    SOUNDCLOUD_OEMBED_URL: process.env.SOUNDCLOUD_OEMBED_URL ?? 'https://soundcloud.com/oembed',
+    API_BASE_URL: process.env.API_BASE_URL ?? 'http://localhost:3000/api'
   },
   plugins: [
     'expo-dev-client',

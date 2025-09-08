@@ -211,7 +211,7 @@ type Artist = {
   id: string;
   name: string;
   image?: string;
-  soundcloudUrl?: string;
+  youtubeChannelUrl?: string;
   genre?: Genre;
   subgenres?: Subgenre[];
   facets?: Facet[];
@@ -235,8 +235,9 @@ type Event = {
 type Track = {
   id: string;
   title: string;
-  source: 'apple' | 'soundcloud' | 'spotify' | 'youtube';
+  source: 'youtube';
   previewUrl?: string;
+  youtubeId?: string;
   bpm?: number;
   loudness?: number;
 };
