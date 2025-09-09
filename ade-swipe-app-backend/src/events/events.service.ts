@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateEventDto, UpdateEventDto, SearchEventDto } from './dto/event.dto';
+import { CreateEventDto, UpdateEventDto, SearchEventDto, SearchEventResultDto } from './dto/event.dto';
 import { Prisma } from '@prisma/client';
 import { Subject, interval, merge } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
@@ -294,38 +294,110 @@ export class EventsService {
     });
   }
 
-  async search(dto: SearchEventDto) {
-    const where: Prisma.EventWhereInput = {};
+  async search(dto: SearchEventDto): Promise<SearchEventResultDto> {
+    const AND: Prisma.EventWhereInput[] = [];
 
     if (dto.city) {
-      where.city = {
-        contains: dto.city,
-        mode: 'insensitive',
-      };
+      AND.push({
+        city: {
+          contains: dto.city,
+          mode: 'insensitive',
+        },
+      });
     }
 
     if (dto.from || dto.to) {
-      where.startAt = {};
+      const startAt: Prisma.DateTimeFilter = {};
       if (dto.from) {
-        where.startAt.gte = new Date(dto.from);
+        startAt.gte = new Date(dto.from);
       }
       if (dto.to) {
-        where.startAt.lte = new Date(dto.to);
+        startAt.lte = new Date(dto.to);
       }
+      AND.push({ startAt });
     }
 
     if (dto.q) {
-      where.OR = [
-        { name: { contains: dto.q, mode: 'insensitive' } },
-        { venue: { contains: dto.q, mode: 'insensitive' } },
-      ];
+      AND.push({
+        OR: [
+          { name: { contains: dto.q, mode: 'insensitive' } },
+          { venue: { contains: dto.q, mode: 'insensitive' } },
+        ],
+      });
     }
 
-    return this.findAll({
+    const genreCondition =
+      dto.genres && dto.genres.length > 0
+        ? {
+            lineup: {
+              some: {
+                artist: {
+                  genreId: { in: dto.genres },
+                },
+              },
+            },
+          }
+        : undefined;
+
+    const vibeCondition =
+      dto.vibes && dto.vibes.length > 0
+        ? {
+            lineup: {
+              some: {
+                artist: {
+                  facets: {
+                    some: { facetId: { in: dto.vibes } },
+                  },
+                },
+              },
+            },
+          }
+        : undefined;
+
+    if (genreCondition) AND.push(genreCondition);
+    if (vibeCondition) AND.push(vibeCondition);
+
+    const whereWithFilters = AND.length > 0 ? { AND } : {};
+
+    const events = await this.findAll({
       skip: dto.skip,
       take: dto.take || 20,
-      where,
+      where: whereWithFilters,
     });
+
+    const whereWithoutGenre = AND.filter((c) => c !== genreCondition);
+    const eventsForGenres = await this.findAll({
+      where: whereWithoutGenre.length > 0 ? { AND: whereWithoutGenre } : {},
+    });
+
+    const availableGenresSet = new Set<string>();
+    eventsForGenres.forEach((e) => {
+      e.lineup?.forEach((l) => {
+        const id = l.artist.genre?.id;
+        if (id) availableGenresSet.add(id);
+      });
+    });
+
+    const whereWithoutVibe = AND.filter((c) => c !== vibeCondition);
+    const eventsForVibes = await this.findAll({
+      where: whereWithoutVibe.length > 0 ? { AND: whereWithoutVibe } : {},
+    });
+
+    const availableVibesSet = new Set<string>();
+    eventsForVibes.forEach((e) => {
+      e.lineup?.forEach((l) => {
+        l.artist.facets?.forEach((f) => {
+          const id = f.facet.id;
+          availableVibesSet.add(id);
+        });
+      });
+    });
+
+    return {
+      events,
+      availableGenres: Array.from(availableGenresSet),
+      availableVibes: Array.from(availableVibesSet),
+    };
   }
 
   async findUpcoming(city?: string, limit = 20, skip = 0) {

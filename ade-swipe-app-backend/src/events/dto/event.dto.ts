@@ -27,8 +27,18 @@ export const SearchEventDtoSchema = z.object({
   from: z.string().datetime().optional(),
   to: z.string().datetime().optional(),
   q: z.string().optional(),
+  genres: z.array(z.string()).optional(),
+  vibes: z.array(z.string()).optional(),
   skip: z.number().int().min(0).optional(),
   take: z.number().int().min(1).max(100).optional(),
 });
 
 export type SearchEventDto = z.infer<typeof SearchEventDtoSchema>;
+
+export const SearchEventResultDtoSchema = z.object({
+  events: z.array(z.any()), // Event objects with full structure
+  availableGenres: z.array(z.string()),
+  availableVibes: z.array(z.string()),
+});
+
+export type SearchEventResultDto = z.infer<typeof SearchEventResultDtoSchema>;

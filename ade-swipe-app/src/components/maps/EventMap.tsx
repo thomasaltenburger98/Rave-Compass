@@ -23,17 +23,6 @@ const AMSTERDAM_COORDINATES = {
   longitudeDelta: 0.1,
 };
 
-// Sample venue coordinates for Amsterdam events
-const VENUE_COORDINATES: Record<string, { latitude: number; longitude: number }> = {
-  'Warehouse': { latitude: 52.3676, longitude: 4.9041 },
-  'Paradiso': { latitude: 52.3584, longitude: 4.8811 },
-  'Melkweg': { latitude: 52.3606, longitude: 4.8847 },
-  'TivoliVredenburg': { latitude: 52.0880, longitude: 5.1102 },
-  'De School': { latitude: 52.3547, longitude: 4.8339 },
-  'Shelter': { latitude: 52.3676, longitude: 4.9041 },
-  'Club Up': { latitude: 52.3606, longitude: 4.8847 },
-  'Canvas': { latitude: 52.3547, longitude: 4.8339 },
-};
 
 export function EventMap({ events = [], onEventSelected, style, mapType = 'normal', showsUserLocation = true, showHeatmap = false }: EventMapProps) {
   const mapRef = useRef<NativeAppleMapsRef>(null);
@@ -43,9 +32,9 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
   const [markers, setMarkers] = useState<MarkerData[]>([]);
 
   // Initialize location service
-  useEffect(() => {
+  /* useEffect(() => {
     initializeLocation();
-  }, [initializeLocation]);
+  }, [initializeLocation]); */
 
   // Get initial region based on user location or default to Amsterdam
   const getInitialRegion = useCallback((): Region => {
@@ -63,13 +52,12 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
   // Convert events to markers
   const createEventMarkers = useCallback((eventList: Event[]): MarkerData[] => {
     return eventList
-      .filter(event => event.venue && VENUE_COORDINATES[event.venue])
+      .filter(event => event.venue && event.latitude && event.longitude)
       .map(event => {
-        const venueCoords = VENUE_COORDINATES[event.venue!];
         return {
           id: event.id,
-          latitude: venueCoords.latitude,
-          longitude: venueCoords.longitude,
+          latitude: event.latitude!,
+          longitude: event.longitude!,
           title: event.name,
           snippet: `${event.venue} • ${new Date(event.startAt).toLocaleDateString()}`,
         };
@@ -175,21 +163,20 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
   }, []);
 
   const openDirections = useCallback((event: Event) => {
-    if (!event.venue || !VENUE_COORDINATES[event.venue]) {
+    if (!event.latitude || !event.longitude) {
       Alert.alert('Error', 'Venue location not available');
       return;
     }
 
-    const venueCoords = VENUE_COORDINATES[event.venue];
     const url = Platform.select({
-      ios: `maps://?daddr=${venueCoords.latitude},${venueCoords.longitude}`,
-      android: `google.navigation:q=${venueCoords.latitude},${venueCoords.longitude}`,
+      ios: `maps://?daddr=${event.latitude},${event.longitude}`,
+      android: `google.navigation:q=${event.latitude},${event.longitude}`,
     });
 
     if (url) {
       Linking.openURL(url).catch(() => {
         // Fallback to web maps
-        const webUrl = `https://www.google.com/maps/dir/?api=1&destination=${venueCoords.latitude},${venueCoords.longitude}`;
+        const webUrl = `https://www.google.com/maps/dir/?api=1&destination=${event.latitude},${event.longitude}`;
         Linking.openURL(webUrl);
       });
     }

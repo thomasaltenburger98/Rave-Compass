@@ -1,0 +1,73 @@
+import { create } from 'zustand';
+
+export interface FilterState {
+  // Search and basic filters
+  searchQuery: string;
+  selectedGenres: string[];
+  selectedVibes: string[];
+  distanceFilter: '15' | '30' | null;
+  personalizedEvents: boolean;
+  sortBy: 'likes' | 'time';
+  
+  // Actions
+  setSearchQuery: (query: string) => void;
+  setSelectedGenres: (genres: string[]) => void;
+  setSelectedVibes: (vibes: string[]) => void;
+  setDistanceFilter: (filter: '15' | '30' | null) => void;
+  setPersonalizedEvents: (enabled: boolean) => void;
+  setSortBy: (sort: 'likes' | 'time') => void;
+  
+  // Helper actions
+  toggleGenre: (genre: string) => void;
+  toggleVibe: (vibe: string) => void;
+  clearAllFilters: () => void;
+}
+
+export const useFilterStore = create<FilterState>((set, get) => ({
+  // Initial state
+  searchQuery: '',
+  selectedGenres: [],
+  selectedVibes: [],
+  distanceFilter: null,
+  personalizedEvents: false,
+  sortBy: 'likes',
+  
+  // Actions
+  setSearchQuery: (query: string) => set({ searchQuery: query }),
+  
+  setSelectedGenres: (genres: string[]) => set({ selectedGenres: genres }),
+  
+  setSelectedVibes: (vibes: string[]) => set({ selectedVibes: vibes }),
+  
+  setDistanceFilter: (filter: '15' | '30' | null) => set({ distanceFilter: filter }),
+  
+  setPersonalizedEvents: (enabled: boolean) => set({ personalizedEvents: enabled }),
+  
+  setSortBy: (sort: 'likes' | 'time') => set({ sortBy: sort }),
+  
+  // Helper actions
+  toggleGenre: (genre: string) => {
+    const { selectedGenres } = get();
+    const newGenres = selectedGenres.includes(genre)
+      ? selectedGenres.filter(g => g !== genre)
+      : [...selectedGenres, genre];
+    set({ selectedGenres: newGenres });
+  },
+  
+  toggleVibe: (vibe: string) => {
+    const { selectedVibes } = get();
+    const newVibes = selectedVibes.includes(vibe)
+      ? selectedVibes.filter(v => v !== vibe)
+      : [...selectedVibes, vibe];
+    set({ selectedVibes: newVibes });
+  },
+  
+  clearAllFilters: () => set({
+    searchQuery: '',
+    selectedGenres: [],
+    selectedVibes: [],
+    distanceFilter: null,
+    personalizedEvents: false,
+    sortBy: 'likes',
+  }),
+}));

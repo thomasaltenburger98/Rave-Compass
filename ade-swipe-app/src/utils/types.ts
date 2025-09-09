@@ -71,6 +71,8 @@ export type Event = {
   mood?: number; // TODO: backend
   facets?: EventFacet[] | string[]; // Support both API format and mock format
   eta?: number;
+  latitude?: number;
+  longitude?: number;
 };
 
 export type Lineup = { 
