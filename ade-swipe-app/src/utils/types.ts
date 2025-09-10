@@ -107,12 +107,55 @@ export type MeetupUser = {
   eventHint?: string;
 };
 
+export type MessageType = 'TEXT' | 'IMAGE' | 'FILE' | 'AUDIO';
+export type MessageStatus = 'SENT' | 'DELIVERED' | 'READ';
+
 export type ChatMessage = {
   id: string;
-  fromUserId: string;
-  toUserId: string;
-  message: string;
-  timestamp: string;
+  chatId: string;
+  senderId: string;
+  content: string;
+  messageType: MessageType;
+  attachmentUrl?: string;
+  status: MessageStatus;
+  createdAt: string;
+  updatedAt: string;
+  readAt?: string;
+  sender?: {
+    id: string;
+    email: string;
+  };
+};
+
+export type Chat = {
+  id: string;
+  participant1Id: string;
+  participant2Id: string;
+  createdAt: string;
+  updatedAt: string;
+  lastMessageAt?: string;
+  participant1?: {
+    id: string;
+    email: string;
+  };
+  participant2?: {
+    id: string;
+    email: string;
+  };
+  lastMessage?: ChatMessage;
+  unreadCount?: number;
+};
+
+export type PaginatedMessages = {
+  messages: ChatMessage[];
+  hasMore: boolean;
+  nextCursor?: string;
+  totalCount: number;
+};
+
+export type TypingIndicator = {
+  userId: string;
+  chatId: string;
 };
 
 

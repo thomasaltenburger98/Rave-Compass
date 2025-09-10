@@ -255,7 +255,7 @@ export async function getHeatmapPoints(): Promise<HeatmapPoint[]> {
 }
 
 // Meet-ups API
-import type { MeetupUser, ChatMessage } from '@/utils/types';
+import type { MeetupUser, ChatMessage, Chat, PaginatedMessages, MessageType } from '@/utils/types';
 
 export async function getMeetups(params?: { taste?: boolean }): Promise<MeetupUser[]> {
   try {
@@ -287,10 +287,136 @@ export async function getMeetup(id: string): Promise<MeetupUser> {
 }
 
 // Chat API
-export async function getChat(userId: string): Promise<ChatMessage[]> {
+export async function getUserChats(): Promise<Chat[]> {
   try {
-    const response = await api.get(`/chat/${userId}`);
+    const response = await api.get('/chat');
     return response.data;
+  } catch (error) {
+    console.error('Failed to fetch user chats:', error);
+    throw error;
+  }
+}
+
+export async function findOrCreateChat(participantId: string): Promise<Chat> {
+  try {
+    const response = await api.get(`/chat/${participantId}/create-or-find`);
+    return response.data;
+  } catch (error) {
+    console.error('Failed to create or find chat:', error);
+    throw error;
+  }
+}
+
+export async function getChatMessages(
+  chatId: string, 
+  params?: { page?: number; limit?: number; cursor?: string }
+): Promise<PaginatedMessages> {
+  try {
+    const response = await api.get(`/chat/${chatId}/messages`, { params });
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch chat messages:', error);
+    throw error;
+  }
+}
+
+export async function sendMessage(
+  chatId: string, 
+  data: { 
+    content: string; 
+    messageType?: MessageType; 
+    attachmentUrl?: string; 
+  }
+): Promise<ChatMessage> {
+  try {
+    const response = await api.post(`/chat/${chatId}/messages`, data);
+    return response.data;
+  } catch (error) {
+    console.error('Failed to send message:', error);
+    throw error;
+  }
+}
+
+export async function markMessageAsRead(messageId: string): Promise<void> {
+  try {
+    await api.put(`/chat/messages/${messageId}/read`);
+  } catch (error) {
+    console.error('Failed to mark message as read:', error);
+    throw error;
+  }
+}
+
+export async function markChatAsRead(chatId: string): Promise<void> {
+  try {
+    await api.put(`/chat/${chatId}/read`);
+  } catch (error) {
+    console.error('Failed to mark chat as read:', error);
+    throw error;
+  }
+}
+
+export async function getUnreadCount(chatId: string): Promise<number> {
+  try {
+    const response = await api.get(`/chat/${chatId}/unread-count`);
+    return response.data.unreadCount;
+  } catch (error) {
+    console.error('Failed to get unread count:', error);
+    return 0;
+  }
+}
+
+export async function deleteMessage(messageId: string): Promise<void> {
+  try {
+    await api.delete(`/chat/messages/${messageId}`);
+  } catch (error) {
+    console.error('Failed to delete message:', error);
+    throw error;
+  }
+}
+
+export async function uploadChatFile(file: FormData): Promise<{ url: string; filename: string }> {
+  try {
+    const response = await api.post('/chat/upload', file, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Failed to upload file:', error);
+    throw error;
+  }
+}
+
+export async function sendMessageWithAttachment(
+  chatId: string, 
+  file: FormData, 
+  content?: string
+): Promise<ChatMessage> {
+  try {
+    if (content) {
+      file.append('content', content);
+    }
+    const response = await api.post(`/chat/${chatId}/messages/attachment`, file, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Failed to send message with attachment:', error);
+    throw error;
+  }
+}
+
+// Legacy functions for backward compatibility
+export async function getChat(userId: string): Promise<ChatMessage[]> {
+  console.warn('getChat is deprecated, use getChatMessages instead');
+  try {
+    // Try to find or create chat with this user, then get messages
+    const chat = await findOrCreateChat(userId);
+    const messages = await getChatMessages(chat.id);
+    return messages.messages;
   } catch (error) {
     console.error('Failed to fetch chat:', error);
     throw error;
@@ -298,8 +424,10 @@ export async function getChat(userId: string): Promise<ChatMessage[]> {
 }
 
 export async function postChatMessage(userId: string, message: string): Promise<void> {
+  console.warn('postChatMessage is deprecated, use sendMessage instead');
   try {
-    await api.post(`/chat/${userId}`, { message });
+    const chat = await findOrCreateChat(userId);
+    await sendMessage(chat.id, { content: message });
   } catch (error) {
     console.error('Failed to send chat message:', error);
     throw error;

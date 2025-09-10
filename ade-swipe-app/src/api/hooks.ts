@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, MeetupUser, ChatMessage } from '@/utils/types';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { Chat, MessageType, PaginatedMessages } from '@/utils/types';
 import {
   getFeedNext,
   postFeedback,
@@ -18,6 +20,17 @@ import {
   getMeetups,
   likeMeetup,
   getMeetup,
+  getUserChats,
+  findOrCreateChat,
+  getChatMessages,
+  sendMessage,
+  markMessageAsRead,
+  markChatAsRead,
+  getUnreadCount,
+  deleteMessage,
+  uploadChatFile,
+  sendMessageWithAttachment,
+  // Legacy functions
   getChat,
   postChatMessage
 } from './endpoints';
@@ -200,6 +213,177 @@ export function useMeetupQuery(id?: string) {
   });
 }
 
+// Modern Chat Hooks
+
+// Get all user's chats
+export function useUserChatsQuery() {
+  return useQuery<Chat[]>({
+    queryKey: ['chats'],
+    queryFn: getUserChats,
+  });
+}
+
+// Find or create a chat with another user
+export function useFindOrCreateChatMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (participantId: string) => findOrCreateChat(participantId),
+    onSuccess: (chat) => {
+      queryClient.setQueryData(['chats'], (oldChats: Chat[] | undefined) => {
+        if (!oldChats) return [chat];
+        const existingIndex = oldChats.findIndex(c => c.id === chat.id);
+        if (existingIndex >= 0) {
+          return [...oldChats.slice(0, existingIndex), chat, ...oldChats.slice(existingIndex + 1)];
+        }
+        return [chat, ...oldChats];
+      });
+    },
+  });
+}
+
+// Get messages for a specific chat with pagination
+export function useChatMessagesQuery(chatId: string, enabled = true) {
+  return useInfiniteQuery<PaginatedMessages, Error, PaginatedMessages, string[], string | undefined>({
+    queryKey: ['chatMessages', chatId],
+    queryFn: ({ pageParam }) => getChatMessages(chatId, { cursor: pageParam }),
+    getNextPageParam: (lastPage) => lastPage.nextCursor,
+    enabled: !!chatId && enabled,
+    initialPageParam: undefined,
+  });
+}
+
+// Send a message
+export function useSendMessageMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ chatId, data }: { 
+      chatId: string; 
+      data: { content: string; messageType?: MessageType; attachmentUrl?: string } 
+    }) => sendMessage(chatId, data),
+    onSuccess: (newMessage, { chatId }) => {
+      // Add message to the chat messages query
+      queryClient.setQueryData(['chatMessages', chatId], (old: any) => {
+        if (!old) return { pages: [{ messages: [newMessage], hasMore: false }], pageParams: [undefined] };
+        const newPages = [...old.pages];
+        if (newPages[0]) {
+          newPages[0] = { ...newPages[0], messages: [newMessage, ...newPages[0].messages] };
+        }
+        return { ...old, pages: newPages };
+      });
+      
+      // Update the chat list to move this chat to top and update last message
+      queryClient.setQueryData(['chats'], (oldChats: Chat[] | undefined) => {
+        if (!oldChats) return [];
+        const chatIndex = oldChats.findIndex(c => c.id === chatId);
+        if (chatIndex >= 0) {
+          const updatedChat = {
+            ...oldChats[chatIndex],
+            lastMessage: newMessage,
+            lastMessageAt: newMessage.createdAt,
+          };
+          return [updatedChat, ...oldChats.filter(c => c.id !== chatId)];
+        }
+        return oldChats;
+      });
+    },
+  });
+}
+
+// Mark message as read
+export function useMarkMessageReadMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (messageId: string) => markMessageAsRead(messageId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['chatMessages'] });
+      queryClient.invalidateQueries({ queryKey: ['chats'] });
+    },
+  });
+}
+
+// Mark entire chat as read
+export function useMarkChatReadMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (chatId: string) => markChatAsRead(chatId),
+    onSuccess: (_, chatId) => {
+      queryClient.invalidateQueries({ queryKey: ['chatMessages', chatId] });
+      queryClient.setQueryData(['chats'], (oldChats: Chat[] | undefined) => {
+        if (!oldChats) return [];
+        return oldChats.map(chat => 
+          chat.id === chatId ? { ...chat, unreadCount: 0 } : chat
+        );
+      });
+    },
+  });
+}
+
+// Get unread count for a chat
+export function useUnreadCountQuery(chatId: string) {
+  return useQuery({
+    queryKey: ['unreadCount', chatId],
+    queryFn: () => getUnreadCount(chatId),
+    enabled: !!chatId,
+  });
+}
+
+// Delete a message
+export function useDeleteMessageMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (messageId: string) => deleteMessage(messageId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['chatMessages'] });
+    },
+  });
+}
+
+// Upload file for chat
+export function useUploadChatFileMutation() {
+  return useMutation({
+    mutationFn: (file: FormData) => uploadChatFile(file),
+  });
+}
+
+// Send message with attachment
+export function useSendMessageWithAttachmentMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ chatId, file, content }: { 
+      chatId: string; 
+      file: FormData; 
+      content?: string 
+    }) => sendMessageWithAttachment(chatId, file, content),
+    onSuccess: (newMessage, { chatId }) => {
+      // Add message to the chat messages query
+      queryClient.setQueryData(['chatMessages', chatId], (old: any) => {
+        if (!old) return { pages: [{ messages: [newMessage], hasMore: false }], pageParams: [undefined] };
+        const newPages = [...old.pages];
+        if (newPages[0]) {
+          newPages[0] = { ...newPages[0], messages: [newMessage, ...newPages[0].messages] };
+        }
+        return { ...old, pages: newPages };
+      });
+      
+      // Update the chat list
+      queryClient.setQueryData(['chats'], (oldChats: Chat[] | undefined) => {
+        if (!oldChats) return [];
+        const chatIndex = oldChats.findIndex(c => c.id === chatId);
+        if (chatIndex >= 0) {
+          const updatedChat = {
+            ...oldChats[chatIndex],
+            lastMessage: newMessage,
+            lastMessageAt: newMessage.createdAt,
+          };
+          return [updatedChat, ...oldChats.filter(c => c.id !== chatId)];
+        }
+        return oldChats;
+      });
+    },
+  });
+}
+
+// Legacy Chat Hooks (for backward compatibility)
 export function useChatQuery(userId?: string) {
   return useQuery<ChatMessage[]>({
     queryKey: ['chat', userId],
