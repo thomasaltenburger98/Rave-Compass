@@ -10,17 +10,22 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 // Import debug utils to make them globally available and auto-run in development
 import '@/utils/debug';
 import { LocationProvider } from '@/components/LocationProvider';
+import { useAuthStore } from './stores/authStore';
 
 export default function RootLayout() {
   const [interLoaded] = useInter({ Inter_400Regular, Inter_500Medium });
   const [spaceLoaded] = useSpace({ SpaceGrotesk_400Regular, SpaceGrotesk_700Bold });
   const loaded = interLoaded && spaceLoaded;
+  const { initialize, isInitialized } = useAuthStore();
 
   useEffect(() => {
-    // Reanimated workaround to avoid frame drop on first mount
-  }, []);
+    // Initialize auth store when app loads
+    if (loaded) {
+      initialize();
+    }
+  }, [loaded, initialize]);
 
-  if (!loaded) return null;
+  if (!loaded || !isInitialized) return null;
 
   return (
     <SafeAreaProvider>

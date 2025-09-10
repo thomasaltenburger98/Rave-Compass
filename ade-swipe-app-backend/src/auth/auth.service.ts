@@ -25,7 +25,7 @@ export class AuthService {
   private async generateTokens(userId: string, isGuest: boolean, email?: string): Promise<AuthResponse> {
     const payload: JwtPayload = { sub: userId, email, isGuest };
     const accessToken = await this.jwtService.signAsync(payload, { expiresIn: '15m' });
-    const refreshToken = await this.jwtService.signAsync(payload, { expiresIn: '24h' });
+    const refreshToken = await this.jwtService.signAsync(payload, { expiresIn: '7d' });
 
     const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
     await this.prisma.user.update({ where: { id: userId }, data: { refreshTokenHash } });
@@ -48,7 +48,7 @@ export class AuthService {
       throw new ConflictException('User already exists');
     }
 
-    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const passwordHash = await bcrypt.hash(dto.password, 12);
     const user = await this.prisma.user.create({
       data: { email: dto.email, passwordHash, isGuest: false },
     });
@@ -76,7 +76,7 @@ export class AuthService {
       throw new ConflictException('Email already in use');
     }
 
-    const passwordHash = await bcrypt.hash(dto.password, 10);
+    const passwordHash = await bcrypt.hash(dto.password, 12);
     await this.prisma.user.update({
       where: { id: userId },
       data: { email: dto.email, passwordHash, isGuest: false },
@@ -95,6 +95,27 @@ export class AuthService {
     }
 
     return this.generateTokens(user.id, !!user.isGuest, user.email || undefined);
+  }
+
+  async getMe(userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) {
+      throw new UnauthorizedException('User not found');
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      isGuest: user.isGuest,
+      createdAt: user.createdAt,
+    };
+  }
+
+  async logout(userId: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { refreshTokenHash: null },
+    });
   }
 }
 

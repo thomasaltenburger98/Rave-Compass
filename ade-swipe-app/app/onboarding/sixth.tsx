@@ -4,19 +4,26 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors } from '@/theme/tokens';
+import { useAuthStore } from 'app/stores/authStore';
 
 const { width } = Dimensions.get('window');
 
 export default function OnboardingSixthPage() {
+  const { createGuest, isLoading } = useAuthStore();
+
   const handleGetStarted = async () => {
     try {
       // Mark onboarding as completed
       await AsyncStorage.setItem('onboarding_completed', 'true');
+      
+      // Create guest account
+      await createGuest();
+      
       // Navigate to main app
       router.replace('/(tabs)/swipe');
     } catch (error) {
-      console.error('Error saving onboarding state:', error);
-      // Still navigate even if storage fails
+      console.error('Error completing onboarding:', error);
+      // Still navigate even if guest creation fails
       router.replace('/(tabs)/swipe');
     }
   };
@@ -188,6 +195,7 @@ export default function OnboardingSixthPage() {
         {/* Get Started Button */}
         <TouchableOpacity
           onPress={handleGetStarted}
+          disabled={isLoading}
           style={{
             backgroundColor: colors.accent.techno,
             paddingHorizontal: 48,
@@ -195,6 +203,7 @@ export default function OnboardingSixthPage() {
             borderRadius: 30,
             width: width - 64,
             alignItems: 'center',
+            opacity: isLoading ? 0.7 : 1,
             shadowColor: colors.accent.techno,
             shadowOffset: { width: 0, height: 8 },
             shadowOpacity: 0.3,
@@ -207,7 +216,7 @@ export default function OnboardingSixthPage() {
             fontSize: 18,
             fontFamily: 'SpaceGrotesk_700Bold'
           }}>
-            Get Started
+            {isLoading ? 'Setting up...' : 'Get Started'}
           </Text>
         </TouchableOpacity>
       </View>
