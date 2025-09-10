@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
@@ -54,5 +55,18 @@ export class AuthController {
   async refresh(@Req() req) {
     const token = req.headers.authorization?.replace('Bearer ', '');
     return this.authService.refreshTokens(req.user.sub, token);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('me')
+  async getMe(@Req() req) {
+    return this.authService.getMe(req.user.sub);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Post('logout')
+  async logout(@Req() req) {
+    await this.authService.logout(req.user.sub);
+    return { success: true };
   }
 }

@@ -27,6 +27,7 @@ model User {
   festivalSelection UserFestivalSelection?
   artistFeedbacks UserArtistFeedback[]
   recommendations Recommendation[]
+  auditLogs       UserAuditLog[]
 }
 
 model Genre {
@@ -237,6 +238,20 @@ model ETA {
   @@index([userId])
   @@index([eventId])
   @@index([lastUpdated])
+}
+
+model UserAuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String   // 'ACCOUNT_CREATED', 'ACCOUNT_UPGRADED', 'LOGIN', 'LOGOUT'
+  ipAddress String?  // Anonymized (last octet removed)
+  userAgent String?
+  createdAt DateTime @default(now())
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([createdAt])
 }
 
 model Festival {
