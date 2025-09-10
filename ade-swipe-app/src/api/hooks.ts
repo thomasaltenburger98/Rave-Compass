@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet } from '@/utils/types';
+import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, MeetupUser, ChatMessage } from '@/utils/types';
 import {
   getFeedNext,
   postFeedback,
@@ -14,7 +14,12 @@ import {
   getComments,
   postComment,
   getGenres,
-  getVibes
+  getVibes,
+  getMeetups,
+  likeMeetup,
+  getMeetup,
+  getChat,
+  postChatMessage
 } from './endpoints';
 
 export function useFeedQuery() {
@@ -166,6 +171,50 @@ export function usePostCommentMutation() {
     onError: (error, { eventId }) => {
       console.error(`Failed to post comment for event ${eventId}:`, error);
     }
+  });
+}
+
+// Meet-ups hooks
+export function useMeetupsQuery(params?: { taste?: boolean }) {
+  return useQuery<MeetupUser[]>({
+    queryKey: ['meetups', params?.taste],
+    queryFn: () => getMeetups(params),
+  });
+}
+
+export function useLikeMeetupMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => likeMeetup(userId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['meetups'] });
+    },
+  });
+}
+
+export function useMeetupQuery(id?: string) {
+  return useQuery<MeetupUser>({
+    queryKey: ['meetups', 'detail', id],
+    queryFn: () => getMeetup(id!),
+    enabled: !!id,
+  });
+}
+
+export function useChatQuery(userId?: string) {
+  return useQuery<ChatMessage[]>({
+    queryKey: ['chat', userId],
+    queryFn: () => getChat(userId!),
+    enabled: !!userId,
+  });
+}
+
+export function useSendChatMessageMutation(userId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (message: string) => postChatMessage(userId, message),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['chat', userId] });
+    },
   });
 }
 

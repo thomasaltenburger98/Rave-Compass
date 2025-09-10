@@ -14,6 +14,8 @@ import { ETAModule } from './eta/eta.module';
 import { UserModule } from './user/user.module';
 import { HeatmapModule } from './heatmap/heatmap.module';
 import { VibesModule } from './vibes/vibes.module';
+import { MeetupsModule } from './meetups/meetups.module';
+import { ChatModule } from './chat/chat.module';
 
 @Module({
   imports: [
@@ -32,6 +34,9 @@ import { VibesModule } from './vibes/vibes.module';
     UserModule,
     HeatmapModule,
     VibesModule,
+    MeetupsModule,
+    ChatModule,
   ],
 })
 export class AppModule {}
+

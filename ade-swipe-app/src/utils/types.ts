@@ -95,4 +95,24 @@ export type Comment = {
   isLiked?: boolean;
 };
 
+export type MeetupUser = {
+  id: string;
+  username: string;
+  age: number;
+  image?: string;
+  genres: string[];
+  distance: number; // in meters
+  match?: number;
+  matchText?: string;
+  eventHint?: string;
+};
+
+export type ChatMessage = {
+  id: string;
+  fromUserId: string;
+  toUserId: string;
+  message: string;
+  timestamp: string;
+};
+
 
