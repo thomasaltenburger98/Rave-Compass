@@ -11,6 +11,13 @@ The enhanced system prevents entire genres from being penalized by working with 
 - **Facets**: Cross-genre characteristics (e.g., `melodic`, `dark`, `vocals`)
 - **Genre Protection**: Main genres can't go negative if any subgenre is positive
 
+### 💬 **Real-time Chat System**
+- **WebSocket Gateway**: Real-time messaging with Socket.IO
+- **JWT Authentication**: Secure chat access with token-based authentication
+- **Message Types**: Support for text, images, audio, and file attachments
+- **Typing Indicators**: Real-time typing status and read receipts
+- **File Upload**: Secure file handling with size and type validation
+
 ### 🔒 **Genre Guard Protection**
 Prevents entire genres from being penalized when user likes some subgenres:
 ```typescript
@@ -153,6 +160,192 @@ Every 7th recommendation is an "exploration" from the same main genre but differ
 // Exploration might suggest: jump-up or dancefloor DnB
 ```
 
+## Real-time Chat System
+
+### Architecture Overview
+The chat system combines REST API endpoints for CRUD operations with WebSocket connections for real-time messaging. All chat functionality is protected by JWT authentication.
+
+### Chat Data Model
+```typescript
+model Chat {
+  id                String    @id @default(cuid())
+  participant1Id    String    // Smaller UUID (consistent ordering)
+  participant2Id    String    // Larger UUID (consistent ordering)
+  lastMessageAt     DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  participant1      User      @relation("ChatParticipant1")
+  participant2      User      @relation("ChatParticipant2")
+  messages          Message[]
+}
+
+model Message {
+  id            String        @id @default(cuid())
+  chatId        String
+  senderId      String
+  content       String
+  messageType   MessageType   @default(TEXT) // TEXT, IMAGE, AUDIO, FILE
+  attachmentUrl String?
+  status        MessageStatus @default(SENT) // SENT, DELIVERED, READ
+  readAt        DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  chat          Chat          @relation(fields: [chatId], references: [id])
+  sender        User          @relation("SentMessages")
+}
+```
+
+### WebSocket Events
+```typescript
+// Client → Server Events
+{
+  "joinChat": { chatId: string },
+  "leaveChat": { chatId: string },
+  "sendMessage": { chatId: string, message: SendMessageDto },
+  "markMessageRead": { messageId: string },
+  "markChatRead": { chatId: string },
+  "typing": { chatId: string },
+  "stopTyping": { chatId: string }
+}
+
+// Server → Client Events
+{
+  "newMessage": MessageResponseDto,
+  "messageRead": { messageId: string, readBy: string, readAt: Date },
+  "chatRead": { chatId: string, readBy: string, readAt: Date },
+  "userTyping": { userId: string, chatId: string },
+  "userStoppedTyping": { userId: string, chatId: string },
+  "error": { message: string }
+}
+```
+
+### File Upload System
+```typescript
+// Supported file types and limits
+const FILE_LIMITS = {
+  maxSize: 10 * 1024 * 1024, // 10MB
+  allowedTypes: {
+    images: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+    audio: ['audio/mpeg', 'audio/wav', 'audio/ogg'],
+    files: ['application/pdf', 'text/plain', 'application/zip']
+  }
+};
+
+// Upload endpoint with automatic message type detection
+POST /api/chat/:chatId/messages/attachment
+- Validates file size and type
+- Uploads to secure storage
+- Automatically sets messageType based on MIME type
+- Creates message with attachment URL
+```
+
+### Authentication Integration
+- All chat endpoints require `Authorization: Bearer <JWT_TOKEN>` header
+- WebSocket connections authenticate via token (production setup needed)
+- User ID extracted from JWT payload for message ownership
+- Automatic participant validation prevents unauthorized chat access
+
+## JWT Authentication System
+
+### Authentication Flow
+```typescript
+// 1. User Registration/Login
+POST /api/auth/signup
+{
+  "email": "user@example.com",
+  "password": "securepassword123"
+}
+
+// Response
+{
+  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...", // 15 min expiry
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...", // 7 days expiry
+  "user": {
+    "id": "user_uuid",
+    "email": "user@example.com",
+    "isGuest": false
+  }
+}
+
+// 2. Guest Mode (Anonymous Access)
+POST /api/auth/guest
+// Response: Same structure but isGuest: true, email: null
+
+// 3. Token Usage in Chat
+GET /api/chat
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+
+// 4. Token Refresh
+POST /api/auth/refresh
+{
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+### JWT Payload Structure
+```typescript
+interface JwtPayload {
+  sub: string;      // User ID (UUID)
+  email?: string;   // User email (null for guests)
+  isGuest: boolean; // Guest status
+  iat: number;      // Issued at
+  exp: number;      // Expiration time
+}
+```
+
+### Authentication Middleware Integration
+```typescript
+// All chat endpoints protected by JwtAuthGuard
+@Controller('chat')
+@UseGuards(JwtAuthGuard)
+export class ChatController {
+  @Get()
+  async getUserChats(@Request() req) {
+    const userId = req.user.sub; // Extracted from JWT
+    return this.chatService.getUserChats(userId);
+  }
+
+  @Post(':chatId/messages')
+  async sendMessage(@Request() req, @Body() data: SendMessageDto) {
+    const userId = req.user.sub;
+    return this.chatService.sendMessage(chatId, userId, data);
+  }
+}
+```
+
+### WebSocket Authentication
+```typescript
+// Current Implementation (Development)
+async handleConnection(client: AuthenticatedSocket) {
+  // TODO: Implement JWT validation for production
+  client.userId = 'default_user_id'; // Temporary for testing
+  this.connectedUsers.set(client.userId, client.id);
+  client.join(`user_${client.userId}`);
+}
+
+// Production Implementation (Recommended)
+async handleConnection(client: AuthenticatedSocket) {
+  try {
+    const token = client.handshake.auth.token;
+    const payload = await this.jwtService.verify(token);
+    client.userId = payload.sub;
+    
+    this.connectedUsers.set(client.userId, client.id);
+    client.join(`user_${client.userId}`);
+  } catch (error) {
+    client.disconnect();
+  }
+}
+```
+
+### Security Features
+- **Access Token Expiry**: Short-lived (15 minutes) for security
+- **Refresh Token Rotation**: Secure token refresh mechanism
+- **Guest Mode Support**: Anonymous browsing with limited features
+- **User Isolation**: Each user can only access their own data
+- **Participant Validation**: Chat access restricted to actual participants
+- **Message Ownership**: Users can only delete their own messages
+
 ## API Endpoints
 
 ### Enhanced Feedback
@@ -199,6 +392,48 @@ POST /api/ingestion/artists/enrich-enhanced
 GET /api/ingestion/test/dnb
 ```
 
+### Chat System API
+```bash
+# Get all user's chats (requires JWT token)
+GET /api/chat
+Authorization: Bearer <JWT_TOKEN>
+
+# Create or find chat with another user
+GET /api/chat/USER_ID/create-or-find
+Authorization: Bearer <JWT_TOKEN>
+
+# Get chat messages (paginated)
+GET /api/chat/CHAT_ID/messages?page=1&limit=20
+Authorization: Bearer <JWT_TOKEN>
+
+# Send a text message
+POST /api/chat/CHAT_ID/messages
+Authorization: Bearer <JWT_TOKEN>
+{
+  "content": "Hey! Are you going to the ADE event tonight?",
+  "messageType": "TEXT"
+}
+
+# Send message with file attachment
+POST /api/chat/CHAT_ID/messages/attachment
+Authorization: Bearer <JWT_TOKEN>
+Content-Type: multipart/form-data
+- file: [binary file data]
+- content: "Check out this photo from the festival!"
+
+# Mark chat as read
+PUT /api/chat/CHAT_ID/read
+Authorization: Bearer <JWT_TOKEN>
+
+# Get unread message count
+GET /api/chat/CHAT_ID/unread-count
+Authorization: Bearer <JWT_TOKEN>
+
+# Delete a message (only sender can delete)
+DELETE /api/chat/messages/MESSAGE_ID
+Authorization: Bearer <JWT_TOKEN>
+```
+
 ## Testing the System
 
 ### Critical Test Case: DnB Fine-Grained Recommendations
@@ -223,6 +458,56 @@ npm test enhanced-feedback.service.spec
 
 # Integration test for full DnB flow
 npm test enhanced-recommendation-flow.e2e-spec
+
+# Chat system tests
+npm test chat.service.spec
+npm test chat.gateway.spec
+npm test chat.e2e-spec
+```
+
+### Critical Test Case: Chat System Integration
+
+```javascript
+// 1. User authentication and chat creation
+const authResponse = await login('user1@example.com', 'password');
+const token = authResponse.accessToken;
+
+// 2. Create chat with another user
+const chat = await createChat(token, 'user2_id');
+console.log('Chat created:', chat.id);
+
+// 3. Send text message
+const message1 = await sendMessage(token, chat.id, {
+  content: "Hey! Going to the techno event tonight?",
+  messageType: "TEXT"
+});
+
+// 4. Send image attachment
+const message2 = await sendMessageWithAttachment(token, chat.id, {
+  file: imageFile,
+  content: "Check out this lineup!"
+});
+
+// 5. WebSocket real-time testing
+const socket = io('ws://localhost:3000/chat', {
+  auth: { token }
+});
+
+socket.emit('joinChat', { chatId: chat.id });
+socket.emit('typing', { chatId: chat.id });
+
+socket.on('newMessage', (message) => {
+  console.log('Real-time message received:', message);
+});
+
+socket.on('userTyping', (data) => {
+  console.log('User is typing:', data.userId);
+});
+
+// 6. Message read status
+await markChatAsRead(token, chat.id);
+const unreadCount = await getUnreadCount(token, chat.id);
+console.log('Unread messages:', unreadCount);
 ```
 
 ## Migration from Old System

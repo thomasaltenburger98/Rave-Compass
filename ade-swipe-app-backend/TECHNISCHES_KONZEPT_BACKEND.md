@@ -13,6 +13,8 @@ Das **ADE Swipe Festival App Backend** ist eine production-ready NestJS-Anwendun
 - **GPT-Fallback**: KI-gestützte Klassifizierung mit strenger Schema-Validierung
 - **Real-time Features**: Live-Kommentare und Echtzeit-Updates
 - **ETA-Berechnung**: Standortbasierte Ankunftszeiten zu Events
+- **Chat-System**: WebSocket-basiertes Echtzeit-Messaging mit Dateianhängen
+- **Authentifizierung**: JWT-basierte Sicherheit mit Gast-Modus-Unterstützung
 
 ## 2. Technologie-Stack
 
@@ -20,6 +22,7 @@ Das **ADE Swipe Festival App Backend** ist eine production-ready NestJS-Anwendun
 - **NestJS**: Modulares REST API-Framework mit TypeScript
 - **Node.js**: JavaScript-Runtime für serverseitige Entwicklung
 - **TypeScript**: Typsichere Entwicklung mit modernen ES-Features
+- **Socket.IO**: WebSocket-Framework für Echtzeit-Kommunikation
 
 ### 2.2 Datenbank & ORM
 - **PostgreSQL**: Relationale Datenbank für persistente Datenspeicherung
@@ -31,6 +34,7 @@ Das **ADE Swipe Festival App Backend** ist eine production-ready NestJS-Anwendun
 - **Passport**: Authentifizierungs-Middleware mit verschiedenen Strategien
 - **bcrypt**: Passwort-Hashing mit Salt-Rounds
 - **Zod**: Schema-Validierung für Eingabedaten
+- **Multer**: Middleware für sicheren Datei-Upload
 
 ### 2.4 Externe APIs
 - **OpenAI GPT**: KI-gestützte Genre-Klassifizierung
@@ -56,6 +60,12 @@ src/
 ├── genres/            # Genre-Taxonomie
 ├── feedback/          # Nutzer-Feedback und Profile
 ├── recommend/         # Empfehlungs-Engine
+├── chat/              # Echtzeit-Chat-System
+│   ├── chat.controller.ts    # REST API-Endpoints
+│   ├── chat.service.ts       # Business Logic
+│   ├── chat.gateway.ts       # WebSocket-Handler
+│   ├── upload.service.ts     # Datei-Upload-Handler
+│   └── dto/                  # Data Transfer Objects
 ├── ingestion/         # Externe Dateneingabe
 │   └── services/
 │       ├── enhanced-genre-mapper.service.ts
@@ -135,6 +145,46 @@ model UserGenreProfile {
   subgenreScores Json     // {"dnb.liquid": 2.1, "dnb.neuro": -0.8, ...}
   facetScores    Json     // {"melodic": 1.7, "dark": -1.1, ...}
 }
+
+model Chat {
+  id                String    @id @default(cuid())
+  participant1Id    String
+  participant2Id    String
+  lastMessageAt     DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  participant1      User      @relation("ChatParticipant1")
+  participant2      User      @relation("ChatParticipant2")
+  messages          Message[]
+}
+
+model Message {
+  id            String        @id @default(cuid())
+  chatId        String
+  senderId      String
+  content       String
+  messageType   MessageType   @default(TEXT)
+  attachmentUrl String?
+  status        MessageStatus @default(SENT)
+  readAt        DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  chat          Chat          @relation(fields: [chatId], references: [id])
+  sender        User          @relation("SentMessages")
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  AUDIO
+  FILE
+}
+
+enum MessageStatus {
+  SENT
+  DELIVERED
+  READ
+}
 ```
 
 ## 4. Kernfunktionalitäten
@@ -208,9 +258,59 @@ export enum IngestionSource {
 // Aggregation → Multiple Sources, Average Weights
 ```
 
-### 4.3 Real-time Features
+### 4.3 Real-time Chat System
 
-#### 4.3.1 Server-Sent Events für Live-Kommentare
+#### 4.3.1 WebSocket-Gateway für Echtzeit-Messaging
+```typescript
+@WebSocketGateway({
+  cors: { origin: '*' },
+  namespace: '/chat',
+})
+export class ChatGateway {
+  @SubscribeMessage('joinChat')
+  handleJoinChat(client: Socket, data: { chatId: string }) {
+    client.join(`chat_${data.chatId}`);
+  }
+
+  @SubscribeMessage('sendMessage')
+  async handleSendMessage(client: Socket, data: SendMessageDto) {
+    const message = await this.chatService.sendMessage(data);
+    this.server.to(`chat_${data.chatId}`).emit('newMessage', message);
+  }
+
+  @SubscribeMessage('typing')
+  handleTyping(client: Socket, data: { chatId: string }) {
+    client.to(`chat_${data.chatId}`).emit('userTyping', {
+      userId: client.userId,
+      chatId: data.chatId,
+    });
+  }
+}
+```
+
+#### 4.3.2 Datei-Upload für Chat-Anhänge
+```typescript
+@Post(':chatId/messages/attachment')
+@UseInterceptors(FileInterceptor('file'))
+async sendMessageWithAttachment(
+  @UploadedFile() file: Express.Multer.File,
+  @Body('content') content?: string,
+) {
+  const uploadResult = await this.uploadService.uploadFile(file);
+  
+  let messageType: MessageType = MessageType.FILE;
+  if (file.mimetype.startsWith('image/')) messageType = MessageType.IMAGE;
+  if (file.mimetype.startsWith('audio/')) messageType = MessageType.AUDIO;
+
+  return this.chatService.sendMessage({
+    content: content || file.originalname,
+    messageType,
+    attachmentUrl: uploadResult.url,
+  });
+}
+```
+
+#### 4.3.3 Server-Sent Events für Live-Kommentare
 ```typescript
 commentStream(eventId: string) {
   const heartbeat$ = interval(15000).pipe(
@@ -226,7 +326,7 @@ commentStream(eventId: string) {
 }
 ```
 
-#### 4.3.2 ETA-Berechnung
+#### 4.3.4 ETA-Berechnung
 ```typescript
 model ETA {
   id                String   @id @default(cuid())
@@ -300,7 +400,41 @@ POST /api/ingestion/artists/enrich     // Batch-Anreicherung
 GET /api/ingestion/stats               // Anreicherungs-Statistiken
 ```
 
-### 5.7 ETA
+### 5.7 Chat & Messaging
+```typescript
+GET /api/chat                       // Alle Chats des Benutzers
+GET /api/chat/:participantId/create-or-find // Chat erstellen oder finden
+GET /api/chat/:chatId/messages      // Nachrichten abrufen (paginiert)
+POST /api/chat/:chatId/messages     // Textnachricht senden
+POST /api/chat/:chatId/messages/attachment // Nachricht mit Anhang senden
+PUT /api/chat/messages/:messageId/read // Nachricht als gelesen markieren
+PUT /api/chat/:chatId/read          // Ganzen Chat als gelesen markieren
+GET /api/chat/:chatId/unread-count  // Anzahl ungelesener Nachrichten
+DELETE /api/chat/messages/:messageId // Nachricht löschen
+POST /api/chat/upload               // Datei für Chat-Anhänge hochladen
+```
+
+### 5.8 WebSocket Events (Chat Gateway)
+```typescript
+// Client Events
+joinChat         // Chat-Raum beitreten
+leaveChat        // Chat-Raum verlassen
+sendMessage      // Nachricht über WebSocket senden
+markMessageRead  // Nachricht als gelesen markieren
+markChatRead     // Chat als gelesen markieren
+typing           // Tipp-Indikator senden
+stopTyping       // Tipp-Indikator stoppen
+
+// Server Events
+newMessage       // Neue Nachricht empfangen
+messageRead      // Nachricht als gelesen markiert
+chatRead         // Chat als gelesen markiert
+userTyping       // Benutzer tippt
+userStoppedTyping // Benutzer hat aufgehört zu tippen
+error            // Fehler aufgetreten
+```
+
+### 5.9 ETA
 ```typescript
 GET /api/eta/:userId/:eventId      // ETA für Event berechnen
 POST /api/eta                       // ETA aktualisieren

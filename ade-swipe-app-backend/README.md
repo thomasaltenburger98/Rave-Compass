@@ -10,17 +10,24 @@ Production-ready backend for a festival app with genre-based recommendation syst
 - 🎪 **Event Management**: Complete event and lineup management with detailed artist tagging
 - 🔄 **Enhanced Data Ingestion**: Maps external data to SubGenres + Facets from multiple sources
 - 🤖 **Precision GPT Fallback**: AI-powered classification with strict schema validation
-- 🔐 **JWT Authentication**: Secure user authentication
+- 🔐 **JWT Authentication**: Secure user authentication with guest mode support
 - 🎲 **Exploration Slots**: Every 7th recommendation explores similar but different subgenres
 - 📊 **Real-time Profile Updates**: Dynamic learning with genre protection rules
+- 💬 **Real-time Chat System**: WebSocket-based messaging with file attachments
+- 📱 **Message Types**: Support for text, images, audio, and file attachments
+- 🔔 **Typing Indicators**: Real-time typing status and read receipts
+- 📁 **File Upload**: Secure file handling for chat attachments
 
 ## Tech Stack
 
 - **Node.js + TypeScript**
 - **NestJS** (REST API framework)
+- **Socket.IO** (WebSocket for real-time chat)
 - **Prisma ORM** + **PostgreSQL**
 - **Redis** (caching & rate limiting)
 - **Zod** (schema validation)
+- **JWT + Passport** (authentication)
+- **Multer** (file uploads)
 - **Jest** (testing)
 - **Docker Compose** (containerization)
 
@@ -122,6 +129,38 @@ The API will be available at `http://localhost:3000`
 - `GET /api/recommend/score/artist/:id` - Calculate artist score for user
 - `GET /api/recommend/score/event/:id` - Calculate event score for user
 
+### Chat & Messaging
+- `GET /api/chat` - Get user's chat conversations
+- `GET /api/chat/:participantId/create-or-find` - Find or create chat with another user
+- `GET /api/chat/:chatId/messages` - Get chat messages (paginated)
+- `POST /api/chat/:chatId/messages` - Send a text message
+- `POST /api/chat/:chatId/messages/attachment` - Send message with file attachment
+- `PUT /api/chat/messages/:messageId/read` - Mark specific message as read
+- `PUT /api/chat/:chatId/read` - Mark entire chat as read
+- `GET /api/chat/:chatId/unread-count` - Get unread message count
+- `DELETE /api/chat/messages/:messageId` - Delete a message
+- `POST /api/chat/upload` - Upload file for chat attachments
+
+### WebSocket Events (Chat Gateway)
+**Connection:** `ws://localhost:3000/chat`
+
+**Client Events:**
+- `joinChat` - Join a specific chat room
+- `leaveChat` - Leave a chat room
+- `sendMessage` - Send a message via WebSocket
+- `markMessageRead` - Mark message as read
+- `markChatRead` - Mark entire chat as read
+- `typing` - Indicate user is typing
+- `stopTyping` - Stop typing indicator
+
+**Server Events:**
+- `newMessage` - New message received
+- `messageRead` - Message marked as read
+- `chatRead` - Chat marked as read
+- `userTyping` - User started typing
+- `userStoppedTyping` - User stopped typing
+- `error` - Error occurred
+
 ### Data Ingestion
 - `POST /api/ingestion/artist/:id/enrich` - Enrich artist with genres
 - `POST /api/ingestion/artists/enrich` - Batch enrich artists
@@ -156,6 +195,36 @@ curl -X POST http://localhost:3000/api/feedback \
 curl "http://localhost:3000/api/recommend/artists?userId=USER_ID&limit=10"
 
 curl "http://localhost:3000/api/recommend/events?userId=USER_ID&city=Amsterdam&limit=10"
+```
+
+### 4. Chat System Usage
+```bash
+# Create or find a chat with another user (requires JWT token)
+curl -X GET "http://localhost:3000/api/chat/USER_ID/create-or-find" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Send a message
+curl -X POST "http://localhost:3000/api/chat/CHAT_ID/messages" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "content": "Hey! Are you going to the ADE event tonight?",
+    "messageType": "TEXT"
+  }'
+
+# Get chat messages (paginated)
+curl "http://localhost:3000/api/chat/CHAT_ID/messages?page=1&limit=20" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Upload file and send as attachment
+curl -X POST "http://localhost:3000/api/chat/CHAT_ID/messages/attachment" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -F "file=@photo.jpg" \
+  -F "content=Check out this photo from the festival!"
+
+# Mark chat as read
+curl -X PUT "http://localhost:3000/api/chat/CHAT_ID/read" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
 ```
 
 ## Enhanced Genre Taxonomy
@@ -266,11 +335,22 @@ External API rate limits:
 
 ## Security Considerations
 
-- JWT tokens expire after 7 days (configurable)
-- Passwords are hashed with bcrypt (10 rounds)
-- Environment variables for sensitive data
-- Input validation with Zod schemas
+### Authentication & Authorization
+- **JWT Tokens**: Access tokens (15 min) + Refresh tokens (7 days)
+- **Guest Mode**: Anonymous users can browse without full registration
+- **Password Security**: bcrypt hashing with 12 rounds for registered users
+- **Token Validation**: All protected endpoints validate JWT tokens via Passport middleware
+- **Chat Security**: All chat endpoints require valid JWT authentication
+- **WebSocket Auth**: Socket.IO connections authenticated via JWT tokens
+- **User Isolation**: Users can only access their own chats and messages
+
+### Data Protection
+- Environment variables for sensitive data (JWT secrets, API keys)
+- Input validation with Zod schemas on all endpoints
 - SQL injection protection via Prisma ORM
+- File upload validation (size, type, malware scanning)
+- CORS configuration for frontend domain restrictions
+- Rate limiting on API endpoints to prevent abuse
 
 ## Production Deployment
 
@@ -294,12 +374,18 @@ External API rate limits:
 
 ```
 src/
-├── auth/          # Authentication module
+├── auth/          # Authentication module (JWT + Passport)
 ├── artists/       # Artist management
 ├── events/        # Event management
 ├── genres/        # Genre taxonomy
 ├── feedback/      # User feedback & profiles
 ├── recommend/     # Recommendation engine
+├── chat/          # Real-time chat system
+│   ├── chat.controller.ts    # REST API endpoints
+│   ├── chat.service.ts       # Business logic
+│   ├── chat.gateway.ts       # WebSocket handlers
+│   ├── upload.service.ts     # File upload handling
+│   └── dto/                  # Data transfer objects
 ├── ingestion/     # External data ingestion
 │   └── services/
 │       ├── genre-mapper.service.ts
