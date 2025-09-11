@@ -8,6 +8,7 @@ import {
   OnGatewayDisconnect,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
+import { JwtService } from '@nestjs/jwt';
 import { ChatService } from './chat.service';
 import { SendMessageDto, TypingIndicatorDto } from './dto/chat.dto';
 
@@ -30,22 +31,40 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   constructor(
     private chatService: ChatService,
+    private jwtService: JwtService,
   ) {}
 
   async handleConnection(client: AuthenticatedSocket) {
     try {
-      // For testing purposes, use a default user ID
-      // In production, this would verify JWT token
-      client.userId = 'cmfd1s07d0000lwqj11czjf89'; // Default demo user
-      
+      // Expect token via Socket.IO auth or Authorization header
+      const authToken = (client.handshake as any)?.auth?.token as string | undefined;
+      const headerAuth = client.handshake.headers?.authorization as string | undefined;
+      const bearer = headerAuth?.startsWith('Bearer ')
+        ? headerAuth.substring('Bearer '.length)
+        : undefined;
+
+      const token = authToken || bearer;
+      if (!token) {
+        throw new Error('Missing auth token');
+      }
+
+      // Decode JWT and extract user ID from `sub`
+      const payload: any = this.jwtService.verify(token);
+      const userId = payload?.sub as string | undefined;
+      if (!userId) {
+        throw new Error('Invalid token payload');
+      }
+
+      client.userId = userId;
       this.connectedUsers.set(client.userId!, client.id);
-      
+
       // Join user to their personal room for notifications
       client.join(`user_${client.userId}`);
-      
-      console.log(`User ${client.userId} connected to chat (no auth)`);
+
+      console.log(`User ${client.userId} connected to chat`);
     } catch (error) {
       console.error('WebSocket connection failed:', error);
+      client.emit('error', { message: 'Unauthorized' });
       client.disconnect();
     }
   }
@@ -74,10 +93,14 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() data: { chatId: string },
   ) {
-    if (!client.userId) return;
+    if (!client.userId) {
+      console.warn('⚠️ joinChat called without userId');
+      return;
+    }
     
     client.join(`chat_${data.chatId}`);
-    console.log(`User ${client.userId} joined chat ${data.chatId}`);
+    console.log(`✅ User ${client.userId} joined chat room: chat_${data.chatId}`);
+    console.log(`📊 Room chat_${data.chatId} now has ${this.server.sockets.adapter.rooms.get(`chat_${data.chatId}`)?.size || 0} clients`);
   }
 
   @SubscribeMessage('leaveChat')
@@ -239,6 +262,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
   // Method to notify users about new messages (called from other parts of the app)
   notifyNewMessage(chatId: string, message: any) {
+    console.log(`🔔 Broadcasting newMessage to room chat_${chatId}:`, message);
+ //   console.log(`📡 Number of clients in room chat_${chatId}:`, this.server.sockets.adapter.rooms.get(`chat_${chatId}`)?.size || 0);
     this.server.to(`chat_${chatId}`).emit('newMessage', message);
   }
 

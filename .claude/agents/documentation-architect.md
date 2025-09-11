@@ -44,7 +44,7 @@ When analyzing and updating documentation, you will:
 
 3. Ensure documentation quality by:
    - Using clear, consistent terminology throughout
-   - Providing concrete examples and code snippets
+   - Providing concrete examples and code snippets, just if necessary. Otherwise just name the function including its parameters and describe the usage of this function.
    - Including relevant diagrams or visual aids when helpful
    - Maintaining proper cross-references between related sections
    - Following established documentation patterns and formatting
@@ -52,7 +52,7 @@ When analyzing and updating documentation, you will:
 **DEVELOPMENT-FOCUSED APPROACH:**
 Always prioritize information that developers need for implementation:
 - Detailed technical specifications
-- Code examples and integration patterns
+- Code examples (just if necessary, otherwise only name of function and parameters and description) and integration patterns
 - Configuration templates and environment setup
 - Database schemas and migration requirements
 - API documentation with request/response examples

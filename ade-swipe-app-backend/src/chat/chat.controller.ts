@@ -16,62 +16,88 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ChatService } from './chat.service';
+import { ChatGateway } from './chat.gateway';
 import { UploadService } from './upload.service';
 import { 
   SendMessageDto, 
   GetMessagesDto
 } from './dto/chat.dto';
 import { MessageType } from '@prisma/client';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('chat')
-// @UseGuards(JwtAuthGuard) // TODO: Re-enable when frontend auth is implemented
+@UseGuards(JwtAuthGuard)
 export class ChatController {
   constructor(
     private readonly chatService: ChatService,
     private readonly uploadService: UploadService,
+    private readonly chatGateway: ChatGateway,
   ) {}
 
   @Get()
   async getUserChats(@Request() req) {
-    // TODO: Get actual user ID from auth when implemented
-    const userId = req.user?.userId || 'cmfd1s07d0000lwqj11czjf89'; // Use actual demo user ID
+    const userId = req.user.sub;
     return this.chatService.getUserChats(userId);
   }
 
   @Get(':participantId/create-or-find')
-  async findOrCreateChat(@Param('participantId') participantId: string) {
-    //const userId = req.user?.userId || 'cmfd1s07d0000lwqj11czjf89'; // Use actual demo user ID
-    const userId = 'cmfd1s07d0000lwqj11czjf89'; // Use actual demo user ID 
+  async findOrCreateChat(@Request() req, @Param('participantId') participantId: string) {
+    const userId = req.user.sub; 
     
+    console.log('=== CHAT CREATION DEBUG START ===');
+    console.log('Raw participantId from URL:', participantId);
+    console.log('Current userId from JWT:', userId);
+    console.log('Request headers:', JSON.stringify(req.headers, null, 2));
 
-    // Map simple IDs to actual UUIDs for testing
-    const userIdMap: Record<string, string> = {
-      '1': 'cmfd1s0950001lwqjl5t6t3bg', // techno lover (NOT the current user)
-      '2': 'cmfd1s0ay0002lwqjdfuld2j4', // trance fan
-      '3': 'cmfd1s0cs0003lwqjb2d0n9fk', // dnb head
-      '4': 'cmfd1s07d0000lwqj11czjf89', // demo user (fallback)
-    };
+    // Check if participantId is a simple number/string that needs to be mapped to real user
+    let actualParticipantId = participantId;
     
-    const actualParticipantId = userIdMap[participantId] || participantId;
+    // If it's a simple ID like '1', '2', etc., try to find the user by that pattern
+    if (/^\d+$/.test(participantId)) {
+      console.log('Simple ID detected, trying to map to real user...');
+      // Get users from database for mapping (this could be cached for performance)
+      try {
+        const users = await this.chatService.getAllUsers();
+        console.log('Available users for mapping:', users.map(u => ({ id: u.id, email: u.email })));
+        
+        // Map simple IDs to users based on email patterns or created order
+        if (participantId === '1' && users.length > 0) actualParticipantId = users.find(u => u.email?.includes('techno'))?.id || users[0]?.id;
+        else if (participantId === '2' && users.length > 1) actualParticipantId = users.find(u => u.email?.includes('trance'))?.id || users[1]?.id;
+        else if (participantId === '3' && users.length > 2) actualParticipantId = users.find(u => u.email?.includes('dnb'))?.id || users[2]?.id;
+        else if (participantId === '4' && users.length > 3) actualParticipantId = users.find(u => u.email?.includes('demo'))?.id || users[3]?.id;
+        
+        console.log(`Mapped simple ID '${participantId}' to user ID: ${actualParticipantId}`);
+      } catch (error) {
+        console.log('Error mapping simple ID to user:', error);
+        // If mapping fails, keep original participantId
+      }
+    }
+    
+    console.log('Final actualParticipantId:', actualParticipantId);
     console.log('Chat creation request:', { userId, participantId, actualParticipantId });
     
     // Validate user is not trying to chat with themselves
+    console.log('Checking if user is trying to chat with themselves:', { userId, actualParticipantId });
     if (userId === actualParticipantId) {
+      console.log('ERROR: User trying to chat with themselves');
       throw new BadRequestException('Cannot create chat with yourself');
     }
     
-    // Validate actualParticipantId is a valid UUID format (only after mapping)
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    if (!uuidRegex.test(actualParticipantId)) {
-      throw new BadRequestException(`Invalid participant ID: ${participantId} does not map to a valid user`);  
-    }
-    
     try {
-      return await this.chatService.findOrCreateChat(userId, actualParticipantId);
+      console.log('Calling chatService.findOrCreateChat with:', { userId, actualParticipantId });
+      const result = await this.chatService.findOrCreateChat(userId, actualParticipantId);
+      console.log('Chat service returned successfully:', result);
+      console.log('=== CHAT CREATION DEBUG END ===');
+      return result;
     } catch (error) {
+      console.log('ERROR in chatService.findOrCreateChat:', error);
+      console.log('Error message:', error.message);
+      console.log('Error stack:', error.stack);
       if (error.message.includes('User with ID') && error.message.includes('not found')) {
+        console.log('Converting to BadRequestException: Participant not found');
         throw new BadRequestException(`Participant with ID ${participantId} not found`);
       }
+      console.log('Rethrowing original error');
       throw error;
     }
   }
@@ -82,7 +108,7 @@ export class ChatController {
     @Param('chatId') chatId: string,
     @Query() query: any, // Temporarily remove validation
   ) {
-    const userId = req.user?.userId || 'cmfd1s07d0000lwqj11czjf89'; // Use actual demo user ID
+    const userId = req.user.sub;
     return this.chatService.getMessages(chatId, userId, query);
   }
 
@@ -93,7 +119,7 @@ export class ChatController {
     @Body() data: any, // Temporarily remove validation
   ) {
     console.log('Send message request:', { chatId, data, body: req.body });
-    const userId = req.user?.userId || 'cmfd1s07d0000lwqj11czjf89'; // Use actual demo user ID
+    const userId = req.user.sub;
     
     // Manual validation and default values
     const messageData = {
@@ -109,6 +135,28 @@ export class ChatController {
     try {
       const result = await this.chatService.sendMessage(chatId, userId, messageData);
       console.log('Message sent successfully:', result);
+
+      // Broadcast to chat participants via WebSocket for real-time updates
+      try {
+        // Broadcast to chat room
+        this.chatGateway.notifyNewMessage(chatId, result); 
+        // Additionally notify personal user rooms in case a client hasn't joined the chat room yet
+        try {
+          const chat = await this.chatService.prisma.chat.findUnique({
+            where: { id: chatId },
+            select: { participant1Id: true, participant2Id: true },
+          });
+          if (chat) {
+            this.chatGateway.server.to(`user_${chat.participant1Id}`).emit('newMessage', result);
+            this.chatGateway.server.to(`user_${chat.participant2Id}`).emit('newMessage', result);
+          }
+        } catch (notifyErr) {
+          console.warn('Failed to emit to personal rooms:', notifyErr);
+        }
+      } catch (broadcastError) {
+        console.warn('Failed to broadcast newMessage via gateway:', broadcastError);
+      }
+
       return result;
     } catch (error) {
       console.error('Failed to send message:', error);
@@ -121,7 +169,7 @@ export class ChatController {
     @Request() req,
     @Param('messageId') messageId: string,
   ) {
-    const userId = req.user?.userId || 'cmfd1s07d0000lwqj11czjf89'; // Use actual demo user ID
+    const userId = req.user.sub;
     await this.chatService.markMessageAsRead(messageId, userId);
     return { success: true };
   }
@@ -131,7 +179,7 @@ export class ChatController {
     @Request() req,
     @Param('chatId') chatId: string,
   ) {
-    const userId = req.user?.userId || 'cmfd1s07d0000lwqj11czjf89'; // Use actual demo user ID
+    const userId = req.user.sub;
     await this.chatService.markChatAsRead(chatId, userId);
     return { success: true };
   }
@@ -141,7 +189,7 @@ export class ChatController {
     @Request() req,
     @Param('chatId') chatId: string,
   ) {
-    const userId = req.user?.userId || 'cmfd1s07d0000lwqj11czjf89'; // Use actual demo user ID
+    const userId = req.user.sub;
     const count = await this.chatService.getUnreadMessageCount(chatId, userId);
     return { unreadCount: count };
   }
@@ -151,7 +199,7 @@ export class ChatController {
     @Request() req,
     @Param('messageId') messageId: string,
   ) {
-    const userId = req.user?.userId || 'cmfd1s07d0000lwqj11czjf89'; // Use actual demo user ID
+    const userId = req.user.sub;
     await this.chatService.deleteMessage(messageId, userId);
     return { success: true };
   }
@@ -171,7 +219,7 @@ export class ChatController {
       throw new BadRequestException(validation.error);
     }
 
-    const userId = req.user?.userId || 'cmfd1s07d0000lwqj11czjf89'; // Use actual demo user ID
+    const userId = req.user.sub;
     const result = await this.uploadService.uploadFile(file, userId);
     return result;
   }
@@ -193,7 +241,7 @@ export class ChatController {
       throw new BadRequestException(validation.error);
     }
 
-    const userId = req.user?.userId || 'cmfd1s07d0000lwqj11czjf89'; // Use actual demo user ID
+    const userId = req.user.sub;
     const uploadResult = await this.uploadService.uploadFile(file, userId);
     
     // Determine message type based on file type

@@ -126,10 +126,14 @@ async function createTaxonomy() {
 
 async function createUsers() {
   const userData = [
-    { email: 'demo@example.com', password: 'demo123', latitude: 52.3702, longitude: 4.8952 },
-    { email: 'techno.lover@example.com', password: 'techno123', latitude: 52.3602, longitude: 4.8852 },
-    { email: 'trance.fan@example.com', password: 'trance123', latitude: 52.3602, longitude: 4.8852 },
-    { email: 'dnb.head@example.com', password: 'dnb123', latitude: 52.3652, longitude: 4.8902 },
+    { email: 'demo@example.com', password: 'demo123', latitude: 52.3702, longitude: 4.8952, username: 'Demo User', age: 25 },
+    { email: 'techno.lover@example.com', password: 'techno123', latitude: 52.3602, longitude: 4.8852, username: 'Anna', age: 24 },
+    { email: 'trance.fan@example.com', password: 'trance123', latitude: 52.3602, longitude: 4.8852, username: 'Ben', age: 28 },
+    { email: 'dnb.head@example.com', password: 'dnb123', latitude: 52.3652, longitude: 4.8902, username: 'Charlie', age: 26 },
+    { email: 'house.lover@example.com', password: 'house123', latitude: 52.3752, longitude: 4.9052, username: 'Diana', age: 23 },
+    { email: 'hard.dance@example.com', password: 'hard123', latitude: 52.3552, longitude: 4.8752, username: 'Erik', age: 30 },
+    { email: 'progressive.fan@example.com', password: 'prog123', latitude: 52.3802, longitude: 4.9152, username: 'Fiona', age: 27 },
+    { email: 'minimal.head@example.com', password: 'minimal123', latitude: 52.3502, longitude: 4.8652, username: 'Gabriel', age: 29 },
   ];
 
   const users: any[] = [];
@@ -141,9 +145,10 @@ async function createUsers() {
         passwordHash: hashedPassword,
         latitude: user.latitude,
         longitude: user.longitude,
+        // Note: username and age will be stored as metadata or in user profile
       },
     });
-    users.push(created);
+    users.push({ ...created, username: user.username, age: user.age });
   }
   
   return users;

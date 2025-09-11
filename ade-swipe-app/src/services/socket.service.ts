@@ -5,6 +5,7 @@ class SocketService {
   private socket: Socket | null = null;
   private currentUserId: string | null = null;
   private isConnected = false;
+  private joinedRooms: Set<string> = new Set();
 
   // Event handlers
   private messageHandlers: ((message: ChatMessage) => void)[] = [];
@@ -36,6 +37,10 @@ class SocketService {
       this.socket.on('connect', () => {
         console.log('WebSocket connected');
         this.isConnected = true;
+        // Re-join rooms on reconnect
+        this.joinedRooms.forEach((roomChatId) => {
+          this.socket?.emit('joinChat', { chatId: roomChatId });
+        });
         resolve();
       });
 
@@ -107,6 +112,7 @@ class SocketService {
 
   // Join a specific chat room
   joinChat(chatId: string) {
+    this.joinedRooms.add(chatId);
     if (this.socket && this.isConnected) {
       this.socket.emit('joinChat', { chatId });
     }
@@ -114,6 +120,7 @@ class SocketService {
 
   // Leave a chat room
   leaveChat(chatId: string) {
+    this.joinedRooms.delete(chatId);
     if (this.socket && this.isConnected) {
       this.socket.emit('leaveChat', { chatId });
     }

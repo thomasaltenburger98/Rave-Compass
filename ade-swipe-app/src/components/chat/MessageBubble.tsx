@@ -34,7 +34,7 @@ export function MessageBubble({ message, isOwn, onLongPress, onImagePress }: Mes
               </Pressable>
             )}
             {message.content && message.content !== message.attachmentUrl && (
-              <Text style={{ color: isOwn ? 'white' : colors.text.primary, fontSize: 14 }}>
+              <Text style={{ color: isOwn ? 'white' : 'white', fontSize: 14 }}>
                 {message.content}
               </Text>
             )}
@@ -46,7 +46,7 @@ export function MessageBubble({ message, isOwn, onLongPress, onImagePress }: Mes
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={{ fontSize: 20, marginRight: 8 }}>📎</Text>
             <View>
-              <Text style={{ color: isOwn ? 'white' : colors.text.primary, fontSize: 14 }}>
+              <Text style={{ color: isOwn ? 'white' : 'white', fontSize: 14 }}>
                 {message.content}
               </Text>
               {message.attachmentUrl && (
@@ -70,7 +70,7 @@ export function MessageBubble({ message, isOwn, onLongPress, onImagePress }: Mes
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={{ fontSize: 20, marginRight: 8 }}>🎵</Text>
             <View>
-              <Text style={{ color: isOwn ? 'white' : colors.text.primary, fontSize: 14 }}>
+              <Text style={{ color: isOwn ? 'white' : 'white', fontSize: 14 }}>
                 {message.content}
               </Text>
               {message.attachmentUrl && (
@@ -92,7 +92,7 @@ export function MessageBubble({ message, isOwn, onLongPress, onImagePress }: Mes
       case 'TEXT':
       default:
         return (
-          <Text style={{ color: isOwn ? 'white' : colors.text.primary, fontSize: 14 }}>
+          <Text style={{ color: isOwn ? 'white' : 'white', fontSize: 14 }}>
             {message.content}
           </Text>
         );
@@ -104,9 +104,9 @@ export function MessageBubble({ message, isOwn, onLongPress, onImagePress }: Mes
     
     switch (message.status) {
       case 'SENT':
-        return <Text style={{ color: colors.text.dim, fontSize: 12 }}>✓</Text>;
+        return <Text style={{ color: colors.accent.techno, fontSize: 12 }}>✓</Text>;
       case 'DELIVERED':
-        return <Text style={{ color: colors.text.dim, fontSize: 12 }}>✓✓</Text>;
+        return <Text style={{ color: colors.accent.techno, fontSize: 12 }}>✓✓</Text>;
       case 'READ':
         return <Text style={{ color: colors.accent.techno, fontSize: 12 }}>✓✓</Text>;
       default:
@@ -145,7 +145,7 @@ export function MessageBubble({ message, isOwn, onLongPress, onImagePress }: Mes
           marginHorizontal: 4,
         }}
       >
-        <Text style={{ color: colors.text.dim, fontSize: 10, marginRight: 4 }}>
+        <Text style={{ color: colors.accent.techno, fontSize: 10, marginRight: 4 }}>
           {timeAgo}
         </Text>
         {getStatusIcon()}

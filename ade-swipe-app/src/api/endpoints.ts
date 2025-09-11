@@ -260,6 +260,7 @@ import type { MeetupUser, ChatMessage, Chat, PaginatedMessages, MessageType } fr
 export async function getMeetups(params?: { taste?: boolean }): Promise<MeetupUser[]> {
   try {
     const response = await api.get('/meetups', { params });
+    console.log('###### MEETUPS: ', response.data);
     return response.data;
   } catch (error) {
     console.error('Failed to fetch meet-ups:', error);
@@ -311,6 +312,7 @@ export async function getChatMessages(
   chatId: string, 
   params?: { page?: number; limit?: number; cursor?: string }
 ): Promise<PaginatedMessages> {
+  console.log('###### GET CHAT MESSAGES: ', chatId, params);
   try {
     const response = await api.get(`/chat/${chatId}/messages`, { params });
     return response.data;
@@ -414,7 +416,9 @@ export async function getChat(userId: string): Promise<ChatMessage[]> {
   console.warn('getChat is deprecated, use getChatMessages instead');
   try {
     // Try to find or create chat with this user, then get messages
+    console.log('###### GET CHAT: ', userId);
     const chat = await findOrCreateChat(userId);
+    console.log('###### CHAT: ', chat);
     const messages = await getChatMessages(chat.id);
     return messages.messages;
   } catch (error) {

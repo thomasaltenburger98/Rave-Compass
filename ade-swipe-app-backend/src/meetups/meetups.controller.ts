@@ -1,18 +1,21 @@
-import { Controller, Get, Query, Post, Param, Body } from '@nestjs/common';
+import { Controller, Get, Query, Post, Param, Body, Request, UseGuards } from '@nestjs/common';
 import { MeetupsService } from './meetups.service';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
 @Controller('meetups')
+@UseGuards(JwtAuthGuard)
 export class MeetupsController {
   constructor(private readonly service: MeetupsService) {}
 
   @Get()
-  getAll(@Query('taste') taste?: string) {
+  async getAll(@Query('taste') taste?: string, @Request() req?: any) {
     const filter = taste === 'true';
-    return this.service.findAll(filter);
+    const currentUserId = req?.user?.sub;
+    return this.service.findAll(filter, currentUserId);
   }
 
   @Get(':id')
-  getOne(@Param('id') id: string) {
+  async getOne(@Param('id') id: string) {
     return this.service.findOne(id);
   }
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, MeetupUser, ChatMessage } from '@/utils/types';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, InfiniteData } from '@tanstack/react-query';
 import { Chat, MessageType, PaginatedMessages } from '@/utils/types';
 import {
   getFeedNext,
@@ -243,7 +243,13 @@ export function useFindOrCreateChatMutation() {
 
 // Get messages for a specific chat with pagination
 export function useChatMessagesQuery(chatId: string, enabled = true) {
-  return useInfiniteQuery<PaginatedMessages, Error, PaginatedMessages, string[], string | undefined>({
+  return useInfiniteQuery<
+    PaginatedMessages,                // TQueryFnData (each page from server)
+    Error,                            // TError
+    InfiniteData<PaginatedMessages>,  // TData (returned shape)
+    string[],                         // TQueryKey
+    string | undefined                // TPageParam
+  >({
     queryKey: ['chatMessages', chatId],
     queryFn: ({ pageParam }) => getChatMessages(chatId, { cursor: pageParam }),
     getNextPageParam: (lastPage) => lastPage.nextCursor,
@@ -263,10 +269,22 @@ export function useSendMessageMutation() {
     onSuccess: (newMessage, { chatId }) => {
       // Add message to the chat messages query
       queryClient.setQueryData(['chatMessages', chatId], (old: any) => {
-        if (!old) return { pages: [{ messages: [newMessage], hasMore: false }], pageParams: [undefined] };
+        if (!old) {
+          return { 
+            pages: [{ messages: [newMessage], hasMore: false, nextCursor: undefined, totalCount: 1 }], 
+            pageParams: [undefined] 
+          };
+        }
         const newPages = [...old.pages];
         if (newPages[0]) {
-          newPages[0] = { ...newPages[0], messages: [newMessage, ...newPages[0].messages] };
+          const first = newPages[0];
+          newPages[0] = { 
+            ...first, 
+            messages: [newMessage, ...(first.messages || [])],
+            totalCount: (first.totalCount || 0) + 1,
+          };
+        } else {
+          newPages[0] = { messages: [newMessage], hasMore: false, nextCursor: undefined, totalCount: 1 };
         }
         return { ...old, pages: newPages };
       });
@@ -285,6 +303,9 @@ export function useSendMessageMutation() {
         }
         return oldChats;
       });
+
+      // Ensure active queries refetch to stay in sync with backend
+      queryClient.invalidateQueries({ queryKey: ['chatMessages', chatId], refetchType: 'active' });
     },
   });
 }
@@ -357,10 +378,22 @@ export function useSendMessageWithAttachmentMutation() {
     onSuccess: (newMessage, { chatId }) => {
       // Add message to the chat messages query
       queryClient.setQueryData(['chatMessages', chatId], (old: any) => {
-        if (!old) return { pages: [{ messages: [newMessage], hasMore: false }], pageParams: [undefined] };
+        if (!old) {
+          return { 
+            pages: [{ messages: [newMessage], hasMore: false, nextCursor: undefined, totalCount: 1 }], 
+            pageParams: [undefined] 
+          };
+        }
         const newPages = [...old.pages];
         if (newPages[0]) {
-          newPages[0] = { ...newPages[0], messages: [newMessage, ...newPages[0].messages] };
+          const first = newPages[0];
+          newPages[0] = { 
+            ...first, 
+            messages: [newMessage, ...(first.messages || [])],
+            totalCount: (first.totalCount || 0) + 1,
+          };
+        } else {
+          newPages[0] = { messages: [newMessage], hasMore: false, nextCursor: undefined, totalCount: 1 };
         }
         return { ...old, pages: newPages };
       });
@@ -379,18 +412,21 @@ export function useSendMessageWithAttachmentMutation() {
         }
         return oldChats;
       });
+
+      // Ensure active queries refetch to stay in sync with backend
+      queryClient.invalidateQueries({ queryKey: ['chatMessages', chatId], refetchType: 'active' });
     },
   });
 }
 
-// Legacy Chat Hooks (for backward compatibility)
-export function useChatQuery(userId?: string) {
+// Legacy Chat Hooks (for backward compatibility) – DEPRECATED
+/* export function useChatQuery(userId?: string) {
   return useQuery<ChatMessage[]>({
     queryKey: ['chat', userId],
     queryFn: () => getChat(userId!),
     enabled: !!userId,
   });
-}
+} */
 
 export function useSendChatMessageMutation(userId: string) {
   const queryClient = useQueryClient();
@@ -401,6 +437,4 @@ export function useSendChatMessageMutation(userId: string) {
     },
   });
 }
-
-
 

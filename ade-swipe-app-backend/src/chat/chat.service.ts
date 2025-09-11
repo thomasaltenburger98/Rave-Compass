@@ -14,63 +14,62 @@ import {
 export class ChatService {
   constructor(public prisma: PrismaService) {}
 
+  async getAllUsers() {
+    return this.prisma.user.findMany({
+      select: { id: true, email: true },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
   async findOrCreateChat(participant1Id: string, participant2Id: string): Promise<ChatResponseDto> {
+    console.log('=== CHAT SERVICE DEBUG START ===');
     console.log('findOrCreateChat called with:', { participant1Id, participant2Id });
-    
-    // Check if both users exist
-    const [user1, user2] = await Promise.all([
-      this.prisma.user.findUnique({ where: { id: participant1Id } }),
-      this.prisma.user.findUnique({ where: { id: participant2Id } })
-    ]);
-    
-    console.log('User lookup results:', { 
-      user1: user1 ? { id: user1.id, email: user1.email } : null,
-      user2: user2 ? { id: user2.id, email: user2.email } : null
+    console.log('Parameter types:', { 
+      participant1IdType: typeof participant1Id, 
+      participant2IdType: typeof participant2Id,
+      participant1IdLength: participant1Id?.length,
+      participant2IdLength: participant2Id?.length
     });
     
-    if (!user1) {
-      throw new Error(`User with ID ${participant1Id} not found`);
-    }
-    if (!user2) {
-      throw new Error(`User with ID ${participant2Id} not found`);
+    try {
+      // Check if both users exist
+      console.log('Looking up users in database...');
+      const [user1, user2] = await Promise.all([
+        this.prisma.user.findUnique({ where: { id: participant1Id } }),
+        this.prisma.user.findUnique({ where: { id: participant2Id } })
+      ]);
+      
+      console.log('User lookup results:', { 
+        user1: user1 ? { id: user1.id, email: user1.email } : null,
+        user2: user2 ? { id: user2.id, email: user2.email } : null
+      });
+      
+      if (!user1) {
+        console.log('ERROR: User1 not found in database:', participant1Id);
+        throw new Error(`User with ID ${participant1Id} not found`);
+      }
+      if (!user2) {
+        console.log('ERROR: User2 not found in database:', participant2Id);
+        throw new Error(`User with ID ${participant2Id} not found`);
+      }
+    } catch (error) {
+      console.log('ERROR during user lookup:', error);
+      throw error;
     }
     
     // Ensure consistent ordering (smaller ID first)
     const [firstId, secondId] = [participant1Id, participant2Id].sort();
     console.log('Sorted IDs:', { firstId, secondId });
     
-    let chat = await this.prisma.chat.findUnique({
-      where: {
-        participant1Id_participant2Id: {
-          participant1Id: firstId,
-          participant2Id: secondId,
-        },
-      },
-      include: {
-        participant1: {
-          select: { id: true, email: true },
-        },
-        participant2: {
-          select: { id: true, email: true },
-        },
-        messages: {
-          orderBy: { createdAt: 'desc' },
-          take: 1,
-          include: {
-            sender: {
-              select: { id: true, email: true },
-            },
+    let chat;
+    try {
+      console.log('Searching for existing chat...');
+      chat = await this.prisma.chat.findUnique({
+        where: {
+          participant1Id_participant2Id: {
+            participant1Id: firstId,
+            participant2Id: secondId,
           },
-        },
-      },
-    });
-
-    if (!chat) {
-      console.log('Creating new chat with:', { firstId, secondId });
-      chat = await this.prisma.chat.create({
-        data: {
-          participant1Id: firstId,
-          participant2Id: secondId,
         },
         include: {
           participant1: {
@@ -90,18 +89,72 @@ export class ChatService {
           },
         },
       });
-      console.log('Chat created successfully:', { chatId: chat.id });
+      console.log('Chat search result:', chat ? { chatId: chat.id, participant1: chat.participant1Id, participant2: chat.participant2Id } : 'No existing chat found');
+    } catch (error) {
+      console.log('ERROR during chat search:', error);
+      throw error;
+    }
+
+    if (!chat) {
+      try {
+        console.log('Creating new chat with:', { firstId, secondId });
+        chat = await this.prisma.chat.create({
+          data: {
+            participant1Id: firstId,
+            participant2Id: secondId,
+          },
+          include: {
+            participant1: {
+              select: { id: true, email: true },
+            },
+            participant2: {
+              select: { id: true, email: true },
+            },
+            messages: {
+              orderBy: { createdAt: 'desc' },
+              take: 1,
+              include: {
+                sender: {
+                  select: { id: true, email: true },
+                },
+              },
+            },
+          },
+        });
+        console.log('Chat created successfully:', { chatId: chat.id });
+      } catch (error) {
+        console.log('ERROR during chat creation:', error);
+        throw error;
+      }
     } else {
       console.log('Found existing chat:', { chatId: chat.id });
     }
 
-    const unreadCount = await this.getUnreadMessageCount(chat.id, participant1Id);
+    try {
+      console.log('Getting unread message count...');
+      const unreadCount = await this.getUnreadMessageCount(chat.id, participant1Id);
+      console.log('Unread count:', unreadCount);
 
-    return {
-      ...chat,
-      lastMessage: chat.messages[0] || null,
-      unreadCount,
-    };
+      const result = {
+        ...chat,
+        lastMessage: chat.messages[0] || null,
+        unreadCount,
+      };
+      
+      console.log('Returning chat result:', { 
+        chatId: result.id,
+        participant1: result.participant1Id,
+        participant2: result.participant2Id,
+        lastMessageId: result.lastMessage?.id || null,
+        unreadCount: result.unreadCount
+      });
+      console.log('=== CHAT SERVICE DEBUG END ===');
+      
+      return result;
+    } catch (error) {
+      console.log('ERROR during final steps:', error);
+      throw error;
+    }
   }
 
   async getUserChats(userId: string): Promise<ChatResponseDto[]> {
@@ -147,6 +200,13 @@ export class ChatService {
   }
 
   async getMessages(chatId: string, userId: string, query: GetMessagesDto): Promise<PaginatedMessagesResponseDto> {
+    console.log('=== CHAT SERVICE DEBUG START ===');
+    console.log('getMessages called with:', { chatId, userId, query });
+    console.log('Parameter types:', { 
+      chatIdType: typeof chatId, 
+      userIdType: typeof userId, 
+      queryType: typeof query
+    });
     // Verify user has access to this chat
     const chat = await this.prisma.chat.findFirst({
       where: {
@@ -200,6 +260,13 @@ export class ChatService {
   }
 
   async sendMessage(chatId: string, senderId: string, data: SendMessageDto): Promise<MessageResponseDto> {
+    console.log('=== CHAT SERVICE DEBUG START ===');
+    console.log('sendMessage called with:', { chatId, senderId, data });
+    console.log('Parameter types:', { 
+      chatIdType: typeof chatId, 
+      senderIdType: typeof senderId, 
+      dataType: typeof data
+    });
     // Verify user has access to this chat
     const chat = await this.prisma.chat.findFirst({
       where: {

@@ -309,11 +309,9 @@ type Track = {
 
 ## 10. Zukünftige Erweiterungen
 
-### 10.1 Geplante Features
+### 10.1 Offene Features
 - **Social Features**: Nutzer-Profile und Freundeslisten
-- **Offline Mode**: Offline-Funktionalität für Events
 - **Push Notifications**: Intelligente Benachrichtigungen
-- **AR Integration**: Augmented Reality für Event-Discovery
 
 ### 10.2 Technische Verbesserungen
 - **Machine Learning**: Erweiterte KI-Empfehlungen

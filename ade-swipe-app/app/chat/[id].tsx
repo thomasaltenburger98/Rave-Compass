@@ -10,6 +10,7 @@ import {
   Image 
 } from 'react-native';
 import { useLocalSearchParams, router, Stack } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { colors } from '@/theme/tokens';
 import { 
   useChatMessagesQuery,
@@ -23,14 +24,26 @@ import { MessageBubble } from '@/components/chat/MessageBubble';
 import { ChatInput } from '@/components/chat/ChatInput';
 import { TypingIndicator } from '@/components/chat/TypingIndicator';
 import { ChatMessage, MessageType, TypingIndicator as TypingIndicatorType } from '@/utils/types';
+import * as SecureStore from 'expo-secure-store';
+import { useAuthStore } from '../stores/authStore';
 
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const queryClient = useQueryClient();
   const [typingUsers, setTypingUsers] = useState<Set<string>>(new Set());
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const storeUserId = useAuthStore((s) => s.user?.id || null);
   const flatListRef = useRef<FlatList>(null);
+  const initOnceRef = useRef(false);
+
+  const [actualChatId, setActualChatId] = useState<string | null>(null);
 
   // Query for chat messages with pagination
+  // Decide if the route param is a chatId (cuid: no dashes) or a userId (uuid: contains dashes)
+  const isRouteChatId = !!id && !String(id).includes('-');
+
+  const effectiveChatId = actualChatId || (isRouteChatId ? (id as string) : '');
+
   const { 
     data: messagesData, 
     isLoading, 
@@ -38,7 +51,7 @@ export default function ChatScreen() {
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage 
-  } = useChatMessagesQuery(actualChatId || id as string, !!actualChatId || (!!id && id.includes('-')));
+  } = useChatMessagesQuery(effectiveChatId, !!effectiveChatId);
 
   // Mutations
   const sendMessageMutation = useSendMessageMutation();
@@ -46,89 +59,150 @@ export default function ChatScreen() {
   const markChatReadMutation = useMarkChatReadMutation();
   const findOrCreateChatMutation = useFindOrCreateChatMutation();
 
-  // Flatten paginated messages
-  const messages = messagesData?.pages.flatMap((page:any) => page.messages) || [];
+  // Get messages from paginated data (infinite query)
+  const messages = messagesData?.pages?.flatMap((p) => p.messages) || [];
+  console.log('##### messages: ', messages);
 
-  const [actualChatId, setActualChatId] = useState<string | null>(null);
+  // Keep currentUserId in sync with auth store for UI (own message styling, actions)
+  useEffect(() => {
+    if (storeUserId) setCurrentUserId(storeUserId);
+  }, [storeUserId]);
 
   useEffect(() => {
     if (!id) return;
+    if (initOnceRef.current) return;
 
     // Check if this is a user ID (to create/find a chat) or a chat ID
     const initializeChatAndSocket = async () => {
+      initOnceRef.current = true;
       let chatId = id;
 
-      // If the ID doesn't look like a typical chat UUID, treat it as a user ID
-      if (id.length < 20 || !id.includes('-')) {
-        // This is likely a user ID, so we need to create or find a chat
+      // If the route param looks like a user UUID (contains dashes), find/create the chat first
+      if (!!id && String(id).includes('-')) {
         try {
+          console.log('###### FIND OR CREATE CHAT (from userId): ', id);
           const chat = await findOrCreateChatMutation.mutateAsync(id);
           chatId = chat.id;
           setActualChatId(chatId);
-          
-          // Update the URL to reflect the actual chat ID
+
+          // Update the URL to reflect the actual chat ID (cuid, no dashes)
           router.replace(`/chat/${chatId}`);
         } catch (error) {
           console.error('Failed to create/find chat:', error);
           return;
         }
-      } else {
-        setActualChatId(chatId);
+      } else if (id) {
+        // Route already contains a chatId (cuid without dashes)
+        setActualChatId(id);
       }
 
       // Connect to WebSocket if not connected
       if (!socketService.connected) {
         try {
-          // TODO: Get actual user token from auth context/storage
-          const token = 'your-jwt-token'; // Replace with actual token
-          const userId = 'your-user-id'; // Replace with actual user ID
-          setCurrentUserId(userId);
-          await socketService.connect(token, userId);
+          // Read the access token from secure storage and derive userId from JWT payload
+          const token = await SecureStore.getItemAsync('accessToken');
+          if (!token) {
+            console.warn('No access token available for WebSocket');
+            return; // Don't proceed without token
+          } else {
+            // Connect using token; gateway will extract userId from JWT
+            console.log('Connecting to WebSocket...');
+            await socketService.connect(token, '');
+            console.log('WebSocket connected successfully');
+          }
         } catch (error) {
           console.error('Failed to connect to WebSocket:', error);
+          return; // Don't proceed if connection failed
         }
       }
 
-      // Join the chat room
+      // Join the chat room only after successful connection
+      console.log('Joining chat room:', chatId);
       socketService.joinChat(chatId);
 
       // Mark chat as read when entering
       markChatReadMutation.mutate(chatId);
     };
 
-    initializeChatAndSocket();
-
-    // Set up WebSocket event listeners
-    const unsubscribeNewMessage = socketService.onNewMessage((message: ChatMessage) => {
-      // Message will be automatically added to React Query cache via mutation
-      console.log('New message received:', message);
-    });
-
-    const unsubscribeTyping = socketService.onUserTyping((data: TypingIndicatorType) => {
-      const chatId = actualChatId || id;
-      if (data.chatId === chatId && data.userId !== currentUserId) {
-        setTypingUsers(prev => new Set(prev).add(data.userId));
-      }
-    });
-
-    const unsubscribeStopTyping = socketService.onUserStoppedTyping((data: TypingIndicatorType) => {
-      const chatId = actualChatId || id;
-      if (data.chatId === chatId) {
-        setTypingUsers(prev => {
-          const newSet = new Set(prev);
-          newSet.delete(data.userId);
-          return newSet;
+    const setupEventListeners = () => {
+      // Set up WebSocket event listeners
+      console.log('Setting up WebSocket event listeners...');
+      const unsubscribeNewMessage = socketService.onNewMessage((message: ChatMessage) => {
+      // Only add message if it belongs to the current chat
+      const currentChatId = actualChatId || id;
+      console.log('🔔 New message received via WebSocket:', message);
+      console.log('📍 Current chat ID:', currentChatId);
+      console.log('📍 Message chat ID:', message.chatId);
+      console.log('🔍 Chat ID match:', message.chatId === currentChatId);
+      if (message.chatId === currentChatId) {
+        // Update React Query cache to add the new message to the infinite query
+        queryClient.setQueryData(['chat-messages', currentChatId], (oldData: any) => {
+          if (!oldData) return oldData;
+          
+          // Add the new message to the first page (most recent messages)
+          const updatedPages = [...oldData.pages];
+          if (updatedPages.length > 0) {
+            const firstPage = { ...updatedPages[0] };
+            // Check if message already exists to avoid duplicates
+            const messageExists = firstPage.messages.some((m: ChatMessage) => m.id === message.id);
+            if (!messageExists) {
+              firstPage.messages = [message, ...firstPage.messages];
+              updatedPages[0] = firstPage;
+            }
+          } else {
+            // If no pages exist yet, create first page with the message
+            updatedPages.push({
+              messages: [message],
+              nextCursor: null,
+              hasMore: false
+            });
+          }
+          
+          return {
+            ...oldData,
+            pages: updatedPages
+          };
         });
+        
+        // Auto-scroll to bottom when new message arrives
+        setTimeout(() => {
+          flatListRef.current?.scrollToOffset({ offset: 0, animated: true });
+        }, 100);
       }
-    });
+      });
 
-    return () => {
-      const chatId = actualChatId || id;
-      socketService.leaveChat(chatId);
-      unsubscribeNewMessage();
-      unsubscribeTyping();
-      unsubscribeStopTyping();
+      const unsubscribeTyping = socketService.onUserTyping((data: TypingIndicatorType) => {
+        const chatId = actualChatId || id;
+        if (data.chatId === chatId && data.userId !== currentUserId) {
+          setTypingUsers(prev => new Set(prev).add(data.userId));
+        }
+      });
+
+      const unsubscribeStopTyping = socketService.onUserStoppedTyping((data: TypingIndicatorType) => {
+        const chatId = actualChatId || id;
+        if (data.chatId === chatId) {
+          setTypingUsers(prev => {
+            const newSet = new Set(prev);
+            newSet.delete(data.userId);
+            return newSet;
+          });
+        }
+      });
+
+      return () => {
+        const chatId = actualChatId || id;
+        socketService.leaveChat(chatId);
+        unsubscribeNewMessage();
+        unsubscribeTyping();
+        unsubscribeStopTyping();
+      };
     };
+
+    // Initialize chat and socket connection, then setup listeners
+    initializeChatAndSocket();
+    const cleanup = setupEventListeners();
+
+    return cleanup;
   }, [id, currentUserId, actualChatId]);
 
   const handleSendText = (text: string) => {
@@ -139,9 +213,6 @@ export default function ChatScreen() {
       chatId,
       data: { content: text, messageType: 'TEXT' }
     });
-
-    // Also send via WebSocket for real-time delivery
-    socketService.sendMessage(chatId, { content: text, messageType: 'TEXT' });
   };
 
   const handleSendFile = async (file: any, messageType: MessageType) => {
@@ -291,7 +362,7 @@ export default function ChatScreen() {
           onSendFile={handleSendFile}
           onTyping={handleTyping}
           onStopTyping={handleStopTyping}
-          disabled={!id || sendMessageMutation.isPending || sendAttachmentMutation.isPending}
+          disabled={!actualChatId || sendMessageMutation.isPending || sendAttachmentMutation.isPending}
         />
       </KeyboardAvoidingView>
     </SafeAreaView>
