@@ -1,35 +1,43 @@
 import { useEffect, useState } from 'react';
 import { View, ActivityIndicator } from 'react-native';
-import { router } from 'expo-router';
+import { useRouter, useRootNavigationState } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors } from '@/theme/tokens';
 
 export default function InitialScreen() {
   const [isLoading, setIsLoading] = useState(true);
+  const router = useRouter();
+  const rootNavigation = useRootNavigationState();
 
   useEffect(() => {
-    checkOnboardingStatus();
-  }, []);
+    // Wait until the root navigation is mounted before navigating
+    if (!rootNavigation?.key) return;
 
-  const checkOnboardingStatus = async () => {
-    try {
-      const hasCompletedOnboarding = await AsyncStorage.getItem('onboarding_completed');
-      
-      if (hasCompletedOnboarding === 'true') {
-        // User has completed onboarding, go to main app
-        router.replace('/(tabs)/swipe');
-      } else {
-        // User hasn't completed onboarding, show onboarding
-        router.replace('/onboarding');
+    let cancelled = false;
+
+    const checkOnboardingStatus = async () => {
+      try {
+        const hasCompletedOnboarding = await AsyncStorage.getItem('onboarding_completed');
+        if (cancelled) return;
+
+        if (hasCompletedOnboarding === 'true') {
+          router.replace('/(tabs)/swipe');
+        } else {
+          router.replace('/onboarding');
+        }
+      } catch (error) {
+        console.error('Error checking onboarding status:', error);
+        if (!cancelled) router.replace('/onboarding');
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
-    } catch (error) {
-      console.error('Error checking onboarding status:', error);
-      // If there's an error, default to showing onboarding
-      router.replace('/onboarding');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    };
+
+    checkOnboardingStatus();
+    return () => {
+      cancelled = true;
+    };
+  }, [rootNavigation?.key]);
 
   if (isLoading) {
     return (

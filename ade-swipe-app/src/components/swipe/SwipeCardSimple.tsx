@@ -24,6 +24,19 @@ export function SwipeCardSimple({ onLike, onSkip, children }: Props) {
   }, []);
 
   const panResponder = PanResponder.create({
+    onStartShouldSetPanResponder: (evt) => {
+      // Prevent pan gesture on interactive elements
+      const target = evt.nativeEvent.target;
+      if (target && typeof target === 'object' && 'props' in target) {
+        const targetProps = target.props;
+        if (targetProps?.testID?.includes('spotify') || 
+            targetProps?.testID?.includes('soundcloud') ||
+            targetProps?.className?.includes('webview')) {
+          return false;
+        }
+      }
+      return !isAnimating.current;
+    },
     onMoveShouldSetPanResponder: () => {
       console.log('onMoveShouldSetPanResponder, isAnimating:', isAnimating.current);
       return !isAnimating.current;

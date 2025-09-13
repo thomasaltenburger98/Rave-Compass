@@ -23,7 +23,7 @@ export function SoundCloudEmbed({
   soundcloudUrl, 
   trackId, 
   width = 300, 
-  height = 166,
+  height = 327,
   onReady,
   onPlay,
   onPause,

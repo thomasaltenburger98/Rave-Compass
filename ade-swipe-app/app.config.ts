@@ -4,12 +4,24 @@ const config: ExpoConfig = {
   name: 'ade-swipe-app',
   slug: 'ade-swipe-app',
   scheme: 'adeswipe',
+  version: '1.0.0',
+  orientation: 'portrait',
+  icon: './assets/icon.png',
+  userInterfaceStyle: 'light',
+  newArchEnabled: true,
+  splash: {
+    image: './assets/splash-icon.png',
+    resizeMode: 'contain',
+    backgroundColor: '#ffffff',
+  },
   extra: {
     API_BASE_URL: process.env.API_BASE_URL ?? 'http://localhost:3000/api',
     SOUNDCLOUD_OEMBED_URL: process.env.SOUNDCLOUD_OEMBED_URL ?? 'https://soundcloud.com/oembed',
   },
   plugins: [
     'expo-dev-client',
+    'expo-router',
+    'expo-font',
     [
       'expo-location',
       {
@@ -41,9 +53,15 @@ const config: ExpoConfig = {
       NSLocationAlwaysUsageDescription: 'ADE Swipe App needs background location access to provide location updates even when the app is not active.',
       NSLocationWhenInUseUsageDescription: 'ADE Swipe App needs access to location to show nearby events and provide location-based features.',
     },
+    supportsTablet: true,
   },
   android: {
     package: 'com.anonymous.adeswipeapp',
+    adaptiveIcon: {
+      foregroundImage: './assets/adaptive-icon.png',
+      backgroundColor: '#ffffff',
+    },
+    edgeToEdge: true,
     permissions: [
       'ACCESS_FINE_LOCATION',
       'ACCESS_COARSE_LOCATION',
@@ -52,7 +70,12 @@ const config: ExpoConfig = {
       'FOREGROUND_SERVICE',
     ],
   },
+  web: {
+    favicon: './assets/favicon.png',
+  },
+  experiments: {
+    typedRoutes: true,
+  },
 };
 
 export default config;
-

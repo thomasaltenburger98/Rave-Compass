@@ -1,6 +1,5 @@
 import { ReactNode, useCallback, useMemo, useState, useEffect } from 'react';
 import { View } from 'react-native';
-import { SwipeCard } from './SwipeCard';
 import { SwipeCardSimple } from './SwipeCardSimple';
 
 type Item<T> = T & { key: string };

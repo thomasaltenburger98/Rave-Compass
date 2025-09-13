@@ -10,6 +10,7 @@ type Props = {
   accentColor?: string;
 };
 
+// deprecated
 export function SwipeCard({ onLike, onSkip, children }: Props) {
   const x = useSharedValue(0);
   const rot = useSharedValue(0);
