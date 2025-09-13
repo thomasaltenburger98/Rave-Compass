@@ -33,14 +33,14 @@ export class AuthService {
     });
 
     // Generate JWT
-    const payload: JwtPayload = { sub: user.id, email: user.email };
+    const payload: JwtPayload = { sub: user.id, email: user.email ?? '' };
     const accessToken = this.jwtService.sign(payload);
 
     return {
       accessToken,
       user: {
         id: user.id,
-        email: user.email,
+        email: user.email ?? '',
       },
     };
   }
@@ -56,21 +56,21 @@ export class AuthService {
     }
 
     // Verify password
-    const isPasswordValid = await bcrypt.compare(dto.password, user.passwordHash);
+    const isPasswordValid = await bcrypt.compare(dto.password, user.passwordHash ?? '');
     
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
     // Generate JWT
-    const payload: JwtPayload = { sub: user.id, email: user.email };
+    const payload: JwtPayload = { sub: user.id, email: user.email ?? '' };
     const accessToken = this.jwtService.sign(payload);
 
     return {
       accessToken,
       user: {
         id: user.id,
-        email: user.email,
+        email: user.email ?? '',
       },
     };
   }
@@ -80,7 +80,7 @@ export class AuthService {
       where: { email },
     });
 
-    if (user && await bcrypt.compare(password, user.passwordHash)) {
+    if (user && await bcrypt.compare(password, user.passwordHash ?? '')) {
       const { passwordHash, ...result } = user;
       return result;
     }

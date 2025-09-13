@@ -5,49 +5,127 @@
     { "id": "e3", "name": "Bass Underground", "city": "Amsterdam", "startAt": "2025-10-17T23:00:00Z" }
   ],
   "artists": [
-    { "id": "a1", "name": "Nova Pulse" },
-    { "id": "a2", "name": "Hard Prism" },
-    { "id": "a3", "name": "DNB Ghost" },
-    { "id": "a4", "name": "Synth Wave" },
-    { "id": "a5", "name": "Beat Machine" }
+    { "id": "a1", "name": "Mau P", "soundcloudUrl": "https://soundcloud.com/realmaup", "spotifyId": "", "genre": "Progressive House" },
+    { "id": "a2", "name": "Hard Prism", "soundcloudUrl": "https://soundcloud.com/hard-prism", "spotifyId": "6vWDO969PvNqNYHIOW5v0l", "genre": "Techno" },
+    { "id": "a3", "name": "DNB Ghost", "soundcloudUrl": "https://soundcloud.com/dnb-ghost", "spotifyId": "3YQKmKGau1PzlVlkL5iodx", "genre": "Drum & Bass" },
+    { "id": "a4", "name": "Synth Wave", "soundcloudUrl": "https://soundcloud.com/synth-wave", "spotifyId": "1vCWHaC5f2uS3yhpwWbIA6", "genre": "Synthwave" },
+    { "id": "a5", "name": "Beat Machine", "soundcloudUrl": "https://soundcloud.com/beat-machine", "spotifyId": "2ye2Wgw4gimLv2eAKyk1NB", "genre": "Electro" },
+    { "id": "a6", "name": "Armin van Buuren", "soundcloudUrl": "https://soundcloud.com/arminvanbuuren", "spotifyId": "0SfsnGyD8FpIN4U4WCkBZ5", "genre": "Trance" },
+    { "id": "a7", "name": "Tale Of Us", "soundcloudUrl": "https://soundcloud.com/taleofus", "spotifyId": "6FQqZYVfTNQ1pCqfkwVFEa", "genre": "Melodic Techno" },
+    { "id": "a8", "name": "Amelie Lens", "soundcloudUrl": "https://soundcloud.com/amelie-lens", "spotifyId": "7Ln80lUS6He07XvHI8qqHH", "genre": "Techno" },
+    { "id": "a9", "name": "Ben Böhmer", "soundcloudUrl": "https://soundcloud.com/ben-boehmer", "spotifyId": "57LYzLEk2LcFmb7Bes4GtE", "genre": "Deep House" },
+    { "id": "a10", "name": "Boris Brejcha", "soundcloudUrl": "https://soundcloud.com/boris-brejcha", "spotifyId": "1mBydnJ15zNLl9rJqim8mp", "genre": "Minimal Techno" }
   ],
   "tracks": [
-    { "id": "t1", "artistId": "a1", "title": "Hyperlight", "source": "soundcloud", "previewUrl": "https://soundcloud.com/forss/flickermood" },
-    { "id": "t2", "artistId": "a2", "title": "Voltage Rush", "source": "soundcloud", "previewUrl": "https://soundcloud.com/tycho/a-walk" },
-    { "id": "t3", "artistId": "a3", "title": "Submerge", "source": "soundcloud", "previewUrl": "https://soundcloud.com/bonobo/kiara" },
-    { "id": "t4", "artistId": "a4", "title": "Neon Dreams", "source": "soundcloud", "previewUrl": "https://soundcloud.com/emancipator/soon-it-will-be-cold-enough" },
-    { "id": "t5", "artistId": "a5", "title": "Digital Storm", "source": "soundcloud", "previewUrl": "https://soundcloud.com/odesza/say-my-name-feat-zyra" }
+    { "id": "t1", "artistId": "a1", "title": "Hyperlight", "source": "soundcloud", "previewUrl": "https://soundcloud.com/forss/flickermood", "embedHtml": "<iframe width=\"100%\" height=\"166\" scrolling=\"no\" frameborder=\"no\" allow=\"autoplay\" src=\"https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/293&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true\"></iframe>" },
+    { "id": "t2", "artistId": "a2", "title": "Voltage Rush", "source": "spotify", "previewUrl": null },
+    { "id": "t3", "artistId": "a3", "title": "Submerge", "source": "soundcloud", "previewUrl": "https://soundcloud.com/bonobo/kiara", "embedHtml": "<iframe width=\"100%\" height=\"166\" scrolling=\"no\" frameborder=\"no\" allow=\"autoplay\" src=\"https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2967&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true\"></iframe>" },
+    { "id": "t4", "artistId": "a4", "title": "Neon Dreams", "source": "spotify", "previewUrl": "https://p.scdn.co/mp3-preview/sample1.mp3" },
+    { "id": "t5", "artistId": "a5", "title": "Digital Storm", "source": "soundcloud", "previewUrl": "https://soundcloud.com/odesza/say-my-name-feat-zyra" },
+    { "id": "t6", "artistId": "a6", "title": "In and out of Love", "source": "youtube", "videoId": "vFm8hAk6iPM", "channelId": "UCuAXFkgsw1L7xaCfnd5JJOw", "channelName": "Armin Van Buuren", "thumbnailUrl": "https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg", "videoDuration": 420 },
+    { "id": "t7", "artistId": "a7", "title": "Monument", "source": "youtube", "videoId": "M7lc1UVf-VE", "channelId": "UCWcHjkpkgNh8z5B7FJiFB0g", "channelName": "Tale Of Us", "thumbnailUrl": "https://img.youtube.com/vi/M7lc1UVf-VE/maxresdefault.jpg", "videoDuration": 380 },
+    { "id": "t8", "artistId": "a8", "title": "Higher", "source": "youtube", "videoId": "jNQXAC9IVRw", "channelId": "UCmSynKP6bHN4xIC8czaRcAA", "channelName": "Amelie Lens", "thumbnailUrl": "https://img.youtube.com/vi/jNQXAC9IVRw/maxresdefault.jpg", "videoDuration": 360 },
+    { "id": "t9", "artistId": "a9", "title": "Beyond Beliefs", "source": "youtube", "videoId": "RxvLLl-wQ3I", "channelId": "UCX9Q2LqRKYFktV3RDdQgYJw", "channelName": "Ben Böhmer", "thumbnailUrl": "https://img.youtube.com/vi/RxvLLl-wQ3I/maxresdefault.jpg", "videoDuration": 480 },
+    { "id": "t10", "artistId": "a10", "title": "Black Pearl", "source": "youtube", "videoId": "Qskm9MTz2V4", "channelId": "UCCKWJCqIEZlWl4AE7SQO90Q", "channelName": "Boris Brejcha", "thumbnailUrl": "https://img.youtube.com/vi/Qskm9MTz2V4/maxresdefault.jpg", "videoDuration": 500 }
   ],
   "feed": [
     {
-      "track": { "id": "t1", "artistId": "a1", "title": "Hyperlight", "source": "soundcloud", "previewUrl": "https://soundcloud.com/forss/flickermood" },
-      "artist": { "id": "a1", "name": "Nova Pulse" },
+      "track": { 
+        "id": "t6", 
+        "artistId": "a6", 
+        "title": "In and out of Love", 
+        "source": "spotify"
+      },
+      "artist": { 
+        "id": "a6", 
+        "name": "Armin van Buuren",
+        "soundcloudUrl": "https://soundcloud.com/arminvanbuuren",
+        "spotifyId": "0SfsnGyD8FpIN4U4WCkBZ5",
+        "genre_str": "Trance"
+      },
       "event": { "id": "e1", "name": "ADE Opening Night", "city": "Amsterdam", "startAt": "2025-10-15T20:00:00Z" },
-      "score": 0.8
+      "score": 0.95
     },
     {
-      "track": { "id": "t2", "artistId": "a2", "title": "Voltage Rush", "source": "soundcloud", "previewUrl": "https://soundcloud.com/tycho/a-walk" },
-      "artist": { "id": "a2", "name": "Hard Prism" },
+      "track": { 
+        "id": "t1", 
+        "artistId": "a1", 
+        "title": "Hyperlight", 
+        "source": "soundcloud",
+        "previewUrl": "https://soundcloud.com/realmaup",
+        "embedHtml": "<iframe width='100%' height='450' scrolling='no' frameborder='no' allow='autoplay' src='https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/playlists/1794053211&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true'></iframe><div style='font-size: 10px; color: #cccccc;line-break: anywhere;word-break: normal;overflow: hidden;white-space: nowrap;text-overflow: ellipsis; font-family: Interstate,Lucida Grande,Lucida Sans Unicode,Lucida Sans,Garuda,Verdana,Tahoma,sans-serif;font-weight: 100;'><a href='https://soundcloud.com/realmaup' title='Mau P' target='_blank' style='color: #cccccc; text-decoration: none;'>Mau P</a> · <a href='https://soundcloud.com/realmaup/sets/live-set' title='Live Sets' target='_blank' style='color: #cccccc; text-decoration: none;'>Live Sets</a></div>",
+        "embedHtml_old": "<iframe width=\"100%\" height=\"166\" scrolling=\"no\" frameborder=\"no\" allow=\"autoplay\" src=\"https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/293&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true\"></iframe>"
+      },
+      "artist": { 
+        "id": "a1", 
+        "name": "Nova Pulse",
+        "soundcloudUrl": "https://soundcloud.com/nova-pulse",
+        "spotifyId": "4UXqAaa6dQYAk18Lv7PEgX",
+        "genre_str": "Progressive House"
+      },
       "event": { "id": "e2", "name": "Techno Marathon", "city": "Amsterdam", "startAt": "2025-10-16T22:00:00Z" },
-      "score": 0.7
+      "score": 0.88
     },
     {
-      "track": { "id": "t3", "artistId": "a3", "title": "Submerge", "source": "soundcloud", "previewUrl": "https://soundcloud.com/bonobo/kiara" },
-      "artist": { "id": "a3", "name": "DNB Ghost" },
+      "track": { 
+        "id": "t8", 
+        "artistId": "a8", 
+        "title": "Higher", 
+        "source": "youtube",
+        "videoId": "jNQXAC9IVRw",
+        "channelId": "UCmSynKP6bHN4xIC8czaRcAA",
+        "channelName": "Amelie Lens",
+        "thumbnailUrl": "https://img.youtube.com/vi/jNQXAC9IVRw/maxresdefault.jpg",
+        "videoDuration": 360
+      },
+      "artist": { 
+        "id": "a8", 
+        "name": "Amelie Lens",
+        "soundcloudUrl": "https://soundcloud.com/amelie-lens",
+        "spotifyId": "7Ln80lUS6He07XvHI8qqHH",
+        "genre_str": "Techno"
+      },
       "event": { "id": "e3", "name": "Bass Underground", "city": "Amsterdam", "startAt": "2025-10-17T23:00:00Z" },
-      "score": 0.6
+      "score": 0.92
     },
     {
-      "track": { "id": "t4", "artistId": "a4", "title": "Neon Dreams", "source": "soundcloud", "previewUrl": "https://soundcloud.com/emancipator/soon-it-will-be-cold-enough" },
-      "artist": { "id": "a4", "name": "Synth Wave" },
-      "event": { "id": "e1", "name": "ADE Opening Night", "city": "Amsterdam", "startAt": "2025-10-15T20:00:00Z" },
-      "score": 0.9
-    },
-    {
-      "track": { "id": "t5", "artistId": "a5", "title": "Digital Storm", "source": "soundcloud", "previewUrl": "https://soundcloud.com/odesza/say-my-name-feat-zyra" },
-      "artist": { "id": "a5", "name": "Beat Machine" },
+      "track": { 
+        "id": "t9", 
+        "artistId": "a9", 
+        "title": "Beyond Beliefs", 
+        "source": "youtube",
+        "videoId": "RxvLLl-wQ3I",
+        "channelId": "UCX9Q2LqRKYFktV3RDdQgYJw",
+        "channelName": "Ben Böhmer",
+        "thumbnailUrl": "https://img.youtube.com/vi/RxvLLl-wQ3I/maxresdefault.jpg",
+        "videoDuration": 480
+      },
+      "artist": { 
+        "id": "a9", 
+        "name": "Ben Böhmer",
+        "soundcloudUrl": "https://soundcloud.com/ben-boehmer",
+        "spotifyId": "57LYzLEk2LcFmb7Bes4GtE",
+        "genre_str": "Deep House"
+      },
       "event": { "id": "e2", "name": "Techno Marathon", "city": "Amsterdam", "startAt": "2025-10-16T22:00:00Z" },
-      "score": 0.75
+      "score": 0.86
+    },
+    {
+      "track": { 
+        "id": "t2", 
+        "artistId": "a2", 
+        "title": "Voltage Rush", 
+        "source": "spotify"
+      },
+      "artist": { 
+        "id": "a2", 
+        "name": "Hard Prism",
+        "soundcloudUrl": "https://soundcloud.com/hard-prism",
+        "spotifyId": "6vWDO969PvNqNYHIOW5v0l",
+        "genre_str": "Techno"
+      },
+      "event": { "id": "e3", "name": "Bass Underground", "city": "Amsterdam", "startAt": "2025-10-17T23:00:00Z" },
+      "score": 0.91
     }
   ]
 }

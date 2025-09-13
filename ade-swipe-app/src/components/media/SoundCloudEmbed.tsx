@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { View, StyleSheet, ActivityIndicator, Text } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { usePlayerStore } from '@/state/usePlayerStore';
 
 type Props = {
   embedHtml?: string;
+  soundcloudUrl?: string;
   trackId: string;
   width?: number;
   height?: number;
@@ -12,25 +13,71 @@ type Props = {
   onPlay?: () => void;
   onPause?: () => void;
   onEnd?: () => void;
+  onError?: (error: string) => void;
+  lazyLoad?: boolean;
+  isVisible?: boolean;
 };
 
 export function SoundCloudEmbed({ 
-  embedHtml, 
+  embedHtml,
+  soundcloudUrl, 
   trackId, 
   width = 300, 
   height = 166,
   onReady,
   onPlay,
   onPause,
-  onEnd 
+  onEnd,
+  onError,
+  lazyLoad = true,
+  isVisible = true
 }: Props) {
   const webViewRef = useRef<WebView>(null);
-  const { setProgress, current } = usePlayerStore();
+  //const { setProgress, current } = usePlayerStore();
+  const [isLoading, setIsLoading] = useState(true);
+  const [shouldLoad, setShouldLoad] = useState(!lazyLoad);
+  const [hasError, setHasError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
+
+  // Lazy loading logic
+  useEffect(() => {
+    if (lazyLoad && isVisible && !shouldLoad) {
+      setShouldLoad(true);
+    }
+  }, [lazyLoad, isVisible, shouldLoad]);
+
+  // Generate SoundCloud embed HTML from URL if embedHtml not provided
+  const generateSoundCloudEmbed = (url: string): string => {
+    try {
+      const embedUrl = `https://w.soundcloud.com/player/?url=${encodeURIComponent(url)}&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true`;
+      
+      return `<iframe width="100%" height="${height}" scrolling="no" frameborder="no" allow="autoplay" 
+              src="${embedUrl}">
+              </iframe>`;
+    } catch (error) {
+      console.error('Failed to generate SoundCloud embed:', error);
+      return '';
+    }
+  };
 
   const createSoundCloudHTML = () => {
-    if (!embedHtml) return '';
+    if (!shouldLoad) return '';
+    
+    let finalEmbedHtml = embedHtml;
+    
+    // If no embedHtml provided but we have a SoundCloud URL, generate embed HTML
+    if (!finalEmbedHtml && soundcloudUrl) {
+      finalEmbedHtml = generateSoundCloudEmbed(soundcloudUrl);
+    }
+    
+    if (!finalEmbedHtml) {
+      setHasError(true);
+      setErrorMessage('No SoundCloud embed data available');
+      return '';
+    }
 
     // Modify the embed HTML to add our custom controls and callbacks
+    // TODO: remove unneccessary event listeners f.e. current time tracking etc. 
     const modifiedHtml = `
       <!DOCTYPE html>
       <html>
@@ -47,39 +94,83 @@ export function SoundCloudEmbed({
               border: none;
               width: 100%;
               height: ${height}px;
+              border-radius: 12px;
+            }
+            .error {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              width: 100%;
+              height: ${height}px;
+              background: rgba(255, 85, 0, 0.1);
+              border-radius: 12px;
+              color: #ff5500;
+              font-family: Arial, sans-serif;
+              font-size: 14px;
+              text-align: center;
+              padding: 20px;
+              box-sizing: border-box;
             }
           </style>
         </head>
         <body>
-          ${embedHtml}
+          ${finalEmbedHtml}
           <script>
             // Listen for SoundCloud widget events
             let widget;
             let progressInterval;
+            let loadTimeout;
             
             let currentPosition = 0;
             let currentDuration = 0;
             
+            // Set timeout for loading
+            loadTimeout = setTimeout(() => {
+              window.ReactNativeWebView?.postMessage(JSON.stringify({ 
+                type: 'error',
+                error: 'SoundCloud embed failed to load within timeout',
+                trackId: '${trackId}'
+              }));
+            }, 10000);
+
             window.addEventListener('message', function(event) {
               if (event.origin === 'https://w.soundcloud.com') {
-                const data = JSON.parse(event.data);
-                
-                switch(data.method) {
-                  case 'ready':
-                    window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'ready' }));
-                    break;
-                  case 'play':
-                    window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'play' }));
-                    startProgressTracking();
-                    break;
-                  case 'pause':
-                    window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'pause' }));
-                    stopProgressTracking();
-                    break;
-                  case 'finish':
-                    window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'end' }));
-                    stopProgressTracking();
-                    break;
+                try {
+                  const data = JSON.parse(event.data);
+                  
+                  switch(data.method) {
+                    case 'ready':
+                      clearTimeout(loadTimeout);
+                      window.ReactNativeWebView?.postMessage(JSON.stringify({ 
+                        type: 'ready',
+                        source: 'soundcloud',
+                        trackId: '${trackId}' 
+                      }));
+                      break;
+                    case 'play':
+                      window.ReactNativeWebView?.postMessage(JSON.stringify({ 
+                        type: 'play',
+                        source: 'soundcloud',
+                        trackId: '${trackId}'
+                      }));
+                      startProgressTracking();
+                      break;
+                    case 'pause':
+                      window.ReactNativeWebView?.postMessage(JSON.stringify({ 
+                        type: 'pause',
+                        source: 'soundcloud',
+                        trackId: '${trackId}'
+                      }));
+                      stopProgressTracking();
+                      break;
+                    case 'finish':
+                      window.ReactNativeWebView?.postMessage(JSON.stringify({ 
+                        type: 'end',
+                        source: 'soundcloud',
+                        trackId: '${trackId}'
+                      }));
+                      stopProgressTracking();
+                      break;
                   case 'getPosition':
                     if (data.value !== undefined) {
                       currentPosition = data.value;
@@ -97,6 +188,13 @@ export function SoundCloudEmbed({
                       currentDuration = data.value;
                     }
                     break;
+                  }
+                } catch (parseError) {
+                  window.ReactNativeWebView?.postMessage(JSON.stringify({ 
+                    type: 'error',
+                    error: 'Failed to parse SoundCloud message: ' + parseError.message,
+                    trackId: '${trackId}'
+                  }));
                 }
               }
             });
@@ -140,8 +238,13 @@ export function SoundCloudEmbed({
     try {
       const message = JSON.parse(event.nativeEvent.data);
       
+      // Only handle messages for this specific track
+      if (message.trackId && message.trackId !== trackId) return;
+      
       switch (message.type) {
         case 'ready':
+          setIsLoading(false);
+          setHasError(false);
           onReady?.();
           break;
         case 'play':
@@ -154,15 +257,41 @@ export function SoundCloudEmbed({
           onEnd?.();
           break;
         case 'progress':
-          if (message.position && message.duration) {
+          /* if (message.position && message.duration) {
             const progress = message.position / message.duration;
             setProgress(progress, message.duration / 1000);
-          }
+          } */
+          break;
+        case 'error':
+          setIsLoading(false);
+          setHasError(true);
+          setErrorMessage(message.error || 'SoundCloud embed error');
+          onError?.(message.error || 'Unknown SoundCloud error');
           break;
       }
     } catch (error) {
-      console.error('Failed to parse WebView message:', error);
+      console.error('Failed to parse SoundCloud WebView message:', error);
+      setHasError(true);
+      setErrorMessage('Failed to communicate with SoundCloud embed');
+      onError?.('Failed to parse WebView message');
     }
+  };
+
+  const handleWebViewError = (error: any) => {
+    console.error('SoundCloud WebView error:', error);
+    setIsLoading(false);
+    setHasError(true);
+    setErrorMessage('Failed to load SoundCloud embed');
+    onError?.('WebView loading error');
+  };
+
+  const handleWebViewLoad = () => {
+    // Additional loading state management
+    setTimeout(() => {
+      if (isLoading) {
+        setIsLoading(false);
+      }
+    }, 2000);
   };
 
   // Subscribe to player store changes for external control
@@ -180,17 +309,53 @@ export function SoundCloudEmbed({
     return unsubscribe;
   }, [trackId]);
 
-  if (!embedHtml) {
-    return null;
+  // Don't render anything if lazy loading and not visible
+  if (lazyLoad && !shouldLoad) {
+    return (
+      <View style={[styles.container, { width, height }]}>
+        <View style={styles.placeholder} />
+      </View>
+    );
+  }
+
+  // Show error state
+  if (hasError) {
+    return (
+      <View style={[styles.container, { width, height }]}>
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>
+            {errorMessage || 'Failed to load SoundCloud'}
+          </Text>
+        </View>
+      </View>
+    );
+  }
+
+  // Show loading or no data state
+  if (!embedHtml && !soundcloudUrl) {
+    return (
+      <View style={[styles.container, { width, height }]}>
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>No SoundCloud data available</Text>
+        </View>
+      </View>
+    );
   }
 
   return (
     <View style={[styles.container, { width, height }]}>
+      {isLoading && (
+        <View style={[styles.loadingOverlay, { height }]}>
+          <ActivityIndicator size="large" color="#ff5500" />
+        </View>
+      )}
       <WebView
         ref={webViewRef}
         source={{ html: createSoundCloudHTML() }}
         style={styles.webview}
         onMessage={handleWebViewMessage}
+        onLoad={handleWebViewLoad}
+        onError={handleWebViewError}
         javaScriptEnabled={true}
         domStorageEnabled={true}
         startInLoadingState={false}
@@ -199,6 +364,8 @@ export function SoundCloudEmbed({
         bounces={false}
         allowsInlineMediaPlayback={true}
         mediaPlaybackRequiresUserAction={false}
+        originWhitelist={['*']}
+        mixedContentMode="compatibility"
       />
     </View>
   );
@@ -212,5 +379,35 @@ const styles = StyleSheet.create({
   },
   webview: {
     backgroundColor: 'transparent',
+  },
+  placeholder: {
+    flex: 1,
+    backgroundColor: 'rgba(255, 85, 0, 0.1)', // SoundCloud orange with opacity
+    borderRadius: 12,
+  },
+  loadingOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 1,
+  },
+  errorContainer: {
+    flex: 1,
+    backgroundColor: 'rgba(255, 85, 0, 0.1)',
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 20,
+  },
+  errorText: {
+    color: '#ff5500',
+    fontSize: 14,
+    textAlign: 'center',
+    fontWeight: '500',
   },
 });

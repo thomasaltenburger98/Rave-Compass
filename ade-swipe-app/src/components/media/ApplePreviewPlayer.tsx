@@ -12,7 +12,7 @@ type Props = {
 export function ApplePreviewPlayer({ previewUrl, trackId, onReady, onEnd }: Props) {
   const soundRef = useRef<Audio.Sound | null>(null);
   const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const { setProgress, pause, stop } = usePlayerStore();
+  //const { setProgress, pause, stop } = usePlayerStore();
 
   const startProgressTracking = () => {
     if (progressIntervalRef.current) {
@@ -26,13 +26,13 @@ export function ApplePreviewPlayer({ previewUrl, trackId, onReady, onEnd }: Prop
           if (status.isLoaded && status.durationMillis) {
             const progress = (status.positionMillis || 0) / status.durationMillis;
             const duration = status.durationMillis / 1000;
-            setProgress(progress, duration);
+            //setProgress(progress, duration);
 
             // Check if track ended
             if (status.didJustFinish) {
               onEnd?.();
               stop();
-              stopProgressTracking();
+              //stopProgressTracking();
             }
           }
         } catch (error) {
@@ -91,7 +91,7 @@ export function ApplePreviewPlayer({ previewUrl, trackId, onReady, onEnd }: Prop
       console.log('✅ Audio loaded successfully, starting playback...');
       soundRef.current = sound;
       onReady?.();
-      startProgressTracking();
+      //startProgressTracking();
 
       // Set up playback status update
       sound.setOnPlaybackStatusUpdate((status) => {
@@ -106,7 +106,7 @@ export function ApplePreviewPlayer({ previewUrl, trackId, onReady, onEnd }: Prop
             console.log('🏁 Track finished playing');
             onEnd?.();
             stop();
-            stopProgressTracking();
+            //stopProgressTracking();
           }
         } else if (status.error) {
           console.error('❌ Audio playback error:', status.error);
@@ -123,7 +123,7 @@ export function ApplePreviewPlayer({ previewUrl, trackId, onReady, onEnd }: Prop
     try {
       if (soundRef.current) {
         await soundRef.current.pauseAsync();
-        stopProgressTracking();
+        //stopProgressTracking();
       }
     } catch (error) {
       console.error('Failed to pause audio:', error);
@@ -134,7 +134,7 @@ export function ApplePreviewPlayer({ previewUrl, trackId, onReady, onEnd }: Prop
     try {
       if (soundRef.current) {
         await soundRef.current.playAsync();
-        startProgressTracking();
+        //startProgressTracking();
       }
     } catch (error) {
       console.error('Failed to resume audio:', error);
@@ -147,7 +147,7 @@ export function ApplePreviewPlayer({ previewUrl, trackId, onReady, onEnd }: Prop
         await soundRef.current.stopAsync();
         await soundRef.current.unloadAsync();
         soundRef.current = null;
-        stopProgressTracking();
+        //stopProgressTracking();
       }
     } catch (error) {
       console.error('Failed to stop audio:', error);

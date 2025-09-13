@@ -15,6 +15,9 @@ const { width, height } = Dimensions.get('window');
 export default function SwipeScreen() {
   const { data, isLoading, error } = useFeedQuery();
   const items = (data ?? []).map((f, i) => ({ ...f, key: `${f.track.id}-${i}` }));
+  console.log('########################################################');
+  console.log('items', items);
+  console.log('########################################################');
 
   const handleLike = (item: any) => {
     console.log('Liked item:', item.track.title);
@@ -94,14 +97,10 @@ export default function SwipeScreen() {
             items={items}
             onLike={handleLike}
             onSkip={handleSkip}
-            renderCard={(item, isActive) => (
-              <View>
-                {/* Audio Player - invisible but handles playback */}
-                <AudioPlayer
-                  track={item.track}
-                  artist={item.artist}
-                  autoPlay={isActive}
-                />
+            renderCard={(item, isActive) => {
+              console.log('isActive: ' + isActive + ' for item: ' + item.track.title);
+              return (
+                <View>
                 
                 <GlassCard 
                   style={{ height: height * 0.65, width: width - 32 }}
@@ -133,7 +132,7 @@ export default function SwipeScreen() {
                     </View>
                   )}
 
-                  {/* Album art placeholder */}
+                  {/* Audio Player Widget */}
                   <View style={{ 
                     flex: 1, 
                     backgroundColor: 'rgba(255,255,255,0.08)', 
@@ -142,33 +141,31 @@ export default function SwipeScreen() {
                     justifyContent: 'center',
                     alignItems: 'center',
                     borderWidth: 1,
-                    borderColor: 'rgba(255,255,255,0.1)'
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    overflow: 'hidden'
                   }}>
-                    <View style={{ 
-                      width: 80, 
-                      height: 80, 
-                      borderRadius: 40, 
-                      backgroundColor: colors.accent.techno + '30',
-                      justifyContent: 'center',
-                      alignItems: 'center'
-                    }}>
-                      <Text style={{ 
-                        color: colors.accent.techno, 
-                        fontSize: 32, 
-                        fontFamily: 'SpaceGrotesk_700Bold' 
-                      }}>
-                        ♫
-                      </Text>
-                    </View>
+                    {isActive && (
+                      <AudioPlayer
+                        track={item.track}
+                        artist={item.artist}
+                        autoPlay={isActive}
+                        lazyLoad={true}
+                        isVisible={isActive}
+                        useYouTubeFallback={false}
+                        onReady={() => console.log('Audio ready for:', item.track.title)}
+                        onEnd={() => console.log('Audio ended for:', item.track.title)}
+                      />
+                    )}
                   </View>
 
                   {/* Waveform */}
-                  <View style={{ height: 60, justifyContent: 'center' }}>
+                  {/* <View style={{ height: 60, justifyContent: 'center' }}>
                     <Waveform width={width - 112} height={60} progress={0.3} />
-                  </View>
+                  </View> */}
                 </GlassCard>
               </View>
-            )}
+              );
+            }}
           />
         ) : (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>

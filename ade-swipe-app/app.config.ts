@@ -30,6 +30,8 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: 'com.anonymous.adeswipeapp',
     infoPlist: {
+      // Allow canOpenURL/openURL checks for YouTube
+      LSApplicationQueriesSchemes: ['youtube'],
       UIBackgroundModes: [
         'location',
         'background-fetch',
@@ -53,5 +55,4 @@ const config: ExpoConfig = {
 };
 
 export default config;
-
 

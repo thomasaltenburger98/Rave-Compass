@@ -3,10 +3,13 @@ export type Artist = {
   name: string;
   image?: string;
   aliases?: string[];
+  // Audio platform integration
   soundcloudUrl?: string;
   appleId?: string;
   spotifyId?: string;
+  // Categorization
   genre?: Genre;
+  genre_str?: string;
   subgenres?: Subgenre[];
   facets?: Facet[];
   personalized?: boolean;
@@ -34,17 +37,98 @@ export type Subgenre = {
   subgenre: Genre;
 };
 
+export type AudioSource = 'apple' | 'soundcloud' | 'spotify' | 'youtube';
+
 export type Track = {
   id: string;
   artistId: string;
   title: string;
-  source: 'apple' | 'soundcloud' | 'spotify' | 'youtube';
+  source: AudioSource;
+  // Audio metadata
   previewUrl?: string;
-  embedHtml?: string;
   releaseDate?: string;
   popularity?: number;
   bpm?: number;
   loudness?: number;
+  // SoundCloud-specific fields
+  embedHtml?: string;
+  // YouTube-specific fields
+  videoId?: string;
+  channelId?: string;
+  channelName?: string;
+  thumbnailUrl?: string;
+  videoDuration?: number; // in seconds
+};
+
+// Audio player specific types
+export type AudioPlayerProps = {
+  track: Track;
+  artist: Artist;
+  autoPlay?: boolean;
+  lazyLoad?: boolean;
+  isVisible?: boolean;
+  useYouTubeFallback?: boolean;
+  onReady?: () => void;
+  onPlay?: () => void;
+  onPause?: () => void;
+  onEnd?: () => void;
+  onError?: (error: string) => void;
+};
+
+export type SpotifyEmbedProps = {
+  artistId: string;
+  trackId: string;
+  width?: number;
+  height?: number;
+  lazyLoad?: boolean;
+  isVisible?: boolean;
+  onReady?: () => void;
+  onPlay?: () => void;
+  onPause?: () => void;
+  onEnd?: () => void;
+};
+
+export type SoundCloudEmbedProps = {
+  embedHtml?: string;
+  soundcloudUrl?: string;
+  trackId: string;
+  width?: number;
+  height?: number;
+  lazyLoad?: boolean;
+  isVisible?: boolean;
+  onReady?: () => void;
+  onPlay?: () => void;
+  onPause?: () => void;
+  onEnd?: () => void;
+  onError?: (error: string) => void;
+};
+
+export type YouTubeLinkFallbackProps = {
+  videoId: string;
+  thumbnailUrl?: string;
+  title?: string;
+  channelName?: string;
+  trackId: string;
+  width?: number;
+  height?: number;
+  onPress?: () => void;
+};
+
+export type AudioPlayerError = {
+  code: string;
+  message: string;
+  source: AudioSource;
+  trackId: string;
+};
+
+export type AudioPlayerState = {
+  trackId?: string;
+  isPlaying: boolean;
+  progress: number;
+  duration: number;
+  source?: AudioSource;
+  hasError: boolean;
+  errorMessage?: string;
 };
 
 export type EventFacet = {
