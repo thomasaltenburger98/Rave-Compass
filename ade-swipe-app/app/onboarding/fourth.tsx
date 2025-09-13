@@ -1,110 +1,82 @@
-import { View, Text, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, Dimensions, ScrollView, SafeAreaView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { colors } from '@/theme/tokens';
+import { OnboardingHeader } from '@/components/onboarding';
+import { useOnboardingStore } from '@/state/useOnboardingStore';
 
 const { width } = Dimensions.get('window');
 
-const festivalDays = [
-  { id: 'all', label: 'All Days', description: 'Wednesday - Sunday' },
-  { id: 'wednesday', label: 'Wednesday', description: 'Oct 16' },
-  { id: 'thursday', label: 'Thursday', description: 'Oct 17' },
-  { id: 'friday', label: 'Friday', description: 'Oct 18' },
-  { id: 'saturday', label: 'Saturday', description: 'Oct 19' },
-  { id: 'sunday', label: 'Sunday', description: 'Oct 20' },
+const musicFacets = [
+  'Melodic', 'Energetic', 'Dark', 'Uplifting', 'Atmospheric', 'Driving',
+  'Emotional', 'Hypnotic', 'Progressive', 'Minimal', 'Experimental', 'Classic'
 ];
 
-export default function OnboardingFourthPage() {
-  const [selectedDays, setSelectedDays] = useState<string[]>([]);
+const musicGenres = [
+  'Techno', 'House', 'Trance', 'Progressive House', 'Deep House', 'Tech House',
+  'Minimal Techno', 'Acid Techno', 'Electro', 'Drum & Bass', 'Ambient', 'Breakbeat'
+];
 
-  const toggleDay = (dayId: string) => {
-    if (dayId === 'all') {
-      // If "All Days" is selected, clear other selections or select all individual days
-      if (selectedDays.includes('all')) {
-        setSelectedDays([]);
-      } else {
-        setSelectedDays(['all']);
-      }
-    } else {
-      // If an individual day is selected, remove "All Days" if it was selected
-      setSelectedDays(prev => {
-        const newSelection = prev.filter(id => id !== 'all');
-        return newSelection.includes(dayId) 
-          ? newSelection.filter(id => id !== dayId)
-          : [...newSelection, dayId];
-      });
-    }
-  };
+export default function OnboardingThirdPage() {
+  const [selectedFacets, setSelectedFacets] = useState<string[]>([]);
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
+  const { setCurrentStep, stepProgress } = useOnboardingStore();
 
-  const handleContinue = () => {
-    console.log('Selected days:', selectedDays);
-    router.push('/onboarding/fifth');
-  };
+  useEffect(() => {
+    setCurrentStep('genres');
+  }, [setCurrentStep]);
 
-  const renderDayButton = (day: typeof festivalDays[0]) => {
-    const isSelected = selectedDays.includes(day.id);
-    
-    return (
-      <TouchableOpacity
-        key={day.id}
-        onPress={() => toggleDay(day.id)}
-        style={{
-          backgroundColor: isSelected ? colors.accent.techno : 'rgba(255,255,255,0.1)',
-          paddingHorizontal: 24,
-          paddingVertical: 20,
-          borderRadius: 16,
-          marginBottom: 16,
-          borderWidth: 2,
-          borderColor: isSelected ? colors.accent.techno : 'rgba(255,255,255,0.2)',
-          width: width - 64,
-        }}
-      >
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <View>
-            <Text style={{
-              color: isSelected ? 'white' : 'rgba(255,255,255,0.9)',
-              fontSize: 18,
-              fontFamily: 'SpaceGrotesk_700Bold',
-              marginBottom: 4,
-            }}>
-              {day.label}
-            </Text>
-            <Text style={{
-              color: isSelected ? 'rgba(255,255,255,0.8)' : 'rgba(255,255,255,0.6)',
-              fontSize: 14,
-              fontFamily: 'Inter_400Regular',
-            }}>
-              {day.description}
-            </Text>
-          </View>
-          <View style={{
-            width: 24,
-            height: 24,
-            borderRadius: 12,
-            backgroundColor: isSelected ? 'white' : 'transparent',
-            borderWidth: 2,
-            borderColor: isSelected ? 'white' : 'rgba(255,255,255,0.4)',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}>
-            {isSelected && (
-              <View style={{
-                width: 12,
-                height: 12,
-                borderRadius: 6,
-                backgroundColor: colors.accent.techno,
-              }} />
-            )}
-          </View>
-        </View>
-      </TouchableOpacity>
+  const toggleFacet = (facet: string) => {
+    setSelectedFacets(prev => 
+      prev.includes(facet) 
+        ? prev.filter(f => f !== facet)
+        : [...prev, facet]
     );
   };
 
+  const toggleGenre = (genre: string) => {
+    setSelectedGenres(prev => 
+      prev.includes(genre) 
+        ? prev.filter(g => g !== genre)
+        : [...prev, genre]
+    );
+  };
+
+  const handleContinue = () => {
+    console.log('Selected facets:', selectedFacets);
+    console.log('Selected genres:', selectedGenres);
+    router.push('/onboarding/fifth');
+  };
+
+  const renderButton = (item: string, isSelected: boolean, onPress: () => void) => (
+    <TouchableOpacity
+      key={item}
+      onPress={onPress}
+      style={{
+        backgroundColor: isSelected ? colors.accent.techno : 'rgba(255,255,255,0.1)',
+        paddingHorizontal: 20,
+        paddingVertical: 12,
+        borderRadius: 25,
+        marginRight: 12,
+        marginBottom: 12,
+        borderWidth: 1,
+        borderColor: isSelected ? colors.accent.techno : 'rgba(255,255,255,0.2)',
+      }}
+    >
+      <Text style={{
+        color: isSelected ? 'white' : 'rgba(255,255,255,0.8)',
+        fontSize: 14,
+        fontFamily: 'Inter_400Regular',
+      }}>
+        {item}
+      </Text>
+    </TouchableOpacity>
+  );
+
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg[0] }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg[0] }}>
       {/* Background gradient */}
       <LinearGradient
         colors={[colors.bg[0], colors.bg[1], colors.bg[2]]}
@@ -113,9 +85,12 @@ export default function OnboardingFourthPage() {
         style={{ position: 'absolute', inset: 0 }}
       />
       
-      <View style={{ flex: 1, paddingHorizontal: 32 }}>
+      {/* Header with progress */}
+      <OnboardingHeader stepProgress={stepProgress} />
+      
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 100 }}>
         {/* Header */}
-        <View style={{ paddingTop: 60, paddingBottom: 40 }}>
+        <View style={{ paddingTop: 60, paddingHorizontal: 32, paddingBottom: 20 }}>
           <Text style={{ 
             color: 'white', 
             fontSize: 32, 
@@ -123,7 +98,7 @@ export default function OnboardingFourthPage() {
             textAlign: 'center',
             marginBottom: 16
           }}>
-            On what days do you want to attend the festival?
+            What is your taste in music?
           </Text>
           <Text style={{ 
             color: 'rgba(255,255,255,0.7)', 
@@ -131,67 +106,79 @@ export default function OnboardingFourthPage() {
             fontFamily: 'Inter_400Regular',
             textAlign: 'center'
           }}>
-            Select the days you plan to attend ADE
+            Select the styles and genres you enjoy
           </Text>
         </View>
 
-        {/* Calendar Icon */}
-        <View style={{ 
-          alignSelf: 'center',
-          width: 80, 
-          height: 80, 
-          borderRadius: 40, 
-          backgroundColor: colors.accent.techno + '20',
-          justifyContent: 'center',
-          alignItems: 'center',
-          marginBottom: 40,
-          borderWidth: 2,
-          borderColor: colors.accent.techno + '40'
-        }}>
+        {/* Music Facets */}
+        <View style={{ paddingHorizontal: 32, marginBottom: 32 }}>
           <Text style={{ 
-            color: colors.accent.techno, 
-            fontSize: 32, 
-            fontFamily: 'SpaceGrotesk_700Bold' 
+            color: 'white', 
+            fontSize: 20, 
+            fontFamily: 'SpaceGrotesk_700Bold',
+            marginBottom: 16
           }}>
-            📅
+            Music Style
           </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            {musicFacets.map(facet => 
+              renderButton(facet, selectedFacets.includes(facet), () => toggleFacet(facet))
+            )}
+          </View>
         </View>
 
-        {/* Day Selection */}
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          {festivalDays.map(renderDayButton)}
+        {/* Music Genres */}
+        <View style={{ paddingHorizontal: 32, marginBottom: 32 }}>
+          <Text style={{ 
+            color: 'white', 
+            fontSize: 20, 
+            fontFamily: 'SpaceGrotesk_700Bold',
+            marginBottom: 16
+          }}>
+            Genres
+          </Text>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            {musicGenres.map(genre => 
+              renderButton(genre, selectedGenres.includes(genre), () => toggleGenre(genre))
+            )}
+          </View>
         </View>
+      </ScrollView>
 
-        {/* Continue Button */}
-        <View style={{ paddingBottom: 40 }}>
-          <TouchableOpacity
-            onPress={handleContinue}
-            disabled={selectedDays.length === 0}
-            style={{
-              backgroundColor: selectedDays.length > 0 ? colors.accent.techno : 'rgba(255,255,255,0.2)',
-              paddingHorizontal: 48,
-              paddingVertical: 16,
-              borderRadius: 30,
-              alignItems: 'center',
-              shadowColor: colors.accent.techno,
-              shadowOffset: { width: 0, height: 8 },
-              shadowOpacity: selectedDays.length > 0 ? 0.3 : 0,
-              shadowRadius: 16,
-              elevation: 8,
-            }}
-          >
-            <Text style={{
-              color: selectedDays.length > 0 ? 'white' : 'rgba(255,255,255,0.5)',
-              fontSize: 18,
-              fontFamily: 'SpaceGrotesk_700Bold'
-            }}>
-              Continue
-            </Text>
-          </TouchableOpacity>
-        </View>
+      {/* Continue Button */}
+      <View style={{ 
+        position: 'absolute', 
+        bottom: 40, 
+        left: 32, 
+        right: 32,
+        backgroundColor: 'transparent'
+      }}>
+        <TouchableOpacity
+          onPress={handleContinue}
+          style={{
+            backgroundColor: colors.accent.techno,
+            paddingHorizontal: 48,
+            paddingVertical: 16,
+            borderRadius: 30,
+            alignItems: 'center',
+            shadowColor: colors.accent.techno,
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.3,
+            shadowRadius: 16,
+            elevation: 8,
+          }}
+        >
+          <Text style={{
+            color: 'white',
+            fontSize: 18,
+            fontFamily: 'SpaceGrotesk_700Bold'
+          }}>
+            Continue
+          </Text>
+        </TouchableOpacity>
       </View>
 
       <StatusBar style="light" />
-    </View>
+    </SafeAreaView>
   );
 }

@@ -1,12 +1,21 @@
-import { View, Text, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, Dimensions, SafeAreaView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { colors } from '@/theme/tokens';
+import { OnboardingHeader } from '@/components/onboarding';
+import { useOnboardingStore } from '@/state/useOnboardingStore';
 
 const { width } = Dimensions.get('window');
 
 export default function OnboardingSecondPage() {
+  const { setCurrentStep, stepProgress } = useOnboardingStore();
+
+  useEffect(() => {
+    setCurrentStep('spotify');
+  }, [setCurrentStep]);
+
   const handleSpotifyConnect = () => {
     // TODO: Implement Spotify connection
     console.log('Connecting to Spotify...');
@@ -18,7 +27,7 @@ export default function OnboardingSecondPage() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg[0] }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg[0] }}>
       {/* Background gradient */}
       <LinearGradient
         colors={[colors.bg[0], colors.bg[1], colors.bg[2]]}
@@ -26,6 +35,9 @@ export default function OnboardingSecondPage() {
         end={{ x: 1, y: 1 }}
         style={{ position: 'absolute', inset: 0 }}
       />
+      
+      {/* Header with progress */}
+      <OnboardingHeader stepProgress={stepProgress} />
       
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32 }}>
         {/* Spotify Icon */}
@@ -118,6 +130,6 @@ export default function OnboardingSecondPage() {
       </View>
 
       <StatusBar style="light" />
-    </View>
+    </SafeAreaView>
   );
 }

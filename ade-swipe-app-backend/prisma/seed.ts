@@ -19,6 +19,8 @@ async function main() {
   await prisma.facet.deleteMany();
   await prisma.subGenre.deleteMany();
   await prisma.genre.deleteMany();
+  await prisma.userFestivalSelection.deleteMany();
+  await prisma.festival.deleteMany();
   await prisma.user.deleteMany();
   await prisma.eTA.deleteMany();
 
@@ -30,12 +32,16 @@ async function main() {
   const users = await createUsers();
   console.log(`✅ Created ${users.length} users`);
 
+  // Create Festivals
+  const festivals = await createFestivals();
+  console.log(`✅ Created ${festivals.length} festivals`);
+
   // Create Demo Artists with detailed tagging
   const artists = await createArtistsWithDetails(genres, subgenres, facets);
   console.log(`✅ Created ${artists.length} artists`);
 
-  // Create Demo Events
-  const events = await createEvents(artists);
+  // Create Demo Events and associate with ADE festival
+  const events = await createEvents(artists, festivals);
   console.log(`✅ Created ${events.length} events`);
 
   // Create Demo Comments
@@ -147,6 +153,76 @@ async function createUsers() {
   }
   
   return users;
+}
+
+async function createFestivals() {
+  const festivalData = [
+    {
+      name: 'Amsterdam Dance Event (ADE)',
+      description: 'The world\'s largest club festival and business conference for electronic music',
+      city: 'Amsterdam',
+      country: 'Netherlands',
+      startDate: new Date('2025-10-22T14:00:00Z'),
+      endDate: new Date('2025-10-27T06:00:00Z'),
+      image: 'https://ade.nl/content/uploads/2024/08/ADE-2024-logo.png',
+      website: 'https://www.a-d-e.nl',
+      ticketUrl: 'https://www.a-d-e.nl/tickets',
+    },
+    {
+      name: 'Tomorrowland',
+      description: 'Belgium\'s legendary EDM festival',
+      city: 'Boom',
+      country: 'Belgium',
+      startDate: new Date('2026-07-17T14:00:00Z'),
+      endDate: new Date('2026-07-19T23:59:00Z'),
+      image: 'https://example.com/tomorrowland.jpg',
+      website: 'https://www.tomorrowland.com',
+      ticketUrl: 'https://www.tomorrowland.com/tickets',
+    },
+    {
+      name: 'Sonar',
+      description: 'Barcelona\'s premier electronic music and digital arts festival',
+      city: 'Barcelona',
+      country: 'Spain',
+      startDate: new Date('2026-06-18T14:00:00Z'),
+      endDate: new Date('2026-06-20T23:59:00Z'),
+      image: 'https://example.com/sonar.jpg',
+      website: 'https://sonar.es',
+      ticketUrl: 'https://sonar.es/tickets',
+    },
+    {
+      name: 'Ultra Music Festival',
+      description: 'Miami\'s iconic EDM festival',
+      city: 'Miami',
+      country: 'United States',
+      startDate: new Date('2026-03-27T14:00:00Z'),
+      endDate: new Date('2026-03-29T23:59:00Z'),
+      image: 'https://example.com/ultra.jpg',
+      website: 'https://ultramusicfestival.com',
+      ticketUrl: 'https://ultramusicfestival.com/tickets',
+    },
+    {
+      name: 'Electric Daisy Carnival (EDC)',
+      description: 'Las Vegas\' largest electronic music festival',
+      city: 'Las Vegas',
+      country: 'United States',
+      startDate: new Date('2026-05-15T14:00:00Z'),
+      endDate: new Date('2026-05-17T23:59:00Z'),
+      image: 'https://example.com/edc.jpg',
+      website: 'https://lasvegas.electricdaisycarnival.com',
+      ticketUrl: 'https://lasvegas.electricdaisycarnival.com/tickets',
+    },
+  ];
+
+  const festivals: any[] = [];
+  for (const festivalInfo of festivalData) {
+    const festival = await prisma.festival.create({
+      data: festivalInfo,
+    });
+    festivals.push(festival);
+  }
+  
+  return festivals;
 }
 
 async function createArtistsWithDetails(genres: any, subgenres: any, facets: any) {
@@ -411,7 +487,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
   return artists;
 }
 
-async function createEvents(artists: any[]) {
+async function createEvents(artists: any[], festivals: any[]) {
+  const adeFestival = festivals.find(f => f.name.includes('ADE'));
   const adeStartDate = new Date('2025-10-22T14:00:00Z');
   
   const eventData = [
@@ -508,6 +585,7 @@ async function createEvents(artists: any[]) {
     const event = await prisma.event.create({
       data: {
         ...eventDataWithoutLineup,
+        festivalId: adeFestival?.id,
         lineup: {
           create: lineupData,
         },

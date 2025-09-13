@@ -22,6 +22,7 @@ model User {
   feedbacks    Feedback[]
   EventComment EventComment[]
   etas         ETA[]
+  festivalSelection UserFestivalSelection?
 }
 
 model Genre {
@@ -135,6 +136,8 @@ model Event {
   image        String?
   ticketUrl    String?
   sourceUrl    String?
+  festivalId   String?
+  festival     Festival?     @relation(fields: [festivalId], references: [id])
   lineup       Lineup[]
   likes        Int           @default(0)
   createdAt    DateTime      @default(now())
@@ -147,6 +150,7 @@ model Event {
 
   @@index([city])
   @@index([startAt])
+  @@index([festivalId])
 }
 
 model EventRating {
@@ -231,4 +235,39 @@ model ETA {
   @@index([userId])
   @@index([eventId])
   @@index([lastUpdated])
+}
+
+model Festival {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  city        String
+  country     String
+  startDate   DateTime
+  endDate     DateTime
+  image       String?
+  website     String?
+  ticketUrl   String?
+  events      Event[]
+  userSelections UserFestivalSelection[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([city])
+  @@index([startDate])
+  @@index([country])
+}
+
+model UserFestivalSelection {
+  userId      String   @id
+  festivalId  String
+  selectedAt  DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  festival    Festival @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  
+  @@index([festivalId])
+  @@index([selectedAt])
 }

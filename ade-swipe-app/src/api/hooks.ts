@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet } from '@/utils/types';
+import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, Festival, UserFestivalSelection, FestivalSelectionPayload } from '@/utils/types';
 import {
   getFeedNext,
   postFeedback,
@@ -16,6 +16,12 @@ import {
   getGenres,
   getVibes
 } from './endpoints';
+import {
+  getFestivals,
+  getFestival,
+  selectFestival,
+  getUserFestivalSelection
+} from './festivals';
 
 export function useFeedQuery() {
   // TODO remove "track" from "feed": "track" is not needed anymore because feeds should only represent the artist itself, not the track
@@ -166,6 +172,69 @@ export function usePostCommentMutation() {
     },
     onError: (error, { eventId }) => {
       console.error(`Failed to post comment for event ${eventId}:`, error);
+    }
+  });
+}
+
+// Festival hooks
+export function useFestivalsQuery(params?: {
+  city?: string;
+  country?: string;
+  year?: number;
+  skip?: number;
+  take?: number;
+}) {
+  return useQuery<{ festivals: Festival[]; totalCount: number; hasMore: boolean }>({
+    queryKey: ['festivals', params],
+    queryFn: () => getFestivals(params),
+    staleTime: 10 * 60 * 1000, // 10 minutes - festivals don't change often
+    gcTime: 30 * 60 * 1000, // 30 minutes
+  });
+}
+
+export function useFestivalQuery(id: string) {
+  return useQuery<Festival>({
+    queryKey: ['festivals', 'detail', id],
+    queryFn: () => getFestival(id),
+    enabled: !!id, // Only run if we have an ID
+    staleTime: 10 * 60 * 1000, // 10 minutes
+    gcTime: 30 * 60 * 1000, // 30 minutes
+  });
+}
+
+export function useUserFestivalSelectionQuery() {
+  return useQuery<UserFestivalSelection | null>({
+    queryKey: ['festivals', 'user-selection'],
+    queryFn: () => getUserFestivalSelection(),
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 15 * 60 * 1000, // 15 minutes
+    retry: (failureCount, error) => {
+      // Don't retry on 404 (no selection found)
+      if ((error as any)?.response?.status === 404) {
+        return false;
+      }
+      return failureCount < 3;
+    },
+  });
+}
+
+export function useSelectFestivalMutation() {
+  const queryClient = useQueryClient();
+  
+  return useMutation({
+    mutationFn: (payload: FestivalSelectionPayload) => selectFestival(payload),
+    onSuccess: (data, payload) => {
+      // Update the user's festival selection in cache
+      queryClient.setQueryData(['festivals', 'user-selection'], data);
+      
+      // Invalidate related queries
+      queryClient.invalidateQueries({ queryKey: ['festivals', 'user-selection'] });
+      queryClient.invalidateQueries({ queryKey: ['festivals', 'detail', payload.festivalId] });
+      
+      console.log(`Successfully selected festival ${payload.festivalId}`);
+    },
+    onError: (error, payload) => {
+      console.error(`Failed to select festival ${payload.festivalId}:`, error);
     }
   });
 }

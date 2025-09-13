@@ -1,0 +1,230 @@
+import { View, Text, TouchableOpacity, Dimensions, SafeAreaView } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import { useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { colors } from '@/theme/tokens';
+import { OnboardingHeader } from '@/components/onboarding';
+import { useOnboardingStore } from '@/state/useOnboardingStore';
+
+const { width } = Dimensions.get('window');
+
+export default function OnboardingSixthPage() {
+  const { setCurrentStep, stepProgress } = useOnboardingStore();
+
+  useEffect(() => {
+    setCurrentStep('notifications');
+  }, [setCurrentStep]);
+
+  const handleGetStarted = async () => {
+    try {
+      // Mark onboarding as completed
+      await AsyncStorage.setItem('onboarding_completed', 'true');
+      // Navigate to main app
+      router.replace('/(tabs)/swipe');
+    } catch (error) {
+      console.error('Error saving onboarding state:', error);
+      // Still navigate even if storage fails
+      router.replace('/(tabs)/swipe');
+    }
+  };
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg[0] }}>
+      {/* Background gradient */}
+      <LinearGradient
+        colors={[colors.bg[0], colors.bg[1], colors.bg[2]]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={{ position: 'absolute', inset: 0 }}
+      />
+      
+      {/* Header with progress */}
+      <OnboardingHeader stepProgress={stepProgress} />
+      
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32 }}>
+        {/* Success Icon */}
+        <View style={{ 
+          width: 120, 
+          height: 120, 
+          borderRadius: 60, 
+          backgroundColor: '#4CAF50' + '20',
+          justifyContent: 'center',
+          alignItems: 'center',
+          marginBottom: 48,
+          borderWidth: 2,
+          borderColor: '#4CAF50' + '40'
+        }}>
+          <Text style={{ 
+            color: '#4CAF50', 
+            fontSize: 48, 
+            fontFamily: 'SpaceGrotesk_700Bold' 
+          }}>
+            ✓
+          </Text>
+        </View>
+
+        {/* Title */}
+        <Text style={{ 
+          color: 'white', 
+          fontSize: 36, 
+          fontFamily: 'SpaceGrotesk_700Bold',
+          textAlign: 'center',
+          marginBottom: 16
+        }}>
+          You're All Set!
+        </Text>
+
+        {/* Description */}
+        <Text style={{ 
+          color: 'rgba(255,255,255,0.7)', 
+          fontSize: 18, 
+          fontFamily: 'Inter_400Regular',
+          textAlign: 'center',
+          lineHeight: 24,
+          marginBottom: 48
+        }}>
+          Your ADE Swipe experience is now personalized and ready to help you discover amazing music at Amsterdam Dance Event.
+        </Text>
+
+        {/* Summary */}
+        <View style={{ 
+          backgroundColor: 'rgba(255,255,255,0.05)',
+          borderRadius: 20,
+          padding: 24,
+          width: width - 64,
+          marginBottom: 48,
+          borderWidth: 1,
+          borderColor: 'rgba(255,255,255,0.1)'
+        }}>
+          <Text style={{ 
+            color: 'white', 
+            fontSize: 18, 
+            fontFamily: 'SpaceGrotesk_700Bold',
+            marginBottom: 16,
+            textAlign: 'center'
+          }}>
+            What's Next?
+          </Text>
+          
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+            <View style={{
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: colors.accent.techno,
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginRight: 12
+            }}>
+              <Text style={{ color: 'white', fontSize: 12, fontFamily: 'SpaceGrotesk_700Bold' }}>1</Text>
+            </View>
+            <Text style={{ 
+              color: 'rgba(255,255,255,0.8)', 
+              fontSize: 14, 
+              fontFamily: 'Inter_400Regular',
+              flex: 1
+            }}>
+              Start swiping to discover tracks
+            </Text>
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+            <View style={{
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: colors.accent.techno,
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginRight: 12
+            }}>
+              <Text style={{ color: 'white', fontSize: 12, fontFamily: 'SpaceGrotesk_700Bold' }}>2</Text>
+            </View>
+            <Text style={{ 
+              color: 'rgba(255,255,255,0.8)', 
+              fontSize: 14, 
+              fontFamily: 'Inter_400Regular',
+              flex: 1
+            }}>
+              Build your personalized playlist
+            </Text>
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 12 }}>
+            <View style={{
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: colors.accent.techno,
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginRight: 12
+            }}>
+              <Text style={{ color: 'white', fontSize: 12, fontFamily: 'SpaceGrotesk_700Bold' }}>3</Text>
+            </View>
+            <Text style={{ 
+              color: 'rgba(255,255,255,0.8)', 
+              fontSize: 14, 
+              fontFamily: 'Inter_400Regular',
+              flex: 1
+            }}>
+              Explore events and venues
+            </Text>
+          </View>
+
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <View style={{
+              width: 24,
+              height: 24,
+              borderRadius: 12,
+              backgroundColor: colors.accent.techno,
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginRight: 12
+            }}>
+              <Text style={{ color: 'white', fontSize: 12, fontFamily: 'SpaceGrotesk_700Bold' }}>4</Text>
+            </View>
+            <Text style={{ 
+              color: 'rgba(255,255,255,0.8)', 
+              fontSize: 14, 
+              fontFamily: 'Inter_400Regular',
+              flex: 1
+            }}>
+              Connect with your favorite artists
+            </Text>
+          </View>
+        </View>
+
+        {/* Get Started Button */}
+        <TouchableOpacity
+          onPress={handleGetStarted}
+          style={{
+            backgroundColor: colors.accent.techno,
+            paddingHorizontal: 48,
+            paddingVertical: 16,
+            borderRadius: 30,
+            width: width - 64,
+            alignItems: 'center',
+            shadowColor: colors.accent.techno,
+            shadowOffset: { width: 0, height: 8 },
+            shadowOpacity: 0.3,
+            shadowRadius: 16,
+            elevation: 8,
+          }}
+        >
+          <Text style={{
+            color: 'white',
+            fontSize: 18,
+            fontFamily: 'SpaceGrotesk_700Bold'
+          }}>
+            Get Started
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      <StatusBar style="light" />
+    </SafeAreaView>
+  );
+}

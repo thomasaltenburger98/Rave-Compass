@@ -1,14 +1,23 @@
-import { View, Text, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, Dimensions, SafeAreaView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
+import { useEffect } from 'react';
 import { colors } from '@/theme/tokens';
+import { OnboardingHeader } from '@/components/onboarding';
+import { useOnboardingStore } from '@/state/useOnboardingStore';
 
 const { width } = Dimensions.get('window');
 
 export default function OnboardingFirstPage() {
+  //const { setCurrentStep, stepProgress } = useOnboardingStore();
+
+  /* useEffect(() => {
+    setCurrentStep('welcome');
+  }, [setCurrentStep]); */
+
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg[0] }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg[0] }}>
       {/* Background gradient */}
       <LinearGradient
         colors={[colors.bg[0], colors.bg[1], colors.bg[2]]}
@@ -90,6 +99,6 @@ export default function OnboardingFirstPage() {
       </View>
 
       <StatusBar style="light" />
-    </View>
+    </SafeAreaView>
   );
 }

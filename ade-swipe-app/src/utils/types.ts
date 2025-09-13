@@ -139,6 +139,36 @@ export type EventFacet = {
   totalWeight?: number;
 };
 
+export type Festival = {
+  id: string;
+  name: string;
+  description?: string | null;
+  city: string;
+  country: string;
+  startDate: string;
+  endDate: string;
+  image?: string | null;
+  website?: string | null;
+  ticketUrl?: string | null;
+  eventCount?: number;
+  topGenres?: string[];
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type UserFestivalSelection = {
+  userId: string;
+  festivalId: string;
+  selectedAt: string;
+  updatedAt: string;
+  festival?: Festival;
+};
+
+export type FestivalSelectionPayload = {
+  userId: string;
+  festivalId: string;
+};
+
 export type Event = {
   id: string;
   name: string;
@@ -149,6 +179,8 @@ export type Event = {
   image?: string;
   ticketUrl?: string;
   sourceUrl?: string;
+  festivalId?: string;
+  festival?: Festival;
   lineup?: Lineup[];
   likes?: number;
   capacity?: number; // TODO: backend
