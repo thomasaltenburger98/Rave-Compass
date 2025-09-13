@@ -18,6 +18,7 @@ import {
 } from './endpoints';
 
 export function useFeedQuery() {
+  // TODO remove "track" from "feed": "track" is not needed anymore because feeds should only represent the artist itself, not the track
   return useQuery<FeedItem[]>({ queryKey: ['feed', 'next'], queryFn: () => getFeedNext() });
 }
 

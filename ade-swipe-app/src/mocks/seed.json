@@ -41,7 +41,36 @@
         "name": "Armin van Buuren",
         "soundcloudUrl": "https://soundcloud.com/arminvanbuuren",
         "spotifyId": "0SfsnGyD8FpIN4U4WCkBZ5",
-        "genre_str": "Trance"
+        "genre_str": "Trance",
+        "facets": [
+          {
+            "artistId": "a6",
+            "facetId": "1",
+            "weight": 0,
+            "facet": {
+              "id": "1",
+              "label": "Vocals"
+            }
+          },
+          {
+            "artistId": "a6",
+            "facetId": "2",
+            "weight": 0,
+            "facet": {
+              "id": "2",
+              "label": "uplifting"
+            }
+          },
+          {
+            "artistId": "a6",
+            "facetId": "3",
+            "weight": 0,
+            "facet": {
+              "id": "3",
+              "label": "energetic"
+            }
+          }
+        ]
       },
       "event": { "id": "e1", "name": "ADE Opening Night", "city": "Amsterdam", "startAt": "2025-10-15T20:00:00Z" },
       "score": 0.95

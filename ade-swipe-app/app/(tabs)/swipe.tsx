@@ -116,21 +116,76 @@ export default function SwipeScreen() {
                     }}>
                       {item.artist.name}
                     </Text>
-                    <Text style={{ 
+                    {/* <Text style={{ 
                       color: 'rgba(255,255,255,0.8)', 
                       fontSize: 18, 
                       fontFamily: 'Inter_400Regular'
                     }}>
                       {item.track.title}
-                    </Text>
+                    </Text> */}
+                    <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                    <View
+                            style={{
+                              alignSelf: 'flex-start',
+                              backgroundColor: 'rgba(255,255,255,0.12)',
+                              borderRadius: 16,
+                              paddingHorizontal: 12,
+                              paddingVertical: 4,
+                              marginRight: 6,
+                              marginBottom: 6,
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                            }}
+                          >
+                            <Text
+                              style={{
+                                color: 'white',
+                                fontSize: 14,
+                                fontFamily: 'Inter_600SemiBold',
+                                letterSpacing: 0.2,
+                              }}
+                            >
+                              {item.artist.genre_str}
+                            </Text>
+                          </View>
+                      { item.artist.facets?.slice(0,2).map((f) => {
+                        return (
+                          <View
+                            key={f.facet.id}
+                            style={{
+                              alignSelf: 'flex-start',
+                              backgroundColor: colors.accent.techno,
+                              borderRadius: 16,
+                              paddingHorizontal: 12,
+                              paddingVertical: 4,
+                              marginRight: 6,
+                              marginBottom: 6,
+                              flexDirection: 'row',
+                              alignItems: 'center',
+                            }}
+                          >
+                            <Text
+                              style={{
+                                color: 'white',
+                                fontSize: 14,
+                                fontFamily: 'Inter_600SemiBold',
+                                letterSpacing: 0.2,
+                              }}
+                            >
+                              {f.facet.label}
+                            </Text>
+                          </View>
+                        );
+                      }) }
+                      </View>
                   </View>
 
                   {/* Event info */}
-                  {item.event && (
+                  {/* {item.event && (
                     <View style={{ marginBottom: 20 }}>
                       <Tag label={item.event.name} />
                     </View>
-                  )}
+                  )} */}
 
                   {/* Audio Player Widget */}
                   <View style={{ 

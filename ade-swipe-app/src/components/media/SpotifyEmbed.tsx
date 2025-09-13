@@ -212,7 +212,7 @@ export function SpotifyEmbed({
 
   return (
     <SwipeBlocker>
-      <View style={[styles.container, { width, height }]}>
+      <View style={[styles.container, { width, height: height - 20 }]}>
         {isLoading && (
           <View style={[styles.loadingOverlay, { height }]}>
             <ActivityIndicator size="large" color="#1DB954" />
