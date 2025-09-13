@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, ActivityIndicator } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { usePlayerStore } from '@/state/usePlayerStore';
+import { SwipeBlocker } from '@/components/swipe/SwipeCardSimple';
 
 type Props = {
   artistId: string;
@@ -196,9 +197,11 @@ export function SpotifyEmbed({
   // Don't render anything if lazy loading and not visible
   if (lazyLoad && !shouldLoad) {
     return (
-      <View style={[styles.container, { width, height }]}>
-        <View style={styles.placeholder} />
-      </View>
+      <SwipeBlocker>
+        <View style={[styles.container, { width, height }]}>
+          <View style={styles.placeholder} />
+        </View>
+      </SwipeBlocker>
     );
   }
 
@@ -208,30 +211,32 @@ export function SpotifyEmbed({
   }
 
   return (
-    <View style={[styles.container, { width, height }]}>
-      {isLoading && (
-        <View style={[styles.loadingOverlay, { height }]}>
-          <ActivityIndicator size="large" color="#1DB954" />
-        </View>
-      )}
-      <WebView
-        ref={webViewRef}
-        source={{ html: createSpotifyHTML() }}
-        style={styles.webview}
-        onMessage={handleWebViewMessage}
-        onLoad={handleWebViewLoad}
-        javaScriptEnabled={true}
-        domStorageEnabled={true}
-        startInLoadingState={false}
-        scalesPageToFit={true}
-        scrollEnabled={false}
-        bounces={false}
-        allowsInlineMediaPlayback={true}
-        mediaPlaybackRequiresUserAction={false}
-        originWhitelist={['*']}
-        mixedContentMode="compatibility"
-      />
-    </View>
+    <SwipeBlocker>
+      <View style={[styles.container, { width, height }]}>
+        {isLoading && (
+          <View style={[styles.loadingOverlay, { height }]}>
+            <ActivityIndicator size="large" color="#1DB954" />
+          </View>
+        )}
+        <WebView
+          ref={webViewRef}
+          source={{ html: createSpotifyHTML() }}
+          style={styles.webview}
+          onMessage={handleWebViewMessage}
+          onLoad={handleWebViewLoad}
+          javaScriptEnabled={true}
+          domStorageEnabled={true}
+          startInLoadingState={false}
+          scalesPageToFit={true}
+          scrollEnabled={false}
+          bounces={false}
+          allowsInlineMediaPlayback={true}
+          mediaPlaybackRequiresUserAction={false}
+          originWhitelist={['*']}
+          mixedContentMode="compatibility"
+        />
+      </View>
+    </SwipeBlocker>
   );
 }
 

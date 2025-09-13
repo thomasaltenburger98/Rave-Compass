@@ -1,8 +1,57 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState, createContext, useContext } from 'react';
 import { View, PanResponder, Animated, Dimensions } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
 const { width } = Dimensions.get('window');
+
+// Context for blocking swipe gestures in interactive areas
+const SwipeBlockContext = createContext<{
+  blockSwipe: boolean;
+  blockSwipeRef: React.MutableRefObject<boolean>;
+  setBlockSwipe: (block: boolean) => void;
+}>({
+  blockSwipe: false,
+  blockSwipeRef: { current: false },
+  setBlockSwipe: () => {}
+});
+
+export const useSwipeBlock = () => useContext(SwipeBlockContext);
+
+// Component that children can wrap around interactive areas to block swipe gestures
+export function SwipeBlocker({ children }: { children: React.ReactNode }) {
+  const { blockSwipeRef, setBlockSwipe } = useSwipeBlock();
+
+  // Use capture phase to set ref immediately before parent PanResponder is called
+  const touchResponder = PanResponder.create({
+    onStartShouldSetPanResponderCapture: () => {
+      console.log('SwipeBlocker: Capturing touch, setting ref immediately');
+      blockSwipeRef.current = true; // Set ref immediately
+      setBlockSwipe(true); // Also update state for consistency
+      return false; // Don't capture, let children handle it
+    },
+    onStartShouldSetPanResponder: () => false,
+    onMoveShouldSetPanResponder: () => false,
+    onMoveShouldSetPanResponderCapture: () => false,
+  });
+
+  return (
+    <View 
+      {...touchResponder.panHandlers}
+      onTouchEnd={() => {
+        console.log('SwipeBlocker: Touch ended, unblocking swipe');
+        blockSwipeRef.current = false;
+        setBlockSwipe(false);
+      }}
+      onTouchCancel={() => {
+        console.log('SwipeBlocker: Touch cancelled, unblocking swipe'); 
+        blockSwipeRef.current = false;
+        setBlockSwipe(false);
+      }}
+    >
+      {children}
+    </View>
+  );
+}
 
 type Props = {
   onLike: () => void;
@@ -14,6 +63,15 @@ export function SwipeCardSimple({ onLike, onSkip, children }: Props) {
   const pan = useRef(new Animated.ValueXY()).current;
   const rotation = useRef(new Animated.Value(0)).current;
   const isAnimating = useRef(false);
+  const [blockSwipe, setBlockSwipe] = useState(false);
+  const blockSwipeRef = useRef(false);
+
+  // Update both state and ref when blocking changes
+  const updateBlockSwipe = (block: boolean) => {
+    console.log('SwipeCardSimple: Setting blockSwipe to', block);
+    blockSwipeRef.current = block;
+    setBlockSwipe(block);
+  };
 
   // Reset animation state when component mounts (new card)
   useEffect(() => {
@@ -21,25 +79,22 @@ export function SwipeCardSimple({ onLike, onSkip, children }: Props) {
     pan.setValue({ x: 0, y: 0 });
     rotation.setValue(0);
     isAnimating.current = false;
+    updateBlockSwipe(false);
   }, []);
 
   const panResponder = PanResponder.create({
-    onStartShouldSetPanResponder: (evt) => {
-      // Prevent pan gesture on interactive elements
-      const target = evt.nativeEvent.target;
-      if (target && typeof target === 'object' && 'props' in target) {
-        const targetProps = target.props;
-        if (targetProps?.testID?.includes('spotify') || 
-            targetProps?.testID?.includes('soundcloud') ||
-            targetProps?.className?.includes('webview')) {
-          return false;
-        }
+    onStartShouldSetPanResponder: () => {
+      // Don't start gesture if currently animating or if swipe is blocked by interactive elements
+      // Use ref for immediate blocking without waiting for state updates
+      if (isAnimating.current || blockSwipeRef.current) {
+        console.log('Pan responder blocked:', { isAnimating: isAnimating.current, blockSwipe: blockSwipeRef.current });
+        return false;
       }
-      return !isAnimating.current;
+      return true;
     },
     onMoveShouldSetPanResponder: () => {
-      console.log('onMoveShouldSetPanResponder, isAnimating:', isAnimating.current);
-      return !isAnimating.current;
+      console.log('onMoveShouldSetPanResponder, isAnimating:', isAnimating.current, 'blockSwipe:', blockSwipeRef.current);
+      return !isAnimating.current && !blockSwipeRef.current;
     },
     onPanResponderGrant: () => {
       console.log('Pan gesture granted');
@@ -133,17 +188,19 @@ export function SwipeCardSimple({ onLike, onSkip, children }: Props) {
   };
 
   return (
-    <Animated.View
-      style={[
-        {
-          borderRadius: 24,
-          overflow: 'hidden',
-        },
-        animatedStyle,
-      ]}
-      {...panResponder.panHandlers}
-    >
-      {children}
-    </Animated.View>
+    <SwipeBlockContext.Provider value={{ blockSwipe, blockSwipeRef, setBlockSwipe: updateBlockSwipe }}>
+      <Animated.View
+        style={[
+          {
+            borderRadius: 24,
+            overflow: 'hidden',
+          },
+          animatedStyle,
+        ]}
+        {...panResponder.panHandlers}
+      >
+        {children}
+      </Animated.View>
+    </SwipeBlockContext.Provider>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { View, StyleSheet, Text, TouchableOpacity, Image, Linking, Alert } from 'react-native';
+import { SwipeBlocker } from '@/components/swipe/SwipeCardSimple';
 
 type Props = {
   videoId: string;
@@ -77,56 +78,58 @@ export function YouTubeLinkFallback({
   };
 
   return (
-    <TouchableOpacity 
-      style={[styles.container, { width, height }]}
-      onPress={handlePress}
-      activeOpacity={0.8}
-    >
-      {/* Thumbnail */}
-      <Image
-        source={{ uri: getThumbailUrl() }}
-        style={styles.thumbnail}
-        onError={handleImageError}
-        resizeMode="cover"
-      />
-      
-      {/* Dark overlay */}
-      <View style={styles.overlay} />
-      
-      {/* Play button overlay */}
-      <View style={styles.playButtonContainer}>
-        <View style={styles.playButton}>
-          <View style={styles.playTriangle} />
-        </View>
-      </View>
-      
-      {/* Content overlay */}
-      <View style={styles.contentContainer}>
-        {/* YouTube logo */}
-        <View style={styles.youtubeLogoContainer}>
-          <Text style={styles.youtubeLogo}>YouTube</Text>
+    <SwipeBlocker>
+      <TouchableOpacity 
+        style={[styles.container, { width, height }]}
+        onPress={handlePress}
+        activeOpacity={0.8}
+      >
+        {/* Thumbnail */}
+        <Image
+          source={{ uri: getThumbailUrl() }}
+          style={styles.thumbnail}
+          onError={handleImageError}
+          resizeMode="cover"
+        />
+        
+        {/* Dark overlay */}
+        <View style={styles.overlay} />
+        
+        {/* Play button overlay */}
+        <View style={styles.playButtonContainer}>
+          <View style={styles.playButton}>
+            <View style={styles.playTriangle} />
+          </View>
         </View>
         
-        {/* Title and channel info */}
-        <View style={styles.textContainer}>
-          {title && (
-            <Text style={styles.title} numberOfLines={2}>
-              {title}
-            </Text>
-          )}
-          {channelName && (
-            <Text style={styles.channelName} numberOfLines={1}>
-              {channelName}
-            </Text>
-          )}
+        {/* Content overlay */}
+        <View style={styles.contentContainer}>
+          {/* YouTube logo */}
+          <View style={styles.youtubeLogoContainer}>
+            <Text style={styles.youtubeLogo}>YouTube</Text>
+          </View>
+          
+          {/* Title and channel info */}
+          <View style={styles.textContainer}>
+            {title && (
+              <Text style={styles.title} numberOfLines={2}>
+                {title}
+              </Text>
+            )}
+            {channelName && (
+              <Text style={styles.channelName} numberOfLines={1}>
+                {channelName}
+              </Text>
+            )}
+          </View>
+          
+          {/* Call to action */}
+          <View style={styles.ctaContainer}>
+            <Text style={styles.ctaText}>Tap to watch on YouTube</Text>
+          </View>
         </View>
-        
-        {/* Call to action */}
-        <View style={styles.ctaContainer}>
-          <Text style={styles.ctaText}>Tap to watch on YouTube</Text>
-        </View>
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+    </SwipeBlocker>
   );
 }
 

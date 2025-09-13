@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, ActivityIndicator, Text } from 'react-native';
 import { WebView } from 'react-native-webview';
 import { usePlayerStore } from '@/state/usePlayerStore';
+import { SwipeBlocker } from '@/components/swipe/SwipeCardSimple';
 
 type Props = {
   embedHtml?: string;
@@ -312,62 +313,70 @@ export function SoundCloudEmbed({
   // Don't render anything if lazy loading and not visible
   if (lazyLoad && !shouldLoad) {
     return (
-      <View style={[styles.container, { width, height }]}>
-        <View style={styles.placeholder} />
-      </View>
+      <SwipeBlocker>
+        <View style={[styles.container, { width, height }]}>
+          <View style={styles.placeholder} />
+        </View>
+      </SwipeBlocker>
     );
   }
 
   // Show error state
   if (hasError) {
     return (
-      <View style={[styles.container, { width, height }]}>
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>
-            {errorMessage || 'Failed to load SoundCloud'}
-          </Text>
+      <SwipeBlocker>
+        <View style={[styles.container, { width, height }]}>
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>
+              {errorMessage || 'Failed to load SoundCloud'}
+            </Text>
+          </View>
         </View>
-      </View>
+      </SwipeBlocker>
     );
   }
 
   // Show loading or no data state
   if (!embedHtml && !soundcloudUrl) {
     return (
-      <View style={[styles.container, { width, height }]}>
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>No SoundCloud data available</Text>
+      <SwipeBlocker>
+        <View style={[styles.container, { width, height }]}>
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>No SoundCloud data available</Text>
+          </View>
         </View>
-      </View>
+      </SwipeBlocker>
     );
   }
 
   return (
-    <View style={[styles.container, { width, height }]}>
-      {isLoading && (
-        <View style={[styles.loadingOverlay, { height }]}>
-          <ActivityIndicator size="large" color="#ff5500" />
-        </View>
-      )}
-      <WebView
-        ref={webViewRef}
-        source={{ html: createSoundCloudHTML() }}
-        style={styles.webview}
-        onMessage={handleWebViewMessage}
-        onLoad={handleWebViewLoad}
-        onError={handleWebViewError}
-        javaScriptEnabled={true}
-        domStorageEnabled={true}
-        startInLoadingState={false}
-        scalesPageToFit={true}
-        scrollEnabled={false}
-        bounces={false}
-        allowsInlineMediaPlayback={true}
-        mediaPlaybackRequiresUserAction={false}
-        originWhitelist={['*']}
-        mixedContentMode="compatibility"
-      />
-    </View>
+    <SwipeBlocker>
+      <View style={[styles.container, { width, height }]}>
+        {isLoading && (
+          <View style={[styles.loadingOverlay, { height }]}>
+            <ActivityIndicator size="large" color="#ff5500" />
+          </View>
+        )}
+        <WebView
+          ref={webViewRef}
+          source={{ html: createSoundCloudHTML() }}
+          style={styles.webview}
+          onMessage={handleWebViewMessage}
+          onLoad={handleWebViewLoad}
+          onError={handleWebViewError}
+          javaScriptEnabled={true}
+          domStorageEnabled={true}
+          startInLoadingState={false}
+          scalesPageToFit={true}
+          scrollEnabled={false}
+          bounces={false}
+          allowsInlineMediaPlayback={true}
+          mediaPlaybackRequiresUserAction={false}
+          originWhitelist={['*']}
+          mixedContentMode="compatibility"
+        />
+      </View>
+    </SwipeBlocker>
   );
 }
 
