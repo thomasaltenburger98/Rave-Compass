@@ -87,13 +87,12 @@ export function NowPlayingPill() {
               borderColor: 'rgba(255,255,255,0.1)'
             }}
           >
-            {/* Like button */}
             <View style={{ width: size, height: size, marginRight: 12 }}>
               <Pressable
                 style={{
                   position: 'absolute',
                   top: 5,
-                  left: 0,
+                  right: 0,
                   width: 48,
                   height: 48,
                   borderRadius: 24,
@@ -114,39 +113,9 @@ export function NowPlayingPill() {
                 }}
               >
                 {/* Heart icon from icon library */}
-                <Ionicons name="heart-outline" size={28} color="#90ee90" />
+                <Ionicons name="heart-dislike-outline" size={28} color="#ff6b6b" />
               </Pressable>
-              {/* <Canvas style={{ flex: 1 }}>
-                <Circle cx={cx} cy={cy} r={r} color="rgba(255,255,255,0.2)" style="stroke" strokeWidth={2} />
-                <Path 
-                  path={path} 
-                  color={sourceColor} 
-                  style="stroke" 
-                  strokeWidth={3} 
-                  strokeCap="round" 
-                  strokeJoin="round" 
-                  start={0}
-                  end={progress}
-                />
-              </Canvas> */}
-              
-              {/* Play icon */}
-              {/* <View style={{ 
-                position: 'absolute',
-                inset: 0,
-                justifyContent: 'center',
-                alignItems: 'center'
-              }}>
-                <Text style={{ 
-                  color: sourceColor, 
-                  fontSize: 16, 
-                  fontFamily: 'SpaceGrotesk_700Bold' 
-                }}>
-                  {isPlaying ? '⏸' : getSourceIcon()}
-                </Text>
-              </View> */}
-            </View>
-            
+            </View>            
             
             {/* Track info */}
             <View style={{ flex: 1 }}>
@@ -190,12 +159,13 @@ export function NowPlayingPill() {
               )}
             </View>
 
+            {/* Like button */}
             <View style={{ width: size, height: size, marginRight: 12 }}>
               <Pressable
                 style={{
                   position: 'absolute',
                   top: 5,
-                  right: 0,
+                  left: 0,
                   width: 48,
                   height: 48,
                   borderRadius: 24,
@@ -216,7 +186,7 @@ export function NowPlayingPill() {
                 }}
               >
                 {/* Heart icon from icon library */}
-                <Ionicons name="heart-dislike-outline" size={28} color="#ff6b6b" />
+                <Ionicons name="heart-outline" size={28} color="#90ee90" />
               </Pressable>
             </View>
 

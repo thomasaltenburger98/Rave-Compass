@@ -23,22 +23,38 @@ describe('RecommendService', () => {
       id: 'artist1',
       name: 'Charlotte de Witte',
       genres: [
-        { genreId: 'techno.peak', weight: 1.0, genre: { id: 'techno.peak', label: 'Peak Time Techno' } },
-        { genreId: 'techno.hard', weight: 0.5, genre: { id: 'techno.hard', label: 'Hard Techno' } },
+        {
+          genreId: 'techno.peak',
+          weight: 1.0,
+          genre: { id: 'techno.peak', label: 'Peak Time Techno' },
+        },
+        {
+          genreId: 'techno.hard',
+          weight: 0.5,
+          genre: { id: 'techno.hard', label: 'Hard Techno' },
+        },
       ],
     },
     {
       id: 'artist2',
       name: 'Fisher',
       genres: [
-        { genreId: 'house.tech', weight: 1.0, genre: { id: 'house.tech', label: 'Tech House' } },
+        {
+          genreId: 'house.tech',
+          weight: 1.0,
+          genre: { id: 'house.tech', label: 'Tech House' },
+        },
       ],
     },
     {
       id: 'artist3',
       name: 'Tale of Us',
       genres: [
-        { genreId: 'techno.melodic', weight: 1.0, genre: { id: 'techno.melodic', label: 'Melodic Techno' } },
+        {
+          genreId: 'techno.melodic',
+          weight: 1.0,
+          genre: { id: 'techno.melodic', label: 'Melodic Techno' },
+        },
       ],
     },
   ];
@@ -80,11 +96,15 @@ describe('RecommendService', () => {
 
   describe('scoreArtist', () => {
     it('should calculate positive score for liked genres', async () => {
-      jest.spyOn(feedbackService, 'getUserProfile').mockResolvedValue(mockUserProfile);
-      jest.spyOn(prismaService.artist, 'findUnique').mockResolvedValue(mockArtists[0] as any);
+      jest
+        .spyOn(feedbackService, 'getUserProfile')
+        .mockResolvedValue(mockUserProfile);
+      jest
+        .spyOn(prismaService.artist, 'findUnique')
+        .mockResolvedValue(mockArtists[0] as any);
 
       const score = await service.scoreArtist('user1', 'artist1');
-      
+
       // techno.peak: 1.0 * 3.0 = 3.0
       // techno.hard: 0.5 * 0 = 0
       // Total: 3.0
@@ -92,21 +112,27 @@ describe('RecommendService', () => {
     });
 
     it('should calculate negative score for disliked genres', async () => {
-      jest.spyOn(feedbackService, 'getUserProfile').mockResolvedValue(mockUserProfile);
-      jest.spyOn(prismaService.artist, 'findUnique').mockResolvedValue(mockArtists[1] as any);
+      jest
+        .spyOn(feedbackService, 'getUserProfile')
+        .mockResolvedValue(mockUserProfile);
+      jest
+        .spyOn(prismaService.artist, 'findUnique')
+        .mockResolvedValue(mockArtists[1] as any);
 
       const score = await service.scoreArtist('user1', 'artist2');
-      
+
       // house.tech: 1.0 * -1.0 = -1.0
       expect(score).toBe(-1.0);
     });
 
     it('should return 0 for artist not found', async () => {
-      jest.spyOn(feedbackService, 'getUserProfile').mockResolvedValue(mockUserProfile);
+      jest
+        .spyOn(feedbackService, 'getUserProfile')
+        .mockResolvedValue(mockUserProfile);
       jest.spyOn(prismaService.artist, 'findUnique').mockResolvedValue(null);
 
       const score = await service.scoreArtist('user1', 'nonexistent');
-      
+
       expect(score).toBe(0);
     });
   });
@@ -123,11 +149,15 @@ describe('RecommendService', () => {
         ],
       };
 
-      jest.spyOn(feedbackService, 'getUserProfile').mockResolvedValue(mockUserProfile);
-      jest.spyOn(prismaService.event, 'findUnique').mockResolvedValue(mockEvent as any);
+      jest
+        .spyOn(feedbackService, 'getUserProfile')
+        .mockResolvedValue(mockUserProfile);
+      jest
+        .spyOn(prismaService.event, 'findUnique')
+        .mockResolvedValue(mockEvent as any);
 
       const score = await service.scoreEvent('user1', 'event1');
-      
+
       // Top 3 average: (3.0 + 1.5 + -1.0) / 3 = 1.17
       expect(score).toBeCloseTo(1.17, 1);
     });
@@ -139,11 +169,15 @@ describe('RecommendService', () => {
         lineup: [],
       };
 
-      jest.spyOn(feedbackService, 'getUserProfile').mockResolvedValue(mockUserProfile);
-      jest.spyOn(prismaService.event, 'findUnique').mockResolvedValue(mockEvent as any);
+      jest
+        .spyOn(feedbackService, 'getUserProfile')
+        .mockResolvedValue(mockUserProfile);
+      jest
+        .spyOn(prismaService.event, 'findUnique')
+        .mockResolvedValue(mockEvent as any);
 
       const score = await service.scoreEvent('user1', 'event2');
-      
+
       expect(score).toBe(0);
     });
   });
@@ -155,12 +189,21 @@ describe('RecommendService', () => {
         { artistId: 'artist2', action: 'DISLIKE' },
       ];
 
-      jest.spyOn(feedbackService, 'getUserProfile').mockResolvedValue(mockUserProfile);
+      jest
+        .spyOn(feedbackService, 'getUserProfile')
+        .mockResolvedValue(mockUserProfile);
       jest.spyOn(feedbackService, 'getTopGenres').mockResolvedValue([
-        { genre: { id: 'techno.peak', label: 'Peak Time Techno' }, score: 3.0 },
+        {
+          genre: { id: 'techno.peak', label: 'Peak Time Techno' },
+          score: 3.0,
+        },
       ]);
-      jest.spyOn(prismaService.feedback, 'findMany').mockResolvedValue(mockFeedback as any);
-      jest.spyOn(prismaService.artist, 'findMany').mockResolvedValue([mockArtists[2]] as any);
+      jest
+        .spyOn(prismaService.feedback, 'findMany')
+        .mockResolvedValue(mockFeedback as any);
+      jest
+        .spyOn(prismaService.artist, 'findMany')
+        .mockResolvedValue([mockArtists[2]] as any);
 
       const recommendations = await service.recommendArtists({
         userId: 'user1',
@@ -176,7 +219,9 @@ describe('RecommendService', () => {
         userId: 'user2',
         scores: {},
       });
-      jest.spyOn(prismaService.artist, 'findMany').mockResolvedValue(mockArtists as any);
+      jest
+        .spyOn(prismaService.artist, 'findMany')
+        .mockResolvedValue(mockArtists as any);
 
       const recommendations = await service.recommendArtists({
         userId: 'user2',

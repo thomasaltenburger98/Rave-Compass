@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, Festival, UserFestivalSelection, FestivalSelectionPayload } from '@/utils/types';
+import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, Festival, UserFestivalSelection, FestivalSelectionPayload, UserGenreProfile } from '@/utils/types';
 import {
   getFeedNext,
   postFeedback,
+  postArtistFeedback,
   searchEvents,
   getAllEvents,
   getUpcomingEvents,
@@ -14,7 +15,8 @@ import {
   getComments,
   postComment,
   getGenres,
-  getVibes
+  getVibes,
+  getUserGenreProfile
 } from './endpoints';
 import {
   getFestivals,
@@ -31,10 +33,25 @@ export function useFeedQuery() {
 export function useFeedbackMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (p: { action: FeedbackAction; trackId: string; artistId?: string; eventId?: string }) => postFeedback(p),
+    mutationFn: (p: { userId: string; action: FeedbackAction; artistId?: string; }) => postFeedback(p),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['feed'] });
+      /* qc.invalidateQueries({ queryKey: ['feed'] }); */
     },
+  });
+}
+
+export function useArtistFeedbackMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (p: { artistId: string; action: FeedbackAction; source?: string; }) => postArtistFeedback(p),
+    onSuccess: (_, { artistId }) => {
+      /* qc.invalidateQueries({ queryKey: ['feed'] });
+      qc.invalidateQueries({ queryKey: ['artist-feedback'] }); */
+      console.log(`Artist feedback posted for artist ${artistId}`);
+    },
+    onError: (error, { artistId }) => {
+      console.error(`Failed to post feedback for artist ${artistId}:`, error);
+    }
   });
 }
 
@@ -236,6 +253,17 @@ export function useSelectFestivalMutation() {
     onError: (error, payload) => {
       console.error(`Failed to select festival ${payload.festivalId}:`, error);
     }
+  });
+}
+
+// User Genre Profile hook
+export function useUserGenreProfileQuery(userId: string) {
+  return useQuery<UserGenreProfile>({
+    queryKey: ['user', 'genre-profile', userId],
+    queryFn: () => getUserGenreProfile(userId),
+    enabled: !!userId, // Only run if we have a userId
+    staleTime: 60 * 60 * 1000, // 1 hour - profiles don't change very often
+    gcTime: 2 * 60 * 60 * 1000, // 2 hours
   });
 }
 

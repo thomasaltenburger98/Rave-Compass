@@ -5,6 +5,41 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - Backend Recommendation System & Schema Updates
+
+### Added
+- **EventGenre & EventFacet models**: Direct event tagging with weighted genre/facet associations based on lineup analysis
+- **UserArtistFeedback model**: Enhanced artist-specific feedback system with source tracking (swipe, manual, etc.)
+- **Recommendation & RecommendationEvidence models**: Persistent storage of recommendations with detailed evidence trails
+- **ML service integration**: New ML module for advanced recommendation processing
+- **Enhanced feedback endpoints**: Artist-specific feedback API with batch operations and statistics
+- **Recommendation persistence**: Save/retrieve recommendation history with detailed rationale
+- **Event tagging system**: Automatic event classification based on lineup genre/facet analysis
+- **Swipe results screen**: New frontend screen for displaying swipe recommendations
+
+### Changed
+- **Database schema migration**: Major update removing Song/SongArtist models, adding new recommendation infrastructure
+- **Enhanced backend services**: Updated events, feedback, and recommendation services with new model support
+- **Improved API endpoints**: Extended feedback and recommendation APIs with new functionality
+- **Frontend swipe integration**: Updated swipe components and navigation for new results flow
+- **Enhanced seed data**: Added EventGenre/EventFacet relationships and sample UserArtistFeedback
+- **Documentation updates**: Updated technical specifications and system architecture docs
+
+### Removed
+- **Song & SongArtist models**: Removed unused song-based models from schema
+- **Songs module**: Eliminated songs controller, service, and related endpoints
+
+### Fixed
+- **Foreign key constraints**: Proper cleanup order in seed data to respect database relationships
+- **Type safety**: Enhanced TypeScript definitions across backend services
+- **API consistency**: Standardized response formats for recommendation endpoints
+
+### Technical
+- **Migration**: `20250914111651_update_schema_new_models` - comprehensive schema restructuring
+- **Service layer**: Enhanced recommendation engine with evidence-based scoring
+- **State management**: Updated frontend stores for new API integration
+- **Database optimization**: Added strategic indexes for performance on new models
+
 ## Git commit: c0ae3b872f7099dab110e6a836b7abe846c53d67 
 
 ### Added

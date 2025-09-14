@@ -4,28 +4,32 @@ import OpenAI from 'openai';
 import { z } from 'zod';
 
 const GptGenreResponseSchema = z.object({
-  genres: z.array(z.object({
-    id: z.enum([
-      'techno.peak',
-      'techno.melodic',
-      'techno.hypnotic',
-      'techno.hard',
-      'house.tech',
-      'house.progressive',
-      'house.deep',
-      'house.afro',
-      'trance.uplifting',
-      'trance.psy',
-      'trance.progressive',
-      'hard.euphoric',
-      'hard.raw',
-      'hard.hardcore',
-      'dnb.liquid',
-      'dnb.neuro',
-      'dnb.jumpup',
-    ]),
-    confidence: z.number().min(0).max(1),
-  })).max(3),
+  genres: z
+    .array(
+      z.object({
+        id: z.enum([
+          'techno.peak',
+          'techno.melodic',
+          'techno.hypnotic',
+          'techno.hard',
+          'house.tech',
+          'house.progressive',
+          'house.deep',
+          'house.afro',
+          'trance.uplifting',
+          'trance.psy',
+          'trance.progressive',
+          'hard.euphoric',
+          'hard.raw',
+          'hard.hardcore',
+          'dnb.liquid',
+          'dnb.neuro',
+          'dnb.jumpup',
+        ]),
+        confidence: z.number().min(0).max(1),
+      }),
+    )
+    .max(3),
 });
 
 type GptGenreResponse = z.infer<typeof GptGenreResponseSchema>;
@@ -100,7 +104,10 @@ Classify this artist into the allowed sub-genres.`;
       this.logger.log(`GPT inferred ${genres.length} genres for ${artistName}`);
       return genres;
     } catch (error) {
-      this.logger.error(`GPT inference failed for ${artistName}:`, error.message);
+      this.logger.error(
+        `GPT inference failed for ${artistName}:`,
+        error.message,
+      );
       return [];
     }
   }

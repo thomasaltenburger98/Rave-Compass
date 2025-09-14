@@ -1,13 +1,38 @@
-import { Controller, Get, Post, Delete, Body, Param, Query, UseGuards, Request, UsePipes } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Request,
+  UsePipes,
+} from '@nestjs/common';
 import { FeedbackService } from './feedback.service';
-import type { CreateFeedbackDto, BatchFeedbackDto } from './dto/feedback.dto';
-import { CreateFeedbackDtoSchema, BatchFeedbackDtoSchema } from './dto/feedback.dto';
+import type {
+  CreateFeedbackDto,
+  BatchFeedbackDto,
+  CreateUserArtistFeedbackDto,
+  BatchUserArtistFeedbackDto,
+} from './dto/feedback.dto';
+import {
+  CreateFeedbackDtoSchema,
+  BatchFeedbackDtoSchema,
+  CreateUserArtistFeedbackDtoSchema,
+  BatchUserArtistFeedbackDtoSchema,
+} from './dto/feedback.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import { UserService } from 'src/user/user.service';
 
 @Controller('feedback')
 export class FeedbackController {
-  constructor(private feedbackService: FeedbackService) {}
+  constructor(
+    private feedbackService: FeedbackService,
+    private userService: UserService,
+  ) {}
 
   @Post()
   @UsePipes(new ZodValidationPipe(CreateFeedbackDtoSchema))
@@ -26,7 +51,10 @@ export class FeedbackController {
     @Param('userId') userId: string,
     @Query('limit') limit?: string,
   ) {
-    return this.feedbackService.getUserFeedback(userId, limit ? parseInt(limit) : 50);
+    return this.feedbackService.getUserFeedback(
+      userId,
+      limit ? parseInt(limit) : 50,
+    );
   }
 
   @Get('user/:userId/stats')
@@ -44,7 +72,10 @@ export class FeedbackController {
     @Param('userId') userId: string,
     @Query('limit') limit?: string,
   ) {
-    return this.feedbackService.getTopSubgenres(userId, limit ? parseInt(limit) : 5);
+    return this.feedbackService.getTopSubgenres(
+      userId,
+      limit ? parseInt(limit) : 5,
+    );
   }
 
   @Get('user/:userId/top-subgenres')
@@ -52,7 +83,10 @@ export class FeedbackController {
     @Param('userId') userId: string,
     @Query('limit') limit?: string,
   ) {
-    return this.feedbackService.getTopSubgenres(userId, limit ? parseInt(limit) : 5);
+    return this.feedbackService.getTopSubgenres(
+      userId,
+      limit ? parseInt(limit) : 5,
+    );
   }
 
   @Get('user/:userId/top-facets')
@@ -60,7 +94,10 @@ export class FeedbackController {
     @Param('userId') userId: string,
     @Query('limit') limit?: string,
   ) {
-    return this.feedbackService.getTopFacets(userId, limit ? parseInt(limit) : 5);
+    return this.feedbackService.getTopFacets(
+      userId,
+      limit ? parseInt(limit) : 5,
+    );
   }
 
   @Delete('user/:userId/artist/:artistId')
@@ -74,5 +111,49 @@ export class FeedbackController {
   @Post('user/:userId/update-profile')
   updateProfile(@Param('userId') userId: string) {
     return this.feedbackService.updateUserProfile(userId);
+  }
+
+  // New UserArtistFeedback endpoints
+  @Post('artist')
+  //@UseGuards(JwtAuthGuard)
+  @UsePipes(new ZodValidationPipe(CreateUserArtistFeedbackDtoSchema))
+  async createUserArtistFeedback(@Body() dto: CreateUserArtistFeedbackDto) {
+    console.log('#### I AM HERE: createUserArtistFeedback ####');
+    // TODO: temporarily get first user id
+    const userId = await this.userService.findOne('1');
+    return this.feedbackService.createUserArtistFeedback({
+      ...dto,
+      userId: userId?.id,
+    });
+  }
+
+  @Post('artist/batch')
+  @UsePipes(new ZodValidationPipe(BatchUserArtistFeedbackDtoSchema))
+  createBatchUserArtistFeedback(@Body() dto: BatchUserArtistFeedbackDto) {
+    return this.feedbackService.createBatchUserArtistFeedback(dto);
+  }
+
+  @Get('artist/:userId')
+  getUserArtistFeedback(
+    @Param('userId') userId: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.feedbackService.getUserArtistFeedback(
+      userId,
+      limit ? parseInt(limit) : 50,
+    );
+  }
+
+  @Get('artist/:userId/stats')
+  getUserArtistFeedbackStats(@Param('userId') userId: string) {
+    return this.feedbackService.getUserArtistFeedbackStats(userId);
+  }
+
+  @Delete('artist/:userId/:artistId')
+  removeUserArtistFeedback(
+    @Param('userId') userId: string,
+    @Param('artistId') artistId: string,
+  ) {
+    return this.feedbackService.removeUserArtistFeedback(userId, artistId);
   }
 }

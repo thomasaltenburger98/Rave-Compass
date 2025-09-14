@@ -1,6 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateEventDto, UpdateEventDto, SearchEventDto, SearchEventResultDto } from './dto/event.dto';
+import {
+  CreateEventDto,
+  UpdateEventDto,
+  SearchEventDto,
+  SearchEventResultDto,
+} from './dto/event.dto';
 import { Prisma } from '@prisma/client';
 import { Subject, interval, merge } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
@@ -14,7 +19,9 @@ export class EventsService {
   commentStream(eventId: string) {
     // Heartbeat to keep SSE connections alive through proxies and RN fetch
     const heartbeat$ = interval(15000).pipe(
-      map(() => ({ data: JSON.stringify({ type: 'keepalive', message: 'ping' }) })),
+      map(() => ({
+        data: JSON.stringify({ type: 'keepalive', message: 'ping' }),
+      })),
     );
 
     console.log('Init stream for event:', eventId);
@@ -43,13 +50,15 @@ export class EventsService {
         ...eventData,
         startAt: new Date(eventData.startAt),
         endAt: eventData.endAt ? new Date(eventData.endAt) : undefined,
-        lineup: lineup ? {
-          create: lineup.map(l => ({
-            artistId: l.artistId,
-            stage: l.stage,
-            slotTime: l.slotTime ? new Date(l.slotTime) : undefined,
-          })),
-        } : undefined,
+        lineup: lineup
+          ? {
+              create: lineup.map((l) => ({
+                artistId: l.artistId,
+                stage: l.stage,
+                slotTime: l.slotTime ? new Date(l.slotTime) : undefined,
+              })),
+            }
+          : undefined,
       },
       include: {
         lineup: {
@@ -123,42 +132,64 @@ export class EventsService {
     });
 
     // Add top 5 facets for each event
-    return events.map(event => {
-      // Calculate facet weights from all lineup artists
-      const facetWeights = new Map<string, { facet: any; totalWeight: number }>();
-      
-      event.lineup.forEach(lineupItem => {
-        lineupItem.artist.facets.forEach(artistFacet => {
-          const facetId = artistFacet.facet.id;
-          const existing = facetWeights.get(facetId);
-          
-          if (existing) {
-            existing.totalWeight += artistFacet.weight;
-          } else {
-            facetWeights.set(facetId, {
-              facet: artistFacet.facet,
-              totalWeight: artistFacet.weight,
-            });
-          }
+    return await Promise.all(
+      events.map(async (event) => {
+        // Try to get pre-computed EventFacets first
+        const eventFacets = await this.prisma.eventFacet.findMany({
+          where: { eventId: event.id },
+          include: { facet: true },
+          orderBy: { weight: 'desc' },
+          take: 5,
         });
-      });
 
-      // Get top 5 facets sorted by total weight
-      const topFacets = Array.from(facetWeights.values())
-        .sort((a, b) => b.totalWeight - a.totalWeight)
-        .slice(0, 5)
-        .map(item => ({
-          ...item.facet,
-          totalWeight: item.totalWeight,
-        }));
+        let topFacets;
+        if (eventFacets.length > 0) {
+          // Use pre-computed EventFacets
+          topFacets = eventFacets.map((ef) => ({
+            ...ef.facet,
+            totalWeight: ef.weight,
+          }));
+        } else {
+          // Fallback: Calculate facet weights from all lineup artists (legacy method)
+          const facetWeights = new Map<
+            string,
+            { facet: any; totalWeight: number }
+          >();
 
-      return {
-        ...event,
-        facets: topFacets,
-        mood: event.EventRating[0]?.mood,
-        capacity: event.EventRating[0]?.capacity,
-      };
-    });
+          event.lineup.forEach((lineupItem) => {
+            lineupItem.artist.facets.forEach((artistFacet) => {
+              const facetId = artistFacet.facet.id;
+              const existing = facetWeights.get(facetId);
+
+              if (existing) {
+                existing.totalWeight += artistFacet.weight;
+              } else {
+                facetWeights.set(facetId, {
+                  facet: artistFacet.facet,
+                  totalWeight: artistFacet.weight,
+                });
+              }
+            });
+          });
+
+          // Get top 5 facets sorted by total weight
+          topFacets = Array.from(facetWeights.values())
+            .sort((a, b) => b.totalWeight - a.totalWeight)
+            .slice(0, 5)
+            .map((item) => ({
+              ...item.facet,
+              totalWeight: item.totalWeight,
+            }));
+        }
+
+        return {
+          ...event,
+          facets: topFacets,
+          mood: event.EventRating[0]?.mood,
+          capacity: event.EventRating[0]?.capacity,
+        };
+      }),
+    );
   }
 
   async findOne(id: string) {
@@ -192,7 +223,7 @@ export class EventsService {
             mood: true,
             capacity: true,
           },
-        }
+        },
       },
     });
 
@@ -200,33 +231,53 @@ export class EventsService {
       throw new NotFoundException(`Event with ID ${id} not found`);
     }
 
-    // Calculate top 5 facets from all lineup artists
-    const facetWeights = new Map<string, { facet: any; totalWeight: number }>();
-    
-    event.lineup.forEach(lineupItem => {
-      lineupItem.artist.facets.forEach(artistFacet => {
-        const facetId = artistFacet.facet.id;
-        const existing = facetWeights.get(facetId);
-        
-        if (existing) {
-          existing.totalWeight += artistFacet.weight;
-        } else {
-          facetWeights.set(facetId, {
-            facet: artistFacet.facet,
-            totalWeight: artistFacet.weight,
-          });
-        }
-      });
+    // Try to get pre-computed EventFacets first
+    const eventFacets = await this.prisma.eventFacet.findMany({
+      where: { eventId: event.id },
+      include: { facet: true },
+      orderBy: { weight: 'desc' },
+      take: 5,
     });
 
-    // Get top 5 facets sorted by total weight
-    const topFacets = Array.from(facetWeights.values())
-      .sort((a, b) => b.totalWeight - a.totalWeight)
-      .slice(0, 5)
-      .map(item => ({
-        ...item.facet,
-        totalWeight: item.totalWeight,
+    let topFacets;
+    if (eventFacets.length > 0) {
+      // Use pre-computed EventFacets
+      topFacets = eventFacets.map((ef) => ({
+        ...ef.facet,
+        totalWeight: ef.weight,
       }));
+    } else {
+      // Fallback: Calculate top 5 facets from all lineup artists (legacy method)
+      const facetWeights = new Map<
+        string,
+        { facet: any; totalWeight: number }
+      >();
+
+      event.lineup.forEach((lineupItem) => {
+        lineupItem.artist.facets.forEach((artistFacet) => {
+          const facetId = artistFacet.facet.id;
+          const existing = facetWeights.get(facetId);
+
+          if (existing) {
+            existing.totalWeight += artistFacet.weight;
+          } else {
+            facetWeights.set(facetId, {
+              facet: artistFacet.facet,
+              totalWeight: artistFacet.weight,
+            });
+          }
+        });
+      });
+
+      // Get top 5 facets sorted by total weight
+      topFacets = Array.from(facetWeights.values())
+        .sort((a, b) => b.totalWeight - a.totalWeight)
+        .slice(0, 5)
+        .map((item) => ({
+          ...item.facet,
+          totalWeight: item.totalWeight,
+        }));
+    }
 
     return {
       ...event,
@@ -255,13 +306,15 @@ export class EventsService {
         ...eventData,
         startAt: eventData.startAt ? new Date(eventData.startAt) : undefined,
         endAt: eventData.endAt ? new Date(eventData.endAt) : undefined,
-        lineup: lineup ? {
-          create: lineup.map(l => ({
-            artistId: l.artistId,
-            stage: l.stage,
-            slotTime: l.slotTime ? new Date(l.slotTime) : undefined,
-          })),
-        } : undefined,
+        lineup: lineup
+          ? {
+              create: lineup.map((l) => ({
+                artistId: l.artistId,
+                stage: l.stage,
+                slotTime: l.slotTime ? new Date(l.slotTime) : undefined,
+              })),
+            }
+          : undefined,
       },
       include: {
         lineup: {
@@ -447,8 +500,9 @@ export class EventsService {
   async like(id: string) {
     return this.prisma.event.update({
       where: { id },
-      data: { 
-        likes: { increment: 1 } },
+      data: {
+        likes: { increment: 1 },
+      },
     });
   }
 
@@ -469,18 +523,24 @@ export class EventsService {
 
     if (mood) {
       const ratedMood = await this.prisma.eventRating.findFirst({
-        where: { eventId }
+        where: { eventId },
       });
       countMoodRated = ratedMood?.countMoodRated;
-  
+
       // If this is the first rating, just use the new mood value.
       // Otherwise, calculate the new average incrementally.
-      if (ratedMood && typeof ratedMood.mood === 'number' && ratedMood.countMoodRated > 0) {
-        newMood = ratedMood.mood * (1 - RECENT_WEIGHT_ALPHA) + mood * RECENT_WEIGHT_ALPHA;
+      if (
+        ratedMood &&
+        typeof ratedMood.mood === 'number' &&
+        ratedMood.countMoodRated > 0
+      ) {
+        newMood =
+          ratedMood.mood * (1 - RECENT_WEIGHT_ALPHA) +
+          mood * RECENT_WEIGHT_ALPHA;
       } else {
         newMood = mood;
       }
-  
+
       if (!ratedMood) {
         await this.prisma.eventRating.create({
           data: { eventId, mood, countMoodRated: 1 },
@@ -489,14 +549,20 @@ export class EventsService {
     }
     if (capacity) {
       const ratedCapacity = await this.prisma.eventRating.findFirst({
-        where: { eventId }
+        where: { eventId },
       });
       countCapacityRated = ratedCapacity?.countCapacityRated;
-  
+
       // If this is the first rating, just use the new mood value.
       // Otherwise, calculate the new average incrementally.
-      if (ratedCapacity && typeof ratedCapacity.capacity === 'number' && ratedCapacity.countCapacityRated > 0) {
-        newCapacity = ratedCapacity.capacity * (1 - RECENT_WEIGHT_ALPHA) + capacity * RECENT_WEIGHT_ALPHA;
+      if (
+        ratedCapacity &&
+        typeof ratedCapacity.capacity === 'number' &&
+        ratedCapacity.countCapacityRated > 0
+      ) {
+        newCapacity =
+          ratedCapacity.capacity * (1 - RECENT_WEIGHT_ALPHA) +
+          capacity * RECENT_WEIGHT_ALPHA;
       } else {
         newCapacity = capacity;
       }
@@ -508,7 +574,7 @@ export class EventsService {
       }
     }
 
-    let data = {};
+    const data = {};
     if (newMood !== undefined && countMoodRated !== undefined) {
       data['mood'] = newMood;
       data['countMoodRated'] = (countMoodRated ?? 0) + 1;
@@ -533,8 +599,8 @@ export class EventsService {
     // TODO: remove this when we have a proper authentication system
     if (userId === '1') {
       userId = (await this.prisma.user.findFirst())?.id ?? '1';
-    } 
-    
+    }
+
     const created = await this.prisma.eventComment.create({
       data: { eventId, userId, comment },
       include: {
@@ -565,12 +631,166 @@ export class EventsService {
     return created;
   }
 
+  // New EventGenre and EventFacet management methods
+  async updateEventTags(eventId: string) {
+    // Get event with lineup
+    const event = await this.prisma.event.findUnique({
+      where: { id: eventId },
+      include: {
+        lineup: {
+          include: {
+            artist: {
+              include: {
+                genre: true,
+                subgenres: {
+                  include: {
+                    subgenre: {
+                      include: {
+                        genre: true,
+                      },
+                    },
+                  },
+                },
+                facets: {
+                  include: {
+                    facet: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!event) {
+      throw new NotFoundException(`Event with ID ${eventId} not found`);
+    }
+
+    // Delete existing EventGenre and EventFacet entries
+    await Promise.all([
+      this.prisma.eventGenre.deleteMany({ where: { eventId } }),
+      this.prisma.eventFacet.deleteMany({ where: { eventId } }),
+    ]);
+
+    // Calculate genre and facet weights from lineup
+    const genreWeights = new Map<string, number>();
+    const facetWeights = new Map<string, number>();
+
+    for (const lineup of event.lineup) {
+      const artist = lineup.artist;
+
+      // Add genre weight
+      if (artist.genreId) {
+        const current = genreWeights.get(artist.genreId) || 0;
+        genreWeights.set(artist.genreId, current + 1.0);
+      }
+
+      // Add subgenre weights (contribute to main genre)
+      for (const artistSubgenre of artist.subgenres) {
+        const subgenre = artistSubgenre.subgenre;
+        const current = genreWeights.get(subgenre.genreId) || 0;
+        genreWeights.set(
+          subgenre.genreId,
+          current + artistSubgenre.weight * 0.5,
+        );
+      }
+
+      // Add facet weights
+      for (const artistFacet of artist.facets) {
+        const facetId = artistFacet.facet.id;
+        const current = facetWeights.get(facetId) || 0;
+        facetWeights.set(facetId, current + artistFacet.weight);
+      }
+    }
+
+    // Create EventGenre entries
+    const eventGenrePromises = Array.from(genreWeights.entries()).map(
+      ([genreId, weight]) =>
+        this.prisma.eventGenre.create({
+          data: {
+            eventId,
+            genreId,
+            weight: Math.min(weight, 5.0), // Cap at 5.0
+          },
+        }),
+    );
+
+    // Create EventFacet entries (top 5 facets only)
+    const sortedFacets = Array.from(facetWeights.entries())
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 5);
+
+    const eventFacetPromises = sortedFacets.map(([facetId, weight]) =>
+      this.prisma.eventFacet.create({
+        data: {
+          eventId,
+          facetId,
+          weight,
+        },
+      }),
+    );
+
+    await Promise.all([...eventGenrePromises, ...eventFacetPromises]);
+
+    return {
+      eventGenres: eventGenrePromises.length,
+      eventFacets: eventFacetPromises.length,
+    };
+  }
+
+  async getEventGenres(eventId: string) {
+    return this.prisma.eventGenre.findMany({
+      where: { eventId },
+      include: { genre: true },
+      orderBy: { weight: 'desc' },
+    });
+  }
+
+  async getEventFacets(eventId: string) {
+    return this.prisma.eventFacet.findMany({
+      where: { eventId },
+      include: { facet: true },
+      orderBy: { weight: 'desc' },
+    });
+  }
+
+  async updateEventGenres(
+    eventId: string,
+    genres: { genreId: string; weight: number }[],
+  ) {
+    // Delete existing EventGenre entries
+    await this.prisma.eventGenre.deleteMany({ where: { eventId } });
+
+    // Create new ones
+    await this.prisma.eventGenre.createMany({
+      data: genres.map((g) => ({ eventId, ...g })),
+    });
+
+    return this.getEventGenres(eventId);
+  }
+
+  async updateEventFacets(
+    eventId: string,
+    facets: { facetId: string; weight: number }[],
+  ) {
+    // Delete existing EventFacet entries
+    await this.prisma.eventFacet.deleteMany({ where: { eventId } });
+
+    // Create new ones
+    await this.prisma.eventFacet.createMany({
+      data: facets.map((f) => ({ eventId, ...f })),
+    });
+
+    return this.getEventFacets(eventId);
+  }
+
   async getComments(eventId: string, skip = 0, take = 10) {
     const comments = await this.prisma.eventComment.findMany({
       where: { eventId },
       skip,
       take,
-      orderBy: ({ createdAt: 'asc' } as any),
+      orderBy: { createdAt: 'asc' } as any,
       include: {
         event: false,
         user: {
@@ -583,7 +803,7 @@ export class EventsService {
     });
 
     // Transform to match Comment type structure
-    return comments.map(comment => ({
+    return comments.map((comment) => ({
       id: comment.id,
       userId: comment.userId,
       eventId: comment.eventId,
@@ -595,6 +815,4 @@ export class EventsService {
       isLiked: false,
     }));
   }
-
-  
 }

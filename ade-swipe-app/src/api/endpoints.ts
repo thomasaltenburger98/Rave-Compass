@@ -1,4 +1,4 @@
-import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet } from '@/utils/types';
+import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, UserGenreProfile } from '@/utils/types';
 import { api, API_BASE_URL } from './client';
 import EventSource from "react-native-sse";
 
@@ -10,23 +10,25 @@ export interface HeatmapPoint {
 }
 
 
-// In-memory mock data loaded from seed.json (fallback for feed)
-import seed from '@/mocks/seed.json';
-
-const feedPool: FeedItem[] = seed.feed as any;
-
 export async function getFeedNext(userId?: string): Promise<FeedItem[]> {
-  await new Promise((r) => setTimeout(r, 250));
-  // Return a slice instead of splice to not permanently remove items
-  // This way the feed data remains available for subsequent calls
-  return feedPool.slice(0, Math.min(3, feedPool.length));
+  try {
+    const params = new URLSearchParams();
+    if (userId) params.append('userId', userId);
+    params.append('limit', '5');
+
+    const response = await api.get(`/recommend/feed?${params.toString()}`);
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch feed from backend:', error);
+    // Fallback to empty feed on error
+    return [];
+  }
 }
 
 export async function postFeedback(payload: {
+  userId: string;
   action: FeedbackAction;
-  trackId: string;
   artistId?: string;
-  eventId?: string;
 }): Promise<{ ok: true }>
 {
   try {
@@ -34,6 +36,21 @@ export async function postFeedback(payload: {
     return { ok: true };
   } catch (error) {
     console.error('Failed to post feedback:', error);
+    return { ok: true }; // Graceful fallback
+  }
+}
+
+export async function postArtistFeedback(payload: {
+  artistId: string;
+  action: FeedbackAction;
+  source?: string;
+}): Promise<{ ok: true }>
+{
+  try {
+    await api.post('/feedback/artist', payload);
+    return { ok: true };
+  } catch (error) {
+    console.error('Failed to post artist feedback:', error);
     return { ok: true }; // Graceful fallback
   }
 }
@@ -251,5 +268,19 @@ export async function getHeatmapPoints(): Promise<HeatmapPoint[]> {
   } catch (error) {
     console.error('Failed to fetch heatmap data:', error);
     return [];
+  }
+}
+
+// User Genre Profile API endpoint
+export async function getUserGenreProfile(userId: string): Promise<UserGenreProfile> {
+  try {
+    const response = await api.get(`/user/${userId}/genre-profile`);
+    return {
+      ...response.data,
+      updatedAt: new Date(response.data.updatedAt),
+    };
+  } catch (error) {
+    console.error(`Failed to fetch genre profile for user ${userId}:`, error);
+    throw error;
   }
 }

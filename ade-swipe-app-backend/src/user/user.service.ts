@@ -1,17 +1,29 @@
-import { Injectable, NotFoundException, Logger, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  Logger,
+  ConflictException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateUserDto, UpdateUserDto } from './dto/user.dto';
+import {
+  CreateUserDto,
+  UpdateUserDto,
+  UserGenreProfileResponse,
+} from './dto/user.dto';
 import * as bcrypt from 'bcrypt';
 import { LocationDto } from './dto/location.dto';
+import { MlService, ArtistFeedbackData } from '../ml/ml.service';
 
 @Injectable()
 export class UserService {
   private readonly logger = new Logger(UserService.name);
 
-  constructor(private prisma: PrismaService) { }
+  constructor(
+    private prisma: PrismaService,
+    private mlService: MlService,
+  ) {}
 
   async create(dto: CreateUserDto) {
-
     // Check if user exists
     const existingUser = await this.prisma.user.findUnique({
       where: { email: dto.email },
@@ -41,7 +53,10 @@ export class UserService {
 
     if (user?.latitude && user?.longitude) {
       console.log('[setLocation] user has location');
-      const distance = this.calcDistanceOfLocation({ latitude: user.latitude, longitude: user.longitude }, location);
+      const distance = this.calcDistanceOfLocation(
+        { latitude: user.latitude, longitude: user.longitude },
+        location,
+      );
       console.log('[setLocation] distance: ' + distance);
       if (distance < 150) {
         return;
@@ -62,7 +77,10 @@ export class UserService {
     });
   }
 
-  private calcDistanceOfLocation(oldLocation: LocationDto, newLocation: LocationDto) {
+  private calcDistanceOfLocation(
+    oldLocation: LocationDto,
+    newLocation: LocationDto,
+  ) {
     // Use the Haversine formula to get distance in meters between two lat/lon points
     const toRad = (value: number) => (value * Math.PI) / 180;
     const R = 6371000; // Earth's radius in meters
@@ -75,8 +93,7 @@ export class UserService {
 
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1) * Math.cos(lat2) *
-      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
 
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
@@ -90,5 +107,121 @@ export class UserService {
     /*return this.prisma.user.findUnique({
       where: { id: userId },
     });*/
+  }
+
+  async getUserGenreProfile(userId: string): Promise<UserGenreProfileResponse> {
+    this.logger.log(`Getting genre profile for user ${userId}`);
+
+    // Check if user exists
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    // Check if UserGenreProfile already exists
+    const existingProfile = await this.prisma.userGenreProfile.findUnique({
+      where: { userId },
+    });
+
+    // If profile exists and is recent (less than 1 hour old), return it
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+    if (existingProfile && existingProfile.updatedAt > oneHourAgo) {
+      this.logger.log(`Returning cached profile for user ${userId}`);
+      return {
+        userId: existingProfile.userId,
+        genreScores: existingProfile.genreScores as Record<string, number>,
+        subgenreScores: existingProfile.subgenreScores as Record<
+          string,
+          number
+        >,
+        facetScores: existingProfile.facetScores as Record<string, number>,
+        updatedAt: existingProfile.updatedAt,
+      };
+    }
+
+    // Get user's artist feedback
+    const userFeedback = await this.prisma.userArtistFeedback.findMany({
+      where: { userId },
+      include: {
+        artist: {
+          include: {
+            genre: true,
+            subgenres: {
+              include: {
+                subgenre: {
+                  include: {
+                    genre: true,
+                  },
+                },
+              },
+            },
+            facets: {
+              include: {
+                facet: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (userFeedback.length === 0) {
+      this.logger.warn(
+        `No feedback found for user ${userId}, returning empty profile`,
+      );
+      return {
+        userId,
+        genreScores: {},
+        subgenreScores: {},
+        facetScores: {},
+        updatedAt: new Date(),
+      };
+    }
+
+    // Transform feedback data for ML service
+    const feedbackData: ArtistFeedbackData[] = userFeedback.map((feedback) => ({
+      artistId: feedback.artistId,
+      artistName: feedback.artist.name,
+      action: feedback.action,
+      genres: feedback.artist.genre ? [feedback.artist.genre.id] : [],
+      subgenres: feedback.artist.subgenres.map((as) => as.subgenre.id),
+      facets: feedback.artist.facets.map((af) => af.facet.id),
+    }));
+
+    // Call GPT-based ML service to calculate genre scores
+    const mlResponse = await this.mlService.calculateGenreProfile_GPT({
+      userId,
+      feedback: feedbackData,
+    });
+
+    // Save/update UserGenreProfile in database
+    const updatedProfile = await this.prisma.userGenreProfile.upsert({
+      where: { userId },
+      update: {
+        genreScores: mlResponse.genreScores,
+        subgenreScores: mlResponse.subgenreScores,
+        facetScores: mlResponse.facetScores,
+        updatedAt: new Date(),
+      },
+      create: {
+        userId,
+        genreScores: mlResponse.genreScores,
+        subgenreScores: mlResponse.subgenreScores,
+        facetScores: mlResponse.facetScores,
+      },
+    });
+
+    this.logger.log(`Genre profile updated for user ${userId}`);
+
+    return {
+      userId: updatedProfile.userId,
+      genreScores: updatedProfile.genreScores as Record<string, number>,
+      subgenreScores: updatedProfile.subgenreScores as Record<string, number>,
+      facetScores: updatedProfile.facetScores as Record<string, number>,
+      updatedAt: updatedProfile.updatedAt,
+    };
   }
 }

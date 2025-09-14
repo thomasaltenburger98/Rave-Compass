@@ -16,13 +16,15 @@ model User {
   passwordHash String
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
-  profile      UserGenreProfile?
+  profile      UserGenreProfile? // deprecated -> use user_id in UserGenreProfile
   latitude     Float?
   longitude    Float?
   feedbacks    Feedback[]
   EventComment EventComment[]
   etas         ETA[]
   festivalSelection UserFestivalSelection?
+  artistFeedbacks UserArtistFeedback[]
+  recommendations Recommendation[]
 }
 
 model Genre {
@@ -32,6 +34,8 @@ model Genre {
   updatedAt DateTime   @updatedAt
   subgenres SubGenre[]
   artists   Artist[]
+  eventGenres EventGenre[]
+  evidences RecommendationEvidence[]
 }
 
 model SubGenre {
@@ -52,30 +56,10 @@ model Facet {
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
   artists   ArtistFacet[]
+  eventFacets EventFacet[]
+  evidences RecommendationEvidence[]
 }
 
-model Song {
-  id            String       @id @default(cuid())
-  name          String
-  soundcloudUrl String?
-  appleId       String?
-  spotifyId     String?
-  artists       SongArtist[]
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-
-  @@index([name])
-}
-
-model SongArtist {
-  songId   String
-  artistId String
-  song     Song   @relation(fields: [songId], references: [id], onDelete: Cascade)
-  artist   Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
-
-  @@id([songId, artistId])
-  @@index([artistId])
-}
 
 model Artist {
   id            String           @id @default(cuid())
@@ -94,9 +78,10 @@ model Artist {
   // Detailed tags
   subgenres     ArtistSubgenre[]
   facets        ArtistFacet[]
-  songs         SongArtist[]
   lineups       Lineup[]
   feedbacks     Feedback[]
+  artistFeedbacks UserArtistFeedback[]
+  evidences     RecommendationEvidence[]
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
 
@@ -147,6 +132,9 @@ model Event {
   latitude     Float?
   longitude    Float?
   etas         ETA[]
+  eventGenres  EventGenre[]
+  eventFacets  EventFacet[]
+  recommendations Recommendation[]
 
   @@index([city])
   @@index([startAt])
@@ -205,6 +193,18 @@ model Feedback {
 enum FeedbackAction {
   LIKE
   DISLIKE
+}
+
+enum SongFeedbackAction {
+  LIKE
+  DISLIKE
+}
+
+enum EvidenceType {
+  ARTIST
+  GENRE
+  FACET
+  SONG
 }
 
 model UserGenreProfile {
@@ -270,4 +270,80 @@ model UserFestivalSelection {
   
   @@index([festivalId])
   @@index([selectedAt])
+}
+
+model EventGenre {
+  eventId String
+  genreId String
+  weight  Float
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  genre   Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, genreId])
+  @@index([genreId])
+}
+
+model EventFacet {
+  eventId String
+  facetId String
+  weight  Float
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  facet   Facet  @relation(fields: [facetId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, facetId])
+  @@index([facetId])
+}
+
+model UserArtistFeedback {
+  userId    String
+  artistId  String
+  action    SongFeedbackAction @default(LIKE)
+  source    String?
+  createdAt DateTime           @default(now())
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artist    Artist             @relation(fields: [artistId], references: [id], onDelete: Cascade)
+
+  @@id([userId, artistId])
+  @@index([userId, createdAt])
+  @@index([artistId])
+  @@index([action])
+}
+
+model Recommendation {
+  id        String   @id @default(cuid())
+  userId    String
+  eventId   String
+  score     Float
+  rank      Int
+  rationale String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  evidence  RecommendationEvidence[]
+
+  @@unique([userId, eventId])
+  @@index([userId, score])
+  @@index([eventId])
+}
+
+model RecommendationEvidence {
+  id               String         @id @default(cuid())
+  recommendationId String
+  type             EvidenceType
+  artistId         String?
+  genreId          String?
+  facetId          String?
+  weight           Float
+  contribution     Float
+  note             String?
+  recommendation   Recommendation @relation(fields: [recommendationId], references: [id], onDelete: Cascade)
+  artist           Artist?        @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  genre            Genre?         @relation(fields: [genreId], references: [id], onDelete: Cascade)
+  facet            Facet?         @relation(fields: [facetId], references: [id], onDelete: Cascade)
+
+  @@index([recommendationId])
+  @@index([type])
+  @@index([artistId])
+  @@index([genreId])
+  @@index([facetId])
 }

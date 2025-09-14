@@ -9,9 +9,10 @@ type Props<T> = {
   renderCard: (item: Item<T>, isActive: boolean) => ReactNode;
   onLike: (item: Item<T>) => void;
   onSkip: (item: Item<T>) => void;
+  onLoadMore?: () => void;
 };
 
-export function SwipeDeck<T extends object>({ items, renderCard, onLike, onSkip }: Props<T>) {
+export function SwipeDeck<T extends object>({ items, renderCard, onLike, onSkip, onLoadMore }: Props<T>) {
   const [stack, setStack] = useState(items);
 
   // Update stack when items change
@@ -28,12 +29,16 @@ export function SwipeDeck<T extends object>({ items, renderCard, onLike, onSkip 
           console.log('Calling onLike for item:', prev[0].key);
           onLike(prev[0]);
         }
+        if (newStack.length === 0 && onLoadMore) {
+          console.log('Stack empty, triggering load more...');
+          onLoadMore();
+        }
         return newStack;
       });
     } catch (error) {
       console.error('Error in handleLike:', error);
     }
-  }, [onLike]);
+  }, [onLike, onLoadMore]);
 
   const handleSkip = useCallback(() => {
     try {
@@ -44,12 +49,16 @@ export function SwipeDeck<T extends object>({ items, renderCard, onLike, onSkip 
           console.log('Calling onSkip for item:', prev[0].key);
           onSkip(prev[0]);
         }
+        if (newStack.length === 0 && onLoadMore) {
+          console.log('Stack empty, triggering load more...');
+          onLoadMore();
+        }
         return newStack;
       });
     } catch (error) {
       console.error('Error in handleSkip:', error);
     }
-  }, [onSkip]);
+  }, [onSkip, onLoadMore]);
 
   const [top, second, third] = useMemo(() => {
     console.log('Stack updated, length:', stack.length, 'Top card:', stack[0]?.key);

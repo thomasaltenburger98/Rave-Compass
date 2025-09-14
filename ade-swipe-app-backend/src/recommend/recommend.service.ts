@@ -1,11 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { FeedbackService } from '../feedback/feedback.service';
-import { 
-  RecommendArtistsDto, 
-  RecommendEventsDto, 
-  ArtistRecommendation, 
-  EventRecommendation 
+import {
+  RecommendArtistsDto,
+  RecommendEventsDto,
+  ArtistRecommendation,
+  EventRecommendation,
+  CreateRecommendationDto,
+  CreateRecommendationEvidenceDto,
+  SaveRecommendationDto,
 } from './dto/recommend.dto';
 import { FeedbackAction } from '@prisma/client';
 
@@ -30,11 +33,16 @@ export class RecommendService {
     private feedbackService: FeedbackService,
   ) {}
 
-  async recommendArtists(dto: RecommendArtistsDto): Promise<ArtistRecommendation[]> {
+  async recommendArtists(
+    dto: RecommendArtistsDto,
+  ): Promise<ArtistRecommendation[]> {
     // Get user profile with fine-grained scores
     const profile = await this.feedbackService.getUserProfile(dto.userId);
-    
-    if (Object.keys(profile.subgenreScores).length === 0 && Object.keys(profile.facetScores).length === 0) {
+
+    if (
+      Object.keys(profile.subgenreScores).length === 0 &&
+      Object.keys(profile.facetScores).length === 0
+    ) {
       // No profile yet, return popular artists
       return this.getPopularArtists(dto.limit);
     }
@@ -47,15 +55,15 @@ export class RecommendService {
 
     const likedArtistIds = new Set(
       userFeedback
-        .filter(f => f.action === FeedbackAction.LIKE)
-        .map(f => f.artistId)
+        .filter((f) => f.action === FeedbackAction.LIKE)
+        .map((f) => f.artistId),
     );
-    
-    const seenArtistIds = new Set(userFeedback.map(f => f.artistId));
-    
+
+    const seenArtistIds = new Set(userFeedback.map((f) => f.artistId));
+
     // Add explicitly excluded IDs
     if (dto.excludeIds) {
-      dto.excludeIds.forEach(id => seenArtistIds.add(id));
+      dto.excludeIds.forEach((id) => seenArtistIds.add(id));
     }
 
     // Get all artists with detailed tags
@@ -83,9 +91,9 @@ export class RecommendService {
     });
 
     // Score each artist using fine-grained system
-    const scoredArtists = artists.map(artist => {
+    const scoredArtists = artists.map((artist) => {
       const scoreDetails = this.calculateArtistScore(artist, profile);
-      
+
       return {
         artist,
         score: scoreDetails.totalScore,
@@ -102,16 +110,16 @@ export class RecommendService {
     // Check for exploration slots (every 7th recommendation)
     const recommendations = topArtists.map((item, index) => {
       const isExplorationSlot = (index + 1) % 7 === 0;
-      
+
       if (isExplorationSlot) {
         // Find exploration candidate from same genre but different subgenres
         const explorationCandidate = this.findExplorationCandidate(
-          item.artist, 
-          artists, 
-          profile, 
-          seenArtistIds
+          item.artist,
+          artists,
+          profile,
+          seenArtistIds,
         );
-        
+
         if (explorationCandidate) {
           return {
             artist: explorationCandidate.artist,
@@ -120,7 +128,7 @@ export class RecommendService {
           };
         }
       }
-      
+
       return {
         artist: item.artist,
         score: item.score,
@@ -131,9 +139,12 @@ export class RecommendService {
     return recommendations;
   }
 
-  private calculateArtistScore(artist: any, profile: UserProfile): { 
-    totalScore: number; 
-    reasons: RecommendationReason 
+  private calculateArtistScore(
+    artist: any,
+    profile: UserProfile,
+  ): {
+    totalScore: number;
+    reasons: RecommendationReason;
   } {
     let score = 0;
     const reasons: RecommendationReason = {
@@ -146,11 +157,12 @@ export class RecommendService {
       const subgenreId = artistSubgenre.subgenreId;
       const weight = artistSubgenre.weight;
       const userScore = profile.subgenreScores[subgenreId] || 0;
-      
+
       const contribution = weight * userScore;
       score += contribution;
-      
-      if (Math.abs(contribution) > 0.1) { // Only include significant contributions
+
+      if (Math.abs(contribution) > 0.1) {
+        // Only include significant contributions
         reasons.subgenres.push({
           id: subgenreId,
           label: artistSubgenre.subgenre.label,
@@ -164,10 +176,10 @@ export class RecommendService {
       const facetId = artistFacet.facetId;
       const weight = artistFacet.weight;
       const userScore = profile.facetScores[facetId] || 0;
-      
+
       const contribution = weight * userScore;
       score += contribution;
-      
+
       if (Math.abs(contribution) > 0.1) {
         reasons.facets.push({
           id: facetId,
@@ -182,7 +194,7 @@ export class RecommendService {
       const genreScore = profile.genreScores[artist.genreId];
       const genreBonus = genreScore * 0.2; // Small multiplier
       score += genreBonus;
-      
+
       if (Math.abs(genreBonus) > 0.05) {
         reasons.genre = {
           id: artist.genreId,
@@ -200,21 +212,22 @@ export class RecommendService {
   }
 
   private findExplorationCandidate(
-    currentArtist: any, 
-    allArtists: any[], 
+    currentArtist: any,
+    allArtists: any[],
     profile: UserProfile,
-    seenArtistIds: Set<string>
+    seenArtistIds: Set<string>,
   ) {
     // Find artists from same genre but different subgenres
-    const sameGenreArtists = allArtists.filter(artist => 
-      artist.genreId === currentArtist.genreId &&
-      !seenArtistIds.has(artist.id) &&
-      artist.id !== currentArtist.id
+    const sameGenreArtists = allArtists.filter(
+      (artist) =>
+        artist.genreId === currentArtist.genreId &&
+        !seenArtistIds.has(artist.id) &&
+        artist.id !== currentArtist.id,
     );
 
     // Find artists with subgenres that user hasn't strongly disliked
-    const explorationCandidates = sameGenreArtists.filter(artist => {
-      return artist.subgenres.some(as => {
+    const explorationCandidates = sameGenreArtists.filter((artist) => {
+      return artist.subgenres.some((as) => {
         const userScore = profile.subgenreScores[as.subgenreId] || 0;
         return userScore >= -0.5; // Not strongly disliked
       });
@@ -225,7 +238,7 @@ export class RecommendService {
     }
 
     // Score exploration candidates
-    const scoredCandidates = explorationCandidates.map(artist => {
+    const scoredCandidates = explorationCandidates.map((artist) => {
       const scoreDetails = this.calculateArtistScore(artist, profile);
       return {
         artist,
@@ -238,13 +251,15 @@ export class RecommendService {
     return scoredCandidates.sort((a, b) => b.score - a.score)[0];
   }
 
-  async recommendEvents(dto: RecommendEventsDto): Promise<EventRecommendation[]> {
+  async recommendEvents(
+    dto: RecommendEventsDto,
+  ): Promise<EventRecommendation[]> {
     // Get user profile
     const profile = await this.feedbackService.getUserProfile(dto.userId);
 
     // Build event query
     const where: any = {};
-    
+
     if (dto.city) {
       where.city = {
         contains: dto.city,
@@ -300,20 +315,23 @@ export class RecommendService {
       },
     });
 
-    if (Object.keys(profile.subgenreScores).length === 0 && Object.keys(profile.facetScores).length === 0) {
+    if (
+      Object.keys(profile.subgenreScores).length === 0 &&
+      Object.keys(profile.facetScores).length === 0
+    ) {
       // No profile yet, return events sorted by date
-      return events.slice(0, dto.limit).map(event => ({
+      return events.slice(0, dto.limit).map((event) => ({
         event,
         score: 0,
         reason: 'Upcoming event',
-        topArtists: event.lineup.slice(0, 3).map(l => l.artist.name),
+        topArtists: event.lineup.slice(0, 3).map((l) => l.artist.name),
       }));
     }
 
     // Score each event based on lineup
-    const scoredEvents = events.map(event => {
+    const scoredEvents = events.map((event) => {
       const artistScores: { name: string; score: number }[] = [];
-      
+
       for (const lineup of event.lineup) {
         const scoreDetails = this.calculateArtistScore(lineup.artist, profile);
         artistScores.push({
@@ -327,20 +345,24 @@ export class RecommendService {
 
       // Calculate event score (average of top 3 artists or all if less)
       const topN = Math.min(3, artistScores.length);
-      const eventScore = topN > 0
-        ? artistScores.slice(0, topN).reduce((sum, a) => sum + a.score, 0) / topN
-        : 0;
+      const eventScore =
+        topN > 0
+          ? artistScores.slice(0, topN).reduce((sum, a) => sum + a.score, 0) /
+            topN
+          : 0;
 
       // Apply proximity boost (events happening sooner get a small boost)
-      const daysUntilEvent = Math.max(0, 
-        (new Date(event.startAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+      const daysUntilEvent = Math.max(
+        0,
+        (new Date(event.startAt).getTime() - Date.now()) /
+          (1000 * 60 * 60 * 24),
       );
       const proximityBoost = daysUntilEvent < 7 ? 0.1 : 0;
 
       return {
         event,
         score: eventScore + proximityBoost,
-        topArtists: artistScores.slice(0, 3).map(a => a.name),
+        topArtists: artistScores.slice(0, 3).map((a) => a.name),
       };
     });
 
@@ -350,7 +372,10 @@ export class RecommendService {
       .slice(0, dto.limit);
 
     // Get top user preferences for reasons
-    const topSubgenres = await this.feedbackService.getTopSubgenres(dto.userId, 3);
+    const topSubgenres = await this.feedbackService.getTopSubgenres(
+      dto.userId,
+      3,
+    );
     const topFacets = await this.feedbackService.getTopFacets(dto.userId, 3);
 
     return topEvents.map(({ event, score, topArtists }) => ({
@@ -361,7 +386,9 @@ export class RecommendService {
     }));
   }
 
-  private async getPopularArtists(limit: number): Promise<ArtistRecommendation[]> {
+  private async getPopularArtists(
+    limit: number,
+  ): Promise<ArtistRecommendation[]> {
     const artists = await this.prisma.artist.findMany({
       include: {
         genre: true,
@@ -393,56 +420,61 @@ export class RecommendService {
       take: limit,
     });
 
-    return artists.map(artist => ({
+    return artists.map((artist) => ({
       artist,
       score: 0,
-      reason: 'Popular artist - start giving feedback to get personalized recommendations!',
+      reason:
+        'Popular artist - start giving feedback to get personalized recommendations!',
     }));
   }
 
   private generateArtistReason(reasons: RecommendationReason): string {
-    const positiveSubgenres = reasons.subgenres.filter(s => s.score > 0).slice(0, 2);
-    const positiveFacets = reasons.facets.filter(f => f.score > 0).slice(0, 2);
-    
+    const positiveSubgenres = reasons.subgenres
+      .filter((s) => s.score > 0)
+      .slice(0, 2);
+    const positiveFacets = reasons.facets
+      .filter((f) => f.score > 0)
+      .slice(0, 2);
+
     const parts: string[] = [];
-    
+
     if (positiveSubgenres.length > 0) {
-      const genres = positiveSubgenres.map(s => s.label).join(' & ');
+      const genres = positiveSubgenres.map((s) => s.label).join(' & ');
       parts.push(`${genres}`);
     }
-    
+
     if (positiveFacets.length > 0) {
-      const facets = positiveFacets.map(f => f.label).join(' & ');
+      const facets = positiveFacets.map((f) => f.label).join(' & ');
       parts.push(`${facets} style`);
     }
-    
+
     if (parts.length === 0) {
       return 'Recommended for you';
     }
-    
+
     return `Matches your taste: ${parts.join(' + ')}`;
   }
 
   private generateEventReason(
-    topArtists: string[], 
-    topSubgenres: any[], 
-    topFacets: any[]
+    topArtists: string[],
+    topSubgenres: any[],
+    topFacets: any[],
   ): string {
     if (topArtists.length > 0) {
       const artists = topArtists.slice(0, 2).join(' & ');
       return `Features ${artists}`;
     }
-    
+
     const subgenreLabels = topSubgenres
-      .filter(s => s.score > 0)
+      .filter((s) => s.score > 0)
       .slice(0, 2)
-      .map(s => s.subgenre?.label)
+      .map((s) => s.subgenre?.label)
       .filter(Boolean);
-      
+
     if (subgenreLabels.length > 0) {
       return `Perfect for ${subgenreLabels.join(' & ')} lovers`;
     }
-    
+
     return 'Recommended event';
   }
 
@@ -507,7 +539,7 @@ export class RecommendService {
     }
 
     const artistScores: number[] = [];
-    
+
     for (const lineup of event.lineup) {
       const scoreDetails = this.calculateArtistScore(lineup.artist, profile);
       artistScores.push(scoreDetails.totalScore);
@@ -516,9 +548,283 @@ export class RecommendService {
     // Sort and take average of top 3
     artistScores.sort((a, b) => b - a);
     const topN = Math.min(3, artistScores.length);
-    
+
     return topN > 0
       ? artistScores.slice(0, topN).reduce((sum, s) => sum + s, 0) / topN
       : 0;
+  }
+
+  // New Recommendation persistence methods
+  async saveRecommendation(dto: SaveRecommendationDto) {
+    // Check if recommendation already exists
+    const existing = await this.prisma.recommendation.findUnique({
+      where: {
+        userId_eventId: {
+          userId: dto.userId,
+          eventId: dto.eventId,
+        },
+      },
+    });
+
+    if (existing) {
+      // Update existing recommendation
+      await this.prisma.recommendationEvidence.deleteMany({
+        where: { recommendationId: existing.id },
+      });
+
+      const updatedRecommendation = await this.prisma.recommendation.update({
+        where: { id: existing.id },
+        data: {
+          score: dto.score,
+          rank: dto.rank,
+          rationale: dto.rationale,
+        },
+      });
+
+      // Create new evidence
+      for (const evidence of dto.evidence) {
+        await this.prisma.recommendationEvidence.create({
+          data: {
+            recommendationId: updatedRecommendation.id,
+            ...evidence,
+          },
+        });
+      }
+
+      return this.getRecommendation(updatedRecommendation.id);
+    } else {
+      // Create new recommendation
+      const recommendation = await this.prisma.recommendation.create({
+        data: {
+          userId: dto.userId,
+          eventId: dto.eventId,
+          score: dto.score,
+          rank: dto.rank,
+          rationale: dto.rationale,
+        },
+      });
+
+      // Create evidence
+      for (const evidence of dto.evidence) {
+        await this.prisma.recommendationEvidence.create({
+          data: {
+            recommendationId: recommendation.id,
+            ...evidence,
+          },
+        });
+      }
+
+      return this.getRecommendation(recommendation.id);
+    }
+  }
+
+  async getRecommendation(id: string) {
+    return this.prisma.recommendation.findUnique({
+      where: { id },
+      include: {
+        user: true,
+        event: {
+          include: {
+            lineup: {
+              include: {
+                artist: true,
+              },
+            },
+          },
+        },
+        evidence: {
+          include: {
+            artist: true,
+            genre: true,
+            facet: true,
+          },
+        },
+      },
+    });
+  }
+
+  async getUserRecommendations(userId: string, limit = 20) {
+    return this.prisma.recommendation.findMany({
+      where: { userId },
+      include: {
+        event: {
+          include: {
+            lineup: {
+              include: {
+                artist: true,
+              },
+            },
+          },
+        },
+        evidence: {
+          include: {
+            artist: true,
+            genre: true,
+            facet: true,
+          },
+        },
+      },
+      orderBy: [{ score: 'desc' }, { createdAt: 'desc' }],
+      take: limit,
+    });
+  }
+
+  async getEventRecommendations(eventId: string, limit = 20) {
+    return this.prisma.recommendation.findMany({
+      where: { eventId },
+      include: {
+        user: true,
+        evidence: {
+          include: {
+            artist: true,
+            genre: true,
+            facet: true,
+          },
+        },
+      },
+      orderBy: [{ score: 'desc' }, { createdAt: 'desc' }],
+      take: limit,
+    });
+  }
+
+  async deleteRecommendation(userId: string, eventId: string) {
+    const recommendation = await this.prisma.recommendation.findUnique({
+      where: {
+        userId_eventId: {
+          userId,
+          eventId,
+        },
+      },
+    });
+
+    if (!recommendation) {
+      return null;
+    }
+
+    // Delete evidence first (cascade should handle this, but being explicit)
+    await this.prisma.recommendationEvidence.deleteMany({
+      where: { recommendationId: recommendation.id },
+    });
+
+    // Delete recommendation
+    await this.prisma.recommendation.delete({
+      where: { id: recommendation.id },
+    });
+
+    return recommendation;
+  }
+
+  async getRecommendationStats(userId: string) {
+    const [total, highScore, averageScore] = await Promise.all([
+      this.prisma.recommendation.count({ where: { userId } }),
+      this.prisma.recommendation.findFirst({
+        where: { userId },
+        orderBy: { score: 'desc' },
+        select: { score: true },
+      }),
+      this.prisma.recommendation.aggregate({
+        where: { userId },
+        _avg: { score: true },
+      }),
+    ]);
+
+    return {
+      total,
+      highScore: highScore?.score || 0,
+      averageScore: averageScore._avg.score || 0,
+    };
+  }
+
+  async getFeed(params: { userId?: string; limit: number }) {
+    const { userId, limit } = params;
+
+    // Get events with full artist and track information
+    const events = await this.prisma.event.findMany({
+      take: limit,
+      orderBy: { startAt: 'desc' },
+      include: {
+        lineup: {
+          include: {
+            artist: {
+              include: {
+                genre: true,
+                subgenres: {
+                  include: {
+                    subgenre: true,
+                  },
+                },
+                facets: {
+                  include: {
+                    facet: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    // Get user profile for scoring if userId is provided
+    let profile: UserProfile | null = null;
+    if (userId) {
+      profile = await this.feedbackService.getUserProfile(userId);
+    }
+
+    // Transform events into feed items
+    const feedItems = events.map((event, index) => {
+      const mainArtist = event.lineup[0]?.artist;
+
+      // Calculate score based on user profile or use default
+      let score = 0.95 - index * 0.05; // Default descending scores
+      if (profile && mainArtist) {
+        const scoreDetails = this.calculateArtistScore(mainArtist, profile);
+        score = Math.max(0, Math.min(1, scoreDetails.totalScore));
+      }
+
+      // Create track information (simulated from artist data)
+      const track = {
+        id: `track_${mainArtist?.id || event.id}`,
+        artistId: mainArtist?.id,
+        title: `Live Set at ${event.name}`,
+        source: mainArtist?.soundcloudUrl ? 'soundcloud' : 'spotify',
+        previewUrl: mainArtist?.soundcloudUrl,
+        embedHtml: mainArtist?.soundcloudUrl
+          ? `<iframe width="100%" height="450" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(mainArtist.soundcloudUrl)}&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"></iframe>`
+          : null,
+      };
+
+      return {
+        track,
+        artist: mainArtist
+          ? {
+              id: mainArtist.id,
+              name: mainArtist.name,
+              soundcloudUrl: mainArtist.soundcloudUrl,
+              spotifyId: mainArtist.spotifyId,
+              genre_str: mainArtist.genre?.label,
+              facets: mainArtist.facets?.map((af) => ({
+                artistId: mainArtist.id,
+                facetId: af.facetId,
+                weight: af.weight,
+                facet: {
+                  id: af.facet.id,
+                  label: af.facet.label,
+                },
+              })),
+            }
+          : null,
+        event: {
+          id: event.id,
+          name: event.name,
+          city: event.city,
+          startAt: event.startAt.toISOString(),
+          venue: event.venue,
+        },
+        score,
+      };
+    });
+
+    return feedItems;
   }
 }

@@ -6,7 +6,12 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('🌱 Starting enhanced seed with SubGenres and Facets...');
 
-  // Clear existing data
+  // Clear existing data in correct order (respecting foreign key constraints)
+  await prisma.recommendationEvidence.deleteMany();
+  await prisma.recommendation.deleteMany();
+  await prisma.userArtistFeedback.deleteMany();
+  await prisma.eventFacet.deleteMany();
+  await prisma.eventGenre.deleteMany();
   await prisma.feedback.deleteMany();
   await prisma.userGenreProfile.deleteMany();
   await prisma.lineup.deleteMany();
@@ -51,6 +56,22 @@ async function main() {
   // Create Demo ETA
   const etas = await createETA(events, users);
   console.log(`✅ Created ${etas.length} ETA`);
+
+  // Create EventGenres and EventFacets based on lineups
+  await createEventTags(events, genres, facets);
+  console.log('✅ Created event genres and facets');
+
+  // Create sample UserArtistFeedback
+  const userArtistFeedback = await createUserArtistFeedback(users, artists);
+  console.log(`✅ Created ${userArtistFeedback.length} user artist feedback`);
+
+  // Create tracks from frontend seed data
+  const tracks = await createTracks(artists);
+  console.log(`✅ Prepared ${tracks.length} track entries`);
+
+  // Generate recommended feed items
+  const feedItems = await generateRecommendedFeed(events, artists, users);
+  console.log(`✅ Generated ${feedItems.length} feed recommendation items`);
 
   console.log('🎉 Enhanced seed completed successfully!');
 }
@@ -390,6 +411,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Armin van Buuren',
       genreId: 'trance',
+      soundcloudUrl: 'https://soundcloud.com/arminvanbuuren',
+      spotifyId: '0SfsnGyD8FpIN4U4WCkBZ5',
       subgenres: [
         { subgenreId: 'trance.uplifting', weight: 1.0 },
         { subgenreId: 'trance.progressive', weight: 0.5 },
@@ -489,9 +512,10 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
 
 async function createEvents(artists: any[], festivals: any[]) {
   const adeFestival = festivals.find(f => f.name.includes('ADE'));
-  const adeStartDate = new Date('2025-10-22T14:00:00Z');
-  
+
+  // Merge original events with mock data from frontend
   const eventData = [
+    // Original backend events
     {
       name: 'Awakenings ADE 2025 - Techno Night',
       city: 'Amsterdam',
@@ -563,6 +587,43 @@ async function createEvents(artists: any[], festivals: any[]) {
       likes: 60,
       latitude: 52.3134,
       longitude: 4.9370,
+    },
+    // Frontend mock events (integrated)
+    {
+      name: 'ADE Opening Night',
+      city: 'Amsterdam',
+      venue: 'Warehouse',
+      startAt: new Date('2025-10-15T20:00:00Z'),
+      endAt: new Date('2025-10-16T04:00:00Z'),
+      ticketUrl: 'https://ade.nl/opening',
+      lineup: ['Mau P'],
+      likes: 15,
+      latitude: 52.3702,
+      longitude: 4.8952,
+    },
+    {
+      name: 'Techno Marathon',
+      city: 'Amsterdam',
+      venue: 'Industrial Complex',
+      startAt: new Date('2025-10-16T22:00:00Z'),
+      endAt: new Date('2025-10-17T08:00:00Z'),
+      ticketUrl: 'https://techno-marathon.com',
+      lineup: ['Hard Prism', 'Amelie Lens'],
+      likes: 25,
+      latitude: 52.3676,
+      longitude: 4.8931,
+    },
+    {
+      name: 'Bass Underground',
+      city: 'Amsterdam',
+      venue: 'Underground Bunker',
+      startAt: new Date('2025-10-17T23:00:00Z'),
+      endAt: new Date('2025-10-18T06:00:00Z'),
+      ticketUrl: 'https://bass-underground.com',
+      lineup: ['DNB Ghost', 'Noisia'],
+      likes: 35,
+      latitude: 52.3598,
+      longitude: 4.8856,
     },
   ];
 
@@ -655,7 +716,160 @@ async function createETA(events: any[], users: any[]) {
   }
   return etas;
 }
-  
+
+async function createEventTags(events: any[], genres: any, facets: any) {
+  for (const event of events) {
+    // Calculate genre and facet weights from lineup
+    const genreWeights = new Map<string, number>();
+    const facetWeights = new Map<string, number>();
+
+    for (const lineup of event.lineup) {
+      const artist = lineup.artist;
+
+      // Add genre weight
+      if (artist.genreId) {
+        const current = genreWeights.get(artist.genreId) || 0;
+        genreWeights.set(artist.genreId, current + 1.0);
+      }
+
+      // Add subgenre weights (contribute to main genre)
+      for (const artistSubgenre of artist.subgenres) {
+        const subgenre = artistSubgenre.subgenre;
+        const current = genreWeights.get(subgenre.genreId) || 0;
+        genreWeights.set(subgenre.genreId, current + artistSubgenre.weight * 0.5);
+      }
+
+      // Add facet weights
+      for (const artistFacet of artist.facets) {
+        const facetId = artistFacet.facet.id;
+        const current = facetWeights.get(facetId) || 0;
+        facetWeights.set(facetId, current + artistFacet.weight);
+      }
+    }
+
+    // Create EventGenre entries
+    for (const [genreId, weight] of genreWeights) {
+      await prisma.eventGenre.create({
+        data: {
+          eventId: event.id,
+          genreId,
+          weight: Math.min(weight, 5.0), // Cap at 5.0
+        },
+      });
+    }
+
+    // Create EventFacet entries (top 5 facets only)
+    const sortedFacets = Array.from(facetWeights.entries())
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 5);
+
+    for (const [facetId, weight] of sortedFacets) {
+      await prisma.eventFacet.create({
+        data: {
+          eventId: event.id,
+          facetId,
+          weight,
+        },
+      });
+    }
+  }
+}
+
+async function createUserArtistFeedback(users: any[], artists: any[]) {
+  const feedbackData = [
+    // User 0 likes liquid dnb and melodic techno
+    { userId: users[0].id, artistId: artists.find(a => a.name === 'Netsky')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[0].id, artistId: artists.find(a => a.name === 'LTJ Bukem')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[0].id, artistId: artists.find(a => a.name === 'Tale of Us')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[0].id, artistId: artists.find(a => a.name === 'Stephan Bodzin')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[0].id, artistId: artists.find(a => a.name === 'Radical Redemption')?.id, action: 'DISLIKE', source: 'seed' },
+
+    // User 1 likes tech house and progressive house
+    { userId: users[1].id, artistId: artists.find(a => a.name === 'Fisher')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[1].id, artistId: artists.find(a => a.name === 'Chris Lake')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[1].id, artistId: artists.find(a => a.name === 'Eric Prydz')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[1].id, artistId: artists.find(a => a.name === 'Solomun')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[1].id, artistId: artists.find(a => a.name === 'Noisia')?.id, action: 'DISLIKE', source: 'seed' },
+
+    // User 2 likes trance
+    { userId: users[2].id, artistId: artists.find(a => a.name === 'Armin van Buuren')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[2].id, artistId: artists.find(a => a.name === 'Above & Beyond')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[2].id, artistId: artists.find(a => a.name === 'Vini Vici')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[2].id, artistId: artists.find(a => a.name === 'Charlotte de Witte')?.id, action: 'DISLIKE', source: 'seed' },
+
+    // User 3 likes neuro dnb and hard techno
+    { userId: users[3].id, artistId: artists.find(a => a.name === 'Sub Focus')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[3].id, artistId: artists.find(a => a.name === 'Noisia')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[3].id, artistId: artists.find(a => a.name === 'Charlotte de Witte')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[3].id, artistId: artists.find(a => a.name === 'Amelie Lens')?.id, action: 'LIKE', source: 'seed' },
+    { userId: users[3].id, artistId: artists.find(a => a.name === 'Netsky')?.id, action: 'DISLIKE', source: 'seed' },
+  ];
+
+  const userArtistFeedback: any[] = [];
+  for (const feedback of feedbackData) {
+    if (feedback.artistId) {
+      const created = await prisma.userArtistFeedback.create({
+        data: {
+          userId: feedback.userId,
+          artistId: feedback.artistId,
+          action: feedback.action as any,
+          source: feedback.source,
+        },
+      });
+      userArtistFeedback.push(created);
+    }
+  }
+
+  return userArtistFeedback;
+}
+
+// Create tracks with media URLs from frontend seed data
+async function createTracks(artists: any[]) {
+  const trackData = [
+    { artistName: 'Mau P', title: 'Hyperlight', source: 'soundcloud', previewUrl: 'https://soundcloud.com/forss/flickermood', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/293&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"></iframe>' },
+    { artistName: 'Hard Prism', title: 'Voltage Rush', source: 'spotify', previewUrl: null },
+    { artistName: 'DNB Ghost', title: 'Submerge', source: 'soundcloud', previewUrl: 'https://soundcloud.com/bonobo/kiara', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2967&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"></iframe>' },
+    { artistName: 'Synth Wave', title: 'Neon Dreams', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/sample1.mp3' },
+    { artistName: 'Beat Machine', title: 'Digital Storm', source: 'soundcloud', previewUrl: 'https://soundcloud.com/odesza/say-my-name-feat-zyra' },
+    { artistName: 'Armin van Buuren', title: 'In and out of Love', source: 'youtube', videoId: 'vFm8hAk6iPM', channelId: 'UCuAXFkgsw1L7xaCfnd5JJOw', channelName: 'Armin Van Buuren', thumbnailUrl: 'https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg', videoDuration: 420 },
+    { artistName: 'Tale Of Us', title: 'Monument', source: 'youtube', videoId: 'M7lc1UVf-VE', channelId: 'UCWcHjkpkgNh8z5B7FJiFB0g', channelName: 'Tale Of Us', thumbnailUrl: 'https://img.youtube.com/vi/M7lc1UVf-VE/maxresdefault.jpg', videoDuration: 380 },
+    { artistName: 'Amelie Lens', title: 'Higher', source: 'youtube', videoId: 'jNQXAC9IVRw', channelId: 'UCmSynKP6bHN4xIC8czaRcAA', channelName: 'Amelie Lens', thumbnailUrl: 'https://img.youtube.com/vi/jNQXAC9IVRw/maxresdefault.jpg', videoDuration: 360 },
+    { artistName: 'Ben Böhmer', title: 'Beyond Beliefs', source: 'youtube', videoId: 'RxvLLl-wQ3I', channelId: 'UCX9Q2LqRKYFktV3RDdQgYJw', channelName: 'Ben Böhmer', thumbnailUrl: 'https://img.youtube.com/vi/RxvLLl-wQ3I/maxresdefault.jpg', videoDuration: 480 },
+    { artistName: 'Boris Brejcha', title: 'Black Pearl', source: 'youtube', videoId: 'Qskm9MTz2V4', channelId: 'UCCKWJCqIEZlWl4AE7SQO90Q', channelName: 'Boris Brejcha', thumbnailUrl: 'https://img.youtube.com/vi/Qskm9MTz2V4/maxresdefault.jpg', videoDuration: 500 }
+  ];
+
+  // Note: This is sample track data. In production, tracks would be stored in a separate Track model
+  // For now, we're integrating this data conceptually with the artist data structure
+  console.log(`📀 Track data prepared for ${trackData.length} tracks`);
+  return trackData;
+}
+
+// Generate feed items with scoring similar to frontend seed data
+async function generateRecommendedFeed(events: any[], artists: any[], users: any[]) {
+  const feedItems: any[] = [];
+
+  // Create sample feed items matching frontend structure
+  for (let i = 0; i < Math.min(5, events.length); i++) {
+    const event = events[i];
+    const artist = event.lineup[0]?.artist || artists[i % artists.length];
+    const user = users[0]; // Use first user for sample feed
+
+    const feedItem = {
+      userId: user.id,
+      eventId: event.id,
+      artistId: artist.id,
+      score: 0.95 - (i * 0.05), // Descending scores
+      type: 'RECOMMENDATION',
+      createdAt: new Date(),
+    };
+
+    // In a real implementation, this would be stored in a Feed table
+    feedItems.push(feedItem);
+  }
+
+  console.log(`📱 Generated ${feedItems.length} feed recommendation items`);
+  return feedItems;
+}
 
 main()
   .catch((e) => {

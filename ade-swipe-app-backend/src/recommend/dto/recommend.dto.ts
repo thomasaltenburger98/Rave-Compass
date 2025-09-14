@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { EvidenceType } from '@prisma/client';
 
 export const RecommendArtistsDtoSchema = z.object({
   userId: z.string(),
@@ -30,3 +31,52 @@ export interface EventRecommendation {
   reason: string;
   topArtists: string[];
 }
+
+// New DTOs for Recommendation persistence
+export const CreateRecommendationDtoSchema = z.object({
+  userId: z.string(),
+  eventId: z.string(),
+  score: z.number(),
+  rank: z.number().int(),
+  rationale: z.string().optional(),
+});
+
+export type CreateRecommendationDto = z.infer<
+  typeof CreateRecommendationDtoSchema
+>;
+
+export const CreateRecommendationEvidenceDtoSchema = z.object({
+  recommendationId: z.string(),
+  type: z.nativeEnum(EvidenceType),
+  artistId: z.string().optional(),
+  genreId: z.string().optional(),
+  facetId: z.string().optional(),
+  weight: z.number(),
+  contribution: z.number(),
+  note: z.string().optional(),
+});
+
+export type CreateRecommendationEvidenceDto = z.infer<
+  typeof CreateRecommendationEvidenceDtoSchema
+>;
+
+export const SaveRecommendationDtoSchema = z.object({
+  userId: z.string(),
+  eventId: z.string(),
+  score: z.number(),
+  rank: z.number().int(),
+  rationale: z.string().optional(),
+  evidence: z.array(
+    z.object({
+      type: z.nativeEnum(EvidenceType),
+      artistId: z.string().optional(),
+      genreId: z.string().optional(),
+      facetId: z.string().optional(),
+      weight: z.number(),
+      contribution: z.number(),
+      note: z.string().optional(),
+    }),
+  ),
+});
+
+export type SaveRecommendationDto = z.infer<typeof SaveRecommendationDtoSchema>;
