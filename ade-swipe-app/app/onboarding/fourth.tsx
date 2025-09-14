@@ -90,7 +90,7 @@ export default function OnboardingThirdPage() {
       
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 100 }}>
         {/* Header */}
-        <View style={{ paddingTop: 60, paddingHorizontal: 32, paddingBottom: 20 }}>
+        <View style={{ paddingTop: 20, paddingHorizontal: 32, paddingBottom: 20 }}>
           <Text style={{ 
             color: 'white', 
             fontSize: 32, 
@@ -151,7 +151,8 @@ export default function OnboardingThirdPage() {
         bottom: 40, 
         left: 32, 
         right: 32,
-        backgroundColor: 'transparent'
+        backgroundColor: 'transparent',
+        paddingBottom: 20
       }}>
         <TouchableOpacity
           onPress={handleContinue}

@@ -52,7 +52,7 @@ export default function OnboardingSixthPage() {
           backgroundColor: '#4CAF50' + '20',
           justifyContent: 'center',
           alignItems: 'center',
-          marginBottom: 48,
+          marginBottom: 32,
           borderWidth: 2,
           borderColor: '#4CAF50' + '40'
         }}>
@@ -83,7 +83,7 @@ export default function OnboardingSixthPage() {
           fontFamily: 'Inter_400Regular',
           textAlign: 'center',
           lineHeight: 24,
-          marginBottom: 48
+          marginBottom: 32
         }}>
           Your ADE Swipe experience is now personalized and ready to help you discover amazing music at Amsterdam Dance Event.
         </Text>
@@ -94,7 +94,7 @@ export default function OnboardingSixthPage() {
           borderRadius: 20,
           padding: 24,
           width: width - 64,
-          marginBottom: 48,
+          marginBottom: 32,
           borderWidth: 1,
           borderColor: 'rgba(255,255,255,0.1)'
         }}>
