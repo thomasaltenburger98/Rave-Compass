@@ -257,7 +257,7 @@ All SubGenres and Facets are controlled via whitelists in:
 
 ## Performance Considerations
 
-- **Caching**: Redis cache for artist profiles
+- **Caching**: (optional) Redis cache for artist profiles
 - **Batch Updates**: Profile updates every 5 feedbacks
 - **Rate Limiting**: External API calls throttled
 - **Indexing**: Database indexes on subgenreId, facetId

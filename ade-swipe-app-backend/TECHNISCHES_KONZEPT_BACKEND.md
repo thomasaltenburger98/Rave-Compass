@@ -24,7 +24,7 @@ Das **ADE Swipe Festival App Backend** ist eine production-ready NestJS-Anwendun
 ### 2.2 Datenbank & ORM
 - **PostgreSQL**: Relationale Datenbank für persistente Datenspeicherung
 - **Prisma ORM**: Type-safe Datenbankzugriff mit automatischer Migration
-- **Redis**: In-Memory-Datenbank für Caching und Rate Limiting
+- **Redis** (optional): In-Memory-Datenbank für zukünftiges Caching und Rate Limiting (nicht erforderlich für ETA-Caching im MVP)
 
 ### 2.3 Authentifizierung & Sicherheit
 - **JWT**: JSON Web Tokens für sichere Authentifizierung
@@ -309,7 +309,7 @@ POST /api/eta                       // ETA aktualisieren
 ## 6. Performance-Optimierungen
 
 ### 6.1 Caching-Strategien
-- **Redis Cache**: Artist-Profile und Genre-Mappings
+- **Redis Cache** (optional): Artist-Profile und Genre-Mappings (nicht für ETA-Caching im MVP)
 - **Batch Updates**: Profil-Updates alle 5 Feedbacks
 - **Rate Limiting**: Externe API-Aufrufe gedrosselt
 - **Database Indexing**: Indizes auf subgenreId, facetId
@@ -397,7 +397,6 @@ services:
 ### 9.2 Environment-Konfiguration
 ```env
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/festival
-REDIS_URL=redis://localhost:6379
 OPENAI_API_KEY=your-openai-key
 LASTFM_API_KEY=your-lastfm-key
 JWT_SECRET=your-secret-key-min-32-chars
@@ -408,7 +407,7 @@ JWT_EXPIRATION=7d
 1. **Environment Setup**: `NODE_ENV=production`
 2. **Database Migration**: `npx prisma migrate deploy`
 3. **Seed Database**: `npx prisma db seed`
-4. **Redis Configuration**: Caching und Rate Limiting
+4. **Redis Configuration (optional)**: Caching und Rate Limiting
 5. **Monitoring**: Health Checks und Logging
 6. **Rate Limiting**: API-Schutz konfigurieren
 
@@ -467,7 +466,7 @@ GET /health/stats        // Database statistics
 ### 11.2 Performance-Metriken
 - **Response Times**: API-Endpoint-Performance
 - **Database Queries**: Query-Performance und Optimierung
-- **Cache Hit Rates**: Redis-Cache-Effizienz
+- **Cache Hit Rates**: (zukünftige) Redis-Cache-Effizienz
 - **External API Usage**: Rate-Limit-Monitoring
 
 ### 11.3 Business-Metriken
@@ -499,7 +498,7 @@ Das ADE Swipe Festival App Backend stellt eine innovative Lösung für Festival-
 - **Genre Protection**: Intelligente Schutzregeln verhindern Genre-Bestrafung
 - **Multi-Source Ingestion**: Aggregation von Daten aus mehreren externen APIs
 - **Real-time Features**: Server-Sent Events für Live-Kommentare
-- **Performance-Optimiert**: Redis-Caching und intelligente Database-Indizierung
+- **Performance-Optimiert**: Optionale Redis-Caching und intelligente Database-Indizierung
 
 ### 13.2 Business Value
 - **Precise Recommendations**: Nutzer erhalten relevante, personalisierte Empfehlungen

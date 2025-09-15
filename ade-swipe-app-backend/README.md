@@ -19,7 +19,7 @@ Production-ready backend for a festival app with genre-based recommendation syst
 - **Node.js + TypeScript**
 - **NestJS** (REST API framework)
 - **Prisma ORM** + **PostgreSQL**
-- **Redis** (caching & rate limiting)
+- **Redis** (optional caching & rate limiting)
 - **Zod** (schema validation)
 - **Jest** (testing)
 - **Docker Compose** (containerization)
@@ -29,7 +29,7 @@ Production-ready backend for a festival app with genre-based recommendation syst
 - Node.js v18+ 
 - Docker & Docker Compose
 - PostgreSQL (via Docker)
-- Redis (via Docker)
+- Redis (optional, via Docker)
 
 ## Quick Start
 
@@ -49,7 +49,6 @@ Edit `.env` file with your API keys:
 
 ```env
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/festival
-REDIS_URL=redis://localhost:6379
 
 # Required API Keys
 OPENAI_API_KEY=your-openai-key
@@ -66,7 +65,7 @@ JWT_EXPIRATION=7d
 ### 3. Start Services
 
 ```bash
-# Start PostgreSQL and Redis
+# Start PostgreSQL
 docker compose up -d
 
 # Run database migrations
@@ -277,7 +276,7 @@ External API rate limits:
 1. Set `NODE_ENV=production`
 2. Use strong JWT secret (min 32 chars)
 3. Configure production database
-4. Set up Redis for caching
+4. (Optional) Set up Redis for caching
 5. Use environment variables for all API keys
 6. Enable CORS for your frontend domain
 7. Set up monitoring and logging

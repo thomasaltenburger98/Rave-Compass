@@ -4,8 +4,8 @@ export const envSchema = z.object({
   // Database
   DATABASE_URL: z.string().url().startsWith('postgresql://'),
   
-  // Redis
-  REDIS_URL: z.string().url().startsWith('redis://'),
+  // Redis (optional - not required for MVP ETA caching)
+  REDIS_URL: z.string().url().startsWith('redis://').optional(),
   
   // External APIs
   OPENAI_API_KEY: z.string().min(1),
