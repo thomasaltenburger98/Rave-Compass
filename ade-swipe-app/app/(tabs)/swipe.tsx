@@ -281,7 +281,7 @@ export default function SwipeScreen() {
               >
                 <TouchableOpacity onPress={handleGetResults}>
                   <LinearGradient
-                    colors={colors.accent.gradient}
+                    colors={colors.accent.gradient as any}
                     start={{ x: 0.25, y: 0 }}
                     end={{ x: 1, y: 0.5 }}
                     style={{

@@ -5,9 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - Music Profile Feature & UI Enhancements
+## [Unreleased] - AdMob Integration & Music Profile Features
 
 ### Added
+- **Google AdMob Native Video Ads**: Native video advertisement integration in swipe_results.tsx during ML analysis loading
+- **AdManagerService**: Singleton service for Google Mobile Ads SDK initialization, ad loading, and lifecycle management
+- **Ad Display Components**: NativeVideoAdView, VideoProgressBar, AdDisplayWrapper, and LoadingFallback components
+- **Ad State Management**: useAdDisplayStore Zustand store for ad display state with progress tracking and timing coordination
+- **Ad Configuration System**: Environment-specific ad unit management with production AdMob app IDs
+- **Ad Progress Tracking**: 12-second minimum display time with animated progress bar using React Native Reanimated
+- **Ad Error Handling**: Comprehensive error handling with graceful fallbacks to original loading states
+- **useSwipeResultsWithAds Hook**: Custom hook coordinating existing API queries with ad display state
+- **react-native-google-mobile-ads**: Native ads dependency with expo-build-properties for development builds
 - **Music Profile Feature**: Comprehensive user music preference system with genre selection and facet sliders
 - **Facets Backend Module**: New facets controller, service, and module for music preference management
 - **MusicProfileScreen Component**: Full-screen music profile configuration with genre badges and preference sliders
@@ -20,16 +29,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **React Native Slider**: Added @react-native-community/slider dependency
 
 ### Changed
+- **swipe_results.tsx Integration**: Minimal changes to existing screen using useSwipeResultsWithAds hook for ad display
+- **App Configuration**: Updated app.config.ts with Google Mobile Ads plugin and production AdMob app IDs
+- **LinearGradient Type Fixes**: Fixed TypeScript issues with colors.accent.gradient type casting
 - **ML Service Enhancement**: Enhanced GPT prompts with dynamic genre and facet data from database
 - **Profile Tab UI**: Updated profile screen with music profile section and genre display
 - **API Endpoints**: Extended endpoints.ts with music facets and genres API calls
-- **Package Dependencies**: Updated package.json with new music profile dependencies
+- **Package Dependencies**: Updated package.json with AdMob and music profile dependencies
 
 ### Technical
+- **AdMob Development Build**: Requires expo-dev-client and development builds (not Expo Go compatible)
+- **Mock Ad Implementation**: Development-ready mock ad system for testing without actual AdMob account
+- **Progress Coordination**: Timing system coordinating video progress with 12-second minimum display time
+- **Design System Integration**: Ad components follow existing app patterns (LinearGradient, colors.accent.techno, SpaceGrotesk fonts)
+- **Error Fallback System**: Graceful degradation to original loading states when ads fail to load
 - **Backend Integration**: ML service now dynamically fetches genres and facets for GPT analysis
 - **Frontend State Management**: Complete music profile state with validation, persistence, and error handling
 - **UI Component System**: Reusable components following design system patterns
-- **Type Safety**: Enhanced TypeScript definitions for music profile data structures
+- **Type Safety**: Enhanced TypeScript definitions for music profile and ad data structures
 
 ## [Previous] - Backend Recommendation System & Schema Updates
 

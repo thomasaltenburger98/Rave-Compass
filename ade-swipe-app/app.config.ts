@@ -38,6 +38,13 @@ const config: ExpoConfig = {
         minimumInterval: 900, // 15 minutes minimum
       },
     ],
+    [
+      'react-native-google-mobile-ads',
+      {
+        androidAppId: 'ca-app-pub-2231220382533374~1836657700', 
+        iosAppId: 'ca-app-pub-2231220382533374~1938112949',
+      },
+    ],
   ],
   ios: {
     bundleIdentifier: 'com.anonymous.adeswipeapp',

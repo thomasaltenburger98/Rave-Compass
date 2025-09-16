@@ -6,6 +6,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radii } from '@/theme/tokens';
 import { useUserGenreProfileQuery } from '@/api/hooks';
+import { useSwipeResultsWithAds } from '@/hooks/useSwipeResultsWithAds';
+import AdDisplayWrapper from '@/components/ads/AdDisplayWrapper';
 import * as Haptics from 'expo-haptics';
 
 export default function SwipeResults() {
@@ -13,7 +15,15 @@ export default function SwipeResults() {
   const { userId } = useLocalSearchParams();
   const userIdString = Array.isArray(userId) ? userId[0] : userId || 'demo-user-id';
 
-  const { data: genreProfile, isLoading, error } = useUserGenreProfileQuery(userIdString);
+  const {
+    data: genreProfile,
+    isLoading,
+    error,
+    shouldShowAd,
+    shouldShowContent,
+    apiLoadingComplete,
+    onContentReady,
+  } = useSwipeResultsWithAds(userIdString);
 
   const handleNavigateToEvents = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -25,7 +35,18 @@ export default function SwipeResults() {
     router.push('/(tabs)/profile');
   };
 
-  if (isLoading) {
+  // Show ad display wrapper while loading or during ad display
+  if (shouldShowAd) {
+    return (
+      <AdDisplayWrapper
+        apiLoadingComplete={apiLoadingComplete}
+        onContentReady={onContentReady}
+      />
+    );
+  }
+
+  // Show original loading state if needed (fallback)
+  if (isLoading && !shouldShowContent) {
     return (
       <LinearGradient
         colors={[colors.bg[0], colors.bg[1]]}
@@ -168,7 +189,7 @@ export default function SwipeResults() {
 
           <View style={{ alignItems: 'center', marginTop: 32 }}>
             <LinearGradient
-              colors={colors.accent.gradient}
+              colors={colors.accent.gradient as any}
               style={{
                 width: 80,
                 height: 80,
