@@ -1,4 +1,4 @@
-import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, UserGenreProfile } from '@/utils/types';
+import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, UserGenreProfile, MusicFacet, MusicGenre } from '@/utils/types';
 import { api, API_BASE_URL } from './client';
 import EventSource from "react-native-sse";
 
@@ -281,6 +281,30 @@ export async function getUserGenreProfile(userId: string): Promise<UserGenreProf
     };
   } catch (error) {
     console.error(`Failed to fetch genre profile for user ${userId}:`, error);
+    throw error;
+  }
+}
+
+// Music Profile API endpoints
+export async function getMusicFacets(): Promise<MusicFacet[]> {
+  try {
+    const response = await api.get('/facets');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch music facets:', error);
+    throw error;
+  }
+}
+
+export async function getMusicGenres(): Promise<MusicGenre[]> {
+  try {
+    const response = await api.get('/genres');
+    return response.data.map((genre: any) => ({
+      id: genre.id,
+      label: genre.label
+    }));
+  } catch (error) {
+    console.error('Failed to fetch music genres:', error);
     throw error;
   }
 }

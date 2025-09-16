@@ -5,7 +5,33 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - Backend Recommendation System & Schema Updates
+## [Unreleased] - Music Profile Feature & UI Enhancements
+
+### Added
+- **Music Profile Feature**: Comprehensive user music preference system with genre selection and facet sliders
+- **Facets Backend Module**: New facets controller, service, and module for music preference management
+- **MusicProfileScreen Component**: Full-screen music profile configuration with genre badges and preference sliders
+- **Badge UI Component**: Reusable badge component for genre selection with active/inactive states
+- **FacetSlider UI Component**: Custom slider component for music preference adjustment
+- **Music Profile Store**: Zustand store for music profile state management with validation and persistence
+- **Toast Hook**: useToast hook for user feedback notifications
+- **Music Profile Navigation**: Integration with profile tab for seamless music profile access
+- **Zod Validation**: Music profile schema validation with Zod
+- **React Native Slider**: Added @react-native-community/slider dependency
+
+### Changed
+- **ML Service Enhancement**: Enhanced GPT prompts with dynamic genre and facet data from database
+- **Profile Tab UI**: Updated profile screen with music profile section and genre display
+- **API Endpoints**: Extended endpoints.ts with music facets and genres API calls
+- **Package Dependencies**: Updated package.json with new music profile dependencies
+
+### Technical
+- **Backend Integration**: ML service now dynamically fetches genres and facets for GPT analysis
+- **Frontend State Management**: Complete music profile state with validation, persistence, and error handling
+- **UI Component System**: Reusable components following design system patterns
+- **Type Safety**: Enhanced TypeScript definitions for music profile data structures
+
+## [Previous] - Backend Recommendation System & Schema Updates
 
 ### Added
 - **EventGenre & EventFacet models**: Direct event tagging with weighted genre/facet associations based on lineup analysis

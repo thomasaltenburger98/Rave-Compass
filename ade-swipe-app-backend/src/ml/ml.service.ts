@@ -2,6 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
+import { GenresService } from 'src/genres/genres.service';
+import { FacetsService } from 'src/facets/facets.service';
 
 export interface ArtistFeedbackData {
   artistId: string;
@@ -31,6 +33,8 @@ export class MlService {
   constructor(
     private httpService: HttpService,
     private configService: ConfigService,
+    private genreService: GenresService,
+    private facetsService: FacetsService
   ) {
     this.mlServiceUrl =
       this.configService.get<string>('ML_SERVICE_URL') ||
@@ -141,6 +145,9 @@ export class MlService {
     const prompt = this.buildGPTPrompt(likedArtists, dislikedArtists);
     console.log('### Prompt: ', prompt);
 
+    const genreStr = (await this.genreService.findAll()).map(g => g.label).join(', ');
+    const facetsStr = (await this.facetsService.findAll()).map(f => f.label).join(', ');
+
     const response = await openai.chat.completions.create({
       model: 'gpt-4o-mini',
       messages: [
@@ -149,10 +156,11 @@ export class MlService {
           content: `Du bist ein Experte für elektronische Tanzmusik und sollst eine umfassende Analyse von Benutzervorlieben durchführen.
     
     Gib ausschließlich eine JSON-Antwort zurück. 
-    Identifiziere und liste **alle relevanten Genres** und **alle relevanten musikalischen Facetten**, die aus dem Input abgeleitet werden können – nicht nur eine vorgegebene Auswahl. 
+    Identifiziere und liste **alle relevanten Genres** und **alle relevanten musikalischen Facetten**, die aus dem Input abgeleitet werden können. 
     Wenn Genres oder Facetten selten oder spezifisch sind, sollen diese ebenfalls erscheinen. 
     Werte: 1 = 100%, 0 = 0%. 
-    Berücksichtige Untergenres, Hybrid-Genres und Subfacetten.
+    Verwende folgende Genres: `+genreStr+`
+    Verwende folgende Facetten: `+facetsStr+`
     
     Beispiel-Output:
     {
@@ -161,8 +169,8 @@ export class MlService {
     }
     
     Richtlinien:
-    - Füge nur Genres und Facetten hinzu, die im Input relevant sind.
-    - Die Liste soll vollständig und aussagekräftig sein, aber ohne irrelevante Einträge.
+    - Verwende ausschließlich die angegebenen Genres und Facetten.
+    - Die Liste soll alle Genres und Facetten beinhalten, mit den Werten 0 bis 1. 
     - Output muss **valide JSON** sein, ohne zusätzliche Erklärungen.`
         },
         { role: 'user', content: prompt }

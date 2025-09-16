@@ -47,6 +47,17 @@ export type UserGenreProfile = {
   updatedAt: Date;
 };
 
+export type MusicFacet = {
+  id: string;
+  label: string;
+  description?: string;
+};
+
+export type MusicGenre = {
+  id: string;
+  label: string;
+};
+
 export type Track = {
   id: string;
   artistId: string;

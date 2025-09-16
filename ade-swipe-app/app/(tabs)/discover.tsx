@@ -298,7 +298,7 @@ export default function DiscoverScreen() {
               active={personalizedEvents}
               onPress={() => setPersonalizedEvents(!personalizedEvents)}
               icon="person"
-              bgColorGradient={['#6FCFFF', '#FF92FB']}
+              bgColorGradient={colors.accent.gradient}
             />
             <FilterButton
               title={`Genre${selectedGenres.length > 0 ? ` (${selectedGenres.length})` : ''}`}
