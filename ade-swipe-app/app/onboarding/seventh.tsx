@@ -7,11 +7,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors } from '@/theme/tokens';
 import { OnboardingHeader } from '@/components/onboarding';
 import { useOnboardingStore } from '@/state/useOnboardingStore';
+import { useAuthStore } from 'app/stores/authStore';
 
 const { width } = Dimensions.get('window');
 
 export default function OnboardingSixthPage() {
   const { setCurrentStep, stepProgress } = useOnboardingStore();
+  const { createGuest, isLoading } = useAuthStore();
 
   useEffect(() => {
     setCurrentStep('notifications');
@@ -21,6 +23,10 @@ export default function OnboardingSixthPage() {
     try {
       // Mark onboarding as completed
       await AsyncStorage.setItem('onboarding_completed', 'true');
+
+      // Create guest account
+      await createGuest();
+
       // Navigate to main app
       router.replace('/(tabs)/swipe');
     } catch (error) {
