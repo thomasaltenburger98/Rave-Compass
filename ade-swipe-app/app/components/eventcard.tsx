@@ -4,9 +4,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { colors } from '@/theme/tokens';
-import { Event } from '@/utils/types';
+import { Event, Comment } from '@/utils/types';
 import { LikeBurst } from '@/components/ui/LikeBurst';
 import { useLikesStore } from '@/state/useLikesStore';
+import { getComments } from '@/api/endpoints';
 
 interface EventCardProps {
   event: Event;
@@ -15,23 +16,37 @@ interface EventCardProps {
 }
 
 export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: EventCardProps) => {
-  // For now, we'll use mock comments since the backend Event type doesn't include them yet
-  const mockComments = [
-    { text: 'Stimmung brilliant', time: 'vor 3 Minuten' },
-    { text: 'Musik ist unglaublich', time: 'vor 9 Minuten' },
-    { text: 'Beste Location', time: 'vor 15 Minuten' }
-  ];
-  
+  const [comments, setComments] = useState<Comment[]>([]);
   const [currentCommentIndex, setCurrentCommentIndex] = useState(0);
+  const [isLoadingComments, setIsLoadingComments] = useState(false);
   const { isLiked } = useLikesStore();
   const eventIsLiked = isLiked(event.id);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentCommentIndex((prev) => (prev + 1) % mockComments.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, []);
+    const fetchComments = async () => {
+      setIsLoadingComments(true);
+      try {
+        const eventComments = await getComments(event.id);
+        setComments(eventComments);
+      } catch (error) {
+        console.error('Error fetching comments:', error);
+        // Keep comments empty on error
+      } finally {
+        setIsLoadingComments(false);
+      }
+    };
+
+    fetchComments();
+  }, [event.id]);
+
+  useEffect(() => {
+    if (comments.length > 0) {
+      const interval = setInterval(() => {
+        setCurrentCommentIndex((prev) => (prev + 1) % comments.length);
+      }, 4000);
+      return () => clearInterval(interval);
+    }
+  }, [comments.length]);
 
   return (
     <TouchableOpacity onPress={() => router.push(`/event/${event.id}`)}>
@@ -236,21 +251,48 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
 
           {/* Comments */}
           <View>
-            <Text style={{
-              color: 'rgba(255,255,255,0.9)',
-              fontSize: 12,
-              fontFamily: 'Inter_400Regular',
-              marginBottom: 2,
-            }}>
-              "{mockComments[currentCommentIndex].text}"
-            </Text>
-            <Text style={{
-              color: 'rgba(255,255,255,0.5)',
-              fontSize: 10,
-              fontFamily: 'Inter_400Regular',
-            }}>
-              – {mockComments[currentCommentIndex].time}
-            </Text>
+            {isLoadingComments ? (
+              <Text style={{
+                color: 'rgba(255,255,255,0.5)',
+                fontSize: 12,
+                fontFamily: 'Inter_400Regular',
+                fontStyle: 'italic',
+              }}>
+                Loading comments...
+              </Text>
+            ) : comments.length > 0 ? (
+              <>
+                <Text style={{
+                  color: 'rgba(255,255,255,0.9)',
+                  fontSize: 12,
+                  fontFamily: 'Inter_400Regular',
+                  marginBottom: 2,
+                }}>
+                  "{comments[currentCommentIndex].comment}"
+                </Text>
+                <Text style={{
+                  color: 'rgba(255,255,255,0.5)',
+                  fontSize: 10,
+                  fontFamily: 'Inter_400Regular',
+                }}>
+                  – {new Date(comments[currentCommentIndex].createdAt).toLocaleDateString('de-DE', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    day: '2-digit',
+                    month: '2-digit'
+                  })}
+                </Text>
+              </>
+            ) : (
+              <Text style={{
+                color: 'rgba(255,255,255,0.5)',
+                fontSize: 12,
+                fontFamily: 'Inter_400Regular',
+                fontStyle: 'italic',
+              }}>
+                No comments yet
+              </Text>
+            )}
           </View>
           
           { /* Add to wishlist button */ }

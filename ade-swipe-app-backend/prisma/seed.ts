@@ -680,16 +680,18 @@ async function createEvents(artists: any[], festivals: any[]) {
 
 async function createComments(events: any[], users: any[]) {
   const commentData = [
-    { eventId: events[0].id, userId: users[0].id, comment: 'Great event!' },
-    { eventId: events[0].id, userId: users[1].id, comment: 'I loved it!' },
-    { eventId: events[1].id, userId: users[2].id, comment: 'Great event!' },
-    { eventId: events[1].id, userId: users[3].id, comment: 'I loved it!' },
-    { eventId: events[2].id, userId: users[0].id, comment: 'Great event!' },
-    { eventId: events[2].id, userId: users[1].id, comment: 'I loved it!' },
-    { eventId: events[3].id, userId: users[2].id, comment: 'Great event!' },
-    { eventId: events[3].id, userId: users[3].id, comment: 'I loved it!' },
-    { eventId: events[4].id, userId: users[0].id, comment: 'Great event!' },
-    { eventId: events[4].id, userId: users[1].id, comment: 'I loved it!' },
+    { eventId: events[0].id, userId: users[0].id, comment: 'Stimmung brilliant' },
+    { eventId: events[0].id, userId: users[1].id, comment: 'Musik ist unglaublich' },
+    { eventId: events[0].id, userId: users[2].id, comment: 'Beste Location' },
+    { eventId: events[1].id, userId: users[3].id, comment: 'Hammer Lineup!' },
+    { eventId: events[1].id, userId: users[0].id, comment: 'Sound war perfekt' },
+    { eventId: events[2].id, userId: users[1].id, comment: 'Krasse Atmosphäre' },
+    { eventId: events[2].id, userId: users[2].id, comment: 'Bass war so heftig' },
+    { eventId: events[3].id, userId: users[3].id, comment: 'Melodien waren göttlich' },
+    { eventId: events[3].id, userId: users[0].id, comment: 'Progressive at its best' },
+    { eventId: events[4].id, userId: users[1].id, comment: 'Trance Vibes pur' },
+    { eventId: events[4].id, userId: users[2].id, comment: 'Emotionale Reise' },
+    { eventId: events[5].id, userId: users[3].id, comment: 'Hard Dance Wahnsinn' },
   ];
   const comments: any[] = [];
   for (const commentInfo of commentData) {

@@ -25,8 +25,8 @@ const config: ExpoConfig = {
     [
       'expo-location',
       {
-        locationAlwaysAndWhenInUsePermission: 'Allow $(PRODUCT_NAME) to use your location to show nearby events and calculate ETAs.',
-        locationAlwaysPermission: 'Allow $(PRODUCT_NAME) to use your location in the background to provide location-based updates.',
+        locationAlwaysAndWhenInUsePermission: 'Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and show live crowd maps.',
+        locationAlwaysPermission: 'Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and show live crowd maps.',
         locationWhenInUsePermission: 'Allow $(PRODUCT_NAME) to use your location to show nearby events.',
         isIosBackgroundLocationEnabled: true,
         isAndroidBackgroundLocationEnabled: true,

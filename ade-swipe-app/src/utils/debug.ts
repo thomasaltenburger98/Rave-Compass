@@ -10,6 +10,8 @@ export const debugUtils = {
   resetOnboarding: async () => {
     try {
       await AsyncStorage.removeItem('onboarding_completed');
+      
+      // Add more permission keys here as needed
       console.log('✅ Onboarding state reset - user will see onboarding on next launch');
     } catch (error) {
       console.error('❌ Error resetting onboarding:', error);
@@ -48,5 +50,5 @@ if (__DEV__) {
   (global as any).debugUtils = debugUtils;
   
   // Auto-reset onboarding on every app start/hot-reload (development only)
-  // debugUtils.resetOnboarding();
+  debugUtils.resetOnboarding();
 }

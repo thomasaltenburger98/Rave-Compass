@@ -14,6 +14,7 @@ import { useLikesStore } from '@/state/useLikesStore';
 import { useFilterStore } from '@/state/useFilterStore';
 import { LikesService } from '@/services/likesService';
 import { EventCard } from '../components/eventcard';
+import { usePersonalizedFilter } from '@/hooks/usePersonalizedFilter';
 
 type FilterItem = { id: string; label: string; disabled?: boolean };
 
@@ -126,7 +127,7 @@ export default function DiscoverScreen() {
     selectedGenres,
     selectedVibes,
     distanceFilter,
-    personalizedEvents,
+    //personalizedEvents,
     sortBy,
     setSearchQuery,
     setSelectedGenres,
@@ -135,6 +136,8 @@ export default function DiscoverScreen() {
     setPersonalizedEvents,
     setSortBy,
   } = useFilterStore();
+
+  const { personalizedEvents, togglePersonalizedEvents } = usePersonalizedFilter();
 
   // Get likes store state
   const { isLiked, toggleLike } = useLikesStore();
@@ -175,6 +178,15 @@ export default function DiscoverScreen() {
       toggleLike(event);
     }
   };
+
+  const handlePersonalizedButtonPress = (enabled: boolean) => {
+    const hasPersonalizedData = togglePersonalizedEvents(enabled);
+    if (!hasPersonalizedData) {
+      router.push('/(tabs)/swipe');
+      return false;
+    }
+    return true;
+  }
 
   // API queries
   const { data: genresData } = useGenresQuery();
@@ -296,7 +308,7 @@ export default function DiscoverScreen() {
             <FilterButton
               title="Personalisierte Events"
               active={personalizedEvents}
-              onPress={() => setPersonalizedEvents(!personalizedEvents)}
+              onPress={() => handlePersonalizedButtonPress(!personalizedEvents)}
               icon="person"
               bgColorGradient={colors.accent.gradient}
             />

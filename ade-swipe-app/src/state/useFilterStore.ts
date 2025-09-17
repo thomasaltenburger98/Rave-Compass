@@ -8,13 +8,13 @@ export interface FilterState {
   distanceFilter: '15' | '30' | null;
   personalizedEvents: boolean;
   sortBy: 'likes' | 'time';
-  
+
   // Actions
   setSearchQuery: (query: string) => void;
   setSelectedGenres: (genres: string[]) => void;
   setSelectedVibes: (vibes: string[]) => void;
   setDistanceFilter: (filter: '15' | '30' | null) => void;
-  setPersonalizedEvents: (enabled: boolean) => void;
+  setPersonalizedEvents: (enabled: boolean, hasGenreProfile?: boolean) => void;
   setSortBy: (sort: 'likes' | 'time') => void;
   
   // Helper actions

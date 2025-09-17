@@ -38,7 +38,11 @@ export class AuthService {
   }
 
   async createGuest(): Promise<AuthResponse> {
-    const user = await this.prisma.user.create({ data: {} });
+    const user = await this.prisma.user.create({
+      data: {
+        isGuest: true
+      }
+    });
     return this.generateTokens(user.id, true);
   }
 

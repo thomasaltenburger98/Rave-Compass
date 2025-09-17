@@ -1,3 +1,4 @@
+// INACTIVE: This page is under development and not accessible via tab navigation
 import { View, Text, TouchableOpacity } from 'react-native';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';

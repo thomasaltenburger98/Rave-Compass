@@ -11,22 +11,14 @@ export const LocationProvider: React.FC<LocationProviderProps> = ({ children }) 
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    // Initialize location service when component mounts
-    const initLocation = async () => {
-      try {
-        await initialize();
-      } catch (error) {
-        console.error('Failed to initialize location provider:', error);
-      }
-    };
-
-    initLocation();
+    // Don't initialize location service automatically
+    // Location permissions will be requested manually in onboarding
 
     // Cleanup when component unmounts
     return () => {
       cleanup();
     };
-  }, [initialize, cleanup]);
+  }, [cleanup]);
 
   // Log initialization status
   useEffect(() => {

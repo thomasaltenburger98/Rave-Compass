@@ -56,9 +56,9 @@
       <true/>
     </dict>
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to use your location to show nearby events and calculate ETAs.</string>
+    <string>Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and show live crowd maps.</string>
     <key>NSLocationAlwaysUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to use your location in the background to provide location-based updates.</string>
+    <string>Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and show live crowd maps.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>Allow $(PRODUCT_NAME) to use your location to show nearby events.</string>
     <key>NSMicrophoneUsageDescription</key>
