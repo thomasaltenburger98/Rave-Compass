@@ -99,7 +99,7 @@ export class AuthService {
     return this.generateTokens(user.id, !!user.isGuest, user.email || undefined);
   }
 
-  async validateUser(email: string, password: string): Promise<any> {
+  /* async validateUser(email: string, password: string): Promise<any> {
     const user = await this.prisma.user.findUnique({
       where: { email },
     });
@@ -110,7 +110,7 @@ export class AuthService {
     }
 
     return null;
-  }
+  } */
 
   async getMe(userId: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
