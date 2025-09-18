@@ -84,6 +84,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true });
     try {
       console.log('📡 Making guest creation request to /auth/guest...');
+      console.log('🌐 API Base URL:', apiClient.defaults.baseURL);
 
       // Include onboarding data in the request if provided
       const requestBody = onboardingData ? { onboardingData } : {};

@@ -73,6 +73,6 @@ if (__DEV__) {
   (global as any).debugUtils = debugUtils;
   
   // Auto-reset onboarding on every app start/hot-reload (development only)
-  //debugUtils.resetOnboarding();
-  //debugUtils.clearAllAuthData();
+  debugUtils.resetOnboarding();
+  debugUtils.clearAllAuthData();
 }
