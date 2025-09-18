@@ -15,6 +15,13 @@ npx prisma generate
 echo "🔨 Building application..."
 npm run build
 
+# Verify build output
+if [ ! -f "dist/main.js" ]; then
+    echo "❌ Build failed - dist/main.js not found"
+    exit 1
+fi
+echo "✅ Build successful - dist/main.js created"
+
 # Run database migrations
 echo "🗄️ Running database migrations..."
 npx prisma migrate deploy
