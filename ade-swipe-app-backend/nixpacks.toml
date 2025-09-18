@@ -3,15 +3,15 @@ nixPkgs = ["nodejs_18", "npm"]
 
 [phases.install]
 cmds = [
-  "npm ci",
+  "NPM_CONFIG_PRODUCTION=false npm ci",
   "npx prisma generate"
 ]
 
 [phases.build]
 cmds = [
   "npm run build",
-  "ls -la dist/",
-  "test -f dist/main.js || (echo 'Build verification failed: dist/main.js not found' && exit 1)"
+  "ls -la dist/ || true",
+  "test -f dist/src/main.js || (echo 'Build verification failed: dist/src/main.js not found' && exit 1)"
 ]
 
 [start]
