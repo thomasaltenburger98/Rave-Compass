@@ -9,11 +9,15 @@ export const CreateEventDtoSchema = z.object({
   image: z.string().url().optional(),
   ticketUrl: z.string().url().optional(),
   sourceUrl: z.string().url().optional(),
-  lineup: z.array(z.object({
-    artistId: z.string(),
-    stage: z.string().optional(),
-    slotTime: z.string().datetime().optional(),
-  })).optional(),
+  lineup: z
+    .array(
+      z.object({
+        artistId: z.string(),
+        stage: z.string().optional(),
+        slotTime: z.string().datetime().optional(),
+      }),
+    )
+    .optional(),
 });
 
 export type CreateEventDto = z.infer<typeof CreateEventDtoSchema>;
@@ -31,6 +35,7 @@ export const SearchEventDtoSchema = z.object({
   vibes: z.array(z.string()).optional(),
   skip: z.number().int().min(0).optional(),
   take: z.number().int().min(1).max(100).optional(),
+  sortBy: z.enum(['likes', 'time', 'distance']).optional(),
 });
 
 export type SearchEventDto = z.infer<typeof SearchEventDtoSchema>;

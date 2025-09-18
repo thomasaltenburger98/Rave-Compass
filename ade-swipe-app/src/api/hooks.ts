@@ -16,12 +16,13 @@ import {
   postComment,
   getGenres,
   getVibes,
-  getUserGenreProfile
+  getUserGenreProfile,
+  submitOnboardingData,
+  getNewUserGenreProfile
 } from './endpoints';
 import {
   getFestivals,
   getFestival,
-  selectFestival,
   getUserFestivalSelection
 } from './festivals';
 
@@ -33,7 +34,7 @@ export function useFeedQuery() {
 export function useFeedbackMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (p: { userId: string; action: FeedbackAction; artistId?: string; }) => postFeedback(p),
+    mutationFn: (p: { action: FeedbackAction; artistId?: string; }) => postFeedback(p),
     onSuccess: () => {
       /* qc.invalidateQueries({ queryKey: ['feed'] }); */
     },
@@ -73,6 +74,7 @@ export function useEventsSearchQuery(params: {
   vibes?: string[];
   skip?: number;
   take?: number;
+  sortBy?: 'likes' | 'time' | 'distance';
 }) {
   return useQuery<{ events: Event[]; availableGenres: string[]; availableVibes: string[] }>({
     queryKey: ['events', 'search', params],
@@ -235,7 +237,7 @@ export function useUserFestivalSelectionQuery() {
   });
 }
 
-export function useSelectFestivalMutation() {
+/* export function useSelectFestivalMutation() {
   const queryClient = useQueryClient();
   
   return useMutation({
@@ -254,16 +256,49 @@ export function useSelectFestivalMutation() {
       console.error(`Failed to select festival ${payload.festivalId}:`, error);
     }
   });
-}
+} */
 
 // User Genre Profile hook
-export function useUserGenreProfileQuery(userId: string) {
+export function useUserGenreProfileQuery() {
   return useQuery<UserGenreProfile>({
-    queryKey: ['user', 'genre-profile', userId],
-    queryFn: () => getUserGenreProfile(userId),
-    enabled: !!userId, // Only run if we have a userId
-    staleTime: 60 * 60 * 1000, // 1 hour - profiles don't change very often
-    gcTime: 2 * 60 * 60 * 1000, // 2 hours
+    queryKey: ['user', 'genre-profile'],
+    queryFn: () => getUserGenreProfile(),
+    //staleTime: 60 * 60 * 1000, // 1 hour - profiles don't change very often
+    //gcTime: 2 * 60 * 60 * 1000, // 2 hours
+  });
+}
+export function useGenerateUserGenreProfileQuery() {
+  return useQuery<UserGenreProfile>({
+    queryKey: ['user', 'genre-profile'],
+    queryFn: () => getNewUserGenreProfile(),
+    staleTime: 5 * 60 * 1000, // 2 minutes
+    gcTime: 5 * 60 * 1000, // 2 minutes
+  });
+}
+
+// User onboarding submission hook
+export function useOnboardingSubmissionMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (onboardingData: {
+      spotifyConnected: boolean;
+      selectedFestivalId: string | null;
+      selectedGenres: string[];
+      selectedVibes: string[];
+      selectedDays: string[];
+      locationPermissionGranted: boolean;
+    }) => submitOnboardingData(onboardingData),
+    onSuccess: (data, onboardingData) => {
+      // Invalidate user-related queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ['user'] });
+      queryClient.invalidateQueries({ queryKey: ['user', 'genre-profile'] });
+      
+      console.log('✅ Onboarding data submitted successfully:', data.message);
+    },
+    onError: (error) => {
+      console.error('❌ Failed to submit onboarding data:', error);
+    }
   });
 }
 

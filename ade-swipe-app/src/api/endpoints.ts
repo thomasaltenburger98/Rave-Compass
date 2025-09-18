@@ -10,10 +10,9 @@ export interface HeatmapPoint {
 }
 
 
-export async function getFeedNext(userId?: string): Promise<FeedItem[]> {
+export async function getFeedNext(): Promise<FeedItem[]> {
   try {
     const params = new URLSearchParams();
-    if (userId) params.append('userId', userId);
     params.append('limit', '5');
 
     const response = await api.get(`/recommend/feed?${params.toString()}`);
@@ -26,7 +25,6 @@ export async function getFeedNext(userId?: string): Promise<FeedItem[]> {
 }
 
 export async function postFeedback(payload: {
-  userId: string;
   action: FeedbackAction;
   artistId?: string;
 }): Promise<{ ok: true }>
@@ -98,6 +96,7 @@ export async function searchEvents(params: {
   vibes?: string[];
   skip?: number;
   take?: number;
+  sortBy?: 'likes' | 'time' | 'distance';
 }): Promise<{ events: Event[]; availableGenres: string[]; availableVibes: string[] }> {
   try {
     const searchParams = new URLSearchParams();
@@ -251,9 +250,9 @@ export async function postComment(eventId: string, comment: string): Promise<voi
 }
 
 // Location API endpoints
-export async function updateUserLocation(userId: string, location: { latitude: number; longitude: number }): Promise<void> {
+export async function updateUserLocation(location: { latitude: number; longitude: number }): Promise<void> {
   try {
-    await api.post(`/user/${userId}/location`, location);
+    await api.post('/user/location', location);
   } catch (error) {
     console.error('Failed to update user location:', error);
     throw error;
@@ -272,15 +271,43 @@ export async function getHeatmapPoints(): Promise<HeatmapPoint[]> {
 }
 
 // User Genre Profile API endpoint
-export async function getUserGenreProfile(userId: string): Promise<UserGenreProfile> {
+export async function getUserGenreProfile(): Promise<UserGenreProfile> {
   try {
-    const response = await api.get(`/user/${userId}/genre-profile`);
+    const response = await api.get('/user/genre-profile');
     return {
       ...response.data,
       updatedAt: new Date(response.data.updatedAt),
     };
   } catch (error) {
-    console.error(`Failed to fetch genre profile for user ${userId}:`, error);
+    console.error('Failed to fetch genre profile:', error);
+    throw error;
+  }
+}
+export async function getNewUserGenreProfile(): Promise<UserGenreProfile> {
+  try {
+    const response = await api.get('/user/genre-profile/new');
+    return {
+      ...response.data,
+      updatedAt: new Date(response.data.updatedAt),
+    };
+  } catch (error) {
+    console.error('Failed to fetch genre profile:', error);
+    throw error;
+  }
+}
+export async function getUpdateUserGenreProfile(newMusicProfile: {
+  genreScores?: Record<string, number>;
+  subgenreScores?: Record<string, number>;
+  facetScores?: Record<string, number>;
+}): Promise<UserGenreProfile> {
+  try {
+    const response = await api.put('/user/genre-profile', newMusicProfile);
+    return {
+      ...response.data,
+      updatedAt: new Date(response.data.updatedAt),
+    };
+  } catch (error) {
+    console.error('Failed to fetch genre profile:', error);
     throw error;
   }
 }
@@ -305,6 +332,27 @@ export async function getMusicGenres(): Promise<MusicGenre[]> {
     }));
   } catch (error) {
     console.error('Failed to fetch music genres:', error);
+    throw error;
+  }
+}
+
+// User onboarding API endpoint
+export async function submitOnboardingData(onboardingData: {
+  spotifyConnected: boolean;
+  selectedFestivalId: string | null;
+  selectedGenres: string[];
+  selectedVibes: string[];
+  selectedDays: string[];
+  locationPermissionGranted: boolean;
+}): Promise<{ success: boolean; message?: string }> {
+  try {
+    const response = await api.post('/users/onboarding', onboardingData);
+    return {
+      success: true,
+      message: response.data?.message || 'Onboarding data submitted successfully'
+    };
+  } catch (error) {
+    console.error('Failed to submit onboarding data:', error);
     throw error;
   }
 }

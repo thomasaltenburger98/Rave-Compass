@@ -74,7 +74,9 @@ export const UserFestivalSelectionDtoSchema = z.object({
   festival: FestivalDtoSchema.optional(),
 });
 
-export type UserFestivalSelectionDto = z.infer<typeof UserFestivalSelectionDtoSchema>;
+export type UserFestivalSelectionDto = z.infer<
+  typeof UserFestivalSelectionDtoSchema
+>;
 
 export class UserFestivalSelectionResponseDto {
   userId: string;

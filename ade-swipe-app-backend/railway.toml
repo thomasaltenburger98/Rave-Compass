@@ -1,0 +1,27 @@
+[build]
+builder = "nixpacks"
+
+[deploy]
+startCommand = "npm run start:prod"
+healthcheckPath = "/health"
+healthcheckTimeout = 300
+restartPolicyType = "on_failure"
+
+[[services]]
+name = "backend"
+
+[services.source]
+repo = "."
+rootDirectory = "ade-swipe-app-backend"
+
+[services.variables]
+NODE_ENV = "production"
+PORT = "3000"
+
+[[services]]
+name = "postgres"
+type = "postgresql"
+
+[[services]]
+name = "redis"
+type = "redis"

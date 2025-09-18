@@ -7,13 +7,13 @@ export class FacetsService {
 
   async findAll() {
     return this.prisma.facet.findMany({
-      orderBy: { label: 'asc' }
+      orderBy: { label: 'asc' },
     });
   }
 
   async findById(id: string) {
     return this.prisma.facet.findUnique({
-      where: { id }
+      where: { id },
     });
   }
 }

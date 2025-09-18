@@ -2,9 +2,10 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Event } from '@/utils/types';
+import { formatDayKey } from '@/utils/format';
 
 type LikesState = {
-  likedEvents: Record<string, Event>; // eventId -> Event
+  likedEvents: Record<string, Event>; // compositeKey ("id|startAt") -> Event
   likedEventIds: Set<string>; // For quick lookup
   isLiked: (eventId: string) => boolean;
   likeEvent: (event: Event) => void;
@@ -12,6 +13,7 @@ type LikesState = {
   toggleLike: (event: Event) => boolean; // Returns new liked state
   getLikedEvents: () => Event[];
   getLikedEventsCount: () => number;
+  getLikedEventsByDay: () => Record<string, Event[]>;
 };
 
 // Helper function to ensure Set is properly initialized
@@ -56,6 +58,7 @@ export const useLikesStore = create<LikesState>()(
           const newLikedEventIds = new Set(currentIds);
           newLikedEventIds.delete(eventId);
           
+          console.log('newLikedEvents: ', newLikedEvents);
           return {
             likedEvents: newLikedEvents,
             likedEventIds: newLikedEventIds,
@@ -81,9 +84,27 @@ export const useLikesStore = create<LikesState>()(
       },
       
       getLikedEventsCount: () => {
-        const state = get();
-        const likedEventIds = ensureSet(state.likedEventIds);
-        return likedEventIds.size;
+        // Count actual liked event instances, not just unique IDs
+        return Object.values(get().likedEvents).length;
+      },
+
+      getLikedEventsByDay: () => {
+        console.log('likedEvents: ', get().likedEvents);
+        const events = Object.values(get().likedEvents);
+        const groupedByDay: Record<string, Event[]> = {};
+
+        events.forEach(event => {
+          const dayKey = formatDayKey(event.startAt); // Amsterdam-local YYYY-MM-DD
+          if (!groupedByDay[dayKey]) groupedByDay[dayKey] = [];
+          groupedByDay[dayKey].push(event);
+        });
+
+        // Sort events within each day by start time
+        Object.keys(groupedByDay).forEach(day => {
+          groupedByDay[day].sort((a, b) => new Date(a.startAt).getTime() - new Date(b.startAt).getTime());
+        });
+
+        return groupedByDay;
       },
     }),
     {

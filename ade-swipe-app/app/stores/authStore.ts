@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import * as SecureStore from 'expo-secure-store';
 import apiClient from 'app/services/api';
+import { API_BASE_URL } from '@/api/client';
 
 interface User {
   id: string;
@@ -21,14 +22,12 @@ interface AuthState {
   setUser: (user: User) => void;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string) => Promise<void>;
-  createGuest: () => Promise<void>;
+  createGuest: (onboardingData?: any) => Promise<void>;
   upgradeAccount: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshTokens: () => Promise<boolean>;
   initialize: () => Promise<void>;
 }
-
-const API_BASE_URL = 'http://localhost:3000/api';
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
@@ -80,21 +79,30 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  createGuest: async () => {
+  createGuest: async (onboardingData?: any) => {
     console.log('🆕 Creating guest account...');
     set({ isLoading: true });
     try {
       console.log('📡 Making guest creation request to /auth/guest...');
-      const response = await apiClient.post('/auth/guest');
+
+      // Include onboarding data in the request if provided
+      const requestBody = onboardingData ? { onboardingData } : {};
+
+      const response = await apiClient.post('/auth/guest', requestBody);
       const data = response.data;
-      console.log('✅ Guest account created successfully:', { userId: data.user?.id, hasTokens: !!(data.accessToken && data.refreshToken) });
-      
+      console.log('✅ Guest account created successfully:', {
+        userId: data.user?.id,
+        hasTokens: !!(data.accessToken && data.refreshToken),
+        withOnboardingData: !!onboardingData
+      });
+
       if (!data.accessToken || !data.refreshToken || !data.user) {
         throw new Error('Invalid guest creation response: missing tokens or user data');
       }
-      
+
       await get().setTokens(data.accessToken, data.refreshToken);
-      set({ user: data.user });
+      get().setUser(data.user)
+      //set({ user: data.user });
       console.log('✅ Guest tokens stored and user set');
     } catch (error: any) {
       console.error('❌ Guest creation error:', error.response?.status, error.response?.data || error.message);
@@ -204,10 +212,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       console.log('✅ Auth already initialized, skipping...');
       return;
     }
-    
+
     console.log('🔄 Starting auth initialization...');
     set({ isInitialized: false, isInitializing: true });
-    
+
     try {
       const accessToken = await SecureStore.getItemAsync('accessToken');
       const refreshToken = await SecureStore.getItemAsync('refreshToken');
@@ -216,44 +224,32 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (accessToken && refreshToken) {
         set({ accessToken, refreshToken });
         console.log('🔄 Attempting to refresh tokens...');
-        
+
         try {
           // Try to refresh tokens to get current user
           const success = await get().refreshTokens();
           if (!success) {
-            console.log('❌ Token refresh returned false, clearing tokens and creating guest account...');
+            console.log('❌ Token refresh returned false, clearing tokens...');
             // Clear the invalid tokens
             await SecureStore.deleteItemAsync('accessToken');
             await SecureStore.deleteItemAsync('refreshToken');
             set({ accessToken: null, refreshToken: null, user: null });
-            await get().createGuest();
           } else {
             console.log('✅ Token refresh successful');
           }
         } catch (refreshError) {
           console.error('❌ Token refresh threw error:', refreshError);
-          console.log('🔄 Clearing invalid tokens and creating guest account...');
+          console.log('🔄 Clearing invalid tokens...');
           // Clear the invalid tokens
           await SecureStore.deleteItemAsync('accessToken');
           await SecureStore.deleteItemAsync('refreshToken');
           set({ accessToken: null, refreshToken: null, user: null });
-          await get().createGuest();
         }
       } else {
-        console.log('🆕 No tokens found, creating guest account...');
-        await get().createGuest();
+        console.log('🔑 No tokens found, initialization without guest creation');
       }
     } catch (error) {
       console.error('❌ Auth initialization error:', error);
-      // Fallback to guest account
-      try {
-        console.log('🔄 Attempting guest creation fallback...');
-        await get().createGuest();
-      } catch (guestError) {
-        console.error('❌ Guest creation fallback failed:', guestError);
-        // If even guest creation fails, we still need to set initialized to true
-        // so the app doesn't stay on loading screen forever
-      }
     } finally {
       console.log('✅ Auth initialization complete, setting isInitialized to true');
       set({ isInitialized: true, isInitializing: false });

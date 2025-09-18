@@ -5,7 +5,6 @@ import { useOnboardingStore } from '@/state/useOnboardingStore';
 
 export default function MusicProfilePage() {
   const router = useRouter();
-  const { userId } = useOnboardingStore();
 
   const handleSave = (profile: any) => {
     console.log('Music profile saved:', profile);
@@ -19,7 +18,6 @@ export default function MusicProfilePage() {
 
   return (
     <MusicProfileScreen
-      userId={userId}
       onSave={handleSave}
       onBack={handleBack}
     />

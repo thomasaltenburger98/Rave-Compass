@@ -27,6 +27,14 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { UserService } from 'src/user/user.service';
 
+interface AuthenticatedRequest {
+  user: {
+    sub: string; // userId from JWT payload
+    email?: string;
+    isGuest: boolean;
+  };
+}
+
 @Controller('feedback')
 export class FeedbackController {
   constructor(
@@ -35,9 +43,14 @@ export class FeedbackController {
   ) {}
 
   @Post()
+  @UseGuards(JwtAuthGuard)
   @UsePipes(new ZodValidationPipe(CreateFeedbackDtoSchema))
-  create(@Body() createFeedbackDto: CreateFeedbackDto) {
-    return this.feedbackService.create(createFeedbackDto);
+  create(
+    @Body() createFeedbackDto: CreateFeedbackDto,
+    @Request() req: AuthenticatedRequest,
+  ) {
+    const userId = req.user.sub;
+    return this.feedbackService.create({ ...createFeedbackDto, userId });
   }
 
   @Post('batch')
@@ -115,15 +128,17 @@ export class FeedbackController {
 
   // New UserArtistFeedback endpoints
   @Post('artist')
-  //@UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @UsePipes(new ZodValidationPipe(CreateUserArtistFeedbackDtoSchema))
-  async createUserArtistFeedback(@Body() dto: CreateUserArtistFeedbackDto) {
+  async createUserArtistFeedback(
+    @Body() dto: CreateUserArtistFeedbackDto,
+    @Request() req: AuthenticatedRequest,
+  ) {
     console.log('#### I AM HERE: createUserArtistFeedback ####');
-    // TODO: temporarily get first user id
-    const userId = await this.userService.findOne('1');
+    const authenticatedUserId = req.user.sub;
     return this.feedbackService.createUserArtistFeedback({
       ...dto,
-      userId: userId?.id,
+      userId: authenticatedUserId,
     });
   }
 

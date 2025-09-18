@@ -13,6 +13,10 @@ import { colors } from '@/theme/tokens';
 import { NowPlayingPill } from '@/components/ui/NowPlayingPill';
 import { AudioPlayer } from '@/components/media/AudioPlayer';
 import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
+import { usePersonalizedFilter } from '@/hooks/usePersonalizedFilter';
+import { useSwipeData } from '@/hooks/useSwipeData';
+import RecommendedFilterIntroScreenContent from '../screens/RecommendedFilterIntroScreenContent';
+import { useFilterStore } from '@/state/useFilterStore';
 
 const { width, height } = Dimensions.get('window');
 
@@ -27,6 +31,9 @@ export default function SwipeScreen() {
   // Animation values for pulsating effect
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const glowAnim = useRef(new Animated.Value(0.8)).current;
+
+  const { hasSwipedBefore, incrementSwipeCount, isLoading: swipeDataLoading } = useSwipeData();
+  const { setPersonalizedEvents } = useFilterStore();
 
   // Update allItems when new data arrives
   useEffect(() => {
@@ -94,8 +101,9 @@ export default function SwipeScreen() {
       source: 'swipe'
     });
     setSwipeCount(prev => prev + 1);
+    incrementSwipeCount(); // Track that user has swiped
     console.log('✅ submitArtistFeedback called');
-  }, [submitArtistFeedback]);
+  }, [submitArtistFeedback, incrementSwipeCount]);
 
   const handleSkip = useCallback((item: any) => {
     console.log('Skipped item:', item.track.title);
@@ -105,7 +113,8 @@ export default function SwipeScreen() {
       //source: 'swipe'
     });
     setSwipeCount(prev => prev + 1);
-  }, [submitArtistFeedback]);
+    incrementSwipeCount(); // Track that user has swiped
+  }, [submitArtistFeedback, incrementSwipeCount]);
 
   const renderCard = useCallback((item: any, isActive: boolean) => {
     console.log('isActive: ' + isActive + ' for item: ' + item.track.title);
@@ -241,6 +250,21 @@ export default function SwipeScreen() {
     router.push('/screens/swipe_results');
   }, [swipeCount]);
 
+  // Handlers for intro screen
+  const handleIntroStartSwiping = useCallback(async () => {
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    // Mark that user has started swiping, this will hide the intro and show swipe interface
+    incrementSwipeCount();
+  }, [incrementSwipeCount]);
+
+  const handleIntroLater = useCallback(async () => {
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    // Enable personalized events and mark user as having swiped
+    setPersonalizedEvents(true);
+    incrementSwipeCount();
+    router.back();
+  }, [setPersonalizedEvents, incrementSwipeCount]);
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg[0] }}>
       {/* Background gradient */}
@@ -250,9 +274,18 @@ export default function SwipeScreen() {
         end={{ x: 1, y: 1 }}
         style={{ position: 'absolute', inset: 0 }}
       />
-      
-      {/* Header */}
-      <View style={{ paddingTop: 60, paddingHorizontal: 24, paddingBottom: 20 }}>
+
+      {!swipeDataLoading && hasSwipedBefore === false ? (
+        /* Show intro content when user hasn't swiped before */
+        <RecommendedFilterIntroScreenContent
+          handleStartSwiping={handleIntroStartSwiping}
+          handleLater={handleIntroLater}
+        />
+      ) : (
+        /* Show normal swipe interface when user has swiped before */
+        <>
+          {/* Header */}
+          <View style={{ paddingTop: 60, paddingHorizontal: 24, paddingBottom: 20 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
           <View style={{ flex: 1 }} />
           <Text style={{
@@ -382,9 +415,10 @@ export default function SwipeScreen() {
         )}
       </View>
 
-
       <StatusBar style="light" />
       <NowPlayingPill />
+      </>
+      )}
     </View>
   );
 }

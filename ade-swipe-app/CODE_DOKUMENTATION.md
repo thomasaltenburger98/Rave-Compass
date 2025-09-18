@@ -107,7 +107,7 @@ export default function RootLayout() {
 **Funktionalitäten**:
 - **Suchfunktion**: Volltext-Suche in Event-Namen
 - **Filter**: Genre, Vibe, Entfernung, Personalisierung
-- **Sortierung**: Nach Likes oder Zeit
+- **Sortierung**: Nach Likes, Zeit oder Entfernung
 - **Real-time Updates**: Live-Kommentare und Like-Updates
 - **Haptic Feedback**: Bei Like-Aktionen
 

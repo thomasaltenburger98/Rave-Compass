@@ -12,10 +12,7 @@ import { EnhancedGptService } from './services/enhanced-gpt.service';
 import { ArtistsModule } from '../artists/artists.module';
 
 @Module({
-  imports: [
-    HttpModule,
-    ArtistsModule,
-  ],
+  imports: [HttpModule, ArtistsModule],
   controllers: [IngestionController],
   providers: [
     IngestionService,

@@ -28,10 +28,17 @@ export class IngestionService {
     private gptService: GptService,
   ) {}
 
-  async enrichArtist(artistId: string, source: IngestionSource = IngestionSource.ALL) {
+  async enrichArtist(
+    artistId: string,
+    source: IngestionSource = IngestionSource.ALL,
+  ) {
     const artist = await this.prisma.artist.findUnique({
       where: { id: artistId },
-      include: { genre: true, subgenres: { include: { subgenre: true } }, facets: { include: { facet: true } } },
+      include: {
+        genre: true,
+        subgenres: { include: { subgenre: true } },
+        facets: { include: { facet: true } },
+      },
     });
 
     if (!artist) {
@@ -49,21 +56,21 @@ export class IngestionService {
           artist.musicBrainzId || undefined,
         );
         break;
-      
+
       case IngestionSource.LASTFM:
         genres = await this.lastFmService.enrichArtistWithGenres(
           artist.lastfmName || artist.name,
         );
         break;
-      
+
       case IngestionSource.GPT:
         genres = await this.gptService.inferGenres(artist.name);
         break;
-      
+
       case IngestionSource.ALL:
         genres = await this.enrichFromAllSources(artist);
         break;
-      
+
       default:
         this.logger.warn(`Source ${source} not implemented yet`);
     }
@@ -144,13 +151,16 @@ export class IngestionService {
     // TODO: Implement file reading and parsing
   }
 
-  async updateArtistExternalIds(artistId: string, externalIds: {
-    musicBrainzId?: string;
-    discogsId?: string;
-    lastfmName?: string;
-    deezerId?: string;
-    spotifyId?: string;
-  }) {
+  async updateArtistExternalIds(
+    artistId: string,
+    externalIds: {
+      musicBrainzId?: string;
+      discogsId?: string;
+      lastfmName?: string;
+      deezerId?: string;
+      spotifyId?: string;
+    },
+  ) {
     return this.prisma.artist.update({
       where: { id: artistId },
       data: externalIds,

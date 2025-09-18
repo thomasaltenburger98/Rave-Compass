@@ -64,6 +64,7 @@ export class EventsController {
     @Query('vibes') vibes?: string,
     @Query('skip') skip?: string,
     @Query('take') take?: string,
+    @Query('sortBy') sortBy?: string,
   ): Promise<SearchEventResultDto> {
     const dto: SearchEventDto = {
       city,
@@ -74,9 +75,19 @@ export class EventsController {
       vibes: vibes ? vibes.split(',') : undefined,
       skip: skip ? parseInt(skip) : undefined,
       take: take ? parseInt(take) : undefined,
+      sortBy: sortBy as 'likes' | 'time' | 'distance' | undefined,
     };
     const result = await this.eventsService.search(dto);
     result.events = await this.mergeEventsWithETA(result.events, '1');
+
+    // Handle distance sorting after ETA data is merged
+    if (dto.sortBy === 'distance') {
+      result.events = result.events.sort((a, b) => {
+        const etaA = a.eta ?? Infinity;
+        const etaB = b.eta ?? Infinity;
+        return etaA - etaB;
+      });
+    }
 
     return result;
   }

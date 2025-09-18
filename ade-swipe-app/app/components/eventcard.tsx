@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { colors } from '@/theme/tokens';
 import { Event, Comment } from '@/utils/types';
+import { formatDate, formatTime, formatDateTime } from '@/utils/format';
 import { LikeBurst } from '@/components/ui/LikeBurst';
 import { useLikesStore } from '@/state/useLikesStore';
 import { getComments } from '@/api/endpoints';
@@ -84,14 +85,14 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
             fontSize: 16,
             fontFamily: 'SpaceGrotesk_700Bold',
           }}>
-            {new Date(event.startAt).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+            {formatDate(event.startAt, 'en-GB')}
           </Text>
           <Text style={{
             color: 'rgba(255,255,255,0.6)',
             fontSize: 13,
             fontFamily: 'SpaceGrotesk_700Bold',
           }}>
-            {new Date(event.startAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}{event.endAt ? ` - ${new Date(event.endAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}
+            {formatTime(event.startAt)}{event.endAt ? ` - ${formatTime(event.endAt)}` : ''}
           </Text>
         </View>
       </View>
@@ -182,16 +183,18 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
         {/* Right side */}
         <View style={{ width: 140 }}>
           {/* ETA */}
-          <View style={{ marginBottom: 12 }}>
-            <Text style={{
-              color: 'rgba(255,255,255,0.8)',
-              fontSize: 12,
-              fontFamily: 'Inter_400Regular',
-              marginBottom: 4,
-            }}>
-              ETA: { event.eta }
-            </Text>
-          </View>
+          { event.eta && (
+            <View style={{ marginBottom: 12 }}>
+              <Text style={{
+                color: 'rgba(255,255,255,0.8)',
+                fontSize: 12,
+                fontFamily: 'Inter_400Regular',
+                marginBottom: 4,
+              }}>
+                { event.eta } minutes away
+              </Text>
+            </View>
+          ) }
 
           {/* Capacity */}
           <View style={{ marginBottom: 12 }}>
@@ -250,7 +253,7 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
           </View>
 
           {/* Comments */}
-          <View>
+          <View style={{ marginBottom: 16 }}>
             {isLoadingComments ? (
               <Text style={{
                 color: 'rgba(255,255,255,0.5)',
@@ -275,12 +278,7 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
                   fontSize: 10,
                   fontFamily: 'Inter_400Regular',
                 }}>
-                  – {new Date(comments[currentCommentIndex].createdAt).toLocaleDateString('de-DE', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    day: '2-digit',
-                    month: '2-digit'
-                  })}
+                  – {formatDateTime(comments[currentCommentIndex].createdAt, 'en-GB')}
                 </Text>
               </>
             ) : (
@@ -294,12 +292,10 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
               </Text>
             )}
           </View>
-          
+
           { /* Add to wishlist button */ }
           <View style={{
-            position: 'absolute',
-            bottom: 0,
-            right: 0,
+            alignItems: 'flex-end',
             overflow: 'visible', // Allow animation to extend outside container
           }}>
             <TouchableOpacity 

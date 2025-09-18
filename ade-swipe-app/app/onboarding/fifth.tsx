@@ -45,7 +45,12 @@ export default function OnboardingFourthPage() {
     }
   };
 
+  const { setSelectedDays: setStoreDays } = useOnboardingStore();
+
   const handleContinue = () => {
+    // Save selections to the onboarding store
+    setStoreDays(selectedDays);
+
     console.log('Selected days:', selectedDays);
     router.push('/onboarding/sixth');
   };

@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UsePipes } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  UsePipes,
+} from '@nestjs/common';
 import { ArtistsService } from './artists.service';
 import type { CreateArtistDto, UpdateArtistDto } from './dto/artist.dto';
 import { CreateArtistDtoSchema, UpdateArtistDtoSchema } from './dto/artist.dto';

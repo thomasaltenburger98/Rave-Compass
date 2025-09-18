@@ -5,7 +5,6 @@ import {
   Put,
   Delete,
   Body,
-  Param,
   Query,
   UseGuards,
   Request,
@@ -20,8 +19,9 @@ import * as locationDto from './dto/location.dto';
 
 interface AuthenticatedRequest {
   user: {
-    userId: string;
-    email: string;
+    sub: string; // userId from JWT payload
+    email?: string;
+    isGuest: boolean;
   };
 }
 
@@ -36,22 +36,42 @@ export class UserController {
     return this.userService.create(createUserDto);
   }
 
-  @Post(':userId/location')
-  //@UsePipes(new ZodValidationPipe(locationDto.LocationDtoSchema))
+  @Post('location')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ZodValidationPipe(locationDto.LocationDtoSchema))
   setLocation(
-    @Param('userId') userId: string,
+    @Request() req: AuthenticatedRequest,
     @Body() location: locationDto.LocationDto,
   ) {
+    const userId = req.user.sub;
     console.log('setLocation', userId, location);
-    return this.userService.setLocation(userId, location); 
+    return this.userService.setLocation(userId, location);
   }
 
-  @Get(':userId/genre-profile')
-  async getUserGenreProfile(@Param('userId') userId: string) {
-    const _userId = await this.userService.findOne('1'); // TODO: temporary solution 
-    if (!_userId?.id) {
-      throw new UnauthorizedException('User id not found!');
-    }
-    return this.userService.getUserGenreProfile(_userId?.id);
+  @Get('genre-profile')
+  @UseGuards(JwtAuthGuard)
+  async getUserGenreProfile(@Request() req: AuthenticatedRequest) {
+    const authenticatedUserId = req.user.sub;
+    return this.userService.getUserGenreProfile(authenticatedUserId, false);
   }
+
+  @Get('genre-profile/new')
+  @UseGuards(JwtAuthGuard)
+  async generateNewUserGenreProfile(@Request() req: AuthenticatedRequest) {
+    const authenticatedUserId = req.user.sub;
+    return this.userService.getUserGenreProfile(authenticatedUserId, true);
+  }
+
+  @Put('genre-profile')
+  @UseGuards(JwtAuthGuard)
+  @UsePipes(new ZodValidationPipe(userDto.UpdateUserGenreProfileDtoSchema))
+  async updateUserGenreProfile(
+    @Request() req: AuthenticatedRequest,
+    @Body() updateDto: userDto.UpdateUserGenreProfileDto,
+  ) {
+    const userId = req.user.sub;
+    // Only allow updating own profile
+    return this.userService.updateUserGenreProfile(userId, updateDto);
+  }
+
 }

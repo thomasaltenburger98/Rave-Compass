@@ -80,7 +80,7 @@ export default function FavoritesScreen() {
           <ScrollView contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false}>
           {likedEvents.map((event) => (
             <EventCard 
-                key={event.id} 
+                key={`${event.id}-${event.startAt}`} 
                 event={event} 
                 showLikeAnimation={false}
                 onLikePress={handleLikePress} />

@@ -5,6 +5,7 @@ import { useLocationStore, useCurrentLocation } from '@/state/useLocationStore';
 import { Event } from '@/utils/types';
 import { colors } from '@/theme/tokens';
 import { getFullHeatmapData } from '@/utils/heatmapData';
+import { formatDate } from '@/utils/format';
 
 interface EventMapProps {
   events?: Event[];
@@ -55,11 +56,11 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
       .filter(event => event.venue && event.latitude && event.longitude)
       .map(event => {
         return {
-          id: event.id,
+          id: `${event.id}-${event.startAt}`,
           latitude: event.latitude!,
           longitude: event.longitude!,
           title: event.name,
-          snippet: `${event.venue} • ${new Date(event.startAt).toLocaleDateString()}`,
+          snippet: `${event.venue} • ${formatDate(event.startAt, 'en-GB')}`,
         };
       });
   }, []);

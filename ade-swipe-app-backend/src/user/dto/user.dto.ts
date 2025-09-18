@@ -31,3 +31,13 @@ export const UserGenreProfileResponseSchema = z.object({
 export type UserGenreProfileResponse = z.infer<
   typeof UserGenreProfileResponseSchema
 >;
+
+export const UpdateUserGenreProfileDtoSchema = z.object({
+  genreScores: z.record(z.string(), z.number()).optional(),
+  subgenreScores: z.record(z.string(), z.number()).optional(),
+  facetScores: z.record(z.string(), z.number()).optional(),
+});
+
+export type UpdateUserGenreProfileDto = z.infer<
+  typeof UpdateUserGenreProfileDtoSchema
+>;

@@ -7,7 +7,7 @@ export interface FilterState {
   selectedVibes: string[];
   distanceFilter: '15' | '30' | null;
   personalizedEvents: boolean;
-  sortBy: 'likes' | 'time';
+  sortBy: 'likes' | 'time' | 'distance';
 
   // Actions
   setSearchQuery: (query: string) => void;
@@ -15,7 +15,7 @@ export interface FilterState {
   setSelectedVibes: (vibes: string[]) => void;
   setDistanceFilter: (filter: '15' | '30' | null) => void;
   setPersonalizedEvents: (enabled: boolean, hasGenreProfile?: boolean) => void;
-  setSortBy: (sort: 'likes' | 'time') => void;
+  setSortBy: (sort: 'likes' | 'time' | 'distance') => void;
   
   // Helper actions
   toggleGenre: (genre: string) => void;
@@ -43,7 +43,7 @@ export const useFilterStore = create<FilterState>((set, get) => ({
   
   setPersonalizedEvents: (enabled: boolean) => set({ personalizedEvents: enabled }),
   
-  setSortBy: (sort: 'likes' | 'time') => set({ sortBy: sort }),
+  setSortBy: (sort: 'likes' | 'time' | 'distance') => set({ sortBy: sort }),
   
   // Helper actions
   toggleGenre: (genre: string) => {

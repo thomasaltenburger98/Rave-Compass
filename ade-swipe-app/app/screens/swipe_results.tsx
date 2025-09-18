@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radii } from '@/theme/tokens';
-import { useUserGenreProfileQuery } from '@/api/hooks';
+import { useGenerateUserGenreProfileQuery } from '@/api/hooks';
 import * as Haptics from 'expo-haptics';
 
 export default function SwipeResults() {
@@ -13,7 +13,7 @@ export default function SwipeResults() {
   const { userId } = useLocalSearchParams();
   const userIdString = Array.isArray(userId) ? userId[0] : userId || 'demo-user-id';
 
-  const { data: genreProfile, isLoading, error } = useUserGenreProfileQuery(userIdString);
+  const { data: genreProfile, isLoading, error } = useGenerateUserGenreProfileQuery();
 
   const handleNavigateToEvents = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);

@@ -51,9 +51,8 @@ export default function ProfileScreen() {
 
       {/* Content */}
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>
-        <LocationStatus />
 
-        {/* Music Profile Section */}
+        {/* Settings Section */}
         <View style={{ paddingHorizontal: 24, marginTop: 24 }}>
           <Text style={{
             color: 'white',
@@ -61,92 +60,39 @@ export default function ProfileScreen() {
             fontFamily: 'SpaceGrotesk_600SemiBold',
             marginBottom: 16
           }}>
-            Musikprofil
+            General
           </Text>
 
-          <GlassCard accentColor={colors.accent.techno}>
+          {/* Settings Container */}
+          <View style={{
+            backgroundColor: 'rgba(255,255,255,0.05)',
+            borderRadius: 12,
+            paddingVertical: 8
+          }}>
             <Pressable
               onPress={handleMusicProfilePress}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                justifyContent: 'space-between'
+                justifyContent: 'space-between',
+                paddingHorizontal: 16,
+                paddingVertical: 12
               }}
             >
-              <View style={{ flex: 1 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8 }}>
-                  <Ionicons
-                    name="musical-notes"
-                    size={24}
-                    color={colors.accent.techno}
-                    style={{ marginRight: 12 }}
-                  />
-                  <Text style={{
-                    color: 'white',
-                    fontSize: 16,
-                    fontFamily: 'Inter_600SemiBold'
-                  }}>
-                    Deine Musikvorlieben
-                  </Text>
-                </View>
-
-                {selectedGenres.length > 0 ? (
-                  <View>
-                    <Text style={{
-                      color: 'rgba(255,255,255,0.7)',
-                      fontSize: 14,
-                      fontFamily: 'Inter_400Regular',
-                      marginBottom: 8
-                    }}>
-                      {selectedGenres.length} Genre{selectedGenres.length > 1 ? 's' : ''} ausgewählt
-                    </Text>
-
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-                      {profileSummary.genres.slice(0, 3).map((genreId) => (
-                        <View key={genreId} style={{
-                          backgroundColor: colors.accent.techno + '20',
-                          borderColor: colors.accent.techno + '40',
-                          borderWidth: 1,
-                          borderRadius: 8,
-                          paddingHorizontal: 6,
-                          paddingVertical: 2
-                        }}>
-                          <Text style={{
-                            color: colors.accent.techno,
-                            fontSize: 10,
-                            fontFamily: 'Inter_500Medium'
-                          }}>
-                            {genreId.toUpperCase()}
-                          </Text>
-                        </View>
-                      ))}
-                      {profileSummary.genres.length > 3 && (
-                        <View style={{
-                          backgroundColor: 'rgba(255,255,255,0.1)',
-                          borderRadius: 8,
-                          paddingHorizontal: 6,
-                          paddingVertical: 2
-                        }}>
-                          <Text style={{
-                            color: 'rgba(255,255,255,0.6)',
-                            fontSize: 10,
-                            fontFamily: 'Inter_500Medium'
-                          }}>
-                            +{profileSummary.genres.length - 3}
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-                  </View>
-                ) : (
-                  <Text style={{
-                    color: 'rgba(255,255,255,0.6)',
-                    fontSize: 14,
-                    fontFamily: 'Inter_400Regular'
-                  }}>
-                    Personalisiere deine Musikempfehlungen
-                  </Text>
-                )}
+              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                <Ionicons
+                  name="musical-notes"
+                  size={24}
+                  color={colors.accent.techno}
+                  style={{ marginRight: 12 }}
+                />
+                <Text style={{
+                  color: 'white',
+                  fontSize: 16,
+                  fontFamily: 'Inter_600SemiBold'
+                }}>
+                  Deine Musikvorlieben
+                </Text>
               </View>
 
               <Ionicons
@@ -155,7 +101,7 @@ export default function ProfileScreen() {
                 color="rgba(255,255,255,0.5)"
               />
             </Pressable>
-          </GlassCard>
+          </View>
         </View>
 
         {/* Placeholder for additional features */}

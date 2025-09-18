@@ -7,11 +7,22 @@ import {
   Param,
   Body,
   UsePipes,
+  UseGuards,
+  Request,
 } from '@nestjs/common';
 import { RecommendService } from './recommend.service';
 import type { SaveRecommendationDto } from './dto/recommend.dto';
 import { SaveRecommendationDtoSchema } from './dto/recommend.dto';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+
+interface AuthenticatedRequest {
+  user: {
+    sub: string; // userId from JWT payload
+    email?: string;
+    isGuest: boolean;
+  };
+}
 
 @Controller('recommend')
 export class RecommendController {
@@ -48,7 +59,9 @@ export class RecommendController {
   }
 
   @Get('feed')
-  getFeed(@Query('userId') userId?: string, @Query('limit') limit?: string) {
+  @UseGuards(JwtAuthGuard)
+  getFeed(@Request() req: AuthenticatedRequest, @Query('limit') limit?: string) {
+    const userId = req.user.sub;
     return this.recommendService.getFeed({
       userId,
       limit: limit ? parseInt(limit) : 10,

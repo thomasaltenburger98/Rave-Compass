@@ -19,22 +19,17 @@ import Animated, {
 import * as Haptics from 'expo-haptics';
 
 import { colors, radii } from '@/theme/tokens';
-import { GlassCard } from '@/components/ui/GlassCard';
-import { Badge } from '@/components/ui/Badge';
 import { FacetSlider } from '@/components/ui/FacetSlider';
 import { useMusicProfileStore } from '@/state/useMusicProfileStore';
 import { useToast } from '@/hooks/useToast';
 
 interface MusicProfileScreenProps {
-  userId?: string;
   onSave?: (profile: any) => void;
   onBack?: () => void;
 }
 
-const { width } = Dimensions.get('window');
-const numColumns = Math.floor((width - 48) / 100); // Responsive badge grid
 
-export function MusicProfileScreen({ userId, onSave, onBack }: MusicProfileScreenProps) {
+export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) {
   const {
     selectedGenres,
     facets,
@@ -64,19 +59,14 @@ export function MusicProfileScreen({ userId, onSave, onBack }: MusicProfileScree
         await loadStaticData();
 
         // Then load user profile if userId is provided
-        if (userId) {
-          await loadUserProfile(userId);
-        } else {
-          // Fall back to loading local profile
-          await loadProfile();
-        }
+        await loadUserProfile();
       } catch (error) {
         console.error('Failed to initialize profile:', error);
       }
     };
 
     initializeProfile();
-  }, [userId, loadProfile, loadUserProfile, loadStaticData]);
+  }, [loadUserProfile, loadStaticData]);
 
   const handleSave = useCallback(async () => {
     try {
@@ -108,17 +98,31 @@ export function MusicProfileScreen({ userId, onSave, onBack }: MusicProfileScree
     resetProfile();
   }, [resetProfile]);
 
-  const renderGenreBadge = useCallback(({ item }: { item: { id: string; label: string } }) => {
+  const renderGenreButton = useCallback((item: { id: string; label: string }) => {
     const isSelected = selectedGenres.includes(item.id);
     return (
-      <Badge
+      <Pressable
         key={item.id}
-        label={item.label}
-        active={isSelected}
         onPress={() => toggleGenre(item.id)}
-        testID={`genre-badge-${item.id}`}
-        accentColor={colors.accent.techno}
-      />
+        style={{
+          backgroundColor: isSelected ? colors.accent.techno : 'rgba(255,255,255,0.1)',
+          paddingHorizontal: 20,
+          paddingVertical: 12,
+          borderRadius: 25,
+          marginRight: 12,
+          marginBottom: 12,
+          borderWidth: 1,
+          borderColor: isSelected ? colors.accent.techno : 'rgba(255,255,255,0.2)',
+        }}
+      >
+        <Text style={{
+          color: isSelected ? 'white' : 'rgba(255,255,255,0.8)',
+          fontSize: 14,
+          fontFamily: 'Inter_400Regular',
+        }}>
+          {item.label}
+        </Text>
+      </Pressable>
     );
   }, [selectedGenres, toggleGenre]);
 
@@ -212,7 +216,9 @@ export function MusicProfileScreen({ userId, onSave, onBack }: MusicProfileScree
           paddingVertical: 16,
           alignItems: 'center'
         }}>
-          <GlassCard style={{
+          <View style={{
+            backgroundColor: 'rgba(255,255,255,0.05)',
+            borderRadius: 12,
             padding: 16,
             flexDirection: 'row',
             alignItems: 'center',
@@ -230,7 +236,7 @@ export function MusicProfileScreen({ userId, onSave, onBack }: MusicProfileScree
             }}>
               Lade dein Musikprofil...
             </Text>
-          </GlassCard>
+          </View>
         </View>
       )}
 
@@ -259,16 +265,14 @@ export function MusicProfileScreen({ userId, onSave, onBack }: MusicProfileScree
             Wähle mindestens ein Genre aus, das dir gefällt. Du kannst bis zu 10 Genres auswählen.
           </Text>
 
-          <GlassCard style={{ padding: 16 }}>
-            <FlatList
-              data={availableGenres}
-              renderItem={renderGenreBadge}
-              numColumns={numColumns}
-              scrollEnabled={false}
-              columnWrapperStyle={numColumns > 1 ? { justifyContent: 'space-between' } : undefined}
-              ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
-              keyExtractor={(item) => item.id}
-            />
+          <View style={{
+            backgroundColor: 'rgba(255,255,255,0.05)',
+            borderRadius: 12,
+            padding: 16
+          }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              {availableGenres.map((item) => renderGenreButton(item))}
+            </View>
 
             <Text style={{
               color: 'rgba(255,255,255,0.5)',
@@ -279,7 +283,7 @@ export function MusicProfileScreen({ userId, onSave, onBack }: MusicProfileScree
             }}>
               {selectedGenres.length}/10 Genres ausgewählt
             </Text>
-          </GlassCard>
+          </View>
         </View>
 
         {/* Facet Sliders */}
@@ -302,9 +306,13 @@ export function MusicProfileScreen({ userId, onSave, onBack }: MusicProfileScree
             Stelle die Regler ein, um deine Musikvorlieben zu definieren.
           </Text>
 
-          <GlassCard style={{ padding: 20 }}>
+          <View style={{
+            backgroundColor: 'rgba(255,255,255,0.05)',
+            borderRadius: 12,
+            padding: 20
+          }}>
             {availableFacets.map(renderFacetSlider)}
-          </GlassCard>
+          </View>
         </View>
 
         {/* Action Buttons */}

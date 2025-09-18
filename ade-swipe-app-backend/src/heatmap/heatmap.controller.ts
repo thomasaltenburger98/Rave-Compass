@@ -10,4 +10,3 @@ export class HeatmapController {
     return this.heatmapService.getHeatmapData();
   }
 }
-

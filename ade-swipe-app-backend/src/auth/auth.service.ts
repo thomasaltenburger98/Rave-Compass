@@ -13,6 +13,7 @@ import {
   LoginDto,
   SignupDto,
   UpgradeDto,
+  OnboardingData,
 } from './dto/auth.dto';
 
 @Injectable()
@@ -22,13 +23,24 @@ export class AuthService {
     private readonly jwtService: JwtService,
   ) {}
 
-  private async generateTokens(userId: string, isGuest: boolean, email?: string): Promise<AuthResponse> {
+  private async generateTokens(
+    userId: string,
+    isGuest: boolean,
+    email?: string,
+  ): Promise<AuthResponse> {
     const payload: JwtPayload = { sub: userId, email, isGuest };
-    const accessToken = await this.jwtService.signAsync(payload, { expiresIn: '15m' });
-    const refreshToken = await this.jwtService.signAsync(payload, { expiresIn: '7d' });
+    const accessToken = await this.jwtService.signAsync(payload, {
+      expiresIn: '15m',
+    });
+    const refreshToken = await this.jwtService.signAsync(payload, {
+      expiresIn: '7d',
+    });
 
     const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
-    await this.prisma.user.update({ where: { id: userId }, data: { refreshTokenHash } });
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { refreshTokenHash },
+    });
 
     return {
       accessToken,
@@ -37,17 +49,93 @@ export class AuthService {
     };
   }
 
-  async createGuest(): Promise<AuthResponse> {
+  async createGuest(onboardingData?: OnboardingData): Promise<AuthResponse> {
+    console.log('Creating guest account with onboarding data:', onboardingData);
+
+    // Create the guest user first
     const user = await this.prisma.user.create({
       data: {
-        isGuest: true
-      }
+        isGuest: true,
+      },
     });
+
+    // Process onboarding data if provided
+    if (onboardingData) {
+      await this.saveOnboardingData(user.id, onboardingData);
+    }
+
     return this.generateTokens(user.id, true);
   }
 
+  private async saveOnboardingData(
+    userId: string,
+    data: OnboardingData,
+  ): Promise<void> {
+    const promises: Promise<any>[] = [];
+
+    // Save festival selection
+    if (data.selectedFestivalId) {
+      promises.push(
+        this.prisma.userFestivalSelection
+          .create({
+            data: {
+              userId,
+              festivalId: data.selectedFestivalId,
+            },
+          })
+          .catch((error) => {
+            console.error('Failed to save festival selection:', error);
+            // Don't throw, just log the error
+          }),
+      );
+    }
+
+    // Save genre and facet preferences
+    if (data.selectedGenres?.length || data.selectedVibes?.length) {
+      const genreScores: Record<string, number> = {};
+      const facetScores: Record<string, number> = {};
+
+      // Convert selected genres to scores (value = 1 for selected)
+      if (data.selectedGenres?.length) {
+        data.selectedGenres.forEach((genreId) => {
+          genreScores[genreId] = 1.0;
+        });
+      }
+
+      // Convert selected vibes/facets to scores (value = 1 for selected)
+      if (data.selectedVibes?.length) {
+        data.selectedVibes.forEach((facetId) => {
+          facetScores[facetId] = 1.0;
+        });
+      }
+
+      promises.push(
+        this.prisma.userGenreProfile
+          .create({
+            data: {
+              userId,
+              genreScores,
+              subgenreScores: {}, // Empty for now
+              facetScores,
+            },
+          })
+          .catch((error) => {
+            console.error('Failed to save genre profile:', error);
+            // Don't throw, just log the error
+          }),
+      );
+    }
+
+    // Execute all database operations
+    await Promise.allSettled(promises);
+
+    console.log('Onboarding data saved successfully for user:', userId);
+  }
+
   async signup(dto: SignupDto): Promise<AuthResponse> {
-    const existingUser = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
     if (existingUser) {
       throw new ConflictException('User already exists');
     }
@@ -61,23 +149,34 @@ export class AuthService {
   }
 
   async login(dto: LoginDto): Promise<AuthResponse> {
-    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    const user = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
     if (!user || !user.passwordHash) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
     // Verify password
-    const isPasswordValid = await bcrypt.compare(dto.password, user.passwordHash);
-    
+    const isPasswordValid = await bcrypt.compare(
+      dto.password,
+      user.passwordHash,
+    );
+
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
     }
 
-    return this.generateTokens(user.id, !!user.isGuest, user.email || undefined);
+    return this.generateTokens(
+      user.id,
+      !!user.isGuest,
+      user.email || undefined,
+    );
   }
 
   async upgradeAccount(userId: string, dto: UpgradeDto): Promise<void> {
-    const existing = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    const existing = await this.prisma.user.findUnique({
+      where: { email: dto.email },
+    });
     if (existing && existing.id !== userId) {
       throw new ConflictException('Email already in use');
     }
@@ -89,7 +188,10 @@ export class AuthService {
     });
   }
 
-  async refreshTokens(userId: string, refreshToken: string): Promise<AuthResponse> {
+  async refreshTokens(
+    userId: string,
+    refreshToken: string,
+  ): Promise<AuthResponse> {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user || !user.refreshTokenHash) {
       throw new ForbiddenException('Access denied');
@@ -100,7 +202,11 @@ export class AuthService {
       throw new ForbiddenException('Access denied');
     }
 
-    return this.generateTokens(user.id, !!user.isGuest, user.email || undefined);
+    return this.generateTokens(
+      user.id,
+      !!user.isGuest,
+      user.email || undefined,
+    );
   }
 
   /* async validateUser(email: string, password: string): Promise<any> {
@@ -136,6 +242,4 @@ export class AuthService {
       data: { refreshTokenHash: null },
     });
   }
-
 }
-

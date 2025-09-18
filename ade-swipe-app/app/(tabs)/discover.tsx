@@ -15,6 +15,7 @@ import { useFilterStore } from '@/state/useFilterStore';
 import { LikesService } from '@/services/likesService';
 import { EventCard } from '../components/eventcard';
 import { usePersonalizedFilter } from '@/hooks/usePersonalizedFilter';
+import { hasIntroBeenShown } from '../screens/RecommendedFilterIntroScreen';
 
 type FilterItem = { id: string; label: string; disabled?: boolean };
 
@@ -133,11 +134,10 @@ export default function DiscoverScreen() {
     setSelectedGenres,
     setSelectedVibes,
     setDistanceFilter,
-    setPersonalizedEvents,
     setSortBy,
   } = useFilterStore();
 
-  const { personalizedEvents, togglePersonalizedEvents } = usePersonalizedFilter();
+  const { personalizedEvents, setPersonalizedEvents } = useFilterStore();
 
   // Get likes store state
   const { isLiked, toggleLike } = useLikesStore();
@@ -179,13 +179,17 @@ export default function DiscoverScreen() {
     }
   };
 
-  const handlePersonalizedButtonPress = (enabled: boolean) => {
-    const hasPersonalizedData = togglePersonalizedEvents(enabled);
-    if (!hasPersonalizedData) {
-      router.push('/(tabs)/swipe');
-      return false;
+  const handlePersonalizedButtonPress = async (enabled: boolean) => {
+    if (enabled) {
+      // Check if intro has been shown
+      const introShown = await hasIntroBeenShown();
+      if (!introShown) {
+        // Navigate to intro screen first
+        router.push('/screens/RecommendedFilterIntroScreen');
+        return false;
+      }
     }
-    return true;
+    return setPersonalizedEvents(enabled);
   }
 
   // API queries
@@ -198,6 +202,7 @@ export default function DiscoverScreen() {
     vibes: selectedVibes,
     take: 20,
     skip: 0,
+    sortBy: sortBy,
   });
 
   const events = searchData?.events || [];
@@ -379,6 +384,12 @@ export default function DiscoverScreen() {
         <View style={{ paddingHorizontal: 24, marginBottom: 20 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
             <FilterButton
+              title="Nach Entfernung sortieren"
+              active={sortBy === 'distance'}
+              onPress={() => setSortBy('distance')}
+              icon="walk"
+            />
+            <FilterButton
               title="Nach Likes sortieren"
               active={sortBy === 'likes'}
               onPress={() => setSortBy('likes')}
@@ -419,7 +430,7 @@ export default function DiscoverScreen() {
           ) : events && events.length > 0 ? (
             events.map((event) => (
               <EventCard
-                key={event.id}
+                key={`${event.id}-${event.startAt}`}
                 event={event}
                 showLikeAnimation={showLikeAnimation[event.id] || false}
                 onLikePress={handleLikePress}
@@ -475,6 +486,31 @@ export default function DiscoverScreen() {
         }}
         title="Vibe auswählen"
       />
+
+      {/* Floating Map Button */}
+      <TouchableOpacity
+        onPress={() => router.push('/map')}
+        style={{
+          position: 'absolute',
+          bottom: 25,
+          right: 24,
+          width: 60,
+          height: 60,
+          borderRadius: 30,
+          borderColor: colors.glass.border,
+          borderWidth: 1,
+          backgroundColor: colors.glass.border,
+          justifyContent: 'center',
+          alignItems: 'center',
+/*           shadowColor: colors.accent.techno,
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: 0.15,
+          shadowRadius: 15, */
+          elevation: 8,
+        }}
+      >
+        <Ionicons name="map" size={24} color="white" />
+      </TouchableOpacity>
 
       <StatusBar style="light" />
     </View>

@@ -21,7 +21,7 @@ export default function InitialScreen() {
         if (cancelled) return;
 
         if (hasCompletedOnboarding === 'true') {
-          router.replace('/(tabs)/swipe');
+          router.replace('/(tabs)/discover');
         } else {
           router.replace('/onboarding');
         }

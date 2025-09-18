@@ -412,10 +412,24 @@ export class EventsService {
 
     const whereWithFilters = AND.length > 0 ? { AND } : {};
 
+    // Determine sort order based on sortBy parameter
+    let orderBy: Prisma.EventOrderByWithRelationInput = { startAt: 'asc' }; // default
+
+    if (dto.sortBy === 'likes') {
+      orderBy = { likes: 'desc' };
+    } else if (dto.sortBy === 'time') {
+      orderBy = { startAt: 'asc' };
+    } else if (dto.sortBy === 'distance') {
+      // For distance sorting, we'll handle it after merging with ETA data
+      // For now, use default time sorting and sort by ETA later
+      orderBy = { startAt: 'asc' };
+    }
+
     const events = await this.findAll({
       skip: dto.skip,
       take: dto.take || 20,
       where: whereWithFilters,
+      orderBy: orderBy,
     });
 
     const whereWithoutGenre = AND.filter((c) => c !== genreCondition);
@@ -596,11 +610,6 @@ export class EventsService {
   }
 
   async addComment(eventId: string, userId: string, comment: string) {
-    // TODO: remove this when we have a proper authentication system
-    if (userId === '1') {
-      userId = (await this.prisma.user.findFirst())?.id ?? '1';
-    }
-
     const created = await this.prisma.eventComment.create({
       data: { eventId, userId, comment },
       include: {

@@ -34,8 +34,8 @@ async function main() {
   console.log(`✅ Created ${Object.keys(genres).length} genres, ${Object.keys(subgenres).length} subgenres, ${Object.keys(facets).length} facets`);
 
   // Create Demo Users
-  const users = await createUsers();
-  console.log(`✅ Created ${users.length} users`);
+  //const users = await createUsers();
+  //console.log(`✅ Created ${users.length} users`);
 
   // Create Festivals
   const festivals = await createFestivals();
@@ -50,28 +50,28 @@ async function main() {
   console.log(`✅ Created ${events.length} events`);
 
   // Create Demo Comments
-  const comments = await createComments(events, users);
-  console.log(`✅ Created ${comments.length} comments`);
+  //const comments = await createComments(events, users);
+  //console.log(`✅ Created ${comments.length} comments`);
 
   // Create Demo ETA
-  const etas = await createETA(events, users);
-  console.log(`✅ Created ${etas.length} ETA`);
+  //const etas = await createETA(events, users);
+  //console.log(`✅ Created ${etas.length} ETA`);
 
   // Create EventGenres and EventFacets based on lineups
   await createEventTags(events, genres, facets);
   console.log('✅ Created event genres and facets');
 
   // Create sample UserArtistFeedback
-  const userArtistFeedback = await createUserArtistFeedback(users, artists);
-  console.log(`✅ Created ${userArtistFeedback.length} user artist feedback`);
+  //const userArtistFeedback = await createUserArtistFeedback(users, artists);
+  //console.log(`✅ Created ${userArtistFeedback.length} user artist feedback`);
 
   // Create tracks from frontend seed data
   const tracks = await createTracks(artists);
   console.log(`✅ Prepared ${tracks.length} track entries`);
 
   // Generate recommended feed items
-  const feedItems = await generateRecommendedFeed(events, artists, users);
-  console.log(`✅ Generated ${feedItems.length} feed recommendation items`);
+  //const feedItems = await generateRecommendedFeed(events, artists, users);
+  //console.log(`✅ Generated ${feedItems.length} feed recommendation items`);
 
   console.log('🎉 Enhanced seed completed successfully!');
 }
@@ -84,6 +84,14 @@ async function createTaxonomy() {
     { id: 'trance', label: 'Trance' },
     { id: 'hard', label: 'Hard Dance' },
     { id: 'dnb', label: 'Drum & Bass' },
+    { id: 'progressive-house', label: 'Progressive House' },
+    { id: 'deep-house', label: 'Deep House' },
+    { id: 'tech-house', label: 'Tech House' },
+    { id: 'minimal-techno', label: 'Minimal Techno' },
+    { id: 'acid-techno', label: 'Acid Techno' },
+    { id: 'electro', label: 'Electro' },
+    { id: 'ambient', label: 'Ambient' },
+    { id: 'breakbeat', label: 'Breakbeat' },
   ];
 
   const genres: Record<string, any> = {};
@@ -120,6 +128,39 @@ async function createTaxonomy() {
     { id: 'dnb.neuro', genreId: 'dnb', label: 'Neurofunk' },
     { id: 'dnb.jumpup', genreId: 'dnb', label: 'Jump Up' },
     { id: 'dnb.dancefloor', genreId: 'dnb', label: 'Dancefloor Drum & Bass' },
+    
+    // Progressive House
+    { id: 'progressive-house.uplifting', genreId: 'progressive-house', label: 'Uplifting Progressive' },
+    { id: 'progressive-house.deep', genreId: 'progressive-house', label: 'Deep Progressive' },
+    { id: 'progressive-house.melodic', genreId: 'progressive-house', label: 'Melodic Progressive' },
+    
+    // Deep House
+    { id: 'deep-house.afro', genreId: 'deep-house', label: 'Afro Deep House' },
+    { id: 'deep-house.soulful', genreId: 'deep-house', label: 'Soulful Deep House' },
+    
+    // Tech House
+    { id: 'tech-house.raw', genreId: 'tech-house', label: 'Raw Tech House' },
+    { id: 'tech-house.minimal', genreId: 'tech-house', label: 'Minimal Tech House' },
+    
+    // Minimal Techno
+    { id: 'minimal-techno.hypnotic', genreId: 'minimal-techno', label: 'Hypnotic Minimal' },
+    { id: 'minimal-techno.dub', genreId: 'minimal-techno', label: 'Dub Minimal' },
+    
+    // Acid Techno
+    { id: 'acid-techno.classic', genreId: 'acid-techno', label: 'Classic Acid' },
+    { id: 'acid-techno.modern', genreId: 'acid-techno', label: 'Modern Acid' },
+    
+    // Electro
+    { id: 'electro.classic', genreId: 'electro', label: 'Classic Electro' },
+    { id: 'electro.futuristic', genreId: 'electro', label: 'Futuristic Electro' },
+    
+    // Ambient
+    { id: 'ambient.drone', genreId: 'ambient', label: 'Drone Ambient' },
+    { id: 'ambient.organic', genreId: 'ambient', label: 'Organic Ambient' },
+    
+    // Breakbeat
+    { id: 'breakbeat.jungle', genreId: 'breakbeat', label: 'Jungle' },
+    { id: 'breakbeat.big-beat', genreId: 'breakbeat', label: 'Big Beat' },
   ];
 
   const subgenres: Record<string, any> = {};
@@ -141,6 +182,11 @@ async function createTaxonomy() {
     { id: 'atmospheric', label: 'Atmospheric' },
     { id: 'driving', label: 'Driving' },
     { id: 'uplifting', label: 'Uplifting' },
+    { id: 'emotional', label: 'Emotional' },
+    { id: 'hypnotic', label: 'Hypnotic' },
+    { id: 'progressive', label: 'Progressive' },
+    { id: 'experimental', label: 'Experimental' },
+    { id: 'classic', label: 'Classic' },
   ];
 
   const facets: Record<string, any> = {};

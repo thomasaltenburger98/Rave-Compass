@@ -16,7 +16,7 @@ export default function OnboardingFifthPage() {
   const [foregroundGranted, setForegroundGranted] = useState(false);
   const [backgroundGranted, setBackgroundGranted] = useState(false);
   const [showContinue, setShowContinue] = useState(false);
-  const { setCurrentStep, stepProgress } = useOnboardingStore();
+  const { setCurrentStep, stepProgress, setLocationPermission } = useOnboardingStore();
   const fadeAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -56,6 +56,7 @@ export default function OnboardingFifthPage() {
           // Use setTimeout to ensure state update happens in next tick
           setTimeout(() => {
             setBackgroundGranted(true);
+            setLocationPermission(true);
           }, 0);
         } else {
           console.log('Background location permission denied again');
@@ -87,6 +88,7 @@ export default function OnboardingFifthPage() {
             // Use setTimeout to ensure state update happens in next tick
             setTimeout(() => {
               setBackgroundGranted(true);
+              setLocationPermission(true);
               setIsRequestingBackgroundPermission(false);
             }, 0);
           } else {

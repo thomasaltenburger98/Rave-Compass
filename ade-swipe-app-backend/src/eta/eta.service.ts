@@ -3,7 +3,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateETADto, UpdateETADto } from './dto/eta.dto';
 import { UserService } from 'src/user/user.service';
 import { EventsService } from 'src/events/events.service';
-import { GoogleMapsService, RouteResponse } from './services/google-maps.service';
+import {
+  GoogleMapsService,
+  RouteResponse,
+} from './services/google-maps.service';
 import { ETA, Event } from '@prisma/client';
 
 @Injectable()
@@ -14,8 +17,8 @@ export class ETAService {
     private prisma: PrismaService,
     private userService: UserService,
     private eventService: EventsService,
-    private googleMapsService: GoogleMapsService
-  ) { }
+    private googleMapsService: GoogleMapsService,
+  ) {}
 
   async create(userId: string, dto: CreateETADto) {
     this.logger.log(`Creating ETA for user ${userId} to event ${dto.eventId}`);
@@ -88,7 +91,9 @@ export class ETAService {
 
     if (!eta || (eta && !this.isEtaValid(eta.lastUpdated))) {
       const user = await this.userService.findOne(userId);
-      this.logger.log(`Calculating new ETA for user ${user?.id} to event ${eventId}`);
+      this.logger.log(
+        `Calculating new ETA for user ${user?.id} to event ${eventId}`,
+      );
 
       const event = await this.eventService.findOne(eventId);
 
@@ -117,7 +122,7 @@ export class ETAService {
         user.longitude,
         event.latitude,
         event.longitude,
-        transportMode
+        transportMode,
       );
 
       // Fallback to straight-line calculation if Google Maps API fails
@@ -128,7 +133,7 @@ export class ETAService {
           user.longitude,
           event.latitude,
           event.longitude,
-          transportMode
+          transportMode,
         );
       }
 
@@ -186,7 +191,11 @@ export class ETAService {
     return eta;
   }
 
-  async findByUserAndEvents(userId: string, events: Event[], transportMode: string = 'walking'): Promise<RouteResponse[]> {
+  async findByUserAndEvents(
+    userId: string,
+    events: Event[],
+    transportMode: string = 'walking',
+  ): Promise<RouteResponse[]> {
     const user = await this.userService.findOne(userId);
     this.logger.log(`Calculating new ETA for user ${user?.id} to events `);
 
@@ -204,10 +213,10 @@ export class ETAService {
       throw new NotFoundException(`User location not available`);
     }
 
-    var recalculateEvents: Event[] = [];
-    var restEventsETAs: ETA[] = [];
+    const recalculateEvents: Event[] = [];
+    const restEventsETAs: ETA[] = [];
 
-    console.log('ETA count: ' + await this.prisma.eTA.count());
+    console.log('ETA count: ' + (await this.prisma.eTA.count()));
 
     for (let i = 0; i < events.length; i++) {
       const event = events[i];
@@ -225,7 +234,7 @@ export class ETAService {
       user.latitude,
       user.longitude,
       recalculateEvents,
-      transportMode
+      transportMode,
     );
     console.log('Route data length: ' + routeData?.length);
     // save routeData into DB asynchronously (don't await for performance)
@@ -234,37 +243,39 @@ export class ETAService {
         console.log('Event ID: ' + e.eventId);
         if (e.eventId) {
           console.log('Saving ETA for event: ' + e.eventId);
-            return this.prisma.eTA.create({
-              data: {
-                userId: actualUserId,
-                eventId: e.eventId,
-                estimatedMinutes: e.estimatedMinutes,
-                distanceKm: e.distanceKm,
-                transportMode: e.transportMode,
-                lastUpdated: new Date(),
-                createdAt: new Date(),
-              },
-            });
+          return this.prisma.eTA.create({
+            data: {
+              userId: actualUserId,
+              eventId: e.eventId,
+              estimatedMinutes: e.estimatedMinutes,
+              distanceKm: e.distanceKm,
+              transportMode: e.transportMode,
+              lastUpdated: new Date(),
+              createdAt: new Date(),
+            },
+          });
         }
       });
-      
+
       // Fire and forget - don't await, but handle errors in background
-      Promise.all(savePromises).catch(error => {
+      Promise.all(savePromises).catch((error) => {
         this.logger.error('Failed to save ETA records:', error);
       });
     }
-    
+
     if (!routeData) {
       routeData = [];
     }
     console.log('Rest events ETAs length: ' + restEventsETAs.length);
     // TODO: merge routeData with restEventsETAs
-    restEventsETAs.forEach(e => routeData?.push({
-      distanceKm: e.distanceKm ?? 0,
-      estimatedMinutes: e.estimatedMinutes,
-      transportMode: e.transportMode,
-      eventId: e.eventId
-    }))
+    restEventsETAs.forEach((e) =>
+      routeData?.push({
+        distanceKm: e.distanceKm ?? 0,
+        estimatedMinutes: e.estimatedMinutes,
+        transportMode: e.transportMode,
+        eventId: e.eventId,
+      }),
+    );
     console.log('Route data length: ' + routeData?.length);
 
     if (!routeData) {
@@ -335,7 +346,9 @@ export class ETAService {
     });
 
     if (!existingETA) {
-      throw new NotFoundException(`ETA not found for user ${userId} and event ${eventId}`);
+      throw new NotFoundException(
+        `ETA not found for user ${userId} and event ${eventId}`,
+      );
     }
 
     return this.prisma.eTA.update({
@@ -375,7 +388,9 @@ export class ETAService {
     });
 
     if (!eta) {
-      throw new NotFoundException(`ETA not found for user ${userId} and event ${eventId}`);
+      throw new NotFoundException(
+        `ETA not found for user ${userId} and event ${eventId}`,
+      );
     }
 
     return this.prisma.eTA.delete({
@@ -393,9 +408,11 @@ export class ETAService {
     userLat: number,
     userLng: number,
     eventId: string,
-    transportMode: string = 'walking'
+    transportMode: string = 'walking',
   ) {
-    this.logger.log(`Calculating ETA from location (${userLat}, ${userLng}) to event ${eventId}`);
+    this.logger.log(
+      `Calculating ETA from location (${userLat}, ${userLng}) to event ${eventId}`,
+    );
 
     const event = await this.eventService.findOne(eventId);
 
@@ -408,7 +425,7 @@ export class ETAService {
       userLng,
       event.latitude,
       event.longitude,
-      transportMode
+      transportMode,
     );
 
     if (!routeData) {
@@ -418,7 +435,7 @@ export class ETAService {
         userLng,
         event.latitude,
         event.longitude,
-        transportMode
+        transportMode,
       );
     }
 
@@ -437,15 +454,22 @@ export class ETAService {
       try {
         return await this.findByUserAndEvent(userId, eta.eventId);
       } catch (error) {
-        this.logger.error(`Failed to refresh ETA for event ${eta.eventId}:`, error.message);
+        this.logger.error(
+          `Failed to refresh ETA for event ${eta.eventId}:`,
+          error.message,
+        );
         return null;
       }
     });
 
     const results = await Promise.allSettled(refreshPromises);
-    const successful = results.filter(result => result.status === 'fulfilled').length;
+    const successful = results.filter(
+      (result) => result.status === 'fulfilled',
+    ).length;
 
-    this.logger.log(`Refreshed ${successful}/${userETAs.length} ETAs for user ${userId}`);
+    this.logger.log(
+      `Refreshed ${successful}/${userETAs.length} ETAs for user ${userId}`,
+    );
     return { total: userETAs.length, successful };
   }
 }

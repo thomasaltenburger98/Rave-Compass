@@ -1,29 +1,23 @@
 import { create } from 'zustand';
 import { Festival } from '@/utils/types';
 
-// Generate a simple UUID for guest users during onboarding
-const generateGuestId = () => {
-  return 'guest-' + Math.random().toString(36).substring(2) + Date.now().toString(36);
-};
-
 export type OnboardingStep = 'spotify' | 'festivals' | 'genres' | 'days' | 'location' | 'notifications' | 'completed';
 
 export interface OnboardingState {
-  // User identification for guest flow
-  userId: string;
-  
   // Current state
   currentStep: OnboardingStep;
   stepProgress: number; // 0-1
   isCompleted: boolean;
-  
-  // Genre selection (from step 2)
+
+  // User preferences collected during onboarding
+  spotifyConnected: boolean;
   selectedGenres: string[];
-  
-  // Festival selection (from step 3)
+  selectedVibes: string[];
   selectedFestival: Festival | null;
   selectedFestivalId: string | null;
-  
+  selectedDays: string[];
+  locationPermissionGranted: boolean;
+
   // Navigation and validation
   canProceedToNext: boolean;
   
@@ -32,15 +26,22 @@ export interface OnboardingState {
   setStepProgress: (progress: number) => void;
   goToNextStep: () => void;
   goToPreviousStep: () => void;
-  
-  // Genre actions
+
+  // Preference setting actions
+  setSpotifyConnected: (connected: boolean) => void;
   setSelectedGenres: (genres: string[]) => void;
+  setSelectedVibes: (vibes: string[]) => void;
+  setSelectedDays: (days: string[]) => void;
+  setLocationPermission: (granted: boolean) => void;
   toggleGenre: (genre: string) => void;
-  
+
   // Festival actions
   setSelectedFestival: (festival: Festival | null) => void;
   setSelectedFestivalId: (festivalId: string | null) => void;
-  
+
+  // Data submission
+  getOnboardingData: () => any;
+
   // Validation and completion
   validateCurrentStep: () => boolean;
   markCompleted: () => void;
@@ -51,15 +52,19 @@ const STEP_ORDER: OnboardingStep[] = ['spotify', 'festivals', 'genres', 'days', 
 
 export const useOnboardingStore = create<OnboardingState>((set, get) => ({
   // Initial state
-  userId: generateGuestId(),
   currentStep: 'spotify',
   stepProgress: 0,
   isCompleted: false,
-  
+
+  // User preferences
+  spotifyConnected: false,
   selectedGenres: [],
+  selectedVibes: [],
   selectedFestival: null,
   selectedFestivalId: null,
-  
+  selectedDays: [],
+  locationPermissionGranted: false,
+
   canProceedToNext: false,
   
   // Navigation actions
@@ -108,21 +113,49 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
     }
   },
   
-  // Genre actions
+  // Preference setting actions
+  setSpotifyConnected: (connected: boolean) => {
+    set({
+      spotifyConnected: connected,
+      canProceedToNext: get().validateCurrentStep()
+    });
+  },
+
   setSelectedGenres: (genres: string[]) => {
-    set({ 
+    set({
       selectedGenres: genres,
       canProceedToNext: get().validateCurrentStep()
     });
   },
-  
+
+  setSelectedVibes: (vibes: string[]) => {
+    set({
+      selectedVibes: vibes,
+      canProceedToNext: get().validateCurrentStep()
+    });
+  },
+
+  setSelectedDays: (days: string[]) => {
+    set({
+      selectedDays: days,
+      canProceedToNext: get().validateCurrentStep()
+    });
+  },
+
+  setLocationPermission: (granted: boolean) => {
+    set({
+      locationPermissionGranted: granted,
+      canProceedToNext: get().validateCurrentStep()
+    });
+  },
+
   toggleGenre: (genre: string) => {
     const { selectedGenres } = get();
     const newGenres = selectedGenres.includes(genre)
       ? selectedGenres.filter(g => g !== genre)
       : [...selectedGenres, genre];
-    
-    set({ 
+
+    set({
       selectedGenres: newGenres,
       canProceedToNext: get().validateCurrentStep()
     });
@@ -138,12 +171,25 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
   },
   
   setSelectedFestivalId: (festivalId: string | null) => {
-    set({ 
+    set({
       selectedFestivalId: festivalId,
       canProceedToNext: get().validateCurrentStep()
     });
   },
-  
+
+  // Data submission
+  getOnboardingData: () => {
+    const state = get();
+    return {
+      spotifyConnected: state.spotifyConnected,
+      selectedFestivalId: state.selectedFestivalId,
+      selectedGenres: state.selectedGenres,
+      selectedVibes: state.selectedVibes,
+      selectedDays: state.selectedDays,
+      locationPermissionGranted: state.locationPermissionGranted,
+    };
+  },
+
   // Validation
   validateCurrentStep: () => {
     const { currentStep, selectedGenres, selectedFestivalId } = get();
@@ -189,13 +235,16 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
   
   reset: () => {
     set({
-      userId: generateGuestId(), // Generate new guest ID on reset
       currentStep: 'spotify',
       stepProgress: 0,
       isCompleted: false,
+      spotifyConnected: false,
       selectedGenres: [],
+      selectedVibes: [],
       selectedFestival: null,
       selectedFestivalId: null,
+      selectedDays: [],
+      locationPermissionGranted: false,
       canProceedToNext: false,
     });
   },
