@@ -45,10 +45,16 @@
 
 ## Monorepo Configuration
 
-Since your backend is in a monorepo structure, Railway will automatically:
-- Use the `railway.toml` config to set root directory to `ade-swipe-app-backend`
-- Build only the backend portion
-- Deploy from the backend folder
+Your deployment is configured with multiple fallback methods:
+
+1. **railway.toml** (in project root): Primary Railway configuration
+2. **nixpacks.toml** (in backend folder): Alternative build configuration
+3. **start.sh** (in backend folder): Fallback start script
+
+Railway will automatically:
+- Use the root `railway.toml` to identify backend directory
+- Build only the backend portion using nixpacks configuration
+- Start using the most appropriate method available
 
 ## Alternative: Manual Deployment
 
@@ -100,10 +106,12 @@ Railway dashboard provides:
 
 ## Troubleshooting
 
+- **"Script start.sh not found"**: Fixed with multiple config files (railway.toml, nixpacks.toml, start.sh)
 - **Build fails**: Check Dockerfile and ensure all dependencies are listed
 - **Database connection fails**: Verify DATABASE_URL is set correctly
 - **Service won't start**: Check logs in Railway dashboard
 - **Migrations fail**: Run `railway run npx prisma migrate deploy` manually
+- **Config not detected**: Railway should now detect configuration from multiple sources
 
 ## Environment Variables Reference
 
