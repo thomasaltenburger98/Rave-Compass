@@ -3,7 +3,7 @@ nixPkgs = ["nodejs_18", "npm"]
 
 [phases.install]
 cmds = [
-  "npm ci --only=production",
+  "npm ci",
   "npx prisma generate"
 ]
 
