@@ -258,7 +258,7 @@ export const useOnboardingStepInfo = () => {
   const totalSteps = STEP_ORDER.length - 1; // Don't count 'completed' as a step
   
   const stepTitle = {
-    welcome: 'Welcome to ADE Swipe',
+    welcome: 'Welcome to Rave Radar',
     spotify: 'Connect Spotify',
     festivals: 'Select Your Festival',
     genres: 'Choose Your Music',

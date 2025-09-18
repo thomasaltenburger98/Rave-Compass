@@ -7,29 +7,29 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0D7BF576FDC412742C8A8C87 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 28CC09895E5CF92649953208 /* PrivacyInfo.xcprivacy */; };
 		13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 13B07FB51A68108700A75B9A /* Images.xcassets */; };
+		31FD47D6E79E09333D339FD9 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD82657F0E5E18935D016C06 /* ExpoModulesProvider.swift */; };
 		3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */; };
-		76BD107C142446ECF8C41EFC /* libPods-adeswipeapp.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3574D32E0E84672EA95C82A7 /* libPods-adeswipeapp.a */; };
-		B76CD01E027EAC321BA1F450 /* ExpoModulesProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FAEDD75C8E0C504DD7E387B /* ExpoModulesProvider.swift */; };
+		57B8B1B82BB8485CFE260F43 /* libPods-RaveRadar.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 765975F6B53F0B9FFCE41F01 /* libPods-RaveRadar.a */; };
+		9D9E2AEFA9819EF972BB1256 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F92926D29FFB7ED889D2F03D /* PrivacyInfo.xcprivacy */; };
 		BB2F792D24A3F905000567C9 /* Expo.plist in Resources */ = {isa = PBXBuildFile; fileRef = BB2F792C24A3F905000567C9 /* Expo.plist */; };
 		F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11748412D0307B40044C1D9 /* AppDelegate.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		0FAEDD75C8E0C504DD7E387B /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-adeswipeapp/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
-		13B07F961A680F5B00A75B9A /* adeswipeapp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = adeswipeapp.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = adeswipeapp/Images.xcassets; sourceTree = "<group>"; };
-		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = adeswipeapp/Info.plist; sourceTree = "<group>"; };
-		28CC09895E5CF92649953208 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = adeswipeapp/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		3574D32E0E84672EA95C82A7 /* libPods-adeswipeapp.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-adeswipeapp.a"; sourceTree = BUILT_PRODUCTS_DIR; };
-		3B8E61F7FA9CA7F83CBB5BCB /* Pods-adeswipeapp.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-adeswipeapp.debug.xcconfig"; path = "Target Support Files/Pods-adeswipeapp/Pods-adeswipeapp.debug.xcconfig"; sourceTree = "<group>"; };
-		5C3C75DBCBCD479886F76CB0 /* Pods-adeswipeapp.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-adeswipeapp.release.xcconfig"; path = "Target Support Files/Pods-adeswipeapp/Pods-adeswipeapp.release.xcconfig"; sourceTree = "<group>"; };
-		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = adeswipeapp/SplashScreen.storyboard; sourceTree = "<group>"; };
+		13B07F961A680F5B00A75B9A /* RaveRadar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RaveRadar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		13B07FB51A68108700A75B9A /* Images.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; name = Images.xcassets; path = RaveRadar/Images.xcassets; sourceTree = "<group>"; };
+		13B07FB61A68108700A75B9A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = Info.plist; path = RaveRadar/Info.plist; sourceTree = "<group>"; };
+		68122E8449DD80E639129555 /* Pods-RaveRadar.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RaveRadar.debug.xcconfig"; path = "Target Support Files/Pods-RaveRadar/Pods-RaveRadar.debug.xcconfig"; sourceTree = "<group>"; };
+		765975F6B53F0B9FFCE41F01 /* libPods-RaveRadar.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = "libPods-RaveRadar.a"; sourceTree = BUILT_PRODUCTS_DIR; };
+		82AAD62BC21D951BAC574331 /* Pods-RaveRadar.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RaveRadar.release.xcconfig"; path = "Target Support Files/Pods-RaveRadar/Pods-RaveRadar.release.xcconfig"; sourceTree = "<group>"; };
+		AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = SplashScreen.storyboard; path = RaveRadar/SplashScreen.storyboard; sourceTree = "<group>"; };
 		BB2F792C24A3F905000567C9 /* Expo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; path = Expo.plist; sourceTree = "<group>"; };
+		BD82657F0E5E18935D016C06 /* ExpoModulesProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExpoModulesProvider.swift; path = "Pods/Target Support Files/Pods-RaveRadar/ExpoModulesProvider.swift"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
-		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = adeswipeapp/AppDelegate.swift; sourceTree = "<group>"; };
-		F11748442D0722820044C1D9 /* adeswipeapp-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "adeswipeapp-Bridging-Header.h"; path = "adeswipeapp/adeswipeapp-Bridging-Header.h"; sourceTree = "<group>"; };
+		F11748412D0307B40044C1D9 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppDelegate.swift; path = RaveRadar/AppDelegate.swift; sourceTree = "<group>"; };
+		F11748442D0722820044C1D9 /* RaveRadar-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; name = "RaveRadar-Bridging-Header.h"; path = "RaveRadar/RaveRadar-Bridging-Header.h"; sourceTree = "<group>"; };
+		F92926D29FFB7ED889D2F03D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; name = PrivacyInfo.xcprivacy; path = RaveRadar/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -37,52 +37,34 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				76BD107C142446ECF8C41EFC /* libPods-adeswipeapp.a in Frameworks */,
+				57B8B1B82BB8485CFE260F43 /* libPods-RaveRadar.a in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		13B07FAE1A68108700A75B9A /* adeswipeapp */ = {
+		13B07FAE1A68108700A75B9A /* RaveRadar */ = {
 			isa = PBXGroup;
 			children = (
 				F11748412D0307B40044C1D9 /* AppDelegate.swift */,
-				F11748442D0722820044C1D9 /* adeswipeapp-Bridging-Header.h */,
+				F11748442D0722820044C1D9 /* RaveRadar-Bridging-Header.h */,
 				BB2F792B24A3F905000567C9 /* Supporting */,
 				13B07FB51A68108700A75B9A /* Images.xcassets */,
 				13B07FB61A68108700A75B9A /* Info.plist */,
 				AA286B85B6C04FC6940260E9 /* SplashScreen.storyboard */,
-				28CC09895E5CF92649953208 /* PrivacyInfo.xcprivacy */,
+				F92926D29FFB7ED889D2F03D /* PrivacyInfo.xcprivacy */,
 			);
-			name = adeswipeapp;
-			sourceTree = "<group>";
-		};
-		2692B04B28AE23733A74F95A /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				3B8E61F7FA9CA7F83CBB5BCB /* Pods-adeswipeapp.debug.xcconfig */,
-				5C3C75DBCBCD479886F76CB0 /* Pods-adeswipeapp.release.xcconfig */,
-			);
-			name = Pods;
-			path = Pods;
+			name = RaveRadar;
 			sourceTree = "<group>";
 		};
 		2D16E6871FA4F8E400B85C8A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
 				ED297162215061F000B7C4FE /* JavaScriptCore.framework */,
-				3574D32E0E84672EA95C82A7 /* libPods-adeswipeapp.a */,
+				765975F6B53F0B9FFCE41F01 /* libPods-RaveRadar.a */,
 			);
 			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		6DC20534DEDAB23B9B148FE2 /* adeswipeapp */ = {
-			isa = PBXGroup;
-			children = (
-				0FAEDD75C8E0C504DD7E387B /* ExpoModulesProvider.swift */,
-			);
-			name = adeswipeapp;
 			sourceTree = "<group>";
 		};
 		832341AE1AAA6A7D00B99B32 /* Libraries */ = {
@@ -92,15 +74,23 @@
 			name = Libraries;
 			sourceTree = "<group>";
 		};
+		8332E9B4B340402950ED437C /* ExpoModulesProviders */ = {
+			isa = PBXGroup;
+			children = (
+				BC26648BCF78907D9763B4BF /* RaveRadar */,
+			);
+			name = ExpoModulesProviders;
+			sourceTree = "<group>";
+		};
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
-				13B07FAE1A68108700A75B9A /* adeswipeapp */,
+				13B07FAE1A68108700A75B9A /* RaveRadar */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				83CBBA001A601CBA00E9B192 /* Products */,
 				2D16E6871FA4F8E400B85C8A /* Frameworks */,
-				2692B04B28AE23733A74F95A /* Pods */,
-				9EBA8D9DB22B89E0A608CD70 /* ExpoModulesProviders */,
+				B4D8F39882EF213349F94E75 /* Pods */,
+				8332E9B4B340402950ED437C /* ExpoModulesProviders */,
 			);
 			indentWidth = 2;
 			sourceTree = "<group>";
@@ -110,17 +100,19 @@
 		83CBBA001A601CBA00E9B192 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				13B07F961A680F5B00A75B9A /* adeswipeapp.app */,
+				13B07F961A680F5B00A75B9A /* RaveRadar.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		9EBA8D9DB22B89E0A608CD70 /* ExpoModulesProviders */ = {
+		B4D8F39882EF213349F94E75 /* Pods */ = {
 			isa = PBXGroup;
 			children = (
-				6DC20534DEDAB23B9B148FE2 /* adeswipeapp */,
+				68122E8449DD80E639129555 /* Pods-RaveRadar.debug.xcconfig */,
+				82AAD62BC21D951BAC574331 /* Pods-RaveRadar.release.xcconfig */,
 			);
-			name = ExpoModulesProviders;
+			name = Pods;
+			path = Pods;
 			sourceTree = "<group>";
 		};
 		BB2F792B24A3F905000567C9 /* Supporting */ = {
@@ -129,32 +121,40 @@
 				BB2F792C24A3F905000567C9 /* Expo.plist */,
 			);
 			name = Supporting;
-			path = adeswipeapp/Supporting;
+			path = RaveRadar/Supporting;
+			sourceTree = "<group>";
+		};
+		BC26648BCF78907D9763B4BF /* RaveRadar */ = {
+			isa = PBXGroup;
+			children = (
+				BD82657F0E5E18935D016C06 /* ExpoModulesProvider.swift */,
+			);
+			name = RaveRadar;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		13B07F861A680F5B00A75B9A /* adeswipeapp */ = {
+		13B07F861A680F5B00A75B9A /* RaveRadar */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "adeswipeapp" */;
+			buildConfigurationList = 13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "RaveRadar" */;
 			buildPhases = (
 				08A4A3CD28434E44B6B9DE2E /* [CP] Check Pods Manifest.lock */,
-				7F65413C1E51DCBFF36231D5 /* [Expo] Configure project */,
+				8E5A0A4950381613719EE7DE /* [Expo] Configure project */,
 				13B07F871A680F5B00A75B9A /* Sources */,
 				13B07F8C1A680F5B00A75B9A /* Frameworks */,
 				13B07F8E1A680F5B00A75B9A /* Resources */,
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */,
-				B1C7B559B6F7D8D536699692 /* [CP] Embed Pods Frameworks */,
+				A63CF4130E95AB42955FEC84 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = adeswipeapp;
-			productName = adeswipeapp;
-			productReference = 13B07F961A680F5B00A75B9A /* adeswipeapp.app */;
+			name = RaveRadar;
+			productName = RaveRadar;
+			productReference = 13B07F961A680F5B00A75B9A /* RaveRadar.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -170,7 +170,7 @@
 					};
 				};
 			};
-			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "adeswipeapp" */;
+			buildConfigurationList = 83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "RaveRadar" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -183,7 +183,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				13B07F861A680F5B00A75B9A /* adeswipeapp */,
+				13B07F861A680F5B00A75B9A /* RaveRadar */,
 			);
 		};
 /* End PBXProject section */
@@ -196,7 +196,7 @@
 				BB2F792D24A3F905000567C9 /* Expo.plist in Resources */,
 				13B07FBF1A68108700A75B9A /* Images.xcassets in Resources */,
 				3E461D99554A48A4959DE609 /* SplashScreen.storyboard in Resources */,
-				0D7BF576FDC412742C8A8C87 /* PrivacyInfo.xcprivacy in Resources */,
+				9D9E2AEFA9819EF972BB1256 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -235,36 +235,12 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-adeswipeapp-checkManifestLockResult.txt",
+				"$(DERIVED_FILE_DIR)/Pods-RaveRadar-checkManifestLockResult.txt",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 			showEnvVarsInLog = 0;
-		};
-		7F65413C1E51DCBFF36231D5 /* [Expo] Configure project */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"$(SRCROOT)/.xcode.env",
-				"$(SRCROOT)/.xcode.env.local",
-				"$(SRCROOT)/adeswipeapp/adeswipeapp.entitlements",
-				"$(SRCROOT)/Pods/Target Support Files/Pods-adeswipeapp/expo-configure-project.sh",
-			);
-			name = "[Expo] Configure project";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(SRCROOT)/Pods/Target Support Files/Pods-adeswipeapp/ExpoModulesProvider.swift",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-adeswipeapp/expo-configure-project.sh\"\n";
 		};
 		800E24972A6A228C8D4807E9 /* [CP] Copy Pods Resources */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -272,7 +248,7 @@
 			files = (
 			);
 			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-adeswipeapp/Pods-adeswipeapp-resources.sh",
+				"${PODS_ROOT}/Target Support Files/Pods-RaveRadar/Pods-RaveRadar-resources.sh",
 				"${PODS_CONFIGURATION_BUILD_DIR}/EXConstants/EXConstants.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/EXConstants/ExpoConstants_privacy.bundle",
 				"${PODS_CONFIGURATION_BUILD_DIR}/EXTaskManager/ExpoTaskManager_privacy.bundle",
@@ -303,16 +279,40 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-adeswipeapp/Pods-adeswipeapp-resources.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RaveRadar/Pods-RaveRadar-resources.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
-		B1C7B559B6F7D8D536699692 /* [CP] Embed Pods Frameworks */ = {
+		8E5A0A4950381613719EE7DE /* [Expo] Configure project */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/.xcode.env",
+				"$(SRCROOT)/.xcode.env.local",
+				"$(SRCROOT)/RaveRadar/RaveRadar.entitlements",
+				"$(SRCROOT)/Pods/Target Support Files/Pods-RaveRadar/expo-configure-project.sh",
+			);
+			name = "[Expo] Configure project";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/Pods/Target Support Files/Pods-RaveRadar/ExpoModulesProvider.swift",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# This script configures Expo modules and generates the modules provider file.\nbash -l -c \"./Pods/Target\\ Support\\ Files/Pods-RaveRadar/expo-configure-project.sh\"\n";
+		};
+		A63CF4130E95AB42955FEC84 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-adeswipeapp/Pods-adeswipeapp-frameworks.sh",
+				"${PODS_ROOT}/Target Support Files/Pods-RaveRadar/Pods-RaveRadar-frameworks.sh",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/React-Core-prebuilt/React.framework/React",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/ReactNativeDependencies/ReactNativeDependencies.framework/ReactNativeDependencies",
 				"${PODS_XCFRAMEWORKS_BUILD_DIR}/hermes-engine/Pre-built/hermes.framework/hermes",
@@ -325,7 +325,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-adeswipeapp/Pods-adeswipeapp-frameworks.sh\"\n";
+			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-RaveRadar/Pods-RaveRadar-frameworks.sh\"\n";
 			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
@@ -336,7 +336,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F11748422D0307B40044C1D9 /* AppDelegate.swift in Sources */,
-				B76CD01E027EAC321BA1F450 /* ExpoModulesProvider.swift in Sources */,
+				31FD47D6E79E09333D339FD9 /* ExpoModulesProvider.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -345,18 +345,18 @@
 /* Begin XCBuildConfiguration section */
 		13B07F941A680F5B00A75B9A /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 3B8E61F7FA9CA7F83CBB5BCB /* Pods-adeswipeapp.debug.xcconfig */;
+			baseConfigurationReference = 68122E8449DD80E639129555 /* Pods-RaveRadar.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = adeswipeapp/adeswipeapp.entitlements;
+				CODE_SIGN_ENTITLEMENTS = RaveRadar/RaveRadar.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_BITCODE = NO;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
 					"FB_SONARKIT_ENABLED=1",
 				);
-				INFOPLIST_FILE = adeswipeapp/Info.plist;
+				INFOPLIST_FILE = RaveRadar/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -369,9 +369,9 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_DEBUG";
-				PRODUCT_BUNDLE_IDENTIFIER = com.anonymous.adeswipeapp;
-				PRODUCT_NAME = adeswipeapp;
-				SWIFT_OBJC_BRIDGING_HEADER = "adeswipeapp/adeswipeapp-Bridging-Header.h";
+				PRODUCT_BUNDLE_IDENTIFIER = com.tomaltenburger.raveradar;
+				PRODUCT_NAME = RaveRadar;
+				SWIFT_OBJC_BRIDGING_HEADER = "RaveRadar/RaveRadar-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -381,13 +381,13 @@
 		};
 		13B07F951A680F5B00A75B9A /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5C3C75DBCBCD479886F76CB0 /* Pods-adeswipeapp.release.xcconfig */;
+			baseConfigurationReference = 82AAD62BC21D951BAC574331 /* Pods-RaveRadar.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
-				CODE_SIGN_ENTITLEMENTS = adeswipeapp/adeswipeapp.entitlements;
+				CODE_SIGN_ENTITLEMENTS = RaveRadar/RaveRadar.entitlements;
 				CURRENT_PROJECT_VERSION = 1;
-				INFOPLIST_FILE = adeswipeapp/Info.plist;
+				INFOPLIST_FILE = RaveRadar/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.1;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -400,9 +400,9 @@
 					"-lc++",
 				);
 				OTHER_SWIFT_FLAGS = "$(inherited) -D EXPO_CONFIGURATION_RELEASE";
-				PRODUCT_BUNDLE_IDENTIFIER = com.anonymous.adeswipeapp;
-				PRODUCT_NAME = adeswipeapp;
-				SWIFT_OBJC_BRIDGING_HEADER = "adeswipeapp/adeswipeapp-Bridging-Header.h";
+				PRODUCT_BUNDLE_IDENTIFIER = com.tomaltenburger.raveradar;
+				PRODUCT_NAME = RaveRadar;
+				SWIFT_OBJC_BRIDGING_HEADER = "RaveRadar/RaveRadar-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
@@ -530,7 +530,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "adeswipeapp" */ = {
+		13B07F931A680F5B00A75B9A /* Build configuration list for PBXNativeTarget "RaveRadar" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				13B07F941A680F5B00A75B9A /* Debug */,
@@ -539,7 +539,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "adeswipeapp" */ = {
+		83CBB9FA1A601CBA00E9B192 /* Build configuration list for PBXProject "RaveRadar" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				83CBBA201A601CBA00E9B192 /* Debug */,

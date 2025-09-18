@@ -146,7 +146,7 @@ export default function OnboardingFourthPage() {
             fontFamily: 'Inter_400Regular',
             textAlign: 'center'
           }}>
-            Select the days you plan to attend ADE
+            Select the days you plan to attend festivals
           </Text>
         </View>
 

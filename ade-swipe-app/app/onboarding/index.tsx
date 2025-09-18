@@ -56,7 +56,7 @@ export default function OnboardingFirstPage() {
           textAlign: 'center',
           marginBottom: 16
         }}>
-          Welcome to ADE Swipe
+          Welcome to Rave Radar
         </Text>
 
         {/* Description */}
@@ -68,7 +68,7 @@ export default function OnboardingFirstPage() {
           lineHeight: 24,
           marginBottom: 64
         }}>
-          Discover amazing electronic music from Amsterdam Dance Event. Swipe to find your next favorite track!
+          Discover amazing electronic music at the festival. Swipe to find your next favorite track!
         </Text>
 
         {/* Next Button */}

@@ -7,7 +7,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
-    <string>ade-swipe-app</string>
+    <string>Rave Radar</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
@@ -27,14 +27,14 @@
       <dict>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>adeswipe</string>
-          <string>com.anonymous.adeswipeapp</string>
+          <string>raveradar</string>
+          <string>com.tomaltenburger.raveradar</string>
         </array>
       </dict>
       <dict>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>exp+ade-swipe-app</string>
+          <string>exp+rave-radar</string>
         </array>
       </dict>
     </array>

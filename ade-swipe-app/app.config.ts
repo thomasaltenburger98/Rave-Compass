@@ -1,9 +1,9 @@
 import { ExpoConfig } from 'expo/config';
 
 const config: ExpoConfig = {
-  name: 'ade-swipe-app',
-  slug: 'ade-swipe-app',
-  scheme: 'adeswipe',
+  name: 'Rave Radar',
+  slug: 'rave-radar',
+  scheme: 'raveradar',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
@@ -40,7 +40,7 @@ const config: ExpoConfig = {
     ],
   ],
   ios: {
-    bundleIdentifier: 'com.anonymous.adeswipeapp',
+    bundleIdentifier: 'com.tomaltenburger.raveradar',
     infoPlist: {
       // Allow canOpenURL/openURL checks for YouTube
       LSApplicationQueriesSchemes: ['youtube'],
@@ -49,14 +49,14 @@ const config: ExpoConfig = {
         'background-fetch',
         'background-processing',
       ],
-      NSLocationAlwaysAndWhenInUseUsageDescription: 'ADE Swipe App needs access to location to show nearby events and provide location-based features.',
-      NSLocationAlwaysUsageDescription: 'ADE Swipe App needs background location access to provide location updates even when the app is not active.',
-      NSLocationWhenInUseUsageDescription: 'ADE Swipe App needs access to location to show nearby events and provide location-based features.',
+      NSLocationAlwaysAndWhenInUseUsageDescription: 'Rave Radar needs access to location to show nearby events and provide location-based features.',
+      NSLocationAlwaysUsageDescription: 'Rave Radar needs background location access to provide location updates even when the app is not active.',
+      NSLocationWhenInUseUsageDescription: 'Rave Radar needs access to location to show nearby events and provide location-based features.',
     },
     supportsTablet: true,
   },
   android: {
-    package: 'com.anonymous.adeswipeapp',
+    package: 'com.anonymous.raveradar',
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       backgroundColor: '#ffffff',

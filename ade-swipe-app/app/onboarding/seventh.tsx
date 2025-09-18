@@ -97,7 +97,7 @@ export default function OnboardingSixthPage() {
           lineHeight: 24,
           marginBottom: 32
         }}>
-          Your ADE Swipe experience is now personalized and ready to help you discover amazing music at Amsterdam Dance Event.
+          Your Rave Radar experience is now personalized and ready to help you discover amazing music at festivals.
         </Text>
 
         {/* Summary */}
