@@ -26,7 +26,7 @@ Production-ready backend for a festival app with genre-based recommendation syst
 
 ## Prerequisites
 
-- Node.js v18+ 
+- Node.js v20+ 
 - Docker & Docker Compose
 - PostgreSQL (via Docker)
 - Redis (via Docker)
