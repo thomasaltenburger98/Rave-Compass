@@ -16,7 +16,9 @@ rootDirectory = "ade-swipe-app-backend"
 
 [services.variables]
 NODE_ENV = "production"
-PORT = "3000"
+DATABASE_URL = "${{ Postgres.DATABASE_URL }}"
+# Optional: uncomment if you add Redis service below
+# REDIS_URL = "${{ Redis.REDIS_URL }}"
 
 [[services]]
 name = "postgres"
