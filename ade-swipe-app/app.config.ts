@@ -49,8 +49,7 @@ const config: ExpoConfig = {
       LSApplicationQueriesSchemes: ['youtube'],
       UIBackgroundModes: [
         'location',
-        'background-fetch',
-        'background-processing',
+        'fetch',
       ],
       NSLocationAlwaysAndWhenInUseUsageDescription: 'Rave Radar needs access to location to show nearby events and provide location-based features.',
       NSLocationAlwaysUsageDescription: 'Rave Radar needs background location access to provide location updates even when the app is not active.',

@@ -72,8 +72,6 @@
     <key>UIBackgroundModes</key>
     <array>
       <string>location</string>
-      <string>background-fetch</string>
-      <string>background-processing</string>
       <string>fetch</string>
     </array>
     <key>UILaunchStoryboardName</key>
