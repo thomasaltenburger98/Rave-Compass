@@ -231,7 +231,7 @@ async function createFestivals() {
       country: 'Netherlands',
       startDate: new Date('2025-10-22T14:00:00Z'),
       endDate: new Date('2025-10-27T06:00:00Z'),
-      image: 'https://ade.nl/content/uploads/2024/08/ADE-2024-logo.png',
+      image: 'https://assets.bitwig.net/media/image/bitwig-event_2210_ade_story/Bitwig-Event_2209-ADE-HD.jpg',
       website: 'https://www.a-d-e.nl',
       ticketUrl: 'https://www.a-d-e.nl/tickets',
     },
@@ -242,7 +242,7 @@ async function createFestivals() {
       country: 'Belgium',
       startDate: new Date('2026-07-17T14:00:00Z'),
       endDate: new Date('2026-07-19T23:59:00Z'),
-      image: 'https://example.com/tomorrowland.jpg',
+      image: '',
       website: 'https://www.tomorrowland.com',
       ticketUrl: 'https://www.tomorrowland.com/tickets',
     },
@@ -253,7 +253,7 @@ async function createFestivals() {
       country: 'Spain',
       startDate: new Date('2026-06-18T14:00:00Z'),
       endDate: new Date('2026-06-20T23:59:00Z'),
-      image: 'https://example.com/sonar.jpg',
+      image: '',
       website: 'https://sonar.es',
       ticketUrl: 'https://sonar.es/tickets',
     },
@@ -264,7 +264,7 @@ async function createFestivals() {
       country: 'United States',
       startDate: new Date('2026-03-27T14:00:00Z'),
       endDate: new Date('2026-03-29T23:59:00Z'),
-      image: 'https://example.com/ultra.jpg',
+      image: '',
       website: 'https://ultramusicfestival.com',
       ticketUrl: 'https://ultramusicfestival.com/tickets',
     },
@@ -275,7 +275,7 @@ async function createFestivals() {
       country: 'United States',
       startDate: new Date('2026-05-15T14:00:00Z'),
       endDate: new Date('2026-05-17T23:59:00Z'),
-      image: 'https://example.com/edc.jpg',
+      image: '',
       website: 'https://lasvegas.electricdaisycarnival.com',
       ticketUrl: 'https://lasvegas.electricdaisycarnival.com/tickets',
     },
@@ -299,6 +299,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
       name: 'Charlotte de Witte',
       genreId: 'techno',
       image: 'https://example.com/charlotte.jpg',
+      soundcloudUrl: 'https://soundcloud.com/charlottedewittemusic',
+      spotifyId: '1lJhME1ZpzsEa5M0wW6Mso',
       subgenres: [
         { subgenreId: 'techno.peak', weight: 1.0 },
         { subgenreId: 'techno.hard', weight: 0.5 },
@@ -312,6 +314,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Amelie Lens',
       genreId: 'techno',
+      soundcloudUrl: 'https://soundcloud.com/AMELIELENS',
+      spotifyId: '5Ho1vKl1Uz8bJlk4vbmvmf',
       subgenres: [
         { subgenreId: 'techno.peak', weight: 1.0 },
         { subgenreId: 'techno.hard', weight: 0.5 },
@@ -325,6 +329,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Tale of Us',
       genreId: 'techno',
+      soundcloudUrl: 'https://soundcloud.com/taleofus',
+      spotifyId: '1UL813H5aj3e8ekE5RqWqc',
       subgenres: [
         { subgenreId: 'techno.melodic', weight: 1.0 },
         { subgenreId: 'house.progressive', weight: 0.5 },
@@ -338,6 +344,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Stephan Bodzin',
       genreId: 'techno',
+      soundcloudUrl: 'https://soundcloud.com/stephanbodzin',
+      spotifyId: '2nq2BeSbzExGAv3Y4HgUf7',
       subgenres: [
         { subgenreId: 'techno.melodic', weight: 1.0 },
         { subgenreId: 'techno.hypnotic', weight: 0.5 },
@@ -353,6 +361,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Fisher',
       genreId: 'house',
+      soundcloudUrl: 'https://soundcloud.com/fish-tales',
+      spotifyId: '1VJ0briNOlXRtJUAzoUJdt',
       subgenres: [
         { subgenreId: 'house.tech', weight: 1.0 },
       ],
@@ -365,6 +375,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Chris Lake',
       genreId: 'house',
+      soundcloudUrl: 'https://soundcloud.com/chrislake',
+      spotifyId: '5Igpc9iLZ3YGtKeYfSrrOE',
       subgenres: [
         { subgenreId: 'house.tech', weight: 1.0 },
         { subgenreId: 'house.progressive', weight: 0.25 },
