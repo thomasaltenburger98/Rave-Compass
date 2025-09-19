@@ -15,6 +15,8 @@ import { UserModule } from './user/user.module';
 import { HeatmapModule } from './heatmap/heatmap.module';
 import { VibesModule } from './vibes/vibes.module';
 import { FestivalsModule } from './festivals/festivals.module';
+import { DevicesModule } from './devices/devices.module';
+import { ReminderModule } from './reminder/reminder.module';
 
 @Module({
   imports: [
@@ -34,6 +36,8 @@ import { FestivalsModule } from './festivals/festivals.module';
     HeatmapModule,
     VibesModule,
     FestivalsModule,
+    DevicesModule,
+    ReminderModule,
   ],
 })
 export class AppModule {}

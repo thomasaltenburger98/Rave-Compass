@@ -23,6 +23,9 @@ model User {
   EventComment EventComment[]
   etas         ETA[]
   festivalSelection UserFestivalSelection?
+  deviceTokens DeviceToken[]
+  settings     UserSettings?
+  reminderJobs ReminderJob[]
 }
 
 model Genre {
@@ -270,4 +273,39 @@ model UserFestivalSelection {
   
   @@index([festivalId])
   @@index([selectedAt])
+}
+
+model DeviceToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  os        String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model UserSettings {
+  userId          String   @id
+  remindersEnabled Boolean  @default(true)
+  transportMode   String    @default("walking")
+  bufferMinutes   Int       @default(15)
+  updatedAt       DateTime  @updatedAt
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ReminderJob {
+  id       String   @id @default(cuid())
+  userId   String
+  eventId  String
+  pushTime DateTime
+  status   String   @default("scheduled")
+  createdAt DateTime @default(now())
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event    Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([eventId])
 }
