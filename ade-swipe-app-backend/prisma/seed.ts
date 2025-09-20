@@ -469,7 +469,7 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Armin van Buuren',
       genreId: 'trance',
-      soundcloudUrl: 'https://soundcloud.com/arminvanbuuren',
+      soundcloudUrl: 'https://soundcloud.com/arminvanbuuren/sets/a-state-of-trance-ibiza-2025',
       spotifyId: '0SfsnGyD8FpIN4U4WCkBZ5',
       subgenres: [
         { subgenreId: 'trance.uplifting', weight: 1.0 },

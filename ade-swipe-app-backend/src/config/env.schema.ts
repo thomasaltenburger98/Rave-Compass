@@ -13,11 +13,7 @@ export const envSchema = z.object({
     ),
 
   // Redis (optional; enable if you wire Redis)
-  REDIS_URL: z
-    .string()
-    .url()
-    .startsWith('redis://')
-    .optional(),
+  REDIS_URL: z.string().url().startsWith('redis://').optional(),
 
   // External APIs (optional; features degrade gracefully when absent)
   OPENAI_API_KEY: z.string().min(1).optional(),

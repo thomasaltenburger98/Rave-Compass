@@ -244,7 +244,9 @@ export class MlService {
       if (parsed.facets && Array.isArray(parsed.facets)) {
         for (const facetObj of parsed.facets) {
           for (const [facetName, score] of Object.entries(facetObj)) {
-            const normalizedFacet = facetName.toLowerCase().replace(/\s+/g, '-');
+            const normalizedFacet = facetName
+              .toLowerCase()
+              .replace(/\s+/g, '-');
             facetScores[normalizedFacet] = Number(score);
           }
         }

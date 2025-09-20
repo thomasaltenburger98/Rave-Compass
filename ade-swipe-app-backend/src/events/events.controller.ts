@@ -55,7 +55,9 @@ export class EventsController {
   }
 
   @Get('search')
+  @UseGuards(JwtAuthGuard)
   async search(
+    @Request() req: AuthenticatedRequest,
     @Query('city') city?: string,
     @Query('from') from?: string,
     @Query('to') to?: string,
@@ -65,7 +67,11 @@ export class EventsController {
     @Query('skip') skip?: string,
     @Query('take') take?: string,
     @Query('sortBy') sortBy?: string,
+    @Query('personalized') personalized?: string,
+    @Query('eta') eta?: string,
   ): Promise<SearchEventResultDto> {
+    const userId = req.user.userId;
+    console.log('[EventsController] search for user:', userId);
     const dto: SearchEventDto = {
       city,
       from,
@@ -76,9 +82,10 @@ export class EventsController {
       skip: skip ? parseInt(skip) : undefined,
       take: take ? parseInt(take) : undefined,
       sortBy: sortBy as 'likes' | 'time' | 'distance' | undefined,
+      personalized: personalized === 'true',
     };
     const result = await this.eventsService.search(dto);
-    result.events = await this.mergeEventsWithETA(result.events, '1');
+    result.events = await this.mergeEventsWithETA(result.events, userId);
 
     // Handle distance sorting after ETA data is merged
     if (dto.sortBy === 'distance') {
@@ -106,9 +113,9 @@ export class EventsController {
   } */
 
   @Get('upcoming')
-  //@UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   findUpcomingWithETA(
-    //@Request() req: AuthenticatedRequest,
+    @Request() req: AuthenticatedRequest,
     @Query('city') city?: string,
     @Query('limit') limit?: string,
     @Query('skip') skip?: string,
@@ -119,7 +126,7 @@ export class EventsController {
       skip ? parseInt(skip) : 0,
     );
 
-    return this.mergeEventsWithETA(events, '1');
+    return this.mergeEventsWithETA(events, req.user.userId);
   }
 
   @Get(':id')

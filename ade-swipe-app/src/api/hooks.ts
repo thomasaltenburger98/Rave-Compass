@@ -75,11 +75,24 @@ export function useEventsSearchQuery(params: {
   skip?: number;
   take?: number;
   sortBy?: 'likes' | 'time' | 'distance';
+  personalized?: boolean;
+  eta?: string;
 }) {
   return useQuery<{ events: Event[]; availableGenres: string[]; availableVibes: string[] }>({
-    queryKey: ['events', 'search', params],
+    queryKey: [
+      'events',
+      'search',
+      params.q,
+      params.genres,
+      params.vibes,
+      params.sortBy,
+      params.personalized,
+      params.skip,
+      params.take,
+      params.eta
+    ],
     queryFn: () => searchEvents(params),
-    staleTime: 5 * 60 * 1000, 
+    staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
   });
 }

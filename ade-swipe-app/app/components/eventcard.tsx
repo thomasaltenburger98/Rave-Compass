@@ -14,9 +14,10 @@ interface EventCardProps {
   event: Event;
   showLikeAnimation?: boolean;
   onLikePress: (event: Event) => void;
+  hasClash?: boolean;
 }
 
-export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: EventCardProps) => {
+export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasClash = false }: EventCardProps) => {
   const [comments, setComments] = useState<Comment[]>([]);
   const [currentCommentIndex, setCurrentCommentIndex] = useState(0);
   const [isLoadingComments, setIsLoadingComments] = useState(false);
@@ -57,7 +58,12 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
         padding: 16,
         marginBottom: 16,
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.1)',
+        borderColor: hasClash ? '#FF3B30' : 'rgba(255,255,255,0.1)',
+        shadowColor: hasClash ? '#FF3B30' : 'transparent',
+        shadowOffset: { width: 0, height: 0 },
+        shadowOpacity: hasClash ? 0.5 : 0,
+        shadowRadius: hasClash ? 8 : 0,
+        elevation: hasClash ? 8 : 0,
       }}>
       {/* Header */}
       <View style={{ flexDirection: 'row' }}>
@@ -79,7 +85,7 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
           </Text>
         </View>
         {/* Datum und Uhrzeit */}
-        <View style={{ marginBottom: 12, alignItems: 'flex-end', marginLeft: 'auto' }}>
+        <View style={{ marginBottom: 12, alignItems: 'flex-end', marginLeft: 'auto', minWidth: 120 }}>
           <Text style={{
             color: 'rgba(255,255,255,0.6)',
             fontSize: 16,
@@ -91,9 +97,21 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
             color: 'rgba(255,255,255,0.6)',
             fontSize: 13,
             fontFamily: 'SpaceGrotesk_700Bold',
+            marginBottom: hasClash ? 6 : 0,
           }}>
             {formatTime(event.startAt)}{event.endAt ? ` - ${formatTime(event.endAt)}` : ''}
           </Text>
+          {hasClash && (
+            <Text style={{
+              color: '#FF3B30',
+              fontSize: 10,
+              fontFamily: 'Inter_400Regular',
+              textAlign: 'right',
+              lineHeight: 12,
+            }}>
+              ⚠️ Überschneidet sich mit{'\n'}einem anderen Event
+            </Text>
+          )}
         </View>
       </View>
 
@@ -298,10 +316,10 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
             alignItems: 'flex-end',
             overflow: 'visible', // Allow animation to extend outside container
           }}>
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={() => onLikePress(event)}
               style={{
-                backgroundColor: eventIsLiked ? colors.accent.techno : 'rgba(255,255,255,0.1)',
+                backgroundColor: hasClash ? 'rgba(255,255,255,0.1)' : (eventIsLiked ? colors.accent.techno : 'rgba(255,255,255,0.1)'),
                 paddingVertical: 8,
                 paddingHorizontal: 12,
                 borderRadius: 16,
@@ -309,7 +327,7 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 borderWidth: 1,
-                borderColor: eventIsLiked ? colors.accent.techno : 'rgba(255,255,255,0.2)',
+                borderColor: hasClash ? '#FF3B30' : (eventIsLiked ? colors.accent.techno : 'rgba(255,255,255,0.2)'),
                 minWidth: 80,
               }}>
               {/* Likes count on the left */}
@@ -324,10 +342,10 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress }: Eve
                 </Text>
               </View>
               {/* Like button on the right */}
-              <Ionicons 
-                name={eventIsLiked ? "heart" : "heart-outline"} 
-                size={24} 
-                color={eventIsLiked ? 'white' : colors.accent.techno} 
+              <Ionicons
+                name={eventIsLiked ? "heart" : "heart-outline"}
+                size={24}
+                color={hasClash ? 'white' : (eventIsLiked ? 'white' : colors.accent.techno)}
               />
             </TouchableOpacity>
             

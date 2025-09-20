@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { View, StyleSheet, Alert, Linking, Platform, Text } from 'react-native';
+import { View, StyleSheet, Alert, Linking, Platform, Text, TouchableOpacity } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { NativeAppleMaps, NativeAppleMapsRef, MarkerData, Region } from './NativeAppleMaps';
 import { useLocationStore, useCurrentLocation } from '@/state/useLocationStore';
 import { Event } from '@/utils/types';
@@ -14,6 +15,7 @@ interface EventMapProps {
   mapType?: 'normal' | 'satellite' | 'hybrid';
   showsUserLocation?: boolean;
   showHeatmap?: boolean;
+  onCenterUserLocation?: () => void;
 }
 
 // Amsterdam coordinates as default
@@ -183,6 +185,20 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
     }
   }, []);
 
+  const handleCenterOnUserLocation = useCallback(() => {
+    if (currentLocation && mapRef.current) {
+      console.log('🎯 Centering map on user location:', currentLocation);
+      mapRef.current.animateToLocation(
+        currentLocation.latitude,
+        currentLocation.longitude,
+        15
+      );
+    } else if (!currentLocation) {
+      console.log('⚠️ No current location available');
+      // Optionally show an alert or toast to the user
+    }
+  }, [currentLocation]);
+
   return (
     <View style={[styles.container, style]}>
       {Platform.OS === 'ios' ? (
@@ -192,7 +208,7 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
           initialRegion={getInitialRegion()}
           mapType={mapType}
           showsUserLocation={showsUserLocation}
-          showsMyLocationButton
+          showsMyLocationButton={false}
           showsCompass
           showsZoomControls
           onMapReady={handleMapReady}
@@ -212,6 +228,18 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
           </Text>
         </View>
       )}
+      
+      {/* Location Button - Top Right */}
+      <TouchableOpacity
+          style={[styles.locationButton]}
+          onPress={handleCenterOnUserLocation}
+        >
+          <Ionicons 
+            name="locate" 
+            size={20} 
+            color={currentLocation ? 'white' : 'rgba(255,255,255,0.7)'} 
+          />
+        </TouchableOpacity>
     </View>
   );
 }
@@ -223,6 +251,27 @@ const styles = StyleSheet.create({
   },
   map: {
     flex: 1,
+  },
+  locationButton: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    width: 44,
+    height: 44,
+    backgroundColor: colors.glass['bg-opacity-25'],
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.glass['border-opacity-50'],
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 1,
+    shadowRadius: 4,
+    elevation: 4,
   },
   loadingOverlay: {
     position: 'absolute',

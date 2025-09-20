@@ -5,7 +5,14 @@ import { colors } from '@/theme/tokens';
 import { usePlayerStore } from '@/state/usePlayerStore';
 import { Ionicons } from '@expo/vector-icons';
 
-export function NowPlayingPill() {
+interface NowPlayingPillProps {
+  onLike?: (item: any) => void;
+  onSkip?: (item: any) => void;
+  onTriggerLike?: () => void;
+  onTriggerSkip?: () => void;
+}
+
+export function NowPlayingPill({ onLike, onSkip, onTriggerLike, onTriggerSkip }: NowPlayingPillProps = {}) {
   const [expanded, setExpanded] = useState(false);
   const { isPlaying, current, source, play, pause, resume } = usePlayerStore();
   const size = 56;
@@ -51,6 +58,12 @@ export function NowPlayingPill() {
       resume();
     }
   };
+
+  // Create item object compatible with callback functions
+  const currentItem = current ? {
+    artist: { id: current.artistId },
+    track: { title: current.trackTitle }
+  } : null;
 
   // Don't show pill if no current track
   if (!current) return null;
@@ -146,7 +159,10 @@ export function NowPlayingPill() {
         accessibilityRole="button"
         accessibilityLabel="Dislike"
         onPress={() => {
-          // TODO: handle dislike action
+          if (currentItem) {
+            onSkip?.(currentItem);
+            onTriggerSkip?.();
+          }
         }}
       >
         <Ionicons name="heart-dislike" size={24} color="white" />
@@ -176,7 +192,10 @@ export function NowPlayingPill() {
         accessibilityRole="button"
         accessibilityLabel="Like"
         onPress={() => {
-          // TODO: handle like action
+          if (currentItem) {
+            onLike?.(currentItem);
+            onTriggerLike?.();
+          }
         }}
       >
         <Ionicons name="heart" size={24} color="white" />

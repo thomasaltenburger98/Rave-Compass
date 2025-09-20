@@ -12,7 +12,7 @@ import { useAuthStore } from 'app/stores/authStore';
 const { width } = Dimensions.get('window');
 
 export default function OnboardingSixthPage() {
-  const { setCurrentStep, stepProgress, getOnboardingData } = useOnboardingStore();
+  const { setCurrentStep, stepProgress, getOnboardingData, markCompleted } = useOnboardingStore();
   const { createGuest, isLoading } = useAuthStore();
 
   useEffect(() => {
@@ -30,6 +30,7 @@ export default function OnboardingSixthPage() {
 
       // Create guest account with onboarding data in single API call
       await createGuest(onboardingData);
+      await markCompleted();
 
       console.log('✅ Guest account created successfully with onboarding data');
 

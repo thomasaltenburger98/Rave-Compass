@@ -463,7 +463,7 @@ export class LocationService {
       // For testing, use hardcoded user_id "1"
       const userId = "1";
       
-      await updateUserLocation(userId, {
+      await updateUserLocation({
         latitude: data.latitude,
         longitude: data.longitude
       });
@@ -510,7 +510,7 @@ export class LocationService {
       try {
         const userId = "1"; // For testing
         
-        await updateUserLocation(userId, {
+        await updateUserLocation({
           latitude: update.data.latitude,
           longitude: update.data.longitude
         });

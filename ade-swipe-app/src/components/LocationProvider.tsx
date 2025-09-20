@@ -1,6 +1,7 @@
-import React, { useEffect, ReactNode } from 'react';
+import React, { useEffect, ReactNode, useRef } from 'react';
 import { useLocationStore } from '@/state/useLocationStore';
 import { useQueryClient } from '@tanstack/react-query';
+import { useOnboardingStore } from '@/state/useOnboardingStore';
 
 interface LocationProviderProps {
   children: ReactNode;
@@ -8,17 +9,49 @@ interface LocationProviderProps {
 
 export const LocationProvider: React.FC<LocationProviderProps> = ({ children }) => {
   const { initialize, cleanup, isInitialized, error, currentLocation } = useLocationStore();
+  const { locationPermissionGranted, isCompleted } = useOnboardingStore();
   const queryClient = useQueryClient();
+  const initializingRef = useRef(false);
 
   useEffect(() => {
-    // Don't initialize location service automatically
-    // Location permissions will be requested manually in onboarding
+    const handleOnboarding = async () => {
+      console.log('handleOnboarding: ONBOARDING isCompleted: ', isCompleted);
+      console.log('handleOnboarding: ONBOARDING locationPermissionGranted: ', locationPermissionGranted);
+      console.log('handleOnboarding: ONBOARDING isInitialized: ', isInitialized);
+      const onboardingCompleted = isCompleted; 
+      // Initialize location service when permissions are granted through onboarding
+      if (locationPermissionGranted && !isInitialized && !initializingRef.current && onboardingCompleted) {
+        initializingRef.current = true;
 
-    // Cleanup when component unmounts
+        const initLocation = async () => {
+          try {
+            console.log('LocationProvider: Initializing location service after permission granted');
+            const success = await initialize();
+            if (success) {
+              console.log('LocationProvider: Location service initialized successfully');
+            } else {
+              console.warn('LocationProvider: Location service initialization failed');
+            }
+          } catch (error) {
+            console.error('LocationProvider: Location service initialization error:', error);
+          } finally {
+            initializingRef.current = false;
+          }
+        };
+
+        initLocation();
+      }
+    };
+
+    handleOnboarding();
+  }, [locationPermissionGranted, isInitialized, isCompleted]);
+
+  // Separate cleanup effect that only runs on unmount
+  useEffect(() => {
     return () => {
       cleanup();
     };
-  }, [cleanup]);
+  }, []);
 
   // Log initialization status
   useEffect(() => {

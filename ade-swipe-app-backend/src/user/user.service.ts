@@ -64,10 +64,10 @@ export class UserService {
 
     console.log('[setLocation] user', user);
 
-    await this.prisma.eTA.deleteMany({
+    /* await this.prisma.eTA.deleteMany({
       where: { userId: user?.id },
     });
-    console.log('[setLocation] deleted ETAs for user: ' + user?.id);
+    console.log('[setLocation] deleted ETAs for user: ' + user?.id); */
 
     return this.prisma.user.update({
       where: { id: user?.id },
@@ -102,7 +102,10 @@ export class UserService {
     return await this.prisma.user.findFirst({ where: { id: userId } });
   }
 
-  async getUserGenreProfile(userId: string, generateNew: boolean): Promise<UserGenreProfileResponse> {
+  async getUserGenreProfile(
+    userId: string,
+    generateNew: boolean,
+  ): Promise<UserGenreProfileResponse> {
     this.logger.log(`Getting genre profile for user ${userId}`);
 
     // Check if user exists
@@ -353,5 +356,4 @@ export class UserService {
       updatedAt: updatedProfile.updatedAt,
     };
   }
-
 }

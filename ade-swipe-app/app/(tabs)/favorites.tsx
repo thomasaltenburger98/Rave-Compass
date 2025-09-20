@@ -11,7 +11,7 @@ import { useLikesStore } from '@/state/useLikesStore';
 import { useLikeEventMutation } from '@/api/hooks';
 
 export default function FavoritesScreen() {
-  const { toggleLike } = useLikesStore();
+  const { toggleLike, hasClash } = useLikesStore();
   const likeEventMutation = useLikeEventMutation();
   
   const likedEvents = LikesService.getLikedEvents();
@@ -79,11 +79,12 @@ export default function FavoritesScreen() {
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 24, gap: 16 }}>
           <ScrollView contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false}>
           {likedEvents.map((event) => (
-            <EventCard 
-                key={`${event.id}-${event.startAt}`} 
-                event={event} 
+            <EventCard
+                key={`${event.id}-${event.startAt}`}
+                event={event}
                 showLikeAnimation={false}
-                onLikePress={handleLikePress} />
+                onLikePress={handleLikePress}
+                hasClash={hasClash(event)} />
           ))}
           </ScrollView>
       </View>

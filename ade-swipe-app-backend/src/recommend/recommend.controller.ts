@@ -60,7 +60,10 @@ export class RecommendController {
 
   @Get('feed')
   @UseGuards(JwtAuthGuard)
-  getFeed(@Request() req: AuthenticatedRequest, @Query('limit') limit?: string) {
+  getFeed(
+    @Request() req: AuthenticatedRequest,
+    @Query('limit') limit?: string,
+  ) {
     const userId = req.user.sub;
     return this.recommendService.getFeed({
       userId,

@@ -5,7 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - Music Profile Feature & UI Enhancements
+## [Unreleased] - Personalized Discovery & Event Management
+
+### Added
+- **Personalized Events Discovery**: Toggle for AI-powered personalized event recommendations with temporary random implementation
+- **Event Clash Detection**: Visual warnings and conflict detection for overlapping liked events
+- **Pagination System**: Load more functionality for event discovery with incremental loading
+- **Location-Based Filtering**: Smart filter availability based on user location status
+- **Enhanced NowPlayingPill**: Added like/skip controls with SwipeDeck integration
+- **SwipeDeck Ref System**: Programmatic control for swipe actions from external components
+
+### Changed
+- **JWT Authentication Strategy**: Enhanced to include userId field for consistency across services
+- **Event Search API**: Updated endpoints to support personalized search with user authentication
+- **Discover Screen UI**: Major redesign with filter state management and disabled states for unavailable features
+- **Event Card Component**: Enhanced with clash warnings and improved styling
+- **User Location Service**: Modified ETA handling and location-based feature availability
+- **Development Environment**: Switched from Railway to localhost for development
+
+### Backend
+- **Event Search Enhancement**: Added personalized parameter support with user-authenticated endpoints
+- **User Service Updates**: Modified location handling and ETA management
+- **Database Seed Improvements**: Updated artist data with better SoundCloud URLs
+- **Code Quality**: Formatting improvements and consistent styling
+
+### Frontend
+- **State Management**: Enhanced filter store with personalized events and displayed events tracking
+- **API Integration**: Updated endpoints and hooks for personalized search support
+- **User Experience**: Improved loading states and error handling for event discovery
+- **Navigation**: Better integration between swipe and discovery features
+
+## [Previous] - Music Profile Feature & UI Enhancements
 
 ### Added
 - **Music Profile Feature**: Comprehensive user music preference system with genre selection and facet sliders

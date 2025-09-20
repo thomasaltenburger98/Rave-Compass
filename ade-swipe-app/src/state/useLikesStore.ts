@@ -4,6 +4,44 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Event } from '@/utils/types';
 import { formatDayKey } from '@/utils/format';
 
+// Helper function to check if two events overlap in time
+const eventsOverlap = (eventA: Event, eventB: Event): boolean => {
+  console.log('[eventsOverlap] Checking overlap between events:', eventA.name, eventB.name);
+  const startA = new Date(eventA.startAt).getTime();
+  const endA = eventA.endAt ? new Date(eventA.endAt).getTime() : startA + 2 * 60 * 60 * 1000; // Default 2 hours if no endAt
+  const startB = new Date(eventB.startAt).getTime();
+  const endB = eventB.endAt ? new Date(eventB.endAt).getTime() : startB + 2 * 60 * 60 * 1000; // Default 2 hours if no endAt
+
+  const overlap = startA < endB && startB < endA;
+
+  if (eventA.name.includes('Trance Classics') && eventB.name.includes('Neuro DnB Underground')) {
+    // Debug logs
+    console.log('[eventsOverlap] eventA:', {
+      id: eventA.id,
+      startAt: eventA.startAt,
+      endAt: eventA.endAt ?? '(default 2h)',
+      startMs: startA,
+      endMs: endA,
+      startIso: isNaN(startA) ? 'invalid' : new Date(startA).toISOString(),
+      endIso: isNaN(endA) ? 'invalid' : new Date(endA).toISOString(),
+    });
+
+    console.log('[eventsOverlap] eventB:', {
+      id: eventB.id,
+      startAt: eventB.startAt,
+      endAt: eventB.endAt ?? '(default 2h)',
+      startMs: startB,
+      endMs: endB,
+      startIso: isNaN(startB) ? 'invalid' : new Date(startB).toISOString(),
+      endIso: isNaN(endB) ? 'invalid' : new Date(endB).toISOString(),
+    });
+
+    console.log('[eventsOverlap] computed overlap:', overlap);
+  }
+
+  return overlap;
+};
+
 type LikesState = {
   likedEvents: Record<string, Event>; // compositeKey ("id|startAt") -> Event
   likedEventIds: Set<string>; // For quick lookup
@@ -14,6 +52,7 @@ type LikesState = {
   getLikedEvents: () => Event[];
   getLikedEventsCount: () => number;
   getLikedEventsByDay: () => Record<string, Event[]>;
+  hasClash: (event: Event) => boolean;
 };
 
 // Helper function to ensure Set is properly initialized
@@ -105,6 +144,19 @@ export const useLikesStore = create<LikesState>()(
         });
 
         return groupedByDay;
+      },
+
+      hasClash: (event: Event) => {
+        const likedEvents = Object.values(get().likedEvents);
+
+        // Don't check clash against itself if it's already liked
+        const likedEventIds = ensureSet(get().likedEventIds);
+        if (likedEventIds.has(event.id)) {
+          return false;
+        }
+
+        // Check if event overlaps with any liked event
+        return likedEvents.some(likedEvent => eventsOverlap(event, likedEvent));
       },
     }),
     {

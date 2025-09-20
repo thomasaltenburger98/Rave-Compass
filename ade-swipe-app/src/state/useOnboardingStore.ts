@@ -223,31 +223,31 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
         return false;
     }
   },
-  
-  // Completion and reset
-  markCompleted: () => {
-    set({ 
-      isCompleted: true,
-      currentStep: 'completed',
-      stepProgress: 1
-    });
-  },
-  
-  reset: () => {
-    set({
-      currentStep: 'spotify',
-      stepProgress: 0,
-      isCompleted: false,
-      spotifyConnected: false,
-      selectedGenres: [],
-      selectedVibes: [],
-      selectedFestival: null,
-      selectedFestivalId: null,
-      selectedDays: [],
-      locationPermissionGranted: false,
-      canProceedToNext: false,
-    });
-  },
+    
+    // Completion and reset
+    markCompleted: () => {
+      set({ 
+        isCompleted: true,
+        currentStep: 'completed',
+        stepProgress: 1
+      });
+    },
+    
+    reset: () => {
+      set({
+        currentStep: 'spotify',
+        stepProgress: 0,
+        isCompleted: false,
+        spotifyConnected: false,
+        selectedGenres: [],
+        selectedVibes: [],
+        selectedFestival: null,
+        selectedFestivalId: null,
+        selectedDays: [],
+        locationPermissionGranted: false,
+        canProceedToNext: false,
+      });
+   },
 }));
 
 // Helper hook to get current step info

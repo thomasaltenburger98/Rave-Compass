@@ -97,6 +97,8 @@ export async function searchEvents(params: {
   skip?: number;
   take?: number;
   sortBy?: 'likes' | 'time' | 'distance';
+  personalized?: boolean;
+  eta?: string;
 }): Promise<{ events: Event[]; availableGenres: string[]; availableVibes: string[] }> {
   try {
     const searchParams = new URLSearchParams();

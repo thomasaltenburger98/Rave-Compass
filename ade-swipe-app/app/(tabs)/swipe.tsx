@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useFeedQuery, useArtistFeedbackMutation } from '@/api/hooks';
 import { FeedItem } from '@/utils/types';
-import { SwipeDeck } from '@/components/swipe/SwipeDeck';
+import { SwipeDeck, SwipeDeckRef } from '@/components/swipe/SwipeDeck';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Waveform } from '@/components/ui/Waveform';
 import { Tag } from '@/components/ui/Tag';
@@ -34,6 +34,7 @@ export default function SwipeScreen() {
 
   const { hasSwipedBefore, incrementSwipeCount, isLoading: swipeDataLoading } = useSwipeData();
   const { setPersonalizedEvents } = useFilterStore();
+  const swipeDeckRef = useRef<SwipeDeckRef>(null);
 
   // Update allItems when new data arrives
   useEffect(() => {
@@ -386,6 +387,7 @@ export default function SwipeScreen() {
           </View>
         ) : items.length > 0 ? (
           <SwipeDeck
+            ref={swipeDeckRef}
             items={items}
             onLike={handleLike}
             onSkip={handleSkip}
@@ -416,7 +418,12 @@ export default function SwipeScreen() {
       </View>
 
       <StatusBar style="light" />
-      <NowPlayingPill />
+      <NowPlayingPill
+        onLike={handleLike}
+        onSkip={handleSkip}
+        onTriggerLike={() => swipeDeckRef.current?.triggerLike()}
+        onTriggerSkip={() => swipeDeckRef.current?.triggerSkip()}
+      />
       </>
       )}
     </View>

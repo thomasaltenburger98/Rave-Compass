@@ -15,36 +15,12 @@ export default function MapScreen() {
   const [showUserLocation, setShowUserLocation] = useState(true);
   const [showHeatmap, setShowHeatmap] = useState(false);
 
-  // Use shared filter store
-  const {
-    searchQuery,
-    selectedGenres,
-    selectedVibes,
-    distanceFilter,
-    personalizedEvents,
-  } = useFilterStore();
+  // Use shared filter store to get events displayed on Discover screen
+  const { displayedEvents } = useFilterStore();
 
-  // Fetch events using the same query as Discover page
-  const { data: searchData, isLoading, error } = useEventsSearchQuery({
-    q: searchQuery || undefined,
-    genres: selectedGenres,
-    vibes: selectedVibes,
-    take: 20, // Get more events for map view
-    skip: 0,
-  });
-
-  console.log('--------------------------------');
-  console.log('MapScreen: useEventsSearchQuery called with params:', {
-    q: searchQuery || undefined,
-    genres: selectedGenres,
-    vibes: selectedVibes,
-    take: 20,
-    skip: 0,
-  });
-  console.log('MapScreen: isLoading:', isLoading, 'data:', searchData);
-  console.log('--------------------------------');
-
-  const events = searchData?.events || [];
+  const events = displayedEvents;
+  const isLoading = displayedEvents.length === 0;
+  const error = null;
 
 
   const handleEventSelected = (event: Event) => {
@@ -58,10 +34,6 @@ export default function MapScreen() {
     const currentIndex = types.indexOf(mapType);
     const nextIndex = (currentIndex + 1) % types.length;
     setMapType(types[nextIndex]);
-  };
-
-  const toggleUserLocation = () => {
-    setShowUserLocation(!showUserLocation);
   };
 
   const toggleHeatmap = () => {
@@ -79,7 +51,7 @@ export default function MapScreen() {
         />
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.accent.techno} />
-          <Text style={styles.loadingText}>Karte wird geladen...</Text>
+          <Text style={styles.loadingText}>Events werden geladen...</Text>
         </View>
         <StatusBar style="light" />
       </View>
@@ -134,20 +106,6 @@ export default function MapScreen() {
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={[styles.controlButton, showUserLocation && styles.controlButtonActive]}
-            onPress={toggleUserLocation}
-          >
-            <Ionicons 
-              name="location" 
-              size={16} 
-              color={showUserLocation ? 'white' : 'rgba(255,255,255,0.7)'} 
-            />
-            <Text style={[styles.controlButtonText, showUserLocation && styles.controlButtonTextActive]}>
-              Meine Position
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
             style={[styles.controlButton, showHeatmap && styles.controlButtonActive]}
             onPress={toggleHeatmap}
           >
@@ -161,7 +119,7 @@ export default function MapScreen() {
             </Text>
           </TouchableOpacity>
 
-          <TouchableOpacity
+{/*           <TouchableOpacity
             style={styles.controlButton}
             onPress={() => {
               // Add filter functionality here
@@ -169,7 +127,7 @@ export default function MapScreen() {
           >
             <Ionicons name="filter" size={16} color="rgba(255,255,255,0.7)" />
             <Text style={styles.controlButtonText}>Filter</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
         </ScrollView>
       </View>
 

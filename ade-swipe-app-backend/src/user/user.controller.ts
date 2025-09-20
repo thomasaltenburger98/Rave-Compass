@@ -73,5 +73,4 @@ export class UserController {
     // Only allow updating own profile
     return this.userService.updateUserGenreProfile(userId, updateDto);
   }
-
 }
