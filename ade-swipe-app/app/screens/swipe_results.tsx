@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,23 +7,136 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radii } from '@/theme/tokens';
 import { useGenerateUserGenreProfileQuery } from '@/api/hooks';
 import * as Haptics from 'expo-haptics';
+import { AdMobInterstitial } from 'expo-ads-admob';
+import { getInterstitialAdUnitId, shouldServePersonalizedAds } from '@/services/ads';
+
+let interstitialShownInSession = false;
 
 export default function SwipeResults() {
   // For demo purposes, using a hardcoded userId. In real app, this would come from auth context
   const { userId } = useLocalSearchParams();
   const userIdString = Array.isArray(userId) ? userId[0] : userId || 'demo-user-id';
 
+  const [adLoading, setAdLoading] = useState(true);
+  const [adShown, setAdShown] = useState(false);
+  const [adError, setAdError] = useState<string | null>(null);
+
   const { data: genreProfile, isLoading, error } = useGenerateUserGenreProfileQuery();
 
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadInterstitialAd = async () => {
+      if (interstitialShownInSession) {
+        if (isMounted) {
+          setAdShown(true);
+          setAdLoading(false);
+        }
+        return;
+      }
+
+      try {
+        setAdLoading(true);
+        setAdError(null);
+        const adUnitId = getInterstitialAdUnitId();
+        await AdMobInterstitial.setAdUnitID(adUnitId);
+        await AdMobInterstitial.requestAdAsync({
+          servePersonalizedAds: shouldServePersonalizedAds(),
+        });
+
+        if (!isMounted) {
+          return;
+        }
+
+        await AdMobInterstitial.showAdAsync();
+
+        if (!isMounted) {
+          return;
+        }
+
+        interstitialShownInSession = true;
+        setAdShown(true);
+      } catch (adMobError) {
+        console.warn('Failed to load AdMob interstitial', adMobError);
+        if (!isMounted) {
+          return;
+        }
+        setAdError(adMobError instanceof Error ? adMobError.message : 'UNKNOWN_ERROR');
+      } finally {
+        if (isMounted) {
+          setAdLoading(false);
+        }
+      }
+    };
+
+    loadInterstitialAd();
+
+    return () => {
+      isMounted = false;
+      AdMobInterstitial.dismissAdAsync().catch(() => undefined);
+      if (typeof AdMobInterstitial.removeAllListeners === 'function') {
+        AdMobInterstitial.removeAllListeners();
+      }
+    };
+  }, []);
+
+  const isAdComplete = adShown || !!adError;
+
   const handleNavigateToEvents = () => {
+    if (!isAdComplete) {
+      return;
+    }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     router.push('/(tabs)/events');
   };
 
   const handleNavigateToProfile = () => {
+    if (!isAdComplete) {
+      return;
+    }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     router.push('/(tabs)/profile');
   };
+
+  if (!isAdComplete) {
+    return (
+      <LinearGradient
+        colors={[colors.bg[0], colors.bg[1]]}
+        style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}
+      >
+        <StatusBar style="light" />
+        <ActivityIndicator size="large" color={colors.accent.techno} />
+        <Text
+          style={{
+            color: 'white',
+            fontSize: 16,
+            fontFamily: 'SpaceGrotesk_400Regular',
+            marginTop: 16,
+            textAlign: 'center',
+            paddingHorizontal: 32,
+          }}
+        >
+          {adLoading
+            ? 'Preparing your personalized experience...'
+            : 'Starting your music insights in just a moment...'}
+        </Text>
+        {adError ? (
+          <Text
+            style={{
+              color: 'rgba(255,255,255,0.6)',
+              fontSize: 12,
+              fontFamily: 'SpaceGrotesk_400Regular',
+              marginTop: 12,
+              textAlign: 'center',
+              paddingHorizontal: 32,
+            }}
+          >
+            We could not load a sponsored experience right now, but your results are on the way.
+          </Text>
+        ) : null}
+      </LinearGradient>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -413,6 +526,7 @@ export default function SwipeResults() {
         <View style={{ paddingHorizontal: 24, gap: 16 }}>
           <TouchableOpacity
             onPress={handleNavigateToEvents}
+            disabled={!isAdComplete}
             style={{
               backgroundColor: colors.accent.techno,
               borderRadius: radii.xl,
@@ -420,6 +534,7 @@ export default function SwipeResults() {
               alignItems: 'center',
               flexDirection: 'row',
               justifyContent: 'center',
+              opacity: isAdComplete ? 1 : 0.5,
             }}
           >
             <Ionicons name="calendar-outline" size={24} color={colors.bg[0]} />
@@ -435,6 +550,7 @@ export default function SwipeResults() {
 
           <TouchableOpacity
             onPress={handleNavigateToProfile}
+            disabled={!isAdComplete}
             style={{
               backgroundColor: 'transparent',
               borderColor: colors.glass.border,
@@ -444,6 +560,7 @@ export default function SwipeResults() {
               alignItems: 'center',
               flexDirection: 'row',
               justifyContent: 'center',
+              opacity: isAdComplete ? 1 : 0.5,
             }}
           >
             <Ionicons name="person-outline" size={24} color="white" />
