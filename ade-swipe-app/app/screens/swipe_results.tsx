@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors, radii } from '@/theme/tokens';
 import { useGenerateUserGenreProfileQuery } from '@/api/hooks';
 import * as Haptics from 'expo-haptics';
+import { getInterstitialAdUnitId, isAdMobSupportedPlatform } from '@/services/ads';
 
 export default function SwipeResults() {
   // For demo purposes, using a hardcoded userId. In real app, this would come from auth context
@@ -14,18 +15,112 @@ export default function SwipeResults() {
   const userIdString = Array.isArray(userId) ? userId[0] : userId || 'demo-user-id';
 
   const { data: genreProfile, isLoading, error } = useGenerateUserGenreProfileQuery();
+  const isNativePlatform = isAdMobSupportedPlatform();
+  const [adStatus, setAdStatus] = useState<'idle' | 'loading' | 'shown' | 'error'>(
+    isNativePlatform ? 'idle' : 'error',
+  );
+  const adModuleRef = useRef<typeof import('expo-ads-admob') | null>(null);
+
+  useEffect(() => {
+    if (!isNativePlatform) {
+      return;
+    }
+
+    let isActive = true;
+
+    const loadInterstitial = async () => {
+      try {
+        setAdStatus('loading');
+        const adUnitId = getInterstitialAdUnitId();
+
+        if (!adUnitId) {
+          throw new Error('Missing AdMob interstitial ad unit ID');
+        }
+
+        const adModule = await import('expo-ads-admob');
+
+        if (!isActive) {
+          return;
+        }
+
+        adModuleRef.current = adModule;
+
+        const testDeviceId = process.env.EXPO_PUBLIC_ADMOB_TEST_DEVICE_ID;
+        if (testDeviceId && adModule.setTestDeviceIDAsync) {
+          const parsedIds = testDeviceId
+            .split(',')
+            .map((id: string) => id.trim())
+            .filter(Boolean);
+          const idsToRegister = parsedIds.length === 1 ? parsedIds[0] : parsedIds;
+          await adModule.setTestDeviceIDAsync(idsToRegister);
+        }
+
+        adModule.AdMobInterstitial.removeAllListeners?.();
+        adModule.AdMobInterstitial.setAdUnitID(adUnitId);
+
+        await adModule.AdMobInterstitial.requestAdAsync({ servePersonalizedAds: false });
+
+        if (!isActive) {
+          return;
+        }
+
+        await adModule.AdMobInterstitial.showAdAsync();
+
+        if (isActive) {
+          setAdStatus('shown');
+        }
+      } catch (adError) {
+        if (isActive) {
+          console.warn('[AdMob] Unable to present interstitial ad', adError);
+          setAdStatus('error');
+        }
+      }
+    };
+
+    loadInterstitial();
+
+    return () => {
+      isActive = false;
+
+      if (adModuleRef.current?.AdMobInterstitial?.removeAllListeners) {
+        try {
+          adModuleRef.current.AdMobInterstitial.removeAllListeners();
+        } catch (cleanupError) {
+          console.warn('[AdMob] Failed to remove interstitial listeners', cleanupError);
+        }
+      }
+
+      if (adModuleRef.current?.AdMobInterstitial?.dismissAdAsync) {
+        adModuleRef.current.AdMobInterstitial.dismissAdAsync().catch(() => undefined);
+      }
+    };
+  }, [isNativePlatform]);
+
+  const shouldBlockContent =
+    isNativePlatform && adStatus !== 'shown' && adStatus !== 'error';
+  const isInteractionEnabled = !shouldBlockContent;
 
   const handleNavigateToEvents = () => {
+    if (!isInteractionEnabled) {
+      return;
+    }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     router.push('/(tabs)/events');
   };
 
   const handleNavigateToProfile = () => {
+    if (!isInteractionEnabled) {
+      return;
+    }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     router.push('/(tabs)/profile');
   };
 
-  if (isLoading) {
+  if (isLoading || shouldBlockContent) {
+    const loadingMessage = shouldBlockContent
+      ? 'Preparing your personalized experience...'
+      : 'Analyzing your music taste...';
+
     return (
       <LinearGradient
         colors={[colors.bg[0], colors.bg[1]]}
@@ -39,8 +134,23 @@ export default function SwipeResults() {
           fontFamily: 'SpaceGrotesk_400Regular',
           marginTop: 16,
         }}>
-          Analyzing your music taste...
+          {loadingMessage}
         </Text>
+        {shouldBlockContent && (
+          <Text
+            style={{
+              color: 'rgba(255,255,255,0.7)',
+              fontSize: 14,
+              fontFamily: 'SpaceGrotesk_400Regular',
+              marginTop: 12,
+              paddingHorizontal: 32,
+              textAlign: 'center',
+              lineHeight: 20,
+            }}
+          >
+            Please enjoy this short video while we finalize your recommendations.
+          </Text>
+        )}
       </LinearGradient>
     );
   }
@@ -413,6 +523,7 @@ export default function SwipeResults() {
         <View style={{ paddingHorizontal: 24, gap: 16 }}>
           <TouchableOpacity
             onPress={handleNavigateToEvents}
+            disabled={!isInteractionEnabled}
             style={{
               backgroundColor: colors.accent.techno,
               borderRadius: radii.xl,
@@ -420,6 +531,7 @@ export default function SwipeResults() {
               alignItems: 'center',
               flexDirection: 'row',
               justifyContent: 'center',
+              opacity: isInteractionEnabled ? 1 : 0.6,
             }}
           >
             <Ionicons name="calendar-outline" size={24} color={colors.bg[0]} />
@@ -435,6 +547,7 @@ export default function SwipeResults() {
 
           <TouchableOpacity
             onPress={handleNavigateToProfile}
+            disabled={!isInteractionEnabled}
             style={{
               backgroundColor: 'transparent',
               borderColor: colors.glass.border,
@@ -444,6 +557,7 @@ export default function SwipeResults() {
               alignItems: 'center',
               flexDirection: 'row',
               justifyContent: 'center',
+              opacity: isInteractionEnabled ? 1 : 0.6,
             }}
           >
             <Ionicons name="person-outline" size={24} color="white" />

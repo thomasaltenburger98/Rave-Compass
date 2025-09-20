@@ -1,5 +1,23 @@
 import { ExpoConfig } from 'expo/config';
 
+const admobPluginConfig = (() => {
+  try {
+    require.resolve('expo-ads-admob');
+
+    return [
+      'expo-ads-admob',
+      {
+        userTrackingUsageDescription:
+          'Rave Radar uses your data to deliver relevant festival recommendations and advertising experiences.',
+        appIdAndroid: process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID ?? 'ca-app-pub-3940256099942544~3347511713',
+        appIdIOS: process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID ?? 'ca-app-pub-3940256099942544~1458002511',
+      } as Record<string, unknown>,
+    ] as [string, Record<string, unknown>];
+  } catch {
+    return null;
+  }
+})();
+
 const config: ExpoConfig = {
   name: 'Rave Radar',
   slug: 'rave-radar',
@@ -41,9 +59,11 @@ const config: ExpoConfig = {
         minimumInterval: 900, // 15 minutes minimum
       },
     ],
+    ...(admobPluginConfig ? [admobPluginConfig] : []),
   ],
   ios: {
     bundleIdentifier: 'com.tomaltenburger.raveradar',
+    googleMobileAdsAppId: process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID ?? 'ca-app-pub-3940256099942544~1458002511',
     infoPlist: {
       // Allow canOpenURL/openURL checks for YouTube
       LSApplicationQueriesSchemes: ['youtube'],
@@ -56,9 +76,10 @@ const config: ExpoConfig = {
       NSLocationWhenInUseUsageDescription: 'Rave Radar needs access to location to show nearby events and provide location-based features.',
     },
     supportsTablet: true,
-  },
+  } as any,
   android: {
     package: 'com.anonymous.raveradar',
+    googleMobileAdsAppId: process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID ?? 'ca-app-pub-3940256099942544~3347511713',
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       backgroundColor: '#ffffff',
@@ -71,7 +92,7 @@ const config: ExpoConfig = {
       'WAKE_LOCK',
       'FOREGROUND_SERVICE',
     ],
-  },
+  } as any,
   web: {
     favicon: './assets/favicon.png',
   },
