@@ -17,7 +17,7 @@ import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import * as userDto from './dto/user.dto';
 import * as locationDto from './dto/location.dto';
 
-interface AuthenticatedRequest {
+export interface AuthenticatedRequest {
   user: {
     sub: string; // userId from JWT payload
     email?: string;

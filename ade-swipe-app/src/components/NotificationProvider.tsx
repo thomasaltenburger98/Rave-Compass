@@ -7,15 +7,15 @@ interface NotificationProviderProps {
 }
 
 export function NotificationProvider({ children }: NotificationProviderProps) {
-  const { userId } = useOnboardingStore();
+  const { isCompleted } = useOnboardingStore();
 
   useEffect(() => {
     let cleanup: (() => void) | undefined;
 
     const setupNotifications = async () => {
-      if (userId) {
+      if (isCompleted) {
         // Register for push notifications
-        const token = await registerForPushNotifications(userId);
+        const token = await registerForPushNotifications();
         if (token) {
           console.log('Push notifications registered successfully');
         }
@@ -30,7 +30,7 @@ export function NotificationProvider({ children }: NotificationProviderProps) {
     return () => {
       cleanup?.();
     };
-  }, [userId]);
+  }, [isCompleted]);
 
   return <>{children}</>;
 }

@@ -6,8 +6,8 @@ import type { CreateDeviceTokenDto } from './dto/device-token.dto';
 export class DevicesService {
   constructor(private prisma: PrismaService) {}
 
-  create(dto: CreateDeviceTokenDto) {
-    const { userId, token, os } = dto;
+  create(userId, dto: CreateDeviceTokenDto) {
+    const { token, os } = dto;
     return this.prisma.deviceToken.upsert({
       where: { token },
       update: { userId, os },

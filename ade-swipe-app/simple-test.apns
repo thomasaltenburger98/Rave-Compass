@@ -1,5 +1,5 @@
 {
-  "Simulator Target Bundle": "org.name.adeswipeapp",
+  "Simulator Target Bundle": "com.tomaltenburger.raveradar",
   "aps": {
     "alert": "🧪 Simple test notification from xcrun simctl!",
     "badge": 1,

@@ -25,14 +25,7 @@ const config: ExpoConfig = {
     'expo-dev-client',
     'expo-router',
     'expo-font',
-    [
-      'expo-notifications',
-      {
-        sounds: ['notification_sound.wav'],
-        icon: './assets/notification-icon.png',
-        color: '#ffffff',
-      },
-    ],
+    'expo-notifications',
     [
       'expo-location',
       {
@@ -75,6 +68,7 @@ const config: ExpoConfig = {
       NSLocationAlwaysUsageDescription: 'Rave Radar needs background location access to provide location updates even when the app is not active.',
       NSLocationWhenInUseUsageDescription: 'Rave Radar needs access to location to show nearby events and provide location-based features.',
       NSUserNotificationsUsageDescription: 'ADE Swipe App sends notifications to remind you about upcoming events.',
+      GADApplicationIdentifier: 'ca-app-pub-3940256099942544~1458002511',
     },
     supportsTablet: true,
   },
