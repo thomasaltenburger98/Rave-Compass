@@ -1,10 +1,23 @@
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView, Pressable } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors } from '@/theme/tokens';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { colors, radii } from '@/theme/tokens';
 import { LocationStatus } from '@/components/ui/LocationStatus';
+import { GlassCard } from '@/components/ui/GlassCard';
+import { useMusicProfileStore } from '@/state/useMusicProfileStore';
 
 export default function ProfileScreen() {
+  const router = useRouter();
+  const { selectedGenres, getProfileSummary } = useMusicProfileStore();
+
+  const handleMusicProfilePress = () => {
+    router.push('/music-profile');
+  };
+
+  const profileSummary = getProfileSummary();
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg[0] }}>
       {/* Background gradient */}
@@ -38,17 +51,69 @@ export default function ProfileScreen() {
 
       {/* Content */}
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 40 }}>
-        <LocationStatus />
-        
-        {/* Additional profile content can go here */}
-        <View style={{ paddingHorizontal: 24, marginTop: 20 }}>
-          <Text style={{ 
-            color: 'rgba(255,255,255,0.8)', 
-            fontSize: 18, 
-            fontFamily: 'Inter_400Regular',
-            textAlign: 'center'
+
+        {/* Settings Section */}
+        <View style={{ paddingHorizontal: 24, marginTop: 24 }}>
+          <Text style={{
+            color: 'white',
+            fontSize: 20,
+            fontFamily: 'SpaceGrotesk_600SemiBold',
+            marginBottom: 16
           }}>
-            More profile features coming soon...
+            General
+          </Text>
+
+          {/* Settings Container */}
+          <View style={{
+            backgroundColor: 'rgba(255,255,255,0.05)',
+            borderRadius: 12,
+            paddingVertical: 8
+          }}>
+            <Pressable
+              onPress={handleMusicProfilePress}
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                paddingHorizontal: 16,
+                paddingVertical: 12
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+                <Ionicons
+                  name="musical-notes"
+                  size={24}
+                  color={colors.accent.techno}
+                  style={{ marginRight: 12 }}
+                />
+                <Text style={{
+                  color: 'white',
+                  fontSize: 16,
+                  fontFamily: 'Inter_600SemiBold'
+                }}>
+                  Deine Musikvorlieben
+                </Text>
+              </View>
+
+              <Ionicons
+                name="chevron-forward"
+                size={20}
+                color="rgba(255,255,255,0.5)"
+              />
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Placeholder for additional features */}
+        <View style={{ paddingHorizontal: 24, marginTop: 32 }}>
+          <Text style={{
+            color: 'rgba(255,255,255,0.5)',
+            fontSize: 14,
+            fontFamily: 'Inter_400Regular',
+            textAlign: 'center',
+            fontStyle: 'italic'
+          }}>
+            Weitere Profil-Features folgen bald...
           </Text>
         </View>
       </ScrollView>

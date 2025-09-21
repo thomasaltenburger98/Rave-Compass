@@ -6,6 +6,9 @@ import {
   RecommendEventsDto,
   ArtistRecommendation,
   EventRecommendation,
+  CreateRecommendationDto,
+  CreateRecommendationEvidenceDto,
+  SaveRecommendationDto,
 } from './dto/recommend.dto';
 import { FeedbackAction } from '@prisma/client';
 
@@ -549,5 +552,279 @@ export class RecommendService {
     return topN > 0
       ? artistScores.slice(0, topN).reduce((sum, s) => sum + s, 0) / topN
       : 0;
+  }
+
+  // New Recommendation persistence methods
+  async saveRecommendation(dto: SaveRecommendationDto) {
+    // Check if recommendation already exists
+    const existing = await this.prisma.recommendation.findUnique({
+      where: {
+        userId_eventId: {
+          userId: dto.userId,
+          eventId: dto.eventId,
+        },
+      },
+    });
+
+    if (existing) {
+      // Update existing recommendation
+      await this.prisma.recommendationEvidence.deleteMany({
+        where: { recommendationId: existing.id },
+      });
+
+      const updatedRecommendation = await this.prisma.recommendation.update({
+        where: { id: existing.id },
+        data: {
+          score: dto.score,
+          rank: dto.rank,
+          rationale: dto.rationale,
+        },
+      });
+
+      // Create new evidence
+      for (const evidence of dto.evidence) {
+        await this.prisma.recommendationEvidence.create({
+          data: {
+            recommendationId: updatedRecommendation.id,
+            ...evidence,
+          },
+        });
+      }
+
+      return this.getRecommendation(updatedRecommendation.id);
+    } else {
+      // Create new recommendation
+      const recommendation = await this.prisma.recommendation.create({
+        data: {
+          userId: dto.userId,
+          eventId: dto.eventId,
+          score: dto.score,
+          rank: dto.rank,
+          rationale: dto.rationale,
+        },
+      });
+
+      // Create evidence
+      for (const evidence of dto.evidence) {
+        await this.prisma.recommendationEvidence.create({
+          data: {
+            recommendationId: recommendation.id,
+            ...evidence,
+          },
+        });
+      }
+
+      return this.getRecommendation(recommendation.id);
+    }
+  }
+
+  async getRecommendation(id: string) {
+    return this.prisma.recommendation.findUnique({
+      where: { id },
+      include: {
+        user: true,
+        event: {
+          include: {
+            lineup: {
+              include: {
+                artist: true,
+              },
+            },
+          },
+        },
+        evidence: {
+          include: {
+            artist: true,
+            genre: true,
+            facet: true,
+          },
+        },
+      },
+    });
+  }
+
+  async getUserRecommendations(userId: string, limit = 20) {
+    return this.prisma.recommendation.findMany({
+      where: { userId },
+      include: {
+        event: {
+          include: {
+            lineup: {
+              include: {
+                artist: true,
+              },
+            },
+          },
+        },
+        evidence: {
+          include: {
+            artist: true,
+            genre: true,
+            facet: true,
+          },
+        },
+      },
+      orderBy: [{ score: 'desc' }, { createdAt: 'desc' }],
+      take: limit,
+    });
+  }
+
+  async getEventRecommendations(eventId: string, limit = 20) {
+    return this.prisma.recommendation.findMany({
+      where: { eventId },
+      include: {
+        user: true,
+        evidence: {
+          include: {
+            artist: true,
+            genre: true,
+            facet: true,
+          },
+        },
+      },
+      orderBy: [{ score: 'desc' }, { createdAt: 'desc' }],
+      take: limit,
+    });
+  }
+
+  async deleteRecommendation(userId: string, eventId: string) {
+    const recommendation = await this.prisma.recommendation.findUnique({
+      where: {
+        userId_eventId: {
+          userId,
+          eventId,
+        },
+      },
+    });
+
+    if (!recommendation) {
+      return null;
+    }
+
+    // Delete evidence first (cascade should handle this, but being explicit)
+    await this.prisma.recommendationEvidence.deleteMany({
+      where: { recommendationId: recommendation.id },
+    });
+
+    // Delete recommendation
+    await this.prisma.recommendation.delete({
+      where: { id: recommendation.id },
+    });
+
+    return recommendation;
+  }
+
+  async getRecommendationStats(userId: string) {
+    const [total, highScore, averageScore] = await Promise.all([
+      this.prisma.recommendation.count({ where: { userId } }),
+      this.prisma.recommendation.findFirst({
+        where: { userId },
+        orderBy: { score: 'desc' },
+        select: { score: true },
+      }),
+      this.prisma.recommendation.aggregate({
+        where: { userId },
+        _avg: { score: true },
+      }),
+    ]);
+
+    return {
+      total,
+      highScore: highScore?.score || 0,
+      averageScore: averageScore._avg.score || 0,
+    };
+  }
+
+  async getFeed(params: { userId?: string; limit: number }) {
+    const { userId, limit } = params;
+
+    // Get events with full artist and track information
+    const events = await this.prisma.event.findMany({
+      take: limit,
+      orderBy: { startAt: 'desc' },
+      include: {
+        lineup: {
+          include: {
+            artist: {
+              include: {
+                genre: true,
+                subgenres: {
+                  include: {
+                    subgenre: true,
+                  },
+                },
+                facets: {
+                  include: {
+                    facet: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    // Get user profile for scoring if userId is provided
+    let profile: UserProfile | null = null;
+    if (userId) {
+      profile = await this.feedbackService.getUserProfile(userId);
+    }
+
+    // Transform events into feed items
+    const feedItems = events.map((event, index) => {
+      const mainArtist = event.lineup[0]?.artist;
+
+      // Calculate score based on user profile or use default
+      let score = 0.95 - index * 0.05; // Default descending scores
+      if (profile && mainArtist) {
+        const scoreDetails = this.calculateArtistScore(mainArtist, profile);
+        score = Math.max(0, Math.min(1, scoreDetails.totalScore));
+      }
+
+      // Create track information (simulated from artist data)
+      const track = {
+        id: `track_${mainArtist?.id || event.id}`,
+        artistId: mainArtist?.id,
+        title: `Live Set at ${event.name}`,
+        source: mainArtist?.soundcloudUrl ? 'soundcloud' : 'spotify',
+        previewUrl: mainArtist?.soundcloudUrl,
+        embedHtml: mainArtist?.soundcloudUrl
+          ? `<iframe width="100%" height="450" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(mainArtist.soundcloudUrl)}&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"></iframe>`
+          : null,
+      };
+
+      return {
+        track,
+        artist: mainArtist
+          ? {
+              id: mainArtist.id,
+              name: mainArtist.name,
+              soundcloudUrl: mainArtist.soundcloudUrl,
+              spotifyId: mainArtist.spotifyId,
+              genre_str: mainArtist.genre?.label,
+              facets: mainArtist.facets?.map((af) => ({
+                artistId: mainArtist.id,
+                facetId: af.facetId,
+                weight: af.weight,
+                facet: {
+                  id: af.facet.id,
+                  label: af.facet.label,
+                },
+              })),
+            }
+          : null,
+        event: {
+          id: event.id,
+          name: event.name,
+          city: event.city,
+          startAt: event.startAt.toISOString(),
+          venue: event.venue,
+        },
+        score,
+      };
+    });
+
+    return feedItems;
   }
 }

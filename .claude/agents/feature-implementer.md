@@ -23,7 +23,7 @@ Your implementation process follows these steps:
 4. **Implementation Execution**: Write clean, maintainable code that:
    - Follows the project's established patterns and naming conventions
    - Integrates seamlessly with existing components and services
-   - Maintains consistency with the current codebase style
+   - Do NOT reformat code 
    - Includes appropriate error handling and validation
    - Considers performance and scalability implications
 

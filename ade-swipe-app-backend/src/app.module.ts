@@ -15,6 +15,7 @@ import { UserModule } from './user/user.module';
 import { HeatmapModule } from './heatmap/heatmap.module';
 import { VibesModule } from './vibes/vibes.module';
 import { FestivalsModule } from './festivals/festivals.module';
+import { FacetsModule } from './facets/facets.module';
 import { DevicesModule } from './devices/devices.module';
 import { ReminderModule } from './reminder/reminder.module';
 import { FirebaseModule } from './firebase/firebase.module';
@@ -37,6 +38,7 @@ import { FirebaseModule } from './firebase/firebase.module';
     HeatmapModule,
     VibesModule,
     FestivalsModule,
+    FacetsModule,
     DevicesModule,
     ReminderModule,
     FirebaseModule,

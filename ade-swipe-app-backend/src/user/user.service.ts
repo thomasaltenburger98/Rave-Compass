@@ -5,15 +5,23 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateUserDto, UpdateUserDto } from './dto/user.dto';
+import {
+  CreateUserDto,
+  UpdateUserDto,
+  UserGenreProfileResponse,
+} from './dto/user.dto';
 import * as bcrypt from 'bcrypt';
 import { LocationDto } from './dto/location.dto';
+import { MlService, ArtistFeedbackData } from '../ml/ml.service';
 
 @Injectable()
 export class UserService {
   private readonly logger = new Logger(UserService.name);
 
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private mlService: MlService,
+  ) {}
 
   async create(dto: CreateUserDto) {
     // Check if user exists
@@ -40,8 +48,7 @@ export class UserService {
   }
 
   async setLocation(userId: string, location: LocationDto) {
-    // TODO: get user by userId
-    const user = await this.prisma.user.findFirst();
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
 
     if (user?.latitude && user?.longitude) {
       console.log('[setLocation] user has location');
@@ -57,11 +64,10 @@ export class UserService {
 
     console.log('[setLocation] user', user);
 
-    // TODO: delete all ETAs for user
-    await this.prisma.eTA.deleteMany({
+    /* await this.prisma.eTA.deleteMany({
       where: { userId: user?.id },
     });
-    console.log('[setLocation] deleted ETAs for user: ' + user?.id);
+    console.log('[setLocation] deleted ETAs for user: ' + user?.id); */
 
     return this.prisma.user.update({
       where: { id: user?.id },
@@ -93,11 +99,274 @@ export class UserService {
   }
 
   async findOne(userId: string) {
-    // temporary solution to get user
-    return await this.prisma.user.findFirst();
+    return await this.prisma.user.findFirst({ where: { id: userId } });
+  }
 
-    /*return this.prisma.user.findUnique({
+  async getUserGenreProfile(
+    userId: string,
+    generateNew: boolean,
+  ): Promise<UserGenreProfileResponse> {
+    this.logger.log(`Getting genre profile for user ${userId}`);
+
+    // Check if user exists
+    const user = await this.prisma.user.findUnique({
       where: { id: userId },
-    });*/
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    if (!generateNew) {
+      const existingProfile = await this.prisma.userGenreProfile.findUnique({
+        where: { userId },
+      });
+      if (!existingProfile) {
+        throw new Error('No music profile found for user');
+      }
+      this.logger.log(`Returning cached profile for user ${userId}`);
+
+      // Always wait 10 seconds before returning cached profile
+      const waitTime = 0.25 * 1000; // 10 seconds in milliseconds
+      this.logger.log(`Waiting ${waitTime}ms before returning cached profile`);
+      await new Promise(resolve => setTimeout(resolve, waitTime));
+
+      return {
+        userId: existingProfile.userId,
+        genreScores: existingProfile.genreScores as Record<string, number>,
+        subgenreScores: existingProfile.subgenreScores as Record<
+          string,
+          number
+        >,
+        facetScores: existingProfile.facetScores as Record<string, number>,
+        updatedAt: existingProfile.updatedAt,
+      };
+    }
+
+    // Get user's artist feedback
+    const userFeedback = await this.prisma.userArtistFeedback.findMany({
+      where: { userId },
+      include: {
+        artist: {
+          include: {
+            genre: true,
+            subgenres: {
+              include: {
+                subgenre: {
+                  include: {
+                    genre: true,
+                  },
+                },
+              },
+            },
+            facets: {
+              include: {
+                facet: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (userFeedback.length === 0) {
+      this.logger.warn(
+        `No feedback found for user ${userId}, returning empty profile`,
+      );
+      return {
+        userId,
+        genreScores: {},
+        subgenreScores: {},
+        facetScores: {},
+        updatedAt: new Date(),
+      };
+    }
+
+    // Transform feedback data for ML service
+    const feedbackData: ArtistFeedbackData[] = userFeedback.map((feedback) => ({
+      artistId: feedback.artistId,
+      artistName: feedback.artist.name,
+      action: feedback.action,
+      genres: feedback.artist.genre ? [feedback.artist.genre.id] : [],
+      subgenres: feedback.artist.subgenres.map((as) => as.subgenre.id),
+      facets: feedback.artist.facets.map((af) => af.facet.id),
+    }));
+
+    // TODO enable before going live !!!
+    // Call GPT-based ML service to calculate genre scores
+    /* const mlResponse = await this.mlService.calculateGenreProfile_GPT({
+      userId,
+      feedback: feedbackData,
+    }); */
+
+    // Set mlResponse to empty
+    const mlResponse = {} as UserGenreProfileResponse;
+    mlResponse.genreScores = {};
+    mlResponse.subgenreScores = {};
+    mlResponse.facetScores = {};
+
+    // Save/update UserGenreProfile in database
+    const updatedProfile = await this.prisma.userGenreProfile.upsert({
+      where: { userId },
+      update: {
+        genreScores: mlResponse.genreScores,
+        subgenreScores: mlResponse.subgenreScores,
+        facetScores: mlResponse.facetScores,
+        updatedAt: new Date(),
+      },
+      create: {
+        userId,
+        genreScores: mlResponse.genreScores,
+        subgenreScores: mlResponse.subgenreScores,
+        facetScores: mlResponse.facetScores,
+      },
+    });
+
+    // BEGIN: replace someday this logic
+    // Create random Recommendation entries for this user with random events and random score/rank
+    // Also: add RecommendationEvidence
+    const NUM_RECOMMENDATIONS = 3;
+    // Get random events
+    const events = await this.prisma.event.findMany({
+      take: NUM_RECOMMENDATIONS,
+      orderBy: { startAt: 'desc' },
+    });
+
+    for (let i = 0; i < events.length; i++) {
+      const event = events[i];
+      // Generate random score and rank
+      const score = Math.random() * 10;
+      const rank = i + 1;
+      // Create Recommendation
+      const recommendation = await this.prisma.recommendation.upsert({
+        where: {
+          userId_eventId: {
+            userId,
+            eventId: event.id,
+          },
+        },
+        update: {
+          score,
+          rank,
+          rationale: 'Randomly generated for testing',
+        },
+        create: {
+          userId,
+          eventId: event.id,
+          score,
+          rank,
+          rationale: 'Randomly generated for testing',
+        },
+      });
+
+      // Add RecommendationEvidence
+      // Pick a random artist from the event lineup (if any)
+      const lineup = await this.prisma.lineup.findMany({
+        where: { eventId: event.id },
+        take: 1,
+      });
+      let artistId: string | undefined = undefined;
+      if (lineup.length > 0) {
+        artistId = lineup[0].artistId;
+      }
+      // Pick a random genre from the event genres (if any)
+      const eventGenres = await this.prisma.eventGenre.findMany({
+        where: { eventId: event.id },
+        take: 1,
+      });
+      let genreId: string | undefined = undefined;
+      if (eventGenres.length > 0) {
+        genreId = eventGenres[0].genreId;
+      }
+      // Pick a random facet from the event facets (if any)
+      const eventFacets = await this.prisma.eventFacet.findMany({
+        where: { eventId: event.id },
+        take: 1,
+      });
+      let facetId: string | undefined = undefined;
+      if (eventFacets.length > 0) {
+        facetId = eventFacets[0].facetId;
+      }
+
+      // Randomly choose evidence type
+      const evidenceTypes = ['ARTIST', 'GENRE', 'FACET'] as const;
+      const evidenceType =
+        evidenceTypes[Math.floor(Math.random() * evidenceTypes.length)];
+
+      await this.prisma.recommendationEvidence.create({
+        data: {
+          recommendationId: recommendation.id,
+          type: evidenceType,
+          artistId: evidenceType === 'ARTIST' ? artistId : undefined,
+          genreId: evidenceType === 'GENRE' ? genreId : undefined,
+          facetId: evidenceType === 'FACET' ? facetId : undefined,
+          weight: Math.random(),
+          contribution: Math.random(),
+          note: 'Random evidence for testing',
+        },
+      });
+    }
+
+    // END: replace someday this logic
+
+    this.logger.log(`Genre profile updated for user ${userId}`);
+
+    return {
+      userId: updatedProfile.userId,
+      genreScores: updatedProfile.genreScores as Record<string, number>,
+      subgenreScores: updatedProfile.subgenreScores as Record<string, number>,
+      facetScores: updatedProfile.facetScores as Record<string, number>,
+      updatedAt: updatedProfile.updatedAt,
+    };
+  }
+
+  /**
+   * Updates the user's genre profile with the provided genre, subgenre, and facet scores.
+   * Overwrites the existing profile for the user.
+   * @param userId - The ID of the user whose profile is to be updated
+   * @param updateDto - An object containing genreScores, subgenreScores, and facetScores
+   * @returns The updated genre profile
+   */
+  async updateUserGenreProfile(
+    userId: string,
+    updateDto: {
+      genreScores?: Record<string, number>;
+      subgenreScores?: Record<string, number>;
+      facetScores?: Record<string, number>;
+    },
+  ): Promise<{
+    userId: string;
+    genreScores: Record<string, number>;
+    subgenreScores: Record<string, number>;
+    facetScores: Record<string, number>;
+    updatedAt: Date;
+  }> {
+    // Upsert the genre profile for the user
+    const updatedProfile = await this.prisma.userGenreProfile.upsert({
+      where: { userId },
+      update: {
+        genreScores: updateDto.genreScores ?? {},
+        subgenreScores: updateDto.subgenreScores ?? {},
+        facetScores: updateDto.facetScores ?? {},
+        updatedAt: new Date(),
+      },
+      create: {
+        userId,
+        genreScores: updateDto.genreScores ?? {},
+        subgenreScores: updateDto.subgenreScores ?? {},
+        facetScores: updateDto.facetScores ?? {},
+        updatedAt: new Date(),
+      },
+    });
+
+    this.logger.log(`Genre profile updated for user ${userId}`);
+
+    return {
+      userId: updatedProfile.userId,
+      genreScores: updatedProfile.genreScores as Record<string, number>,
+      subgenreScores: updatedProfile.subgenreScores as Record<string, number>,
+      facetScores: updatedProfile.facetScores as Record<string, number>,
+      updatedAt: updatedProfile.updatedAt,
+    };
   }
 }

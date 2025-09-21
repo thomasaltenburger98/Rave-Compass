@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, Festival, UserFestivalSelection, FestivalSelectionPayload } from '@/utils/types';
+import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, Festival, UserFestivalSelection, FestivalSelectionPayload, UserGenreProfile } from '@/utils/types';
 import {
   getFeedNext,
   postFeedback,
+  postArtistFeedback,
   searchEvents,
   getAllEvents,
   getUpcomingEvents,
@@ -14,12 +15,14 @@ import {
   getComments,
   postComment,
   getGenres,
-  getVibes
+  getVibes,
+  getUserGenreProfile,
+  submitOnboardingData,
+  getNewUserGenreProfile
 } from './endpoints';
 import {
   getFestivals,
   getFestival,
-  selectFestival,
   getUserFestivalSelection
 } from './festivals';
 
@@ -31,10 +34,25 @@ export function useFeedQuery() {
 export function useFeedbackMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (p: { action: FeedbackAction; trackId: string; artistId?: string; eventId?: string }) => postFeedback(p),
+    mutationFn: (p: { action: FeedbackAction; artistId?: string; }) => postFeedback(p),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['feed'] });
+      /* qc.invalidateQueries({ queryKey: ['feed'] }); */
     },
+  });
+}
+
+export function useArtistFeedbackMutation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (p: { artistId: string; action: FeedbackAction; source?: string; }) => postArtistFeedback(p),
+    onSuccess: (_, { artistId }) => {
+      /* qc.invalidateQueries({ queryKey: ['feed'] });
+      qc.invalidateQueries({ queryKey: ['artist-feedback'] }); */
+      console.log(`Artist feedback posted for artist ${artistId}`);
+    },
+    onError: (error, { artistId }) => {
+      console.error(`Failed to post feedback for artist ${artistId}:`, error);
+    }
   });
 }
 
@@ -56,11 +74,25 @@ export function useEventsSearchQuery(params: {
   vibes?: string[];
   skip?: number;
   take?: number;
+  sortBy?: 'likes' | 'time' | 'distance';
+  personalized?: boolean;
+  eta?: string;
 }) {
   return useQuery<{ events: Event[]; availableGenres: string[]; availableVibes: string[] }>({
-    queryKey: ['events', 'search', params],
+    queryKey: [
+      'events',
+      'search',
+      params.q,
+      params.genres,
+      params.vibes,
+      params.sortBy,
+      params.personalized,
+      params.skip,
+      params.take,
+      params.eta
+    ],
     queryFn: () => searchEvents(params),
-    staleTime: 5 * 60 * 1000, 
+    staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
   });
 }
@@ -218,7 +250,7 @@ export function useUserFestivalSelectionQuery() {
   });
 }
 
-export function useSelectFestivalMutation() {
+/* export function useSelectFestivalMutation() {
   const queryClient = useQueryClient();
   
   return useMutation({
@@ -235,6 +267,50 @@ export function useSelectFestivalMutation() {
     },
     onError: (error, payload) => {
       console.error(`Failed to select festival ${payload.festivalId}:`, error);
+    }
+  });
+} */
+
+// User Genre Profile hook
+export function useUserGenreProfileQuery() {
+  return useQuery<UserGenreProfile>({
+    queryKey: ['user', 'genre-profile'],
+    queryFn: () => getUserGenreProfile(),
+    //staleTime: 60 * 60 * 1000, // 1 hour - profiles don't change very often
+    //gcTime: 2 * 60 * 60 * 1000, // 2 hours
+  });
+}
+export function useGenerateUserGenreProfileQuery() {
+  return useQuery<UserGenreProfile>({
+    queryKey: ['user', 'genre-profile'],
+    queryFn: () => getNewUserGenreProfile(),
+    staleTime: 5 * 60 * 1000, // 2 minutes
+    gcTime: 5 * 60 * 1000, // 2 minutes
+  });
+}
+
+// User onboarding submission hook
+export function useOnboardingSubmissionMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (onboardingData: {
+      spotifyConnected: boolean;
+      selectedFestivalId: string | null;
+      selectedGenres: string[];
+      selectedVibes: string[];
+      selectedDays: string[];
+      locationPermissionGranted: boolean;
+    }) => submitOnboardingData(onboardingData),
+    onSuccess: (data, onboardingData) => {
+      // Invalidate user-related queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ['user'] });
+      queryClient.invalidateQueries({ queryKey: ['user', 'genre-profile'] });
+      
+      console.log('✅ Onboarding data submitted successfully:', data.message);
+    },
+    onError: (error) => {
+      console.error('❌ Failed to submit onboarding data:', error);
     }
   });
 }

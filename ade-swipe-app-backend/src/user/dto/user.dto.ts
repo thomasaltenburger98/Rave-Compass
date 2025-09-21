@@ -19,3 +19,25 @@ export const GetUserQuerySchema = z.object({
 });
 
 export type GetUserQuery = z.infer<typeof GetUserQuerySchema>;
+
+export const UserGenreProfileResponseSchema = z.object({
+  userId: z.string(),
+  genreScores: z.record(z.string(), z.number()),
+  subgenreScores: z.record(z.string(), z.number()),
+  facetScores: z.record(z.string(), z.number()),
+  updatedAt: z.date(),
+});
+
+export type UserGenreProfileResponse = z.infer<
+  typeof UserGenreProfileResponseSchema
+>;
+
+export const UpdateUserGenreProfileDtoSchema = z.object({
+  genreScores: z.record(z.string(), z.number()).optional(),
+  subgenreScores: z.record(z.string(), z.number()).optional(),
+  facetScores: z.record(z.string(), z.number()).optional(),
+});
+
+export type UpdateUserGenreProfileDto = z.infer<
+  typeof UpdateUserGenreProfileDtoSchema
+>;

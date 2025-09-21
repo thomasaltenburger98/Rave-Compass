@@ -1,31 +1,270 @@
-import { View, Text, Dimensions, ImageBackground, ActivityIndicator } from 'react-native';
+import { View, Text, Dimensions, ImageBackground, ActivityIndicator, TouchableOpacity, Animated } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useFeedQuery } from '@/api/hooks';
-import { SwipeDeck } from '@/components/swipe/SwipeDeck';
+import { router } from 'expo-router';
+import * as Haptics from 'expo-haptics';
+import { useFeedQuery, useArtistFeedbackMutation } from '@/api/hooks';
+import { FeedItem } from '@/utils/types';
+import { SwipeDeck, SwipeDeckRef } from '@/components/swipe/SwipeDeck';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { Waveform } from '@/components/ui/Waveform';
 import { Tag } from '@/components/ui/Tag';
 import { colors } from '@/theme/tokens';
 import { NowPlayingPill } from '@/components/ui/NowPlayingPill';
 import { AudioPlayer } from '@/components/media/AudioPlayer';
+import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
+import { usePersonalizedFilter } from '@/hooks/usePersonalizedFilter';
+import { useSwipeData } from '@/hooks/useSwipeData';
+import RecommendedFilterIntroScreenContent from '../screens/RecommendedFilterIntroScreenContent';
+import { useFilterStore } from '@/state/useFilterStore';
 
 const { width, height } = Dimensions.get('window');
 
 export default function SwipeScreen() {
-  const { data, isLoading, error } = useFeedQuery();
-  const items = (data ?? []).map((f, i) => ({ ...f, key: `${f.track.id}-${i}` }));
+  console.log('🔄 SwipeScreen RENDERED at:', new Date().toISOString());
+
+  const { data, isLoading, error, isFetching, refetch } = useFeedQuery();
+  const [allItems, setAllItems] = useState<(FeedItem & { key: string })[]>([]);
+  const [swipeCount, setSwipeCount] = useState(0);
+  const { mutate: submitArtistFeedback } = useArtistFeedbackMutation();
+  
+  // Animation values for pulsating effect
+  const pulseAnim = useRef(new Animated.Value(1)).current;
+  const glowAnim = useRef(new Animated.Value(0.8)).current;
+
+  const { hasSwipedBefore, incrementSwipeCount, isLoading: swipeDataLoading } = useSwipeData();
+  const { setPersonalizedEvents } = useFilterStore();
+  const swipeDeckRef = useRef<SwipeDeckRef>(null);
+
+  // Update allItems when new data arrives
+  useEffect(() => {
+    if (data) {
+      const newItems = data.map((f: FeedItem, i: number) => ({ ...f, key: `${f.track.id}-${Date.now()}-${i}` }));
+      setAllItems(newItems);
+    }
+  }, [data, isFetching]);
+
+  // Pulsating animation effect
+  useEffect(() => {
+    if (swipeCount >= 5) {
+      const createPulseAnimation = () => {
+        return Animated.loop(
+          Animated.parallel([
+            Animated.sequence([
+              Animated.timing(pulseAnim, {
+                toValue: 1.1,
+                duration: 1000,
+                useNativeDriver: true,
+              }),
+              Animated.timing(pulseAnim, {
+                toValue: 1,
+                duration: 1000,
+                useNativeDriver: true,
+              }),
+            ]),
+            Animated.sequence([
+              Animated.timing(glowAnim, {
+                toValue: 1,
+                duration: 1000,
+                useNativeDriver: true,
+              }),
+              Animated.timing(glowAnim, {
+                toValue: 0.8,
+                duration: 1000,
+                useNativeDriver: true,
+              }),
+            ]),
+          ])
+        );
+      };
+
+      const animation = createPulseAnimation();
+      animation.start();
+
+      return () => {
+        animation.stop();
+      };
+    }
+  }, [swipeCount, pulseAnim, glowAnim]);
+
+  const items = allItems;
+  
   console.log('########################################################');
   console.log('items', items);
   console.log('########################################################');
 
-  const handleLike = (item: any) => {
+  const handleLike = useCallback((item: any) => {
+    console.log('❤️ About to call submitArtistFeedback');
     console.log('Liked item:', item.track.title);
-  };
+    submitArtistFeedback({
+      artistId: item.artist.id,
+      action: 'LIKE',
+      source: 'swipe'
+    });
+    setSwipeCount(prev => prev + 1);
+    incrementSwipeCount(); // Track that user has swiped
+    console.log('✅ submitArtistFeedback called');
+  }, [submitArtistFeedback, incrementSwipeCount]);
 
-  const handleSkip = (item: any) => {
+  const handleSkip = useCallback((item: any) => {
     console.log('Skipped item:', item.track.title);
-  };
+    submitArtistFeedback({
+      artistId: item.artist.id,
+      action: 'DISLIKE',
+      //source: 'swipe'
+    });
+    setSwipeCount(prev => prev + 1);
+    incrementSwipeCount(); // Track that user has swiped
+  }, [submitArtistFeedback, incrementSwipeCount]);
+
+  const renderCard = useCallback((item: any, isActive: boolean) => {
+    console.log('isActive: ' + isActive + ' for item: ' + item.track.title);
+    return (
+      <View>
+        
+        <GlassCard 
+          style={{ height: height * 0.65, width: width - 32 }}
+          accentColor={colors.accent.techno}
+        >
+          {/* Artist & Track */}
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{ 
+              color: 'white', 
+              fontSize: 28, 
+              fontFamily: 'SpaceGrotesk_700Bold',
+              marginBottom: 4
+            }}>
+              {item.artist.name}
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              <View
+                style={{
+                  alignSelf: 'flex-start',
+                  backgroundColor: 'rgba(255,255,255,0.12)',
+                  borderRadius: 16,
+                  paddingHorizontal: 12,
+                  paddingVertical: 4,
+                  marginRight: 6,
+                  marginBottom: 6,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                }}
+              >
+                <Text
+                  style={{
+                    color: 'white',
+                    fontSize: 14,
+                    fontFamily: 'Inter_600SemiBold',
+                    letterSpacing: 0.2,
+                  }}
+                >
+                  {item.artist.genre_str}
+                </Text>
+              </View>
+              { item.artist.facets?.slice(0,2).map((f: any) => {
+                return (
+                  <View
+                    key={f.facet.id}
+                    style={{
+                      alignSelf: 'flex-start',
+                      backgroundColor: colors.accent.techno,
+                      borderRadius: 16,
+                      paddingHorizontal: 12,
+                      paddingVertical: 4,
+                      marginRight: 6,
+                      marginBottom: 6,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: 'white',
+                        fontSize: 14,
+                        fontFamily: 'Inter_600SemiBold',
+                        letterSpacing: 0.2,
+                      }}
+                    >
+                      {f.facet.label}
+                    </Text>
+                  </View>
+                );
+              }) }
+            </View>
+          </View>
+
+          {/* Audio Player Widget */}
+          <View style={{ 
+            flex: 1, 
+            backgroundColor: 'rgba(255,255,255,0.08)', 
+            borderRadius: 20,
+            marginBottom: 20,
+            justifyContent: 'center',
+            alignItems: 'center',
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.1)',
+            overflow: 'hidden'
+          }}>
+            {isActive && (
+              <AudioPlayer
+                track={item.track}
+                artist={item.artist}
+                autoPlay={isActive}
+                lazyLoad={true}
+                isVisible={isActive}
+                useYouTubeFallback={false}
+                onReady={() => console.log('Audio ready for:', item.track.title)}
+                onEnd={() => console.log('Audio ended for:', item.track.title)}
+              />
+            )}
+          </View>
+
+        </GlassCard>
+      </View>
+    );
+  }, []);
+
+  const handleLoadMore = useCallback(async () => {
+    console.log('Loading more feed items...');
+    try {
+      await refetch();
+    } catch (error) {
+      console.error('Failed to load more items:', error);
+    }
+  }, [refetch]);
+
+  const handleGetResults = useCallback(() => {
+    console.log('Getting recommendations based on', swipeCount, 'swipes');
+
+    // Provide haptic feedback
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+
+    // Check if user has enough swipes for meaningful results
+    if (swipeCount < 5) {
+      // This shouldn't happen since button only shows at swipeCount >= 5
+      console.warn('Not enough swipes for meaningful results');
+      return;
+    }
+
+    // Navigate to swipe results page
+    // The results page will fetch the UserGenreProfile data
+    router.push('/screens/swipe_results');
+  }, [swipeCount]);
+
+  // Handlers for intro screen
+  const handleIntroStartSwiping = useCallback(async () => {
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    // Mark that user has started swiping, this will hide the intro and show swipe interface
+    incrementSwipeCount();
+  }, [incrementSwipeCount]);
+
+  const handleIntroLater = useCallback(async () => {
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    // Enable personalized events and mark user as having swiped
+    setPersonalizedEvents(true);
+    incrementSwipeCount();
+    router.back();
+  }, [setPersonalizedEvents, incrementSwipeCount]);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg[0] }}>
@@ -36,21 +275,75 @@ export default function SwipeScreen() {
         end={{ x: 1, y: 1 }}
         style={{ position: 'absolute', inset: 0 }}
       />
-      
-      {/* Header */}
-      <View style={{ paddingTop: 60, paddingHorizontal: 24, paddingBottom: 20 }}>
-        <Text style={{ 
-          color: 'white', 
-          fontSize: 32, 
-          fontFamily: 'SpaceGrotesk_700Bold',
-          textAlign: 'center',
-          marginBottom: 8
-        }}>
-          ADE Swipe
-        </Text>
-        <Text style={{ 
-          color: 'rgba(255,255,255,0.6)', 
-          fontSize: 16, 
+
+      {!swipeDataLoading && hasSwipedBefore === false ? (
+        /* Show intro content when user hasn't swiped before */
+        <RecommendedFilterIntroScreenContent
+          handleStartSwiping={handleIntroStartSwiping}
+          handleLater={handleIntroLater}
+        />
+      ) : (
+        /* Show normal swipe interface when user has swiped before */
+        <>
+          {/* Header */}
+          <View style={{ paddingTop: 60, paddingHorizontal: 24, paddingBottom: 20 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+          <View style={{ flex: 1 }} />
+          <Text style={{
+            color: 'white',
+            fontSize: 32,
+            fontFamily: 'SpaceGrotesk_700Bold',
+            textAlign: 'center'
+          }}>
+            Swipe
+          </Text>
+          <View style={{ flex: 1, alignItems: 'flex-end' }}>
+            {swipeCount >= 5 && (
+              <Animated.View
+                style={{
+                  transform: [{ scale: pulseAnim }],
+                  opacity: glowAnim,
+                  shadowColor: colors.accent.gradient[0],
+                  shadowOffset: {
+                    width: 0,
+                    height: 0,
+                  },
+                  shadowOpacity: 0.8,
+                  shadowRadius: 10,
+                  elevation: 8
+                }}
+              >
+                <TouchableOpacity onPress={handleGetResults}>
+                  <LinearGradient
+                    colors={colors.accent.gradient as any}
+                    start={{ x: 0.25, y: 0 }}
+                    end={{ x: 1, y: 0.5 }}
+                    style={{
+                      paddingVertical: 8,
+                      paddingHorizontal: 16,
+                      borderRadius: 20,
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Text
+                      style={{
+                        color: 'white',
+                        fontSize: 14,
+                        fontFamily: 'SpaceGrotesk_700Bold',
+                        textAlign: 'center'
+                      }}
+                    >
+                      {'Get\nResults'}
+                    </Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </Animated.View>
+            )}
+          </View>
+        </View>
+        <Text style={{
+          color: 'rgba(255,255,255,0.6)',
+          fontSize: 16,
           fontFamily: 'Inter_400Regular',
           textAlign: 'center'
         }}>
@@ -94,133 +387,12 @@ export default function SwipeScreen() {
           </View>
         ) : items.length > 0 ? (
           <SwipeDeck
+            ref={swipeDeckRef}
             items={items}
             onLike={handleLike}
             onSkip={handleSkip}
-            renderCard={(item, isActive) => {
-              console.log('isActive: ' + isActive + ' for item: ' + item.track.title);
-              return (
-                <View>
-                
-                <GlassCard 
-                  style={{ height: height * 0.65, width: width - 32 }}
-                  accentColor={colors.accent.techno}
-                >
-                  {/* Artist & Track */}
-                  <View style={{ marginBottom: 16 }}>
-                    <Text style={{ 
-                      color: 'white', 
-                      fontSize: 28, 
-                      fontFamily: 'SpaceGrotesk_700Bold',
-                      marginBottom: 4
-                    }}>
-                      {item.artist.name}
-                    </Text>
-                    {/* <Text style={{ 
-                      color: 'rgba(255,255,255,0.8)', 
-                      fontSize: 18, 
-                      fontFamily: 'Inter_400Regular'
-                    }}>
-                      {item.track.title}
-                    </Text> */}
-                    <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-                    <View
-                            style={{
-                              alignSelf: 'flex-start',
-                              backgroundColor: 'rgba(255,255,255,0.12)',
-                              borderRadius: 16,
-                              paddingHorizontal: 12,
-                              paddingVertical: 4,
-                              marginRight: 6,
-                              marginBottom: 6,
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                            }}
-                          >
-                            <Text
-                              style={{
-                                color: 'white',
-                                fontSize: 14,
-                                fontFamily: 'Inter_600SemiBold',
-                                letterSpacing: 0.2,
-                              }}
-                            >
-                              {item.artist.genre_str}
-                            </Text>
-                          </View>
-                      { item.artist.facets?.slice(0,2).map((f) => {
-                        return (
-                          <View
-                            key={f.facet.id}
-                            style={{
-                              alignSelf: 'flex-start',
-                              backgroundColor: colors.accent.techno,
-                              borderRadius: 16,
-                              paddingHorizontal: 12,
-                              paddingVertical: 4,
-                              marginRight: 6,
-                              marginBottom: 6,
-                              flexDirection: 'row',
-                              alignItems: 'center',
-                            }}
-                          >
-                            <Text
-                              style={{
-                                color: 'white',
-                                fontSize: 14,
-                                fontFamily: 'Inter_600SemiBold',
-                                letterSpacing: 0.2,
-                              }}
-                            >
-                              {f.facet.label}
-                            </Text>
-                          </View>
-                        );
-                      }) }
-                      </View>
-                  </View>
-
-                  {/* Event info */}
-                  {/* {item.event && (
-                    <View style={{ marginBottom: 20 }}>
-                      <Tag label={item.event.name} />
-                    </View>
-                  )} */}
-
-                  {/* Audio Player Widget */}
-                  <View style={{ 
-                    flex: 1, 
-                    backgroundColor: 'rgba(255,255,255,0.08)', 
-                    borderRadius: 20,
-                    marginBottom: 20,
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    borderWidth: 1,
-                    borderColor: 'rgba(255,255,255,0.1)',
-                    overflow: 'hidden'
-                  }}>
-                    {isActive && (
-                      <AudioPlayer
-                        track={item.track}
-                        artist={item.artist}
-                        autoPlay={isActive}
-                        lazyLoad={true}
-                        isVisible={isActive}
-                        useYouTubeFallback={false}
-                        onReady={() => console.log('Audio ready for:', item.track.title)}
-                        onEnd={() => console.log('Audio ended for:', item.track.title)}
-                      />
-                    )}
-                  </View>
-
-                  {/* Waveform */}
-                  {/* <View style={{ height: 60, justifyContent: 'center' }}>
-                    <Waveform width={width - 112} height={60} progress={0.3} />
-                  </View> */}
-                </GlassCard>
-              </View>
-              );
-            }}
+            onLoadMore={handleLoadMore}
+            renderCard={renderCard}
           />
         ) : (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -246,9 +418,15 @@ export default function SwipeScreen() {
       </View>
 
       <StatusBar style="light" />
-      <NowPlayingPill />
+      <NowPlayingPill
+        onLike={handleLike}
+        onSkip={handleSkip}
+        onTriggerLike={() => swipeDeckRef.current?.triggerLike()}
+        onTriggerSkip={() => swipeDeckRef.current?.triggerSkip()}
+      />
+      </>
+      )}
     </View>
   );
 }
-
 

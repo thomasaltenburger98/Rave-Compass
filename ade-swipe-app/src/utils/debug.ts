@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
 
 /**
  * Debug utilities for development
@@ -10,9 +11,33 @@ export const debugUtils = {
   resetOnboarding: async () => {
     try {
       await AsyncStorage.removeItem('onboarding_completed');
+      await AsyncStorage.removeItem('userSwipeCount');
+      await AsyncStorage.removeItem('recommendedFilterIntroShown');
+      
+      // Add more permission keys here as needed
       console.log('✅ Onboarding state reset - user will see onboarding on next launch');
     } catch (error) {
       console.error('❌ Error resetting onboarding:', error);
+    }
+  },
+
+  /**
+   * Clear all authentication data (tokens + onboarding)
+   */
+  clearAllAuthData: async () => {
+    try {
+      // Clear AsyncStorage
+      await AsyncStorage.removeItem('onboarding_completed');
+      await AsyncStorage.removeItem('userSwipeCount');
+      await AsyncStorage.removeItem('recommendedFilterIntroShown');
+      
+      // Clear SecureStore tokens
+      await SecureStore.deleteItemAsync('accessToken');
+      await SecureStore.deleteItemAsync('refreshToken');
+      
+      console.log('✅ All authentication data cleared - app will behave like fresh install');
+    } catch (error) {
+      console.error('❌ Error clearing auth data:', error);
     }
   },
 
@@ -48,5 +73,6 @@ if (__DEV__) {
   (global as any).debugUtils = debugUtils;
   
   // Auto-reset onboarding on every app start/hot-reload (development only)
-  debugUtils.resetOnboarding();
+  //debugUtils.resetOnboarding();
+  //debugUtils.clearAllAuthData();
 }

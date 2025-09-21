@@ -1,13 +1,18 @@
 import { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Canvas, Circle, Path, Skia } from '@shopify/react-native-skia';
-import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@/theme/tokens';
 import { usePlayerStore } from '@/state/usePlayerStore';
 import { Ionicons } from '@expo/vector-icons';
 
-export function NowPlayingPill() {
+interface NowPlayingPillProps {
+  onLike?: (item: any) => void;
+  onSkip?: (item: any) => void;
+  onTriggerLike?: () => void;
+  onTriggerSkip?: () => void;
+}
+
+export function NowPlayingPill({ onLike, onSkip, onTriggerLike, onTriggerSkip }: NowPlayingPillProps = {}) {
   const [expanded, setExpanded] = useState(false);
   const { isPlaying, current, source, play, pause, resume } = usePlayerStore();
   const size = 56;
@@ -54,174 +59,146 @@ export function NowPlayingPill() {
     }
   };
 
+  // Create item object compatible with callback functions
+  const currentItem = current ? {
+    artist: { id: current.artistId },
+    track: { title: current.trackTitle }
+  } : null;
+
   // Don't show pill if no current track
   if (!current) return null;
   
   return (
     <View style={{ position: 'absolute', left: 16, right: 16, bottom: 30 }}>
-      <Pressable 
-        onPress={handlePlayPause} 
-        accessibilityRole="button" 
+      {/* Track Info Container */}
+      <Pressable
+        onPress={handlePlayPause}
+        accessibilityRole="button"
         accessibilityLabel={isPlaying ? "Pause" : "Play"}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingVertical: 16,
+          paddingHorizontal: 20,
+          backgroundColor: colors.glass.border,
+          borderRadius: 24,
+          borderWidth: 1,
+          borderColor: 'rgba(255,255,255,0.08)',
+          shadowColor: '#000',
+          shadowOpacity: 0.3,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: 6 },
+          elevation: 8,
+          width: '60%',
+          marginLeft: '20%'
+        }}
       >
-        <LinearGradient
-          colors={[sourceColor + '40', 'transparent', sourceColor + '20']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={{
-            borderRadius: 999,
-            padding: 1,
-          }}
-        >
-          <BlurView 
-            intensity={40} 
-            tint="dark" 
-            style={{ 
-              flexDirection: 'row', 
-              alignItems: 'center', 
-              paddingVertical: 12,
-              paddingHorizontal: 16, 
-              backgroundColor: 'rgba(0,0,0,0.6)',
-              borderRadius: 999,
-              borderWidth: 1,
-              borderColor: 'rgba(255,255,255,0.1)'
-            }}
-          >
-            {/* Like button */}
-            <View style={{ width: size, height: size, marginRight: 12 }}>
-              <Pressable
+        {/* Track info */}
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 2 }}>
+            <Text
+              style={{
+                color: 'white',
+                fontFamily: 'SpaceGrotesk_700Bold',
+                fontSize: 15,
+                flex: 1
+              }}
+              numberOfLines={1}
+            >
+              {displayArtist}
+            </Text>
+            {source && (
+              <Text
                 style={{
-                  position: 'absolute',
-                  top: 5,
-                  left: 0,
-                  width: 48,
-                  height: 48,
-                  borderRadius: 24,
-                  backgroundColor: 'rgba(255,255,255,0.15)',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  shadowColor: '#000',
-                  shadowOpacity: 0.15,
-                  shadowRadius: 4,
-                  shadowOffset: { width: 0, height: 2 },
-                  elevation: 2,
-                }}
-                accessibilityRole="button"
-                accessibilityLabel="Like"
-                hitSlop={8}
-                onPress={() => {
-                  // TODO: handle like action
+                  color: sourceColor,
+                  fontSize: 10,
+                  fontFamily: 'Inter_500Medium',
+                  textTransform: 'uppercase',
+                  marginLeft: 8,
                 }}
               >
-                {/* Heart icon from icon library */}
-                <Ionicons name="heart-outline" size={28} color="#90ee90" />
-              </Pressable>
-              {/* <Canvas style={{ flex: 1 }}>
-                <Circle cx={cx} cy={cy} r={r} color="rgba(255,255,255,0.2)" style="stroke" strokeWidth={2} />
-                <Path 
-                  path={path} 
-                  color={sourceColor} 
-                  style="stroke" 
-                  strokeWidth={3} 
-                  strokeCap="round" 
-                  strokeJoin="round" 
-                  start={0}
-                  end={progress}
-                />
-              </Canvas> */}
-              
-              {/* Play icon */}
-              {/* <View style={{ 
-                position: 'absolute',
-                inset: 0,
-                justifyContent: 'center',
-                alignItems: 'center'
-              }}>
-                <Text style={{ 
-                  color: sourceColor, 
-                  fontSize: 16, 
-                  fontFamily: 'SpaceGrotesk_700Bold' 
-                }}>
-                  {isPlaying ? '⏸' : getSourceIcon()}
-                </Text>
-              </View> */}
-            </View>
-            
-            
-            {/* Track info */}
-            <View style={{ flex: 1 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 2 }}>
-                <Text 
-                  style={{ 
-                    color: 'white', 
-                    fontFamily: 'SpaceGrotesk_700Bold',
-                    fontSize: 14,
-                    flex: 1
-                  }} 
-                  numberOfLines={1}
-                >
-                  {displayArtist}
-                </Text>
-                {source && (
-                  <Text 
-                    style={{ 
-                      color: sourceColor, 
-                      fontSize: 10,
-                      fontFamily: 'Inter_500Medium',
-                      textTransform: 'uppercase',
-                      marginLeft: 8,
-                      marginRight: 10
-                    }}
-                  >
-                    {source}
-                  </Text>
-                )}
-              </View>
-              {current.genre && (
-              <Text 
-                  style={{ 
-                    color: 'rgba(255,255,255,0.7)', 
-                    fontFamily: 'Inter_400Regular',
-                    fontSize: 12
-                  }} 
-                  numberOfLines={1}>
-                  Genre: { current.genre }
+                {source}
               </Text>
-              )}
-            </View>
+            )}
+          </View>
+          {current.genre && (
+          <Text
+              style={{
+                color: 'rgba(255,255,255,0.7)',
+                fontFamily: 'Inter_400Regular',
+                fontSize: 12
+              }}
+              numberOfLines={1}>
+              Genre: { current.genre }
+          </Text>
+          )}
+        </View>
+      </Pressable>
 
-            <View style={{ width: size, height: size, marginRight: 12 }}>
-              <Pressable
-                style={{
-                  position: 'absolute',
-                  top: 5,
-                  right: 0,
-                  width: 48,
-                  height: 48,
-                  borderRadius: 24,
-                  backgroundColor: 'rgba(255,255,255,0.15)',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  shadowColor: '#000',
-                  shadowOpacity: 0.15,
-                  shadowRadius: 4,
-                  shadowOffset: { width: 0, height: 2 },
-                  elevation: 2,
-                }}
-                accessibilityRole="button"
-                accessibilityLabel="Like"
-                hitSlop={8}
-                onPress={() => {
-                  // TODO: handle like action
-                }}
-              >
-                {/* Heart icon from icon library */}
-                <Ionicons name="heart-dislike-outline" size={28} color="#ff6b6b" />
-              </Pressable>
-            </View>
+      {/* Dislike Button - Left */}
+      <Pressable
+        style={({ pressed }) => ({
+          position: 'absolute',
+          left: 8,
+          top: 8,
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          backgroundColor: pressed ? 'rgba(255, 107, 107, 0.9)' : colors.glass.border,
+          justifyContent: 'center',
+          alignItems: 'center',
+/*           shadowColor: '#ff6b6b',
+          shadowOpacity: 0.4,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: 6 }, */
+          elevation: 12,
+          borderWidth: 2,
+          borderColor: 'rgba(255,255,255,0.1)',
+          transform: [{ scale: pressed ? 0.95 : 1 }],
+        })}
+        accessibilityRole="button"
+        accessibilityLabel="Dislike"
+        onPress={() => {
+          if (currentItem) {
+            onSkip?.(currentItem);
+            onTriggerSkip?.();
+          }
+        }}
+      >
+        <Ionicons name="heart-dislike" size={24} color="white" />
+      </Pressable>
 
-          </BlurView>
-        </LinearGradient>
+      {/* Like Button - Right */}
+      <Pressable
+        style={({ pressed }) => ({
+          position: 'absolute',
+          right: 8,
+          top: 8,
+          width: 56,
+          height: 56,
+          borderRadius: 28,
+          backgroundColor: pressed ? 'rgba(144, 238, 144, 0.9)' : colors.glass.border,
+          justifyContent: 'center',
+          alignItems: 'center',
+/*           shadowColor: '#90ee90',
+          shadowOpacity: 0.4,
+          shadowRadius: 12,
+          shadowOffset: { width: 0, height: 6 }, */
+          elevation: 12,
+          borderWidth: 2,
+          borderColor: 'rgba(255,255,255,0.1)',
+          transform: [{ scale: pressed ? 0.95 : 1 }],
+        })}
+        accessibilityRole="button"
+        accessibilityLabel="Like"
+        onPress={() => {
+          if (currentItem) {
+            onLike?.(currentItem);
+            onTriggerLike?.();
+          }
+        }}
+      >
+        <Ionicons name="heart" size={24} color="white" />
       </Pressable>
     </View>
   );

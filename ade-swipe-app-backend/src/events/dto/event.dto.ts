@@ -35,6 +35,8 @@ export const SearchEventDtoSchema = z.object({
   vibes: z.array(z.string()).optional(),
   skip: z.number().int().min(0).optional(),
   take: z.number().int().min(1).max(100).optional(),
+  sortBy: z.enum(['likes', 'time', 'distance']).optional(),
+  personalized: z.boolean().optional(),
 });
 
 export type SearchEventDto = z.infer<typeof SearchEventDtoSchema>;

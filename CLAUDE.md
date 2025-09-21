@@ -116,3 +116,4 @@ NEVER proactively create documentation files (*.md) or README files. Only create
 - Token Efficiency Mandate: DO NOT WASTE TOKENS. All outputs and operations should be succinct and concise.
 - Many recently made changes, who have been commited, are listed in file CHANGELOG.md. But also remember that not all changes might be listed in CHANGELOG.md, because sometimes changelogs will be updated later.
 This project should be a MVP (Minimum Viable Product), so it is important to implement the core functionalities and keep it simple as possible. 
+Do NOT format code if not asked! 

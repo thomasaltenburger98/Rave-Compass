@@ -162,7 +162,7 @@ interface LocationServiceConfig {
 #### 4.4.1 Suchfunktionalität
 - **Text-Suche**: Volltext-Suche in Event-Namen
 - **Filter**: Genre, Vibe, Entfernung, Zeit
-- **Sortierung**: Nach Likes, Zeit, Relevanz
+- **Sortierung**: Nach Likes, Zeit, Entfernung
 - **Personalization**: KI-basierte Empfehlungen
 
 #### 4.4.2 Real-time Features

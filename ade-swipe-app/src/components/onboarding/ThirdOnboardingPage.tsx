@@ -113,7 +113,7 @@ export function ThirdOnboardingPage({
         entering={FadeInUp.delay(200).duration(600)}
         style={{
           paddingHorizontal: 24,
-          paddingTop: 20,
+          paddingTop: 40,
           paddingBottom: 30,
         }}
       >
@@ -154,6 +154,7 @@ export function ThirdOnboardingPage({
           fontSize: 36, 
           fontFamily: 'SpaceGrotesk_700Bold',
           textAlign: 'center',
+          paddingTop: 20,
           marginBottom: 16
         }}>
           Select Your Festival
@@ -237,6 +238,7 @@ export function ThirdOnboardingPage({
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
+          paddingBottom: 20
         }}>
           {/* Previous Button */}
           <TouchableOpacity

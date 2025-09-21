@@ -1,5 +1,28 @@
-import { Controller, Get, Query, Param } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Query,
+  Param,
+  Body,
+  UsePipes,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { RecommendService } from './recommend.service';
+import type { SaveRecommendationDto } from './dto/recommend.dto';
+import { SaveRecommendationDtoSchema } from './dto/recommend.dto';
+import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+
+interface AuthenticatedRequest {
+  user: {
+    sub: string; // userId from JWT payload
+    email?: string;
+    isGuest: boolean;
+  };
+}
 
 @Controller('recommend')
 export class RecommendController {
@@ -35,6 +58,19 @@ export class RecommendController {
     });
   }
 
+  @Get('feed')
+  @UseGuards(JwtAuthGuard)
+  getFeed(
+    @Request() req: AuthenticatedRequest,
+    @Query('limit') limit?: string,
+  ) {
+    const userId = req.user.sub;
+    return this.recommendService.getFeed({
+      userId,
+      limit: limit ? parseInt(limit) : 10,
+    });
+  }
+
   @Get('score/artist/:artistId')
   scoreArtist(
     @Query('userId') userId: string,
@@ -49,5 +85,52 @@ export class RecommendController {
     @Param('eventId') eventId: string,
   ) {
     return this.recommendService.scoreEvent(userId, eventId);
+  }
+
+  // New Recommendation persistence endpoints
+  @Post('save')
+  @UsePipes(new ZodValidationPipe(SaveRecommendationDtoSchema))
+  saveRecommendation(@Body() dto: SaveRecommendationDto) {
+    return this.recommendService.saveRecommendation(dto);
+  }
+
+  @Get(':id')
+  getRecommendation(@Param('id') id: string) {
+    return this.recommendService.getRecommendation(id);
+  }
+
+  @Get('user/:userId')
+  getUserRecommendations(
+    @Param('userId') userId: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.recommendService.getUserRecommendations(
+      userId,
+      limit ? parseInt(limit) : 20,
+    );
+  }
+
+  @Get('event/:eventId')
+  getEventRecommendations(
+    @Param('eventId') eventId: string,
+    @Query('limit') limit?: string,
+  ) {
+    return this.recommendService.getEventRecommendations(
+      eventId,
+      limit ? parseInt(limit) : 20,
+    );
+  }
+
+  @Get('user/:userId/stats')
+  getRecommendationStats(@Param('userId') userId: string) {
+    return this.recommendService.getRecommendationStats(userId);
+  }
+
+  @Delete('user/:userId/event/:eventId')
+  deleteRecommendation(
+    @Param('userId') userId: string,
+    @Param('eventId') eventId: string,
+  ) {
+    return this.recommendService.deleteRecommendation(userId, eventId);
   }
 }

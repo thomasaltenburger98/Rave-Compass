@@ -20,8 +20,8 @@ export function OnboardingHeader({ stepProgress }: OnboardingHeaderProps) {
       entering={FadeInUp.delay(200).duration(600)}
       style={{
         paddingHorizontal: 24,
-        paddingTop: 20,
-        paddingBottom: 30,
+        paddingTop: 40,
+        paddingBottom: 0,
       }}
     >
       {/* Progress Bar */}
@@ -50,7 +50,7 @@ export function OnboardingHeader({ stepProgress }: OnboardingHeaderProps) {
         fontFamily: 'SpaceGrotesk_700Bold',
         fontSize: 14,
         fontWeight: '600',
-        marginBottom: 8,
+        marginBottom: 0,
         textAlign: 'center',
       }}>
         Step {currentStepIndex + 1} of {totalSteps}

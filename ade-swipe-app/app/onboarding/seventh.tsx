@@ -7,11 +7,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { colors } from '@/theme/tokens';
 import { OnboardingHeader } from '@/components/onboarding';
 import { useOnboardingStore } from '@/state/useOnboardingStore';
+import { useAuthStore } from 'app/stores/authStore';
 
 const { width } = Dimensions.get('window');
 
 export default function OnboardingSixthPage() {
-  const { setCurrentStep, stepProgress } = useOnboardingStore();
+  const { setCurrentStep, stepProgress, getOnboardingData, markCompleted } = useOnboardingStore();
+  const { createGuest, isLoading } = useAuthStore();
 
   useEffect(() => {
     setCurrentStep('notifications');
@@ -21,12 +23,23 @@ export default function OnboardingSixthPage() {
     try {
       // Mark onboarding as completed
       await AsyncStorage.setItem('onboarding_completed', 'true');
+
+      // Get all onboarding data
+      const onboardingData = getOnboardingData();
+      console.log('Creating guest account with onboarding data:', onboardingData);
+
+      // Create guest account with onboarding data in single API call
+      await createGuest(onboardingData);
+      await markCompleted();
+
+      console.log('✅ Guest account created successfully with onboarding data');
+
       // Navigate to main app
-      router.replace('/(tabs)/swipe');
+      router.replace('/(tabs)/discover');
     } catch (error) {
-      console.error('Error saving onboarding state:', error);
-      // Still navigate even if storage fails
-      router.replace('/(tabs)/swipe');
+      console.error('Error completing onboarding:', error);
+      // Still navigate even if some steps fail
+      router.replace('/(tabs)/discover');
     }
   };
 
@@ -52,7 +65,7 @@ export default function OnboardingSixthPage() {
           backgroundColor: '#4CAF50' + '20',
           justifyContent: 'center',
           alignItems: 'center',
-          marginBottom: 48,
+          marginBottom: 32,
           borderWidth: 2,
           borderColor: '#4CAF50' + '40'
         }}>
@@ -83,9 +96,9 @@ export default function OnboardingSixthPage() {
           fontFamily: 'Inter_400Regular',
           textAlign: 'center',
           lineHeight: 24,
-          marginBottom: 48
+          marginBottom: 32
         }}>
-          Your ADE Swipe experience is now personalized and ready to help you discover amazing music at Amsterdam Dance Event.
+          Your Rave Radar experience is now personalized and ready to help you discover amazing music at festivals.
         </Text>
 
         {/* Summary */}
@@ -94,7 +107,7 @@ export default function OnboardingSixthPage() {
           borderRadius: 20,
           padding: 24,
           width: width - 64,
-          marginBottom: 48,
+          marginBottom: 32,
           borderWidth: 1,
           borderColor: 'rgba(255,255,255,0.1)'
         }}>

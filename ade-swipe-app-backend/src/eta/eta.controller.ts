@@ -60,10 +60,9 @@ export class ETAController {
   @Get('event/:eventId')
   getETAForEvent(
     @Param('eventId') eventId: string,
-    // @Request() req: AuthenticatedRequest,
+    @Request() req: AuthenticatedRequest,
   ) {
-    const userId = '1';
-    return this.etaService.findByUserAndEvent(userId, eventId);
+    return this.etaService.findByUserAndEvent(req.user.userId, eventId);
   }
 
   /*   @Get('event/:eventId/all')

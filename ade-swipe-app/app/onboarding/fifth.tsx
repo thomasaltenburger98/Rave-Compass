@@ -45,7 +45,12 @@ export default function OnboardingFourthPage() {
     }
   };
 
+  const { setSelectedDays: setStoreDays } = useOnboardingStore();
+
   const handleContinue = () => {
+    // Save selections to the onboarding store
+    setStoreDays(selectedDays);
+
     console.log('Selected days:', selectedDays);
     router.push('/onboarding/sixth');
   };
@@ -125,7 +130,7 @@ export default function OnboardingFourthPage() {
       
       <View style={{ flex: 1, paddingHorizontal: 32 }}>
         {/* Header */}
-        <View style={{ paddingTop: 60, paddingBottom: 40 }}>
+        <View style={{ paddingTop: 20, paddingBottom: 40 }}>
           <Text style={{ 
             color: 'white', 
             fontSize: 32, 
@@ -141,7 +146,7 @@ export default function OnboardingFourthPage() {
             fontFamily: 'Inter_400Regular',
             textAlign: 'center'
           }}>
-            Select the days you plan to attend ADE
+            Select the days you plan to attend festivals
           </Text>
         </View>
 
@@ -173,7 +178,7 @@ export default function OnboardingFourthPage() {
         </View>
 
         {/* Continue Button */}
-        <View style={{ paddingBottom: 40 }}>
+        <View style={{ paddingBottom: 20 }}>
           <TouchableOpacity
             onPress={handleContinue}
             disabled={selectedDays.length === 0}

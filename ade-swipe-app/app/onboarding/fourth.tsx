@@ -6,53 +6,55 @@ import { useState, useEffect } from 'react';
 import { colors } from '@/theme/tokens';
 import { OnboardingHeader } from '@/components/onboarding';
 import { useOnboardingStore } from '@/state/useOnboardingStore';
+import { useGenresQuery, useVibesQuery } from '@/api/hooks';
+import { Genre, EventFacet } from '@/utils/types';
 
 const { width } = Dimensions.get('window');
-
-const musicFacets = [
-  'Melodic', 'Energetic', 'Dark', 'Uplifting', 'Atmospheric', 'Driving',
-  'Emotional', 'Hypnotic', 'Progressive', 'Minimal', 'Experimental', 'Classic'
-];
-
-const musicGenres = [
-  'Techno', 'House', 'Trance', 'Progressive House', 'Deep House', 'Tech House',
-  'Minimal Techno', 'Acid Techno', 'Electro', 'Drum & Bass', 'Ambient', 'Breakbeat'
-];
 
 export default function OnboardingThirdPage() {
   const [selectedFacets, setSelectedFacets] = useState<string[]>([]);
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const { setCurrentStep, stepProgress } = useOnboardingStore();
+  
+  // Fetch data from API
+  const { data: genres, isLoading: genresLoading, error: genresError } = useGenresQuery();
+  const { data: vibes, isLoading: vibesLoading, error: vibesError } = useVibesQuery();
 
   useEffect(() => {
     setCurrentStep('genres');
   }, [setCurrentStep]);
 
-  const toggleFacet = (facet: string) => {
+  const toggleFacet = (facetId: string) => {
     setSelectedFacets(prev => 
-      prev.includes(facet) 
-        ? prev.filter(f => f !== facet)
-        : [...prev, facet]
+      prev.includes(facetId) 
+        ? prev.filter(f => f !== facetId)
+        : [...prev, facetId]
     );
   };
 
-  const toggleGenre = (genre: string) => {
+  const toggleGenre = (genreId: string) => {
     setSelectedGenres(prev => 
-      prev.includes(genre) 
-        ? prev.filter(g => g !== genre)
-        : [...prev, genre]
+      prev.includes(genreId) 
+        ? prev.filter(g => g !== genreId)
+        : [...prev, genreId]
     );
   };
+
+  const { setSelectedGenres: setStoreGenres, setSelectedVibes } = useOnboardingStore();
 
   const handleContinue = () => {
+    // Save selections to the onboarding store
+    setStoreGenres(selectedGenres);
+    setSelectedVibes(selectedFacets);
+
     console.log('Selected facets:', selectedFacets);
     console.log('Selected genres:', selectedGenres);
     router.push('/onboarding/fifth');
   };
 
-  const renderButton = (item: string, isSelected: boolean, onPress: () => void) => (
+  const renderButton = (item: { id: string; label: string }, isSelected: boolean, onPress: () => void) => (
     <TouchableOpacity
-      key={item}
+      key={item.id}
       onPress={onPress}
       style={{
         backgroundColor: isSelected ? colors.accent.techno : 'rgba(255,255,255,0.1)',
@@ -70,10 +72,50 @@ export default function OnboardingThirdPage() {
         fontSize: 14,
         fontFamily: 'Inter_400Regular',
       }}>
-        {item}
+        {item.label}
       </Text>
     </TouchableOpacity>
   );
+
+  // Show loading state while data is being fetched
+  if (genresLoading || vibesLoading) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg[0] }}>
+        <LinearGradient
+          colors={[colors.bg[0], colors.bg[1], colors.bg[2]]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ position: 'absolute', inset: 0 }}
+        />
+        <OnboardingHeader stepProgress={stepProgress} />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ color: 'white', fontSize: 18, fontFamily: 'Inter_400Regular' }}>
+            Loading your music preferences...
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Show error state if data failed to load
+  if (genresError || vibesError) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg[0] }}>
+        <LinearGradient
+          colors={[colors.bg[0], colors.bg[1], colors.bg[2]]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ position: 'absolute', inset: 0 }}
+        />
+        <OnboardingHeader stepProgress={stepProgress} />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32 }}>
+          <Text style={{ color: 'white', fontSize: 18, fontFamily: 'Inter_400Regular', textAlign: 'center' }}>
+            Failed to load music preferences. Please try again.
+          </Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.bg[0] }}>
@@ -90,7 +132,7 @@ export default function OnboardingThirdPage() {
       
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 100 }}>
         {/* Header */}
-        <View style={{ paddingTop: 60, paddingHorizontal: 32, paddingBottom: 20 }}>
+        <View style={{ paddingTop: 20, paddingHorizontal: 32, paddingBottom: 20 }}>
           <Text style={{ 
             color: 'white', 
             fontSize: 32, 
@@ -121,8 +163,8 @@ export default function OnboardingThirdPage() {
             Music Style
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-            {musicFacets.map(facet => 
-              renderButton(facet, selectedFacets.includes(facet), () => toggleFacet(facet))
+            {vibes?.map(vibe => 
+              renderButton(vibe, selectedFacets.includes(vibe.id), () => toggleFacet(vibe.id))
             )}
           </View>
         </View>
@@ -138,8 +180,8 @@ export default function OnboardingThirdPage() {
             Genres
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-            {musicGenres.map(genre => 
-              renderButton(genre, selectedGenres.includes(genre), () => toggleGenre(genre))
+            {genres?.map(genre => 
+              renderButton(genre, selectedGenres.includes(genre.id), () => toggleGenre(genre.id))
             )}
           </View>
         </View>
@@ -151,7 +193,8 @@ export default function OnboardingThirdPage() {
         bottom: 40, 
         left: 32, 
         right: 32,
-        backgroundColor: 'transparent'
+        backgroundColor: 'transparent',
+        paddingBottom: 20
       }}>
         <TouchableOpacity
           onPress={handleContinue}

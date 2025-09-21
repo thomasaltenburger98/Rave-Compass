@@ -1,7 +1,17 @@
-import { Injectable, ConflictException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  ConflictException,
+  Logger,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateFeedbackDto, BatchFeedbackDto } from './dto/feedback.dto';
-import { FeedbackAction, Feedback } from '@prisma/client';
+import {
+  CreateFeedbackDto,
+  BatchFeedbackDto,
+  CreateUserArtistFeedbackDto,
+  BatchUserArtistFeedbackDto,
+} from './dto/feedback.dto';
+import { FeedbackAction, Feedback, SongFeedbackAction } from '@prisma/client';
 import { ArtistsService } from '../artists/artists.service';
 
 export interface GenreScores {
@@ -433,6 +443,149 @@ export class FeedbackService {
       dislikes,
       topSubgenres,
       topFacets,
+    };
+  }
+
+  // New UserArtistFeedback methods
+  async createUserArtistFeedback(dto: CreateUserArtistFeedbackDto) {
+    if (!dto.userId) {
+      throw new UnauthorizedException('No user id found');
+    }
+    console.log(
+      '#### I AM HERE: createUserArtistFeedback (feedback.service.ts) ####',
+    );
+    // Check if feedback already exists
+    const existing = await this.prisma.userArtistFeedback.findUnique({
+      where: {
+        userId_artistId: {
+          userId: dto.userId,
+          artistId: dto.artistId,
+        },
+      },
+    });
+
+    console.log('#### existing: ' + existing + ' ####');
+    if (existing) {
+      // Update existing feedback if action changed
+      if (existing.action !== dto.action) {
+        return this.prisma.userArtistFeedback.update({
+          where: {
+            userId_artistId: {
+              userId: dto.userId,
+              artistId: dto.artistId,
+            },
+          },
+          data: {
+            action: dto.action,
+            source: dto.source,
+          },
+          include: {
+            artist: true,
+          },
+        });
+      }
+      throw new ConflictException('User artist feedback already exists');
+    }
+
+    // Create new feedback
+    return this.prisma.userArtistFeedback.create({
+      data: {
+        ...dto,
+        userId: dto.userId,
+      },
+      include: {
+        artist: true,
+      },
+    });
+  }
+
+  async createBatchUserArtistFeedback(dto: BatchUserArtistFeedbackDto) {
+    const results: any[] = [];
+
+    for (const feedback of dto.feedbacks) {
+      try {
+        const result = await this.createUserArtistFeedback({
+          userId: dto.userId,
+          artistId: feedback.artistId,
+          action: feedback.action,
+          source: feedback.source,
+        });
+        results.push(result);
+      } catch (error) {
+        this.logger.warn(
+          `Failed to create user artist feedback for artist ${feedback.artistId}: ${error.message}`,
+        );
+      }
+    }
+
+    return results;
+  }
+
+  async getUserArtistFeedback(userId: string, limit = 50) {
+    return this.prisma.userArtistFeedback.findMany({
+      where: { userId },
+      include: {
+        artist: {
+          include: {
+            subgenres: {
+              include: {
+                subgenre: true,
+              },
+            },
+            facets: {
+              include: {
+                facet: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+    });
+  }
+
+  async removeUserArtistFeedback(userId: string, artistId: string) {
+    const feedback = await this.prisma.userArtistFeedback.findUnique({
+      where: {
+        userId_artistId: {
+          userId,
+          artistId,
+        },
+      },
+    });
+
+    if (!feedback) {
+      return null;
+    }
+
+    await this.prisma.userArtistFeedback.delete({
+      where: {
+        userId_artistId: {
+          userId,
+          artistId,
+        },
+      },
+    });
+
+    return feedback;
+  }
+
+  async getUserArtistFeedbackStats(userId: string) {
+    const [total, likes, dislikes] = await Promise.all([
+      this.prisma.userArtistFeedback.count({ where: { userId } }),
+      this.prisma.userArtistFeedback.count({
+        where: { userId, action: SongFeedbackAction.LIKE },
+      }),
+      this.prisma.userArtistFeedback.count({
+        where: { userId, action: SongFeedbackAction.DISLIKE },
+      }),
+    ]);
+
+    return {
+      total,
+      likes,
+      dislikes,
     };
   }
 }

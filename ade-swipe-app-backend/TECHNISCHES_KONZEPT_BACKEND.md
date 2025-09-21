@@ -104,6 +104,8 @@ model User {
   feedbacks    Feedback[]
   EventComment EventComment[]
   etas         ETA[]
+  artistFeedbacks UserArtistFeedback[]
+  recommendations Recommendation[]
 }
 
 model Artist {
@@ -112,9 +114,10 @@ model Artist {
   genreId       String?
   subgenres     ArtistSubgenre[]
   facets        ArtistFacet[]
-  songs         SongArtist[]
   lineups       Lineup[]
   feedbacks     Feedback[]
+  artistFeedbacks UserArtistFeedback[]
+  evidences     RecommendationEvidence[]
 }
 
 model ArtistSubgenre {
@@ -134,6 +137,61 @@ model UserGenreProfile {
   genreScores    Json     // {"dnb": 0.5, "techno": 1.2, ...}
   subgenreScores Json     // {"dnb.liquid": 2.1, "dnb.neuro": -0.8, ...}
   facetScores    Json     // {"melodic": 1.7, "dark": -1.1, ...}
+}
+
+// Neue Models für erweiterte Empfehlungen und Event-Tagging
+model EventGenre {
+  eventId String
+  genreId String
+  weight  Float
+}
+
+model EventFacet {
+  eventId String
+  facetId String
+  weight  Float
+}
+
+model UserArtistFeedback {
+  userId    String
+  artistId  String
+  action    SongFeedbackAction @default(LIKE)
+  source    String?
+  createdAt DateTime @default(now())
+}
+
+model Recommendation {
+  id        String @id @default(cuid())
+  userId    String
+  eventId   String
+  score     Float
+  rank      Int
+  rationale String?
+  evidence  RecommendationEvidence[]
+}
+
+model RecommendationEvidence {
+  id               String @id @default(cuid())
+  recommendationId String
+  type             EvidenceType
+  artistId         String?
+  genreId          String?
+  facetId          String?
+  weight           Float
+  contribution     Float
+  note             String?
+}
+
+enum SongFeedbackAction {
+  LIKE
+  DISLIKE
+}
+
+enum EvidenceType {
+  ARTIST
+  GENRE
+  FACET
+  SONG
 }
 ```
 
@@ -276,6 +334,13 @@ POST /api/events/:id/like          // Event liken
 POST /api/events/:id/rate          // Event bewerten
 POST /api/events/:id/comment       // Kommentar hinzufügen
 GET /api/events/:id/comments/sse   // Live-Kommentare (SSE)
+
+// Event-Genre/Facet-Management
+POST /api/events/:id/update-tags   // Event-Tags automatisch aktualisieren
+GET /api/events/:id/genres         // Event-Genres abrufen
+GET /api/events/:id/facets         // Event-Facets abrufen
+POST /api/events/:id/genres        // Event-Genres setzen
+POST /api/events/:id/facets        // Event-Facets setzen
 ```
 
 ### 5.5 Feedback & Recommendations
@@ -287,10 +352,25 @@ GET /api/feedback/user/:userId/stats // Nutzer-Statistiken
 GET /api/feedback/user/:userId/profile // Nutzer-Genre-Profil
 GET /api/feedback/user/:userId/top-genres // Top-Genres
 
+// Neue Artist-spezifische Feedback-Endpoints
+POST /api/feedback/artist          // Artist-spezifisches Feedback -> User liked/disliked Artist
+POST /api/feedback/artist/batch    // Batch Artist-Feedback
+GET /api/feedback/artist/:userId   // User Artist Feedback Historie
+GET /api/feedback/artist/:userId/stats // User Artist Feedback Statistiken
+DELETE /api/feedback/artist/:userId/:artistId // Artist-Feedback löschen
+
 GET /api/recommend/artists         // Artist-Empfehlungen
 GET /api/recommend/events          // Event-Empfehlungen
 GET /api/recommend/score/artist/:id // Artist-Score berechnen
 GET /api/recommend/score/event/:id  // Event-Score berechnen
+
+// Neue Recommendation-Persistierung
+POST /api/recommend/save           // Empfehlung persistieren
+GET /api/recommend/:id             // Spezifische Empfehlung
+GET /api/recommend/user/:userId    // Gespeicherte Empfehlungen
+GET /api/recommend/event/:eventId  // Event-Empfehlungen
+GET /api/recommend/user/:userId/stats // Empfehlungs-Statistiken
+DELETE /api/recommend/user/:userId/event/:eventId // Empfehlung löschen
 ```
 
 ### 5.6 Data Ingestion
@@ -506,6 +586,23 @@ Das ADE Swipe Festival App Backend stellt eine innovative Lösung für Festival-
 - **User Engagement**: Detaillierte Feedback-Systeme für bessere Profile
 - **Scalable Architecture**: Vorbereitet für zukünftiges Wachstum und Features
 - **Data-Driven Insights**: Umfassende Analytics für bessere Empfehlungen
+
+## 14. Schema-Änderungen (14.09.2025)
+
+### 14.1 Entfernte Models
+- **Song & SongArtist**: Entfernt aus dem Schema (nicht mehr verwendet)
+
+### 14.2 Neue Models
+- **EventGenre & EventFacet**: Event-spezifische Genre/Facet-Zuordnungen mit Gewichtung
+- **UserArtistFeedback**: Erweiterte Artist-spezifische User-Feedbacks mit Quelle
+- **Recommendation & RecommendationEvidence**: Persistierung von Empfehlungen mit detaillierter Begründung
+
+### 14.3 Erweiterte Relationships
+- User → UserArtistFeedback, Recommendations
+- Artist → UserArtistFeedback, RecommendationEvidence
+- Event → EventGenres, EventFacets, Recommendations
+- Genre → EventGenres, RecommendationEvidence
+- Facet → EventFacets, RecommendationEvidence
 
 ---
 

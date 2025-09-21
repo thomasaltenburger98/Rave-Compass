@@ -39,6 +39,25 @@ export type Subgenre = {
 
 export type AudioSource = 'apple' | 'soundcloud' | 'spotify' | 'youtube';
 
+export type UserGenreProfile = {
+  userId: string;
+  genreScores: Record<string, number>;
+  subgenreScores: Record<string, number>;
+  facetScores: Record<string, number>;
+  updatedAt: Date;
+};
+
+export type MusicFacet = {
+  id: string;
+  label: string;
+  description?: string;
+};
+
+export type MusicGenre = {
+  id: string;
+  label: string;
+};
+
 export type Track = {
   id: string;
   artistId: string;
@@ -197,7 +216,7 @@ export type Lineup = {
 
 export type FeedItem = { track: Track; artist: Artist; event?: Event; score?: number };
 
-export type FeedbackAction = 'like' | 'skip' | 'dislike';
+export type FeedbackAction = 'LIKE' | 'skip' | 'DISLIKE';
 
 export type Comment = {
   id: string;

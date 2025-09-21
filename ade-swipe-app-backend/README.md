@@ -26,7 +26,7 @@ Production-ready backend for a festival app with genre-based recommendation syst
 
 ## Prerequisites
 
-- Node.js v18+ 
+- Node.js v20+ 
 - Docker & Docker Compose
 - PostgreSQL (via Docker)
 - Redis (optional, via Docker)
@@ -79,6 +79,12 @@ npm run start:dev
 ```
 
 The API will be available at `http://localhost:3000`
+
+To access the API from other devices on your local network, ensure the server binds to all interfaces and your OS firewall allows inbound connections:
+
+- The server now binds to `0.0.0.0` by default. You can override with `HOST`, e.g. `HOST=0.0.0.0 PORT=3000 npm run start:dev`.
+- From another device, use your machine's LAN IP: `http://<your-machine-ip>:3000`.
+- If it’s still unreachable, check your system firewall and allow Node.js (or the terminal app) to accept incoming connections on port `3000`.
 
 ## API Endpoints
 

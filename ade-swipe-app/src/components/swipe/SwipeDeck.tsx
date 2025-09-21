@@ -1,6 +1,6 @@
-import { ReactNode, useCallback, useMemo, useState, useEffect } from 'react';
+import { ReactNode, useCallback, useMemo, useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { View } from 'react-native';
-import { SwipeCardSimple } from './SwipeCardSimple';
+import { SwipeCardSimple, SwipeCardRef } from './SwipeCardSimple';
 
 type Item<T> = T & { key: string };
 
@@ -9,10 +9,17 @@ type Props<T> = {
   renderCard: (item: Item<T>, isActive: boolean) => ReactNode;
   onLike: (item: Item<T>) => void;
   onSkip: (item: Item<T>) => void;
+  onLoadMore?: () => void;
 };
 
-export function SwipeDeck<T extends object>({ items, renderCard, onLike, onSkip }: Props<T>) {
+export interface SwipeDeckRef {
+  triggerLike: () => void;
+  triggerSkip: () => void;
+}
+
+export const SwipeDeck = forwardRef<SwipeDeckRef, Props<any>>(({ items, renderCard, onLike, onSkip, onLoadMore }, ref) => {
   const [stack, setStack] = useState(items);
+  const swipeCardRef = useRef<SwipeCardRef>(null);
 
   // Update stack when items change
   useEffect(() => {
@@ -28,12 +35,16 @@ export function SwipeDeck<T extends object>({ items, renderCard, onLike, onSkip 
           console.log('Calling onLike for item:', prev[0].key);
           onLike(prev[0]);
         }
+        if (newStack.length === 0 && onLoadMore) {
+          console.log('Stack empty, triggering load more...');
+          onLoadMore();
+        }
         return newStack;
       });
     } catch (error) {
       console.error('Error in handleLike:', error);
     }
-  }, [onLike]);
+  }, [onLike, onLoadMore]);
 
   const handleSkip = useCallback(() => {
     try {
@@ -44,17 +55,27 @@ export function SwipeDeck<T extends object>({ items, renderCard, onLike, onSkip 
           console.log('Calling onSkip for item:', prev[0].key);
           onSkip(prev[0]);
         }
+        if (newStack.length === 0 && onLoadMore) {
+          console.log('Stack empty, triggering load more...');
+          onLoadMore();
+        }
         return newStack;
       });
     } catch (error) {
       console.error('Error in handleSkip:', error);
     }
-  }, [onSkip]);
+  }, [onSkip, onLoadMore]);
 
   const [top, second, third] = useMemo(() => {
     console.log('Stack updated, length:', stack.length, 'Top card:', stack[0]?.key);
     return [stack[0], stack[1], stack[2]];
   }, [stack]);
+
+  // Expose methods to parent via ref
+  useImperativeHandle(ref, () => ({
+    triggerLike: () => swipeCardRef.current?.triggerLike(),
+    triggerSkip: () => swipeCardRef.current?.triggerSkip(),
+  }));
 
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
@@ -84,12 +105,12 @@ export function SwipeDeck<T extends object>({ items, renderCard, onLike, onSkip 
       
       {/* Top card (active) */}
       {top && (
-        <SwipeCardSimple key={top.key} onLike={handleLike} onSkip={handleSkip}>
+        <SwipeCardSimple key={top.key} ref={swipeCardRef} onLike={handleLike} onSkip={handleSkip}>
           {renderCard(top, true)}
         </SwipeCardSimple>
       )}
     </View>
   );
-}
+});
 
 

@@ -1,0 +1,21 @@
+[phases.setup]
+nixPkgs = ["nodejs_20", "npm"]
+
+[phases.install]
+cmds = [
+  "NPM_CONFIG_PRODUCTION=false npm ci",
+  "npx prisma generate"
+]
+
+[phases.build]
+cmds = [
+  "npm run build",
+  "ls -la dist/ || true",
+  "test -f dist/src/main.js || (echo 'Build verification failed: dist/src/main.js not found' && exit 1)"
+]
+
+[start]
+cmd = "npm run start:prod"
+
+[variables]
+NODE_ENV = "production"

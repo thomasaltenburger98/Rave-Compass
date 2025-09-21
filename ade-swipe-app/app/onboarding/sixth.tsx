@@ -1,8 +1,8 @@
-import { View, Text, TouchableOpacity, Dimensions, Alert, SafeAreaView } from 'react-native';
+import { View, Text, TouchableOpacity, Dimensions, Alert, SafeAreaView, Animated, Linking } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import * as Location from 'expo-location';
 import { colors } from '@/theme/tokens';
 import { OnboardingHeader } from '@/components/onboarding';
@@ -12,22 +12,92 @@ const { width } = Dimensions.get('window');
 
 export default function OnboardingFifthPage() {
   const [isRequestingPermission, setIsRequestingPermission] = useState(false);
-  const [permissionGranted, setPermissionGranted] = useState(false);
-  const { setCurrentStep, stepProgress } = useOnboardingStore();
+  const [isRequestingBackgroundPermission, setIsRequestingBackgroundPermission] = useState(false);
+  const [foregroundGranted, setForegroundGranted] = useState(false);
+  const [backgroundGranted, setBackgroundGranted] = useState(false);
+  const [showContinue, setShowContinue] = useState(false);
+  const { setCurrentStep, stepProgress, setLocationPermission } = useOnboardingStore();
+  const fadeAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
     setCurrentStep('location');
   }, [setCurrentStep]);
 
+  useEffect(() => {
+    if (backgroundGranted) {
+      const timer = setTimeout(() => {
+        Animated.timing(fadeAnim, {
+          toValue: 0,
+          duration: 300,
+          useNativeDriver: true,
+        }).start(() => {
+          setShowContinue(true);
+          Animated.timing(fadeAnim, {
+            toValue: 1,
+            duration: 300,
+            useNativeDriver: true,
+          }).start();
+        });
+      }, 1000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [backgroundGranted, fadeAnim]);
+
   const requestLocationPermission = async () => {
     setIsRequestingPermission(true);
-    
+
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      
-      if (status === 'granted') {
-        setPermissionGranted(true);
-        console.log('Location permission granted');
+      // If foreground is already granted, just request background
+      if (foregroundGranted) {
+        const backgroundResult = await Location.requestBackgroundPermissionsAsync();
+        if (backgroundResult.status === 'granted') {
+          console.log('Background location permission granted');
+          // Use setTimeout to ensure state update happens in next tick
+          setTimeout(() => {
+            setBackgroundGranted(true);
+            setLocationPermission(true);
+          }, 0);
+        } else {
+          console.log('Background location permission denied again');
+          Alert.alert(
+            'Background Location',
+            'To get the best experience, please set location permission to "Always" in your device settings.',
+            [
+              { text: 'Cancel' },
+              { text: 'Open App Settings', onPress: () => Linking.openSettings() }
+            ]
+          );
+        }
+        return;
+      }
+
+      // First request foreground permission
+      const foregroundResult = await Location.requestForegroundPermissionsAsync();
+
+      if (foregroundResult.status === 'granted') {
+        setForegroundGranted(true);
+        console.log('Foreground location permission granted');
+
+        // Now request background permission
+        try {
+          setIsRequestingBackgroundPermission(true);
+          const backgroundResult = await Location.requestBackgroundPermissionsAsync();
+          if (backgroundResult.status === 'granted') {
+            console.log('Background location permission granted');
+            // Use setTimeout to ensure state update happens in next tick
+            setTimeout(() => {
+              setBackgroundGranted(true);
+              setLocationPermission(true);
+              setIsRequestingBackgroundPermission(false);
+            }, 0);
+          } else {
+            console.log('Background location permission denied, foreground only');
+            setIsRequestingBackgroundPermission(false);
+          }
+        } catch (bgError) {
+          console.error('Error requesting background permission:', bgError);
+        }
       } else {
         Alert.alert(
           'Location Permission',
@@ -98,15 +168,15 @@ export default function OnboardingFifthPage() {
         </Text>
 
         {/* Description */}
-        <Text style={{ 
-          color: 'rgba(255,255,255,0.7)', 
-          fontSize: 18, 
+        <Text style={{
+          color: 'rgba(255,255,255,0.7)',
+          fontSize: 18,
           fontFamily: 'Inter_400Regular',
           textAlign: 'center',
           lineHeight: 24,
-          marginBottom: 32
+          marginBottom: 16
         }}>
-          Allow location access to discover nearby events and venues during ADE. We'll show you what's happening around you!
+          Unlock smart location features to make your festival experience even better!
         </Text>
 
         {/* Benefits List */}
@@ -121,15 +191,15 @@ export default function OnboardingFifthPage() {
               alignItems: 'center',
               marginRight: 16
             }}>
-              <Text style={{ color: colors.accent.techno, fontSize: 16, fontFamily: 'SpaceGrotesk_700Bold' }}>🎪</Text>
+              <Text style={{ color: colors.accent.techno, fontSize: 16, fontFamily: 'SpaceGrotesk_700Bold' }}>🎯</Text>
             </View>
-            <Text style={{ 
-              color: 'rgba(255,255,255,0.8)', 
-              fontSize: 16, 
+            <Text style={{
+              color: 'rgba(255,255,255,0.8)',
+              fontSize: 16,
               fontFamily: 'Inter_400Regular',
               flex: 1
             }}>
-              Find events and venues near you
+              Discover nearby events & venues
             </Text>
           </View>
 
@@ -143,15 +213,15 @@ export default function OnboardingFifthPage() {
               alignItems: 'center',
               marginRight: 16
             }}>
-              <Text style={{ color: colors.accent.techno, fontSize: 16, fontFamily: 'SpaceGrotesk_700Bold' }}>🗺️</Text>
+              <Text style={{ color: colors.accent.techno, fontSize: 16, fontFamily: 'SpaceGrotesk_700Bold' }}>⏱️</Text>
             </View>
-            <Text style={{ 
-              color: 'rgba(255,255,255,0.8)', 
-              fontSize: 16, 
+            <Text style={{
+              color: 'rgba(255,255,255,0.8)',
+              fontSize: 16,
               fontFamily: 'Inter_400Regular',
               flex: 1
             }}>
-              Get directions to venues
+              Get notified when it’s time to head out
             </Text>
           </View>
 
@@ -165,51 +235,91 @@ export default function OnboardingFifthPage() {
               alignItems: 'center',
               marginRight: 16
             }}>
-              <Text style={{ color: colors.accent.techno, fontSize: 16, fontFamily: 'SpaceGrotesk_700Bold' }}>⏰</Text>
+              <Text style={{ color: colors.accent.techno, fontSize: 16, fontFamily: 'SpaceGrotesk_700Bold' }}>🔥</Text>
             </View>
-            <Text style={{ 
-              color: 'rgba(255,255,255,0.8)', 
-              fontSize: 16, 
+            <Text style={{
+              color: 'rgba(255,255,255,0.8)',
+              fontSize: 16,
               fontFamily: 'Inter_400Regular',
               flex: 1
             }}>
-              Receive location-based notifications
+              Live Map: Check where the crowd is now
             </Text>
           </View>
+
+          {/* Background Permission Hint */}
+          {foregroundGranted && !showContinue && (
+            <View style={{
+              backgroundColor: 'rgba(255, 149, 0, 0.1)',
+              borderLeftWidth: 3,
+              borderLeftColor: '#FF9500',
+              paddingHorizontal: 16,
+              paddingVertical: 12,
+              marginTop: 32,
+              marginBottom: 0,
+              borderRadius: 8
+            }}>
+              <Text style={{
+                color: '#FF9500',
+                fontSize: 14,
+                fontFamily: 'Inter_400Regular',
+                textAlign: 'center',
+                lineHeight: 18
+              }}>
+                💡 Set to "Always" to enable departure alerts and Live Map
+              </Text>
+            </View>
+          )}
         </View>
 
-        {/* Enable Location Button */}
-        <TouchableOpacity
-          onPress={requestLocationPermission}
-          disabled={isRequestingPermission || permissionGranted}
-          style={{
-            backgroundColor: permissionGranted ? '#4CAF50' : colors.accent.techno,
-            paddingHorizontal: 48,
-            paddingVertical: 16,
-            borderRadius: 30,
-            width: width - 64,
-            alignItems: 'center',
-            shadowColor: permissionGranted ? '#4CAF50' : colors.accent.techno,
-            shadowOffset: { width: 0, height: 8 },
-            shadowOpacity: 0.3,
-            shadowRadius: 16,
-            elevation: 8,
-            marginBottom: 16,
-            opacity: isRequestingPermission ? 0.7 : 1,
-          }}
-        >
-          <Text style={{
-            color: 'white',
-            fontSize: 18,
-            fontFamily: 'SpaceGrotesk_700Bold'
-          }}>
-            {isRequestingPermission 
-              ? 'Requesting...' 
-              : permissionGranted 
-                ? 'Location Enabled ✓' 
-                : 'Enable Location'}
-          </Text>
-        </TouchableOpacity>
+        {/* Enable Location / Continue Button */}
+        <Animated.View style={{ opacity: fadeAnim }}>
+          <TouchableOpacity
+            onPress={showContinue ? handleContinue : requestLocationPermission}
+            disabled={isRequestingPermission}
+            style={{
+              backgroundColor: showContinue
+                ? colors.accent.techno
+                : backgroundGranted
+                  ? '#4CAF50'
+                  : foregroundGranted
+                    ? '#FF9500'
+                    : colors.accent.techno,
+              paddingHorizontal: 48,
+              paddingVertical: 16,
+              borderRadius: 30,
+              width: width - 64,
+              alignItems: 'center',
+              shadowColor: showContinue
+                ? colors.accent.techno
+                : backgroundGranted
+                  ? '#4CAF50'
+                  : foregroundGranted
+                    ? '#FF9500'
+                    : colors.accent.techno,
+              shadowOffset: { width: 0, height: 8 },
+              shadowOpacity: 0.3,
+              shadowRadius: 16,
+              elevation: 8,
+              marginBottom: 16,
+              opacity: isRequestingPermission ? 0.7 : 1,
+            }}
+          >
+            <Text style={{
+              color: 'white',
+              fontSize: 18,
+              fontFamily: 'SpaceGrotesk_700Bold'
+            }}>
+              {showContinue
+                ? 'Continue'
+                : backgroundGranted
+                    ? 'Location Always Enabled ✓'
+                    : foregroundGranted
+                      ? 'Set to Always'
+                      : 'Enable Location'}
+            </Text>
+          </TouchableOpacity>
+        </Animated.View>
 
         {/* Continue Button */}
         {/* <TouchableOpacity
@@ -234,21 +344,23 @@ export default function OnboardingFifthPage() {
         </TouchableOpacity> */}
 
         {/* Skip */}
-        <TouchableOpacity
-          onPress={handleSkip}
-          style={{
-            paddingVertical: 12,
-          }}
-        >
-          <Text style={{
-            color: 'rgba(255,255,255,0.6)',
-            fontSize: 16,
-            fontFamily: 'Inter_400Regular',
-            textDecorationLine: 'underline'
-          }}>
-            Skip for now
-          </Text>
-        </TouchableOpacity>
+        { !showContinue && (
+          <TouchableOpacity
+            onPress={handleSkip}
+            style={{
+              paddingVertical: 12,
+            }}
+          >
+            <Text style={{
+              color: 'rgba(255,255,255,0.6)',
+              fontSize: 16,
+              fontFamily: 'Inter_400Regular',
+              textDecorationLine: 'underline'
+            }}>
+              Skip for now
+            </Text>
+          </TouchableOpacity>
+        ) }
       </View>
 
       <StatusBar style="light" />

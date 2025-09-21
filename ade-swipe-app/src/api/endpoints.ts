@@ -1,4 +1,4 @@
-import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet } from '@/utils/types';
+import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, UserGenreProfile, MusicFacet, MusicGenre } from '@/utils/types';
 import { api, API_BASE_URL } from './client';
 import EventSource from "react-native-sse";
 
@@ -10,23 +10,23 @@ export interface HeatmapPoint {
 }
 
 
-// In-memory mock data loaded from seed.json (fallback for feed)
-import seed from '@/mocks/seed.json';
+export async function getFeedNext(): Promise<FeedItem[]> {
+  try {
+    const params = new URLSearchParams();
+    params.append('limit', '5');
 
-const feedPool: FeedItem[] = seed.feed as any;
-
-export async function getFeedNext(userId?: string): Promise<FeedItem[]> {
-  await new Promise((r) => setTimeout(r, 250));
-  // Return a slice instead of splice to not permanently remove items
-  // This way the feed data remains available for subsequent calls
-  return feedPool.slice(0, Math.min(3, feedPool.length));
+    const response = await api.get(`/recommend/feed?${params.toString()}`);
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch feed from backend:', error);
+    // Fallback to empty feed on error
+    return [];
+  }
 }
 
 export async function postFeedback(payload: {
   action: FeedbackAction;
-  trackId: string;
   artistId?: string;
-  eventId?: string;
 }): Promise<{ ok: true }>
 {
   try {
@@ -34,6 +34,21 @@ export async function postFeedback(payload: {
     return { ok: true };
   } catch (error) {
     console.error('Failed to post feedback:', error);
+    return { ok: true }; // Graceful fallback
+  }
+}
+
+export async function postArtistFeedback(payload: {
+  artistId: string;
+  action: FeedbackAction;
+  source?: string;
+}): Promise<{ ok: true }>
+{
+  try {
+    await api.post('/feedback/artist', payload);
+    return { ok: true };
+  } catch (error) {
+    console.error('Failed to post artist feedback:', error);
     return { ok: true }; // Graceful fallback
   }
 }
@@ -81,6 +96,9 @@ export async function searchEvents(params: {
   vibes?: string[];
   skip?: number;
   take?: number;
+  sortBy?: 'likes' | 'time' | 'distance';
+  personalized?: boolean;
+  eta?: string;
 }): Promise<{ events: Event[]; availableGenres: string[]; availableVibes: string[] }> {
   try {
     const searchParams = new URLSearchParams();
@@ -234,9 +252,9 @@ export async function postComment(eventId: string, comment: string): Promise<voi
 }
 
 // Location API endpoints
-export async function updateUserLocation(userId: string, location: { latitude: number; longitude: number }): Promise<void> {
+export async function updateUserLocation(location: { latitude: number; longitude: number }): Promise<void> {
   try {
-    await api.post(`/user/${userId}/location`, location);
+    await api.post('/user/location', location);
   } catch (error) {
     console.error('Failed to update user location:', error);
     throw error;
@@ -251,5 +269,92 @@ export async function getHeatmapPoints(): Promise<HeatmapPoint[]> {
   } catch (error) {
     console.error('Failed to fetch heatmap data:', error);
     return [];
+  }
+}
+
+// User Genre Profile API endpoint
+export async function getUserGenreProfile(): Promise<UserGenreProfile> {
+  try {
+    const response = await api.get('/user/genre-profile');
+    return {
+      ...response.data,
+      updatedAt: new Date(response.data.updatedAt),
+    };
+  } catch (error) {
+    console.error('Failed to fetch genre profile:', error);
+    throw error;
+  }
+}
+export async function getNewUserGenreProfile(): Promise<UserGenreProfile> {
+  try {
+    const response = await api.get('/user/genre-profile/new');
+    return {
+      ...response.data,
+      updatedAt: new Date(response.data.updatedAt),
+    };
+  } catch (error) {
+    console.error('Failed to fetch genre profile:', error);
+    throw error;
+  }
+}
+export async function getUpdateUserGenreProfile(newMusicProfile: {
+  genreScores?: Record<string, number>;
+  subgenreScores?: Record<string, number>;
+  facetScores?: Record<string, number>;
+}): Promise<UserGenreProfile> {
+  try {
+    const response = await api.put('/user/genre-profile', newMusicProfile);
+    return {
+      ...response.data,
+      updatedAt: new Date(response.data.updatedAt),
+    };
+  } catch (error) {
+    console.error('Failed to fetch genre profile:', error);
+    throw error;
+  }
+}
+
+// Music Profile API endpoints
+export async function getMusicFacets(): Promise<MusicFacet[]> {
+  try {
+    const response = await api.get('/facets');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to fetch music facets:', error);
+    throw error;
+  }
+}
+
+export async function getMusicGenres(): Promise<MusicGenre[]> {
+  try {
+    const response = await api.get('/genres');
+    return response.data.map((genre: any) => ({
+      id: genre.id,
+      label: genre.label
+    }));
+  } catch (error) {
+    console.error('Failed to fetch music genres:', error);
+    throw error;
+  }
+}
+
+// User onboarding API endpoint
+export async function submitOnboardingData(onboardingData: {
+  spotifyConnected: boolean;
+  selectedFestivalId: string | null;
+  selectedGenres: string[];
+  selectedVibes: string[];
+  selectedDays: string[];
+  locationPermissionGranted: boolean;
+}): Promise<{ success: boolean; message?: string }> {
+  try {
+    const response = await api.post('/users/onboarding', onboardingData);
+    return {
+      success: true,
+      message: response.data?.message || 'Onboarding data submitted successfully'
+    };
+  } catch (error) {
+    console.error('Failed to submit onboarding data:', error);
+    throw error;
   }
 }

@@ -1,5 +1,5 @@
 <resources>
-  <string name="app_name">ade-swipe-app</string>
+  <string name="app_name">Rave Radar</string>
   <string name="expo_splash_screen_resize_mode" translatable="false">contain</string>
   <string name="expo_splash_screen_status_bar_translucent" translatable="false">false</string>
 </resources>

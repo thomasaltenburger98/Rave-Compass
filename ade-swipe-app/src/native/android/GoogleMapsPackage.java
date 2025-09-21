@@ -1,4 +1,4 @@
-package com.adeswipeapp.native;
+package com.raveradar.native;
 
 import androidx.annotation.NonNull;
 

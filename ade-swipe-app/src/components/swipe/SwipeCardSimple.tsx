@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, createContext, useContext } from 'react';
+import React, { useRef, useEffect, useState, createContext, useContext, useImperativeHandle, forwardRef } from 'react';
 import { View, PanResponder, Animated, Dimensions } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
@@ -59,7 +59,12 @@ type Props = {
   children: React.ReactNode;
 };
 
-export function SwipeCardSimple({ onLike, onSkip, children }: Props) {
+export interface SwipeCardRef {
+  triggerLike: () => void;
+  triggerSkip: () => void;
+}
+
+export const SwipeCardSimple = forwardRef<SwipeCardRef, Props>(({ onLike, onSkip, children }, ref) => {
   const pan = useRef(new Animated.ValueXY()).current;
   const rotation = useRef(new Animated.Value(0)).current;
   const isAnimating = useRef(false);
@@ -72,6 +77,56 @@ export function SwipeCardSimple({ onLike, onSkip, children }: Props) {
     blockSwipeRef.current = block;
     setBlockSwipe(block);
   };
+
+  // Function to trigger swipe animation programmatically
+  const triggerSwipeAnimation = (direction: 'left' | 'right') => {
+    if (isAnimating.current) return;
+
+    isAnimating.current = true;
+    const toValue = direction === 'right' ? width * 1.5 : -width * 1.5;
+
+    // Haptics
+    try {
+      Haptics.impactAsync(
+        direction === 'right'
+          ? Haptics.ImpactFeedbackStyle.Medium
+          : Haptics.ImpactFeedbackStyle.Light
+      );
+    } catch (error) {
+      console.warn('Haptics failed:', error);
+    }
+
+    Animated.parallel([
+      Animated.timing(pan.x, {
+        toValue,
+        duration: 200,
+        useNativeDriver: false,
+      }),
+      Animated.timing(rotation, {
+        toValue: direction === 'right' ? 30 : -30,
+        duration: 200,
+        useNativeDriver: false,
+      }),
+    ]).start(() => {
+      try {
+        if (direction === 'right') {
+          onLike();
+        } else {
+          onSkip();
+        }
+      } catch (error) {
+        console.error('Callback error:', error);
+      } finally {
+        isAnimating.current = false;
+      }
+    });
+  };
+
+  // Expose methods to parent via ref
+  useImperativeHandle(ref, () => ({
+    triggerLike: () => triggerSwipeAnimation('right'),
+    triggerSkip: () => triggerSwipeAnimation('left'),
+  }));
 
   // Reset animation state when component mounts (new card)
   useEffect(() => {
@@ -203,4 +258,4 @@ export function SwipeCardSimple({ onLike, onSkip, children }: Props) {
       </Animated.View>
     </SwipeBlockContext.Provider>
   );
-}
+});
