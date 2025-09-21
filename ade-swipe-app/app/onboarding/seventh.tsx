@@ -12,7 +12,7 @@ import { useAuthStore } from 'app/stores/authStore';
 const { width } = Dimensions.get('window');
 
 export default function OnboardingSixthPage() {
-  const { setCurrentStep, stepProgress } = useOnboardingStore();
+  const { setCurrentStep, stepProgress, getOnboardingData, markCompleted } = useOnboardingStore();
   const { createGuest, isLoading } = useAuthStore();
 
   useEffect(() => {
@@ -24,15 +24,22 @@ export default function OnboardingSixthPage() {
       // Mark onboarding as completed
       await AsyncStorage.setItem('onboarding_completed', 'true');
 
-      // Create guest account
-      await createGuest();
+      // Get all onboarding data
+      const onboardingData = getOnboardingData();
+      console.log('Creating guest account with onboarding data:', onboardingData);
+
+      // Create guest account with onboarding data in single API call
+      await createGuest(onboardingData);
+      await markCompleted();
+
+      console.log('✅ Guest account created successfully with onboarding data');
 
       // Navigate to main app
-      router.replace('/(tabs)/swipe');
+      router.replace('/(tabs)/discover');
     } catch (error) {
-      console.error('Error saving onboarding state:', error);
-      // Still navigate even if storage fails
-      router.replace('/(tabs)/swipe');
+      console.error('Error completing onboarding:', error);
+      // Still navigate even if some steps fail
+      router.replace('/(tabs)/discover');
     }
   };
 
@@ -91,7 +98,7 @@ export default function OnboardingSixthPage() {
           lineHeight: 24,
           marginBottom: 32
         }}>
-          Your ADE Swipe experience is now personalized and ready to help you discover amazing music at Amsterdam Dance Event.
+          Your Rave Radar experience is now personalized and ready to help you discover amazing music at festivals.
         </Text>
 
         {/* Summary */}

@@ -18,7 +18,7 @@ describe('Feedback to Recommendation Flow (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     prisma = app.get<PrismaService>(PrismaService);
-    
+
     await app.init();
 
     // Create test data
@@ -44,9 +44,7 @@ describe('Feedback to Recommendation Flow (e2e)', () => {
       data: {
         name: 'Techno Artist',
         genres: {
-          create: [
-            { genreId: 'techno.peak', weight: 1.0 },
-          ],
+          create: [{ genreId: 'techno.peak', weight: 1.0 }],
         },
       },
     });
@@ -56,9 +54,7 @@ describe('Feedback to Recommendation Flow (e2e)', () => {
       data: {
         name: 'House Artist',
         genres: {
-          create: [
-            { genreId: 'house.tech', weight: 1.0 },
-          ],
+          create: [{ genreId: 'house.tech', weight: 1.0 }],
         },
       },
     });
@@ -66,10 +62,7 @@ describe('Feedback to Recommendation Flow (e2e)', () => {
 
     // Create more artists for recommendations
     await prisma.artist.createMany({
-      data: [
-        { name: 'Techno Artist 2' },
-        { name: 'House Artist 2' },
-      ],
+      data: [{ name: 'Techno Artist 2' }, { name: 'House Artist 2' }],
     });
   });
 
@@ -81,7 +74,7 @@ describe('Feedback to Recommendation Flow (e2e)', () => {
     await prisma.artist.deleteMany();
     await prisma.genre.deleteMany();
     await prisma.user.delete({ where: { id: testUserId } });
-    
+
     await app.close();
   });
 
@@ -118,7 +111,9 @@ describe('Feedback to Recommendation Flow (e2e)', () => {
         .expect(200);
 
       expect(profileResponse.body.scores).toBeDefined();
-      expect(Object.keys(profileResponse.body.scores).length).toBeGreaterThan(0);
+      expect(Object.keys(profileResponse.body.scores).length).toBeGreaterThan(
+        0,
+      );
     });
   });
 
@@ -130,7 +125,7 @@ describe('Feedback to Recommendation Flow (e2e)', () => {
 
       expect(Array.isArray(response.body)).toBe(true);
       expect(response.body.length).toBeLessThanOrEqual(5);
-      
+
       if (response.body.length > 0) {
         expect(response.body[0]).toHaveProperty('artist');
         expect(response.body[0]).toHaveProperty('score');

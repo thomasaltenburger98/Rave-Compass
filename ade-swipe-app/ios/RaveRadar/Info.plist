@@ -7,7 +7,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
-    <string>ade-swipe-app</string>
+    <string>Rave Radar</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
@@ -27,21 +27,21 @@
       <dict>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>adeswipe</string>
-          <string>com.anonymous.adeswipeapp</string>
+          <string>raveradar</string>
+          <string>com.tomaltenburger.raveradar</string>
         </array>
       </dict>
       <dict>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>exp+ade-swipe-app</string>
+          <string>exp+rave-radar</string>
         </array>
       </dict>
     </array>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>GADApplicationIdentifier</key>
-    <string>ca-app-pub-2231220382533374~1938112949</string>
+    <string>ca-app-pub-3940256099942544~1458002511</string>
     <key>GADDelayAppMeasurementInit</key>
     <false/>
     <key>LSApplicationQueriesSchemes</key>
@@ -60,9 +60,9 @@
       <true/>
     </dict>
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to use your location to show nearby events and calculate ETAs.</string>
+    <string>Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and show live crowd maps.</string>
     <key>NSLocationAlwaysUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to use your location in the background to provide location-based updates.</string>
+    <string>Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and show live crowd maps.</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>Allow $(PRODUCT_NAME) to use your location to show nearby events.</string>
     <key>NSUserActivityTypes</key>
@@ -74,8 +74,6 @@
     <key>UIBackgroundModes</key>
     <array>
       <string>location</string>
-      <string>background-fetch</string>
-      <string>background-processing</string>
       <string>fetch</string>
     </array>
     <key>UILaunchStoryboardName</key>

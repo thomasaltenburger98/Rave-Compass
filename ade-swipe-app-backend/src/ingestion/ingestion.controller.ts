@@ -10,14 +10,11 @@ export class IngestionController {
   ) {}
 
   @Post('artist/:id/enrich')
-  enrichArtist(
-    @Param('id') id: string,
-    @Query('source') source?: string,
-  ) {
-    const ingestionSource = source ? 
-      IngestionSource[source.toUpperCase() as keyof typeof IngestionSource] : 
-      IngestionSource.ALL;
-    
+  enrichArtist(@Param('id') id: string, @Query('source') source?: string) {
+    const ingestionSource = source
+      ? IngestionSource[source.toUpperCase() as keyof typeof IngestionSource]
+      : IngestionSource.ALL;
+
     return this.ingestionService.enrichArtist(id, ingestionSource);
   }
 
@@ -26,35 +23,41 @@ export class IngestionController {
     @Param('id') id: string,
     @Query('source') source?: string,
   ) {
-    const ingestionSource = source ? 
-      IngestionSource[source.toUpperCase() as keyof typeof IngestionSource] : 
-      IngestionSource.ALL;
-    
-    return this.enhancedIngestionService.enrichArtistEnhanced(id, ingestionSource);
+    const ingestionSource = source
+      ? IngestionSource[source.toUpperCase() as keyof typeof IngestionSource]
+      : IngestionSource.ALL;
+
+    return this.enhancedIngestionService.enrichArtistEnhanced(
+      id,
+      ingestionSource,
+    );
   }
 
   @Post('artists/enrich')
   enrichAllArtists(@Query('source') source?: string) {
-    const ingestionSource = source ? 
-      IngestionSource[source.toUpperCase() as keyof typeof IngestionSource] : 
-      IngestionSource.ALL;
-    
+    const ingestionSource = source
+      ? IngestionSource[source.toUpperCase() as keyof typeof IngestionSource]
+      : IngestionSource.ALL;
+
     return this.ingestionService.enrichAllArtists(ingestionSource);
   }
 
   @Post('artists/enrich-enhanced')
   enrichAllArtistsEnhanced(@Query('source') source?: string) {
-    const ingestionSource = source ? 
-      IngestionSource[source.toUpperCase() as keyof typeof IngestionSource] : 
-      IngestionSource.ALL;
-    
-    return this.enhancedIngestionService.enrichAllArtistsEnhanced(ingestionSource);
+    const ingestionSource = source
+      ? IngestionSource[source.toUpperCase() as keyof typeof IngestionSource]
+      : IngestionSource.ALL;
+
+    return this.enhancedIngestionService.enrichAllArtistsEnhanced(
+      ingestionSource,
+    );
   }
 
   @Post('artist/:id/external-ids')
   updateExternalIds(
     @Param('id') id: string,
-    @Body() externalIds: {
+    @Body()
+    externalIds: {
       musicBrainzId?: string;
       discogsId?: string;
       lastfmName?: string;

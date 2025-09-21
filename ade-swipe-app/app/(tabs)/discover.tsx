@@ -1,7 +1,7 @@
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Modal, FlatList, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
@@ -12,8 +12,11 @@ import { Event } from '@/utils/types';
 import { LikeBurst } from '@/components/ui/LikeBurst';
 import { useLikesStore } from '@/state/useLikesStore';
 import { useFilterStore } from '@/state/useFilterStore';
+import { useLocationStore } from '@/state/useLocationStore';
 import { LikesService } from '@/services/likesService';
 import { EventCard } from '../components/eventcard';
+import { usePersonalizedFilter } from '@/hooks/usePersonalizedFilter';
+import { hasIntroBeenShown } from '../screens/RecommendedFilterIntroScreen';
 
 type FilterItem = { id: string; label: string; disabled?: boolean };
 
@@ -116,6 +119,9 @@ export default function DiscoverScreen() {
   const [showGenreModal, setShowGenreModal] = useState(false);
   const [showVibeModal, setShowVibeModal] = useState(false);
   const [showLikeAnimation, setShowLikeAnimation] = useState<Record<string, boolean>>({});
+  const [displayedEvents, setDisplayedEvents] = useState<Event[]>([]);
+  const [currentSkip, setCurrentSkip] = useState(0);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
   const [tempSelectedGenres, setTempSelectedGenres] = useState<string[]>([]);
   const [tempSelectedVibes, setTempSelectedVibes] = useState<string[]>([]);
@@ -126,18 +132,23 @@ export default function DiscoverScreen() {
     selectedGenres,
     selectedVibes,
     distanceFilter,
-    personalizedEvents,
+    //personalizedEvents,
     sortBy,
     setSearchQuery,
     setSelectedGenres,
     setSelectedVibes,
     setDistanceFilter,
-    setPersonalizedEvents,
     setSortBy,
   } = useFilterStore();
 
+  const { personalizedEvents, setPersonalizedEvents, setDisplayedEvents: setSharedDisplayedEvents } = useFilterStore();
+
+
   // Get likes store state
-  const { isLiked, toggleLike } = useLikesStore();
+  const { toggleLike, hasClash } = useLikesStore();
+
+  // Get location store state
+  const { isInitialized: isLocationInitialized, currentLocation } = useLocationStore();
 
   // Get like mutation
   const likeEventMutation = useLikeEventMutation();
@@ -176,19 +187,77 @@ export default function DiscoverScreen() {
     }
   };
 
+  const handlePersonalizedButtonPress = async (enabled: boolean) => {
+    if (enabled) {
+      // Check if intro has been shown
+      const introShown = await hasIntroBeenShown();
+      if (!introShown) {
+        // Navigate to intro screen first
+        router.push('/screens/RecommendedFilterIntroScreen');
+        return;
+      }
+    }
+    setPersonalizedEvents(enabled);
+  }
+
+  const handleLoadMore = () => {
+    setIsLoadingMore(true);
+    setCurrentSkip(currentSkip + 3);
+  };
+
   // API queries
   const { data: genresData } = useGenresQuery();
   const { data: vibesData } = useVibesQuery();
 
-  const { data: searchData, isLoading, error } = useEventsSearchQuery({
-    q: searchQuery || undefined,
-    genres: selectedGenres,
-    vibes: selectedVibes,
-    take: 20,
-    skip: 0,
-  });
+  const queryParams = {
+    q: personalizedEvents ? undefined : (searchQuery || undefined),
+    genres: personalizedEvents ? [] : selectedGenres,
+    vibes: personalizedEvents ? [] : selectedVibes,
+    take: 3,
+    skip: currentSkip,
+    sortBy: sortBy,
+    personalized: personalizedEvents,
+    eta: distanceFilter || undefined,
+  };
+
+  console.log('Query params:', queryParams);
+
+  const { data: searchData, isLoading, error } = useEventsSearchQuery(queryParams);
 
   const events = searchData?.events || [];
+
+  // Memoize events by their IDs to prevent unnecessary re-renders
+  const memoizedEvents = useMemo(() => events, [events.map(e => e.id).join(',')]);
+
+  // Update displayed events when new data arrives
+  useEffect(() => {
+    if (memoizedEvents.length > 0) {
+      if (currentSkip === 0) {
+        // First load or filter change - replace events
+        setDisplayedEvents(memoizedEvents);
+        setSharedDisplayedEvents(memoizedEvents);
+      } else {
+        // Load more - append events with deduplication
+        setDisplayedEvents(prev => {
+          // Create a Set of existing event IDs for efficient lookup
+          const existingIds = new Set(prev.map(e => e.id));
+          // Filter out events that already exist
+          const newUniqueEvents = memoizedEvents.filter(e => !existingIds.has(e.id));
+          const newEvents = [...prev, ...newUniqueEvents];
+          setSharedDisplayedEvents(newEvents);
+          return newEvents;
+        });
+      }
+      setIsLoadingMore(false);
+    }
+  }, [memoizedEvents, currentSkip, setSharedDisplayedEvents]);
+
+  // Reset pagination when filters change
+  useEffect(() => {
+    setCurrentSkip(0);
+    setDisplayedEvents([]);
+    setSharedDisplayedEvents([]);
+  }, [searchQuery, selectedGenres, selectedVibes, distanceFilter, sortBy, personalizedEvents, setSharedDisplayedEvents]);
 
   const availableGenres = useMemo(() => {
     return (genresData ?? []).map(g => ({
@@ -206,7 +275,10 @@ export default function DiscoverScreen() {
     }));
   }, [vibesData, searchData]);
 
-  const FilterButton = ({ title, active, onPress, icon, bgColorGradient }: { title: string; active?: boolean; onPress: () => void; icon?: string; bgColorGradient?: string[] }) => {
+  // Check if location-based filters should be disabled
+  const isLocationAvailable = isLocationInitialized;
+
+  const FilterButton = ({ title, active, disabled, onPress, icon, bgColorGradient }: { title: string; active?: boolean; disabled?: boolean; onPress: () => void; icon?: string; bgColorGradient?: string[] }) => {
     const buttonContent = (
       <>
         {icon && <Ionicons name={icon as any} size={16} color={active ? 'white' : 'rgba(255,255,255,0.7)'} style={{ marginRight: 6 }} />}
@@ -222,7 +294,7 @@ export default function DiscoverScreen() {
 
     if (bgColorGradient) {
       return (
-        <TouchableOpacity onPress={onPress} style={{ marginRight: 8 }}>
+        <TouchableOpacity onPress={onPress} disabled={disabled} style={{ marginRight: 8, opacity: disabled ? 0.5 : 1 }}>
           <LinearGradient
             colors={active ? bgColorGradient as [string, string, ...string[]] : ['rgba(255,255,255,0.1)', 'rgba(255,255,255,0.1)']}
             start={{ x: 0, y: 0 }}
@@ -246,7 +318,9 @@ export default function DiscoverScreen() {
     return (
       <TouchableOpacity
         onPress={onPress}
+        disabled={disabled}
         style={{
+          opacity: disabled ? 0.5 : 1, 
           backgroundColor: active ? colors.accent.techno : 'rgba(255,255,255,0.1)',
           paddingHorizontal: 16,
           paddingVertical: 8,
@@ -296,7 +370,7 @@ export default function DiscoverScreen() {
             <FilterButton
               title="Personalisierte Events"
               active={personalizedEvents}
-              onPress={() => setPersonalizedEvents(!personalizedEvents)}
+              onPress={() => handlePersonalizedButtonPress(!personalizedEvents)}
               icon="person"
               bgColorGradient={colors.accent.gradient}
             />
@@ -304,12 +378,14 @@ export default function DiscoverScreen() {
               title={`Genre${selectedGenres.length > 0 ? ` (${selectedGenres.length})` : ''}`}
               active={selectedGenres.length > 0}
               onPress={() => setShowGenreModal(true)}
+              disabled={personalizedEvents}
               icon="musical-notes"
             />
             <FilterButton
               title={`Vibe${selectedVibes.length > 0 ? ` (${selectedVibes.length})` : ''}`}
               active={selectedVibes.length > 0}
               onPress={() => setShowVibeModal(true)}
+              disabled={personalizedEvents}
               icon="flash"
             />
             <FilterButton
@@ -317,12 +393,14 @@ export default function DiscoverScreen() {
               active={distanceFilter === '15'}
               onPress={() => setDistanceFilter(distanceFilter === '15' ? null : '15')}
               icon="location"
+              disabled={!isLocationAvailable}
             />
             <FilterButton
               title="In 30 Min erreichbar"
               active={distanceFilter === '30'}
               onPress={() => setDistanceFilter(distanceFilter === '30' ? null : '30')}
               icon="location"
+              disabled={!isLocationAvailable}
             />
             <FilterButton
               title="Karte"
@@ -367,6 +445,12 @@ export default function DiscoverScreen() {
         <View style={{ paddingHorizontal: 24, marginBottom: 20 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
             <FilterButton
+              title="Nach Entfernung sortieren"
+              active={sortBy === 'distance'}
+              onPress={() => setSortBy('distance')}
+              icon="walk"
+            />
+            <FilterButton
               title="Nach Likes sortieren"
               active={sortBy === 'likes'}
               onPress={() => setSortBy('likes')}
@@ -383,42 +467,85 @@ export default function DiscoverScreen() {
 
         {/* Events List */}
         <View style={{ paddingHorizontal: 24 }}>
-          {isLoading ? (
+          {isLoading && currentSkip === 0 ? (
             <View style={{ padding: 40, alignItems: 'center' }}>
               <ActivityIndicator size="large" color={colors.accent.techno} />
-              <Text style={{ 
-                color: 'rgba(255,255,255,0.7)', 
-                marginTop: 16, 
-                fontFamily: 'Inter_400Regular' 
+              <Text style={{
+                color: 'rgba(255,255,255,0.7)',
+                marginTop: 16,
+                fontFamily: 'Inter_400Regular'
               }}>
                 Events laden...
               </Text>
             </View>
           ) : error ? (
             <View style={{ padding: 40, alignItems: 'center' }}>
-              <Text style={{ 
-                color: 'rgba(255,255,255,0.7)', 
+              <Text style={{
+                color: 'rgba(255,255,255,0.7)',
                 textAlign: 'center',
-                fontFamily: 'Inter_400Regular' 
+                fontFamily: 'Inter_400Regular'
               }}>
                 Fehler beim Laden der Events. Bitte versuche es später erneut.
               </Text>
             </View>
-          ) : events && events.length > 0 ? (
-            events.map((event) => (
-              <EventCard
-                key={event.id}
-                event={event}
-                showLikeAnimation={showLikeAnimation[event.id] || false}
-                onLikePress={handleLikePress}
-              />
-            ))
+          ) : displayedEvents && displayedEvents.length > 0 ? (
+            <>
+              {displayedEvents.map((event) => (
+                <EventCard
+                  key={`${event.id}-${event.startAt}`}
+                  event={event}
+                  showLikeAnimation={showLikeAnimation[event.id] || false}
+                  onLikePress={handleLikePress}
+                  hasClash={hasClash(event)}
+                />
+              ))}
+
+              {/* Load More Button */}
+              {events.length === 3 && (
+                <View style={{ marginTop: 20, alignItems: 'center' }}>
+                  <TouchableOpacity
+                    onPress={handleLoadMore}
+                    disabled={isLoadingMore}
+                    style={{
+                      backgroundColor: colors.accent.techno,
+                      paddingHorizontal: 32,
+                      paddingVertical: 12,
+                      borderRadius: 25,
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      opacity: isLoadingMore ? 0.7 : 1,
+                    }}
+                  >
+                    {isLoadingMore ? (
+                      <>
+                        <ActivityIndicator size="small" color="white" style={{ marginRight: 8 }} />
+                        <Text style={{
+                          color: 'white',
+                          fontSize: 16,
+                          fontFamily: 'SpaceGrotesk_600SemiBold',
+                        }}>
+                          Laden...
+                        </Text>
+                      </>
+                    ) : (
+                      <Text style={{
+                        color: 'white',
+                        fontSize: 16,
+                        fontFamily: 'SpaceGrotesk_600SemiBold',
+                      }}>
+                        Mehr laden
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              )}
+            </>
           ) : (
             <View style={{ padding: 40, alignItems: 'center' }}>
-              <Text style={{ 
-                color: 'rgba(255,255,255,0.7)', 
+              <Text style={{
+                color: 'rgba(255,255,255,0.7)',
                 textAlign: 'center',
-                fontFamily: 'Inter_400Regular' 
+                fontFamily: 'Inter_400Regular'
               }}>
                 Keine Events gefunden.
               </Text>
@@ -463,6 +590,31 @@ export default function DiscoverScreen() {
         }}
         title="Vibe auswählen"
       />
+
+      {/* Floating Map Button */}
+      <TouchableOpacity
+        onPress={() => router.push('/map')}
+        style={{
+          position: 'absolute',
+          bottom: 25,
+          right: 24,
+          width: 60,
+          height: 60,
+          borderRadius: 30,
+          borderColor: colors.glass.border,
+          borderWidth: 1,
+          backgroundColor: colors.glass.border,
+          justifyContent: 'center',
+          alignItems: 'center',
+/*           shadowColor: colors.accent.techno,
+          shadowOffset: { width: 0, height: 0 },
+          shadowOpacity: 0.15,
+          shadowRadius: 15, */
+          elevation: 8,
+        }}
+      >
+        <Ionicons name="map" size={24} color="white" />
+      </TouchableOpacity>
 
       <StatusBar style="light" />
     </View>

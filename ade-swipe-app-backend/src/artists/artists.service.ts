@@ -13,12 +13,14 @@ export class ArtistsService {
     return this.prisma.artist.create({
       data: {
         ...artistData,
-        subgenres: genres ? {
-          create: genres.map(g => ({
-            subgenreId: g.genreId,
-            weight: g.weight,
-          })),
-        } : undefined,
+        subgenres: genres
+          ? {
+              create: genres.map((g) => ({
+                subgenreId: g.genreId,
+                weight: g.weight,
+              })),
+            }
+          : undefined,
       },
       include: {
         genre: true,
@@ -172,7 +174,10 @@ export class ArtistsService {
     });
   }
 
-  async updateGenres(artistId: string, genres: { genreId: string; weight: number }[]) {
+  async updateGenres(
+    artistId: string,
+    genres: { genreId: string; weight: number }[],
+  ) {
     // Delete existing genre associations
     await this.prisma.artistSubgenre.deleteMany({
       where: { artistId },
@@ -180,7 +185,7 @@ export class ArtistsService {
 
     // Create new associations
     await this.prisma.artistSubgenre.createMany({
-      data: genres.map(g => ({
+      data: genres.map((g) => ({
         artistId,
         subgenreId: g.genreId,
         weight: g.weight,

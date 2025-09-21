@@ -34,7 +34,7 @@ export class MlService {
     private httpService: HttpService,
     private configService: ConfigService,
     private genreService: GenresService,
-    private facetsService: FacetsService
+    private facetsService: FacetsService,
   ) {
     this.mlServiceUrl =
       this.configService.get<string>('ML_SERVICE_URL') ||
@@ -82,7 +82,7 @@ export class MlService {
   }
 
   async calculateGenreProfile_GPT(
-    data: MLGenreProfileRequest
+    data: MLGenreProfileRequest,
   ): Promise<MLGenreProfileResponse> {
     try {
       this.logger.log(
@@ -91,12 +91,12 @@ export class MlService {
 
       // Separate liked and disliked artists
       const likedArtists = data.feedback
-        .filter(f => f.action === 'LIKE')
-        .map(f => f.artistName);
+        .filter((f) => f.action === 'LIKE')
+        .map((f) => f.artistName);
 
       const dislikedArtists = data.feedback
-        .filter(f => f.action === 'DISLIKE')
-        .map(f => f.artistName);
+        .filter((f) => f.action === 'DISLIKE')
+        .map((f) => f.artistName);
 
       // If no feedback, return empty profile
       if (likedArtists.length === 0 && dislikedArtists.length === 0) {
@@ -107,7 +107,10 @@ export class MlService {
         };
       }
 
-      const gptResponse = await this.queryGPTForGenreProfile(likedArtists, dislikedArtists);
+      const gptResponse = await this.queryGPTForGenreProfile(
+        likedArtists,
+        dislikedArtists,
+      );
       const profile = this.parseGPTResponse(gptResponse);
 
       this.logger.log(
@@ -132,35 +135,46 @@ export class MlService {
 
   private async queryGPTForGenreProfile(
     likedArtists: string[],
-    dislikedArtists: string[]
+    dislikedArtists: string[],
   ): Promise<string> {
-    const openaiApiKey = this.configService.get<string>('OPENAI_API_KEY'); 
+    const openaiApiKey = this.configService.get<string>('OPENAI_API_KEY');
 
     if (!openaiApiKey || openaiApiKey === 'changeme') {
       throw new Error('OpenAI API key not configured');
     }
 
-    const openai = new (await import('openai')).default({ apiKey: openaiApiKey });
+    const openai = new (await import('openai')).default({
+      apiKey: openaiApiKey,
+    });
 
     const prompt = this.buildGPTPrompt(likedArtists, dislikedArtists);
     console.log('### Prompt: ', prompt);
 
-    const genreStr = (await this.genreService.findAll()).map(g => g.label).join(', ');
-    const facetsStr = (await this.facetsService.findAll()).map(f => f.label).join(', ');
+    const genreStr = (await this.genreService.findAll())
+      .map((g) => g.id)
+      .join(', ');
+    const facetsStr = (await this.facetsService.findAll())
+      .map((f) => f.id)
+      .join(', ');
 
     const response = await openai.chat.completions.create({
       model: 'gpt-4o-mini',
       messages: [
         {
           role: 'system',
-          content: `Du bist ein Experte für elektronische Tanzmusik und sollst eine umfassende Analyse von Benutzervorlieben durchführen.
+          content:
+            `Du bist ein Experte für elektronische Tanzmusik und sollst eine umfassende Analyse von Benutzervorlieben durchführen.
     
     Gib ausschließlich eine JSON-Antwort zurück. 
     Identifiziere und liste **alle relevanten Genres** und **alle relevanten musikalischen Facetten**, die aus dem Input abgeleitet werden können. 
     Wenn Genres oder Facetten selten oder spezifisch sind, sollen diese ebenfalls erscheinen. 
     Werte: 1 = 100%, 0 = 0%. 
-    Verwende folgende Genres: `+genreStr+`
-    Verwende folgende Facetten: `+facetsStr+`
+    Verwende folgende Genres: ` +
+            genreStr +
+            `
+    Verwende folgende Facetten: ` +
+            facetsStr +
+            `
     
     Beispiel-Output:
     {
@@ -171,15 +185,14 @@ export class MlService {
     Richtlinien:
     - Verwende ausschließlich die angegebenen Genres und Facetten.
     - Die Liste soll alle Genres und Facetten beinhalten, mit den Werten 0 bis 1. 
-    - Output muss **valide JSON** sein, ohne zusätzliche Erklärungen.`
+    - Output muss **valide JSON** sein, ohne zusätzliche Erklärungen.`,
         },
-        { role: 'user', content: prompt }
+        { role: 'user', content: prompt },
       ],
       response_format: { type: 'json_object' },
       //temperature: 0.3,
       max_completion_tokens: 500,
     });
-    
 
     const content = response.choices[0]?.message?.content;
     if (!content) {
@@ -189,7 +202,10 @@ export class MlService {
     return content;
   }
 
-  private buildGPTPrompt(likedArtists: string[], dislikedArtists: string[]): string {
+  private buildGPTPrompt(
+    likedArtists: string[],
+    dislikedArtists: string[],
+  ): string {
     let prompt = '';
 
     if (likedArtists.length > 0) {
@@ -228,7 +244,9 @@ export class MlService {
       if (parsed.facets && Array.isArray(parsed.facets)) {
         for (const facetObj of parsed.facets) {
           for (const [facetName, score] of Object.entries(facetObj)) {
-            const normalizedFacet = facetName.toLowerCase().replace(/\s+/g, '-');
+            const normalizedFacet = facetName
+              .toLowerCase()
+              .replace(/\s+/g, '-');
             facetScores[normalizedFacet] = Number(score);
           }
         }

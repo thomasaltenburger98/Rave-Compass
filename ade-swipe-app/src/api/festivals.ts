@@ -36,7 +36,7 @@ export async function getFestival(id: string): Promise<Festival> {
     throw error;
   }
 }
-
+/* 
 export async function selectFestival(payload: FestivalSelectionPayload): Promise<UserFestivalSelection> {
   try {
     const response = await api.post('/festivals/select', payload);
@@ -45,7 +45,7 @@ export async function selectFestival(payload: FestivalSelectionPayload): Promise
     console.error('Failed to select festival:', error);
     throw error;
   }
-}
+} */
 
 export async function getUserFestivalSelection(): Promise<UserFestivalSelection | null> {
   try {

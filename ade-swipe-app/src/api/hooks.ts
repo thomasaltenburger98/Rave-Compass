@@ -16,12 +16,13 @@ import {
   postComment,
   getGenres,
   getVibes,
-  getUserGenreProfile
+  getUserGenreProfile,
+  submitOnboardingData,
+  getNewUserGenreProfile
 } from './endpoints';
 import {
   getFestivals,
   getFestival,
-  selectFestival,
   getUserFestivalSelection
 } from './festivals';
 
@@ -33,7 +34,7 @@ export function useFeedQuery() {
 export function useFeedbackMutation() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (p: { userId: string; action: FeedbackAction; artistId?: string; }) => postFeedback(p),
+    mutationFn: (p: { action: FeedbackAction; artistId?: string; }) => postFeedback(p),
     onSuccess: () => {
       /* qc.invalidateQueries({ queryKey: ['feed'] }); */
     },
@@ -73,11 +74,25 @@ export function useEventsSearchQuery(params: {
   vibes?: string[];
   skip?: number;
   take?: number;
+  sortBy?: 'likes' | 'time' | 'distance';
+  personalized?: boolean;
+  eta?: string;
 }) {
   return useQuery<{ events: Event[]; availableGenres: string[]; availableVibes: string[] }>({
-    queryKey: ['events', 'search', params],
+    queryKey: [
+      'events',
+      'search',
+      params.q,
+      params.genres,
+      params.vibes,
+      params.sortBy,
+      params.personalized,
+      params.skip,
+      params.take,
+      params.eta
+    ],
     queryFn: () => searchEvents(params),
-    staleTime: 5 * 60 * 1000, 
+    staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
   });
 }
@@ -235,7 +250,7 @@ export function useUserFestivalSelectionQuery() {
   });
 }
 
-export function useSelectFestivalMutation() {
+/* export function useSelectFestivalMutation() {
   const queryClient = useQueryClient();
   
   return useMutation({
@@ -254,16 +269,49 @@ export function useSelectFestivalMutation() {
       console.error(`Failed to select festival ${payload.festivalId}:`, error);
     }
   });
-}
+} */
 
 // User Genre Profile hook
-export function useUserGenreProfileQuery(userId: string, options?: { enabled?: boolean }) {
+export function useUserGenreProfileQuery() {
   return useQuery<UserGenreProfile>({
-    queryKey: ['user', 'genre-profile', userId],
-    queryFn: () => getUserGenreProfile(userId),
-    enabled: options?.enabled !== undefined ? options.enabled && !!userId : !!userId, // Only run if we have a userId and it's enabled
-    staleTime: 1, // 1 hour - profiles don't change very often
-    gcTime: 1, // 2 hours
+    queryKey: ['user', 'genre-profile'],
+    queryFn: () => getUserGenreProfile(),
+    //staleTime: 60 * 60 * 1000, // 1 hour - profiles don't change very often
+    //gcTime: 2 * 60 * 60 * 1000, // 2 hours
+  });
+}
+export function useGenerateUserGenreProfileQuery() {
+  return useQuery<UserGenreProfile>({
+    queryKey: ['user', 'genre-profile'],
+    queryFn: () => getNewUserGenreProfile(),
+    staleTime: 5 * 60 * 1000, // 2 minutes
+    gcTime: 5 * 60 * 1000, // 2 minutes
+  });
+}
+
+// User onboarding submission hook
+export function useOnboardingSubmissionMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (onboardingData: {
+      spotifyConnected: boolean;
+      selectedFestivalId: string | null;
+      selectedGenres: string[];
+      selectedVibes: string[];
+      selectedDays: string[];
+      locationPermissionGranted: boolean;
+    }) => submitOnboardingData(onboardingData),
+    onSuccess: (data, onboardingData) => {
+      // Invalidate user-related queries to refresh data
+      queryClient.invalidateQueries({ queryKey: ['user'] });
+      queryClient.invalidateQueries({ queryKey: ['user', 'genre-profile'] });
+      
+      console.log('✅ Onboarding data submitted successfully:', data.message);
+    },
+    onError: (error) => {
+      console.error('❌ Failed to submit onboarding data:', error);
+    }
   });
 }
 

@@ -5,7 +5,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radii } from '@/theme/tokens';
-import { useUserGenreProfileQuery } from '@/api/hooks';
 import { useSwipeResultsWithAds } from '@/hooks/useSwipeResultsWithAds';
 import AdDisplayWrapper from '@/components/ads/AdDisplayWrapper';
 import * as Haptics from 'expo-haptics';

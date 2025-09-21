@@ -34,8 +34,8 @@ async function main() {
   console.log(`✅ Created ${Object.keys(genres).length} genres, ${Object.keys(subgenres).length} subgenres, ${Object.keys(facets).length} facets`);
 
   // Create Demo Users
-  const users = await createUsers();
-  console.log(`✅ Created ${users.length} users`);
+  //const users = await createUsers();
+  //console.log(`✅ Created ${users.length} users`);
 
   // Create Festivals
   const festivals = await createFestivals();
@@ -50,28 +50,28 @@ async function main() {
   console.log(`✅ Created ${events.length} events`);
 
   // Create Demo Comments
-  const comments = await createComments(events, users);
-  console.log(`✅ Created ${comments.length} comments`);
+  //const comments = await createComments(events, users);
+  //console.log(`✅ Created ${comments.length} comments`);
 
   // Create Demo ETA
-  const etas = await createETA(events, users);
-  console.log(`✅ Created ${etas.length} ETA`);
+  //const etas = await createETA(events, users);
+  //console.log(`✅ Created ${etas.length} ETA`);
 
   // Create EventGenres and EventFacets based on lineups
   await createEventTags(events, genres, facets);
   console.log('✅ Created event genres and facets');
 
   // Create sample UserArtistFeedback
-  const userArtistFeedback = await createUserArtistFeedback(users, artists);
-  console.log(`✅ Created ${userArtistFeedback.length} user artist feedback`);
+  //const userArtistFeedback = await createUserArtistFeedback(users, artists);
+  //console.log(`✅ Created ${userArtistFeedback.length} user artist feedback`);
 
   // Create tracks from frontend seed data
   const tracks = await createTracks(artists);
   console.log(`✅ Prepared ${tracks.length} track entries`);
 
   // Generate recommended feed items
-  const feedItems = await generateRecommendedFeed(events, artists, users);
-  console.log(`✅ Generated ${feedItems.length} feed recommendation items`);
+  //const feedItems = await generateRecommendedFeed(events, artists, users);
+  //console.log(`✅ Generated ${feedItems.length} feed recommendation items`);
 
   console.log('🎉 Enhanced seed completed successfully!');
 }
@@ -84,6 +84,14 @@ async function createTaxonomy() {
     { id: 'trance', label: 'Trance' },
     { id: 'hard', label: 'Hard Dance' },
     { id: 'dnb', label: 'Drum & Bass' },
+    { id: 'progressive-house', label: 'Progressive House' },
+    { id: 'deep-house', label: 'Deep House' },
+    { id: 'tech-house', label: 'Tech House' },
+    { id: 'minimal-techno', label: 'Minimal Techno' },
+    { id: 'acid-techno', label: 'Acid Techno' },
+    { id: 'electro', label: 'Electro' },
+    { id: 'ambient', label: 'Ambient' },
+    { id: 'breakbeat', label: 'Breakbeat' },
   ];
 
   const genres: Record<string, any> = {};
@@ -120,6 +128,39 @@ async function createTaxonomy() {
     { id: 'dnb.neuro', genreId: 'dnb', label: 'Neurofunk' },
     { id: 'dnb.jumpup', genreId: 'dnb', label: 'Jump Up' },
     { id: 'dnb.dancefloor', genreId: 'dnb', label: 'Dancefloor Drum & Bass' },
+    
+    // Progressive House
+    { id: 'progressive-house.uplifting', genreId: 'progressive-house', label: 'Uplifting Progressive' },
+    { id: 'progressive-house.deep', genreId: 'progressive-house', label: 'Deep Progressive' },
+    { id: 'progressive-house.melodic', genreId: 'progressive-house', label: 'Melodic Progressive' },
+    
+    // Deep House
+    { id: 'deep-house.afro', genreId: 'deep-house', label: 'Afro Deep House' },
+    { id: 'deep-house.soulful', genreId: 'deep-house', label: 'Soulful Deep House' },
+    
+    // Tech House
+    { id: 'tech-house.raw', genreId: 'tech-house', label: 'Raw Tech House' },
+    { id: 'tech-house.minimal', genreId: 'tech-house', label: 'Minimal Tech House' },
+    
+    // Minimal Techno
+    { id: 'minimal-techno.hypnotic', genreId: 'minimal-techno', label: 'Hypnotic Minimal' },
+    { id: 'minimal-techno.dub', genreId: 'minimal-techno', label: 'Dub Minimal' },
+    
+    // Acid Techno
+    { id: 'acid-techno.classic', genreId: 'acid-techno', label: 'Classic Acid' },
+    { id: 'acid-techno.modern', genreId: 'acid-techno', label: 'Modern Acid' },
+    
+    // Electro
+    { id: 'electro.classic', genreId: 'electro', label: 'Classic Electro' },
+    { id: 'electro.futuristic', genreId: 'electro', label: 'Futuristic Electro' },
+    
+    // Ambient
+    { id: 'ambient.drone', genreId: 'ambient', label: 'Drone Ambient' },
+    { id: 'ambient.organic', genreId: 'ambient', label: 'Organic Ambient' },
+    
+    // Breakbeat
+    { id: 'breakbeat.jungle', genreId: 'breakbeat', label: 'Jungle' },
+    { id: 'breakbeat.big-beat', genreId: 'breakbeat', label: 'Big Beat' },
   ];
 
   const subgenres: Record<string, any> = {};
@@ -141,6 +182,11 @@ async function createTaxonomy() {
     { id: 'atmospheric', label: 'Atmospheric' },
     { id: 'driving', label: 'Driving' },
     { id: 'uplifting', label: 'Uplifting' },
+    { id: 'emotional', label: 'Emotional' },
+    { id: 'hypnotic', label: 'Hypnotic' },
+    { id: 'progressive', label: 'Progressive' },
+    { id: 'experimental', label: 'Experimental' },
+    { id: 'classic', label: 'Classic' },
   ];
 
   const facets: Record<string, any> = {};
@@ -185,7 +231,7 @@ async function createFestivals() {
       country: 'Netherlands',
       startDate: new Date('2025-10-22T14:00:00Z'),
       endDate: new Date('2025-10-27T06:00:00Z'),
-      image: 'https://ade.nl/content/uploads/2024/08/ADE-2024-logo.png',
+      image: 'https://assets.bitwig.net/media/image/bitwig-event_2210_ade_story/Bitwig-Event_2209-ADE-HD.jpg',
       website: 'https://www.a-d-e.nl',
       ticketUrl: 'https://www.a-d-e.nl/tickets',
     },
@@ -196,7 +242,7 @@ async function createFestivals() {
       country: 'Belgium',
       startDate: new Date('2026-07-17T14:00:00Z'),
       endDate: new Date('2026-07-19T23:59:00Z'),
-      image: 'https://example.com/tomorrowland.jpg',
+      image: '',
       website: 'https://www.tomorrowland.com',
       ticketUrl: 'https://www.tomorrowland.com/tickets',
     },
@@ -207,7 +253,7 @@ async function createFestivals() {
       country: 'Spain',
       startDate: new Date('2026-06-18T14:00:00Z'),
       endDate: new Date('2026-06-20T23:59:00Z'),
-      image: 'https://example.com/sonar.jpg',
+      image: '',
       website: 'https://sonar.es',
       ticketUrl: 'https://sonar.es/tickets',
     },
@@ -218,7 +264,7 @@ async function createFestivals() {
       country: 'United States',
       startDate: new Date('2026-03-27T14:00:00Z'),
       endDate: new Date('2026-03-29T23:59:00Z'),
-      image: 'https://example.com/ultra.jpg',
+      image: '',
       website: 'https://ultramusicfestival.com',
       ticketUrl: 'https://ultramusicfestival.com/tickets',
     },
@@ -229,7 +275,7 @@ async function createFestivals() {
       country: 'United States',
       startDate: new Date('2026-05-15T14:00:00Z'),
       endDate: new Date('2026-05-17T23:59:00Z'),
-      image: 'https://example.com/edc.jpg',
+      image: '',
       website: 'https://lasvegas.electricdaisycarnival.com',
       ticketUrl: 'https://lasvegas.electricdaisycarnival.com/tickets',
     },
@@ -253,6 +299,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
       name: 'Charlotte de Witte',
       genreId: 'techno',
       image: 'https://example.com/charlotte.jpg',
+      soundcloudUrl: 'https://soundcloud.com/charlottedewittemusic',
+      spotifyId: '1lJhME1ZpzsEa5M0wW6Mso',
       subgenres: [
         { subgenreId: 'techno.peak', weight: 1.0 },
         { subgenreId: 'techno.hard', weight: 0.5 },
@@ -266,6 +314,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Amelie Lens',
       genreId: 'techno',
+      soundcloudUrl: 'https://soundcloud.com/AMELIELENS',
+      spotifyId: '5Ho1vKl1Uz8bJlk4vbmvmf',
       subgenres: [
         { subgenreId: 'techno.peak', weight: 1.0 },
         { subgenreId: 'techno.hard', weight: 0.5 },
@@ -279,6 +329,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Tale of Us',
       genreId: 'techno',
+      soundcloudUrl: 'https://soundcloud.com/taleofus',
+      spotifyId: '1UL813H5aj3e8ekE5RqWqc',
       subgenres: [
         { subgenreId: 'techno.melodic', weight: 1.0 },
         { subgenreId: 'house.progressive', weight: 0.5 },
@@ -292,6 +344,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Stephan Bodzin',
       genreId: 'techno',
+      soundcloudUrl: 'https://soundcloud.com/stephanbodzin',
+      spotifyId: '2nq2BeSbzExGAv3Y4HgUf7',
       subgenres: [
         { subgenreId: 'techno.melodic', weight: 1.0 },
         { subgenreId: 'techno.hypnotic', weight: 0.5 },
@@ -307,6 +361,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Fisher',
       genreId: 'house',
+      soundcloudUrl: 'https://soundcloud.com/fish-tales',
+      spotifyId: '1VJ0briNOlXRtJUAzoUJdt',
       subgenres: [
         { subgenreId: 'house.tech', weight: 1.0 },
       ],
@@ -319,6 +375,8 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Chris Lake',
       genreId: 'house',
+      soundcloudUrl: 'https://soundcloud.com/chrislake',
+      spotifyId: '5Igpc9iLZ3YGtKeYfSrrOE',
       subgenres: [
         { subgenreId: 'house.tech', weight: 1.0 },
         { subgenreId: 'house.progressive', weight: 0.25 },
@@ -411,7 +469,7 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Armin van Buuren',
       genreId: 'trance',
-      soundcloudUrl: 'https://soundcloud.com/arminvanbuuren',
+      soundcloudUrl: 'https://soundcloud.com/arminvanbuuren/sets/a-state-of-trance-ibiza-2025',
       spotifyId: '0SfsnGyD8FpIN4U4WCkBZ5',
       subgenres: [
         { subgenreId: 'trance.uplifting', weight: 1.0 },
@@ -680,16 +738,18 @@ async function createEvents(artists: any[], festivals: any[]) {
 
 async function createComments(events: any[], users: any[]) {
   const commentData = [
-    { eventId: events[0].id, userId: users[0].id, comment: 'Great event!' },
-    { eventId: events[0].id, userId: users[1].id, comment: 'I loved it!' },
-    { eventId: events[1].id, userId: users[2].id, comment: 'Great event!' },
-    { eventId: events[1].id, userId: users[3].id, comment: 'I loved it!' },
-    { eventId: events[2].id, userId: users[0].id, comment: 'Great event!' },
-    { eventId: events[2].id, userId: users[1].id, comment: 'I loved it!' },
-    { eventId: events[3].id, userId: users[2].id, comment: 'Great event!' },
-    { eventId: events[3].id, userId: users[3].id, comment: 'I loved it!' },
-    { eventId: events[4].id, userId: users[0].id, comment: 'Great event!' },
-    { eventId: events[4].id, userId: users[1].id, comment: 'I loved it!' },
+    { eventId: events[0].id, userId: users[0].id, comment: 'Stimmung brilliant' },
+    { eventId: events[0].id, userId: users[1].id, comment: 'Musik ist unglaublich' },
+    { eventId: events[0].id, userId: users[2].id, comment: 'Beste Location' },
+    { eventId: events[1].id, userId: users[3].id, comment: 'Hammer Lineup!' },
+    { eventId: events[1].id, userId: users[0].id, comment: 'Sound war perfekt' },
+    { eventId: events[2].id, userId: users[1].id, comment: 'Krasse Atmosphäre' },
+    { eventId: events[2].id, userId: users[2].id, comment: 'Bass war so heftig' },
+    { eventId: events[3].id, userId: users[3].id, comment: 'Melodien waren göttlich' },
+    { eventId: events[3].id, userId: users[0].id, comment: 'Progressive at its best' },
+    { eventId: events[4].id, userId: users[1].id, comment: 'Trance Vibes pur' },
+    { eventId: events[4].id, userId: users[2].id, comment: 'Emotionale Reise' },
+    { eventId: events[5].id, userId: users[3].id, comment: 'Hard Dance Wahnsinn' },
   ];
   const comments: any[] = [];
   for (const commentInfo of commentData) {

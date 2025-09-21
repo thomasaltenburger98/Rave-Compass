@@ -348,6 +348,14 @@ export class EventsService {
   }
 
   async search(dto: SearchEventDto): Promise<SearchEventResultDto> {
+    console.log('EventsService.search called with dto:', dto);
+
+    // If personalized events are requested, return random events temporarily
+    if (dto.personalized) {
+      console.log('Returning personalized events');
+      return this.getPersonalizedEvents(dto);
+    }
+
     const AND: Prisma.EventWhereInput[] = [];
 
     if (dto.city) {
@@ -412,10 +420,24 @@ export class EventsService {
 
     const whereWithFilters = AND.length > 0 ? { AND } : {};
 
+    // Determine sort order based on sortBy parameter
+    let orderBy: Prisma.EventOrderByWithRelationInput = { startAt: 'asc' }; // default
+
+    if (dto.sortBy === 'likes') {
+      orderBy = { likes: 'desc' };
+    } else if (dto.sortBy === 'time') {
+      orderBy = { startAt: 'asc' };
+    } else if (dto.sortBy === 'distance') {
+      // For distance sorting, we'll handle it after merging with ETA data
+      // For now, use default time sorting and sort by ETA later
+      orderBy = { startAt: 'asc' };
+    }
+
     const events = await this.findAll({
       skip: dto.skip,
       take: dto.take || 20,
       where: whereWithFilters,
+      orderBy: orderBy,
     });
 
     const whereWithoutGenre = AND.filter((c) => c !== genreCondition);
@@ -448,6 +470,55 @@ export class EventsService {
 
     return {
       events,
+      availableGenres: Array.from(availableGenresSet),
+      availableVibes: Array.from(availableVibesSet),
+    };
+  }
+
+  /**
+   * Temporary implementation for personalized events
+   * Returns random events from the database
+   * TODO: Replace with AI-based personalization later
+   */
+  private async getPersonalizedEvents(
+    dto: SearchEventDto,
+  ): Promise<SearchEventResultDto> {
+    // Get random events using raw SQL for better randomization
+    const events = await this.prisma.$queryRaw`
+      SELECT * FROM "Event"
+      WHERE "startAt" >= NOW()
+      ORDER BY RANDOM()
+      LIMIT ${dto.take || 20}
+      OFFSET ${dto.skip || 0}
+    `;
+
+    // Transform raw results to match expected format
+    const formattedEvents = await Promise.all(
+      (events as any[]).map(async (event: any) => {
+        return await this.findOne(event.id);
+      }),
+    );
+
+    // Get all available genres and vibes for filters
+    const allEvents = await this.findAll({});
+
+    const availableGenresSet = new Set<string>();
+    const availableVibesSet = new Set<string>();
+
+    allEvents.forEach((e) => {
+      e.lineup?.forEach((l) => {
+        const genreId = l.artist.genre?.id;
+        if (genreId) availableGenresSet.add(genreId);
+
+        l.artist.facets?.forEach((f) => {
+          const vibeId = f.facet.id;
+          availableVibesSet.add(vibeId);
+        });
+      });
+    });
+
+    return {
+      events: formattedEvents,
       availableGenres: Array.from(availableGenresSet),
       availableVibes: Array.from(availableVibesSet),
     };
@@ -596,11 +667,6 @@ export class EventsService {
   }
 
   async addComment(eventId: string, userId: string, comment: string) {
-    // TODO: remove this when we have a proper authentication system
-    if (userId === '1') {
-      userId = (await this.prisma.user.findFirst())?.id ?? '1';
-    }
-
     const created = await this.prisma.eventComment.create({
       data: { eventId, userId, comment },
       include: {

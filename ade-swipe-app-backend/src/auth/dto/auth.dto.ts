@@ -17,6 +17,23 @@ export const LoginDtoSchema = z.object({
 
 export type LoginDto = z.infer<typeof LoginDtoSchema>;
 
+export const OnboardingDataSchema = z.object({
+  spotifyConnected: z.boolean().optional(),
+  selectedFestivalId: z.string().optional(),
+  selectedGenres: z.array(z.string()).optional(),
+  selectedVibes: z.array(z.string()).optional(),
+  selectedDays: z.array(z.string()).optional(),
+  locationPermissionGranted: z.boolean().optional(),
+});
+
+export type OnboardingData = z.infer<typeof OnboardingDataSchema>;
+
+export const CreateGuestDtoSchema = z.object({
+  onboardingData: OnboardingDataSchema.optional(),
+});
+
+export type CreateGuestDto = z.infer<typeof CreateGuestDtoSchema>;
+
 export interface JwtPayload {
   sub: string; // userId
   email?: string;

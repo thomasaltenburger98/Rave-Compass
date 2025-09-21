@@ -14,6 +14,7 @@ import { useLocalSearchParams, router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { StatusBar } from 'expo-status-bar';
+import { formatDate, formatTime } from '@/utils/format';
 import * as Haptics from 'expo-haptics';
 import { colors } from '@/theme/tokens';
 import { useCommentsQuery, useEventQuery, useLikeEventMutation, useRateEventMutation, usePostCommentMutation } from '@/api/hooks';
@@ -830,12 +831,13 @@ export default function EventDetailsScreen() {
                 fontFamily: 'Inter_400Regular',
                 marginLeft: 8,
               }}>
-                {new Date(event.startAt).toLocaleDateString('de-DE', { 
+                {new Intl.DateTimeFormat('en-GB', {
+                  timeZone: 'Europe/Amsterdam',
                   weekday: 'long',
-                  day: '2-digit', 
-                  month: '2-digit', 
-                  year: 'numeric' 
-                })}
+                  day: '2-digit',
+                  month: '2-digit',
+                  year: 'numeric',
+                }).format(new Date(event.startAt))}
               </Text>
             </View>
             
@@ -847,8 +849,8 @@ export default function EventDetailsScreen() {
                 fontFamily: 'Inter_400Regular',
                 marginLeft: 8,
               }}>
-                {new Date(event.startAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}
-                {event.endAt ? ` - ${new Date(event.endAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : ''}
+                {formatTime(event.startAt, 'en-GB')}
+                {event.endAt ? ` - ${formatTime(event.endAt, 'en-GB')}` : ''}
               </Text>
             </View>
           </View>

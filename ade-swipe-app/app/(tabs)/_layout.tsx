@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+import { View } from 'react-native';
 import { colors } from '@/theme/tokens';
 
 export default function TabLayout() {
@@ -13,6 +14,8 @@ export default function TabLayout() {
           backgroundColor: 'rgba(0,0,0,0.9)',
           borderTopColor: 'rgba(255,255,255,0.1)',
           borderTopWidth: 1,
+          height: 80,
+          paddingBottom: 20,
         },
         tabBarLabelStyle: {
           fontFamily: 'Inter_400Regular',
@@ -20,15 +23,6 @@ export default function TabLayout() {
         },
       }}
     >
-      <Tabs.Screen
-        name="swipe"
-        options={{
-          title: 'Swipe',
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="shuffle" size={size} color={color} />
-          ),
-        }}
-      />
       <Tabs.Screen
         name="discover"
         options={{
@@ -48,6 +42,35 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="swipe"
+        options={{
+          title: 'Swipe',
+          tabBarIcon: ({ color, size, focused }) => (
+            <View style={{
+              width: 60,
+              height: 60,
+              borderRadius: 30,
+              backgroundColor: colors.accent.hard,
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginBottom: 20,
+              shadowColor: colors.accent.hard,
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.4,
+              shadowRadius: 8,
+              elevation: 8,
+            }}>
+              <Ionicons
+                name="shuffle"
+                size={28}
+                color="white"
+              />
+            </View>
+          ),
+          tabBarLabel: () => null,
+        }}
+      />
+      <Tabs.Screen
         name="favorites"
         options={{
           title: 'Favorites',
@@ -63,6 +86,12 @@ export default function TabLayout() {
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="person" size={size} color={color} />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="social"
+        options={{
+          href: null,
         }}
       />
     </Tabs>

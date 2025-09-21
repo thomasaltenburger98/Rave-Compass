@@ -8,9 +8,7 @@ export class GenresService {
 
   async findAll(): Promise<Genre[]> {
     return this.prisma.genre.findMany({
-      orderBy: [
-        { label: 'asc' },
-      ],
+      orderBy: [{ label: 'asc' }],
     });
   }
 
@@ -31,7 +29,7 @@ export class GenresService {
     });
 
     // Return genres with their subgenres (flat structure)
-    return genres.map(genre => ({
+    return genres.map((genre) => ({
       ...genre,
       children: genre.subgenres,
     }));

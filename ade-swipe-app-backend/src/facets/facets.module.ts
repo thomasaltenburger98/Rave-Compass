@@ -7,6 +7,6 @@ import { PrismaModule } from 'src/prisma/prisma.module';
   imports: [PrismaModule],
   controllers: [FacetsController],
   providers: [FacetsService],
-  exports: [FacetsService]
+  exports: [FacetsService],
 })
 export class FacetsModule {}

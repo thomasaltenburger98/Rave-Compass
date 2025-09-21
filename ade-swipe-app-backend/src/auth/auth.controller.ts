@@ -10,11 +10,17 @@ import {
   UsePipes,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import type { LoginDto, SignupDto, UpgradeDto } from './dto/auth.dto';
+import type {
+  LoginDto,
+  SignupDto,
+  UpgradeDto,
+  CreateGuestDto,
+} from './dto/auth.dto';
 import {
   LoginDtoSchema,
   SignupDtoSchema,
   UpgradeDtoSchema,
+  CreateGuestDtoSchema,
 } from './dto/auth.dto';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
@@ -25,8 +31,9 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('guest')
-  async guest() {
-    return this.authService.createGuest();
+  @UsePipes(new ZodValidationPipe(CreateGuestDtoSchema))
+  async guest(@Body() dto: CreateGuestDto) {
+    return this.authService.createGuest(dto.onboardingData);
   }
 
   @Post('signup')

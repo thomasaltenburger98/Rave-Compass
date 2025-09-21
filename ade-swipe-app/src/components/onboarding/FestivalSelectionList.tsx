@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
 import { FestivalCard } from './FestivalCard';
 import { Festival } from '@/utils/types';
-import { useFestivalsQuery, useSelectFestivalMutation } from '@/api/hooks';
+import { useFestivalsQuery } from '@/api/hooks';
 import { useOnboardingStore } from '@/state/useOnboardingStore';
 import { colors } from '@/theme/tokens';
 
@@ -21,7 +21,6 @@ export function FestivalSelectionList({
   const [loadingFestivalId, setLoadingFestivalId] = useState<string | null>(null);
   
   const { 
-    userId,
     selectedFestival,
     setSelectedFestival,
     setSelectedFestivalId: setStoreSelectedFestivalId
@@ -38,7 +37,7 @@ export function FestivalSelectionList({
   });
 
   // Festival selection mutation
-  const selectFestivalMutation = useSelectFestivalMutation();
+  // const selectFestivalMutation = useSelectFestivalMutation();
 
   // Initialize selected festival from store
   useEffect(() => {
@@ -58,10 +57,10 @@ export function FestivalSelectionList({
     
     try {
       // Make API call to select festival
-      await selectFestivalMutation.mutateAsync({
+      /* await selectFestivalMutation.mutateAsync({
         userId: userId,
         festivalId: festival.id
-      });
+      }); */
       
       // Call completion callback
       onSelectionComplete?.(festival);

@@ -1,6 +1,6 @@
-import { ReactNode, useCallback, useMemo, useState, useEffect } from 'react';
+import { ReactNode, useCallback, useMemo, useState, useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
 import { View } from 'react-native';
-import { SwipeCardSimple } from './SwipeCardSimple';
+import { SwipeCardSimple, SwipeCardRef } from './SwipeCardSimple';
 
 type Item<T> = T & { key: string };
 
@@ -12,8 +12,14 @@ type Props<T> = {
   onLoadMore?: () => void;
 };
 
-export function SwipeDeck<T extends object>({ items, renderCard, onLike, onSkip, onLoadMore }: Props<T>) {
+export interface SwipeDeckRef {
+  triggerLike: () => void;
+  triggerSkip: () => void;
+}
+
+export const SwipeDeck = forwardRef<SwipeDeckRef, Props<any>>(({ items, renderCard, onLike, onSkip, onLoadMore }, ref) => {
   const [stack, setStack] = useState(items);
+  const swipeCardRef = useRef<SwipeCardRef>(null);
 
   // Update stack when items change
   useEffect(() => {
@@ -65,6 +71,12 @@ export function SwipeDeck<T extends object>({ items, renderCard, onLike, onSkip,
     return [stack[0], stack[1], stack[2]];
   }, [stack]);
 
+  // Expose methods to parent via ref
+  useImperativeHandle(ref, () => ({
+    triggerLike: () => swipeCardRef.current?.triggerLike(),
+    triggerSkip: () => swipeCardRef.current?.triggerSkip(),
+  }));
+
   return (
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
       {/* Third card (back) */}
@@ -93,12 +105,12 @@ export function SwipeDeck<T extends object>({ items, renderCard, onLike, onSkip,
       
       {/* Top card (active) */}
       {top && (
-        <SwipeCardSimple key={top.key} onLike={handleLike} onSkip={handleSkip}>
+        <SwipeCardSimple key={top.key} ref={swipeCardRef} onLike={handleLike} onSkip={handleSkip}>
           {renderCard(top, true)}
         </SwipeCardSimple>
       )}
     </View>
   );
-}
+});
 
 

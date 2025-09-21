@@ -45,7 +45,12 @@ export default function OnboardingFourthPage() {
     }
   };
 
+  const { setSelectedDays: setStoreDays } = useOnboardingStore();
+
   const handleContinue = () => {
+    // Save selections to the onboarding store
+    setStoreDays(selectedDays);
+
     console.log('Selected days:', selectedDays);
     router.push('/onboarding/sixth');
   };
@@ -141,7 +146,7 @@ export default function OnboardingFourthPage() {
             fontFamily: 'Inter_400Regular',
             textAlign: 'center'
           }}>
-            Select the days you plan to attend ADE
+            Select the days you plan to attend festivals
           </Text>
         </View>
 

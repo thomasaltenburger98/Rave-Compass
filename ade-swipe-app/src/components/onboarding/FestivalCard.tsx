@@ -9,6 +9,7 @@ import Animated, {
   runOnJS,
 } from 'react-native-reanimated';
 import { Festival } from '@/utils/types';
+import { formatDate as fmtDate } from '@/utils/format';
 import { colors, motion, radii } from '@/theme/tokens';
 
 const { width: screenWidth } = Dimensions.get('window');
@@ -78,18 +79,9 @@ export function FestivalCard({
     };
   });
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric',
-      year: 'numeric'
-    });
-  };
-
   const formatDateRange = (startDate: string, endDate: string) => {
-    const start = formatDate(startDate);
-    const end = formatDate(endDate);
+    const start = fmtDate(startDate, 'en-GB');
+    const end = fmtDate(endDate, 'en-GB');
     return `${start} - ${end}`;
   };
 
@@ -213,7 +205,10 @@ export function FestivalCard({
                       marginRight: 8,
                     }}
                   >
-                    {genre}{index < Math.min(festival.topGenres!.length - 1, 2) ? ' •' : ''}
+                    {genre}
+                    {index < Math.min(festival.topGenres!.length - 1, 2) && (
+                      <Text style={{ color: 'rgba(255,255,255,0.7)' }}> •</Text>
+                    )}
                   </Text>
                 ))}
               </View>

@@ -1,4 +1,4 @@
-package com.anonymous.adeswipeapp
+package com.anonymous.raveradar
 
 import android.app.Application
 import android.content.res.Configuration

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useUserGenreProfileQuery } from '@/api/hooks';
+import { useGenerateUserGenreProfileQuery, useUserGenreProfileQuery } from '@/api/hooks';
 import { useAdDisplayStore } from '@/state/useAdDisplayStore';
 
 export const useSwipeResultsWithAds = (userId: string) => {
@@ -7,9 +7,10 @@ export const useSwipeResultsWithAds = (userId: string) => {
   const adState = useAdDisplayStore();
 
   // Start data fetching immediately when component mounts (parallel to ad display)
-  const queryResult = useUserGenreProfileQuery(userId, {
+  /* const queryResult = useUserGenreProfileQuery(userId, {
     enabled: true, // Always enabled to start fetching immediately
-  });
+  }); */
+  const queryResult = useGenerateUserGenreProfileQuery();
 
   const apiLoadingComplete = !queryResult.isLoading && queryResult.data !== undefined;
   // Show ad if data is loading OR if ad minimum display time hasn't completed

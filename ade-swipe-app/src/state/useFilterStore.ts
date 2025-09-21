@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { Event } from '@/utils/types';
 
 export interface FilterState {
   // Search and basic filters
@@ -7,16 +8,20 @@ export interface FilterState {
   selectedVibes: string[];
   distanceFilter: '15' | '30' | null;
   personalizedEvents: boolean;
-  sortBy: 'likes' | 'time';
-  
+  sortBy: 'likes' | 'time' | 'distance';
+
+  // Shared displayed events for Map
+  displayedEvents: Event[];
+
   // Actions
   setSearchQuery: (query: string) => void;
   setSelectedGenres: (genres: string[]) => void;
   setSelectedVibes: (vibes: string[]) => void;
   setDistanceFilter: (filter: '15' | '30' | null) => void;
-  setPersonalizedEvents: (enabled: boolean) => void;
-  setSortBy: (sort: 'likes' | 'time') => void;
-  
+  setPersonalizedEvents: (enabled: boolean, hasGenreProfile?: boolean) => void;
+  setSortBy: (sort: 'likes' | 'time' | 'distance') => void;
+  setDisplayedEvents: (events: Event[]) => void;
+
   // Helper actions
   toggleGenre: (genre: string) => void;
   toggleVibe: (vibe: string) => void;
@@ -31,6 +36,7 @@ export const useFilterStore = create<FilterState>((set, get) => ({
   distanceFilter: null,
   personalizedEvents: false,
   sortBy: 'likes',
+  displayedEvents: [],
   
   // Actions
   setSearchQuery: (query: string) => set({ searchQuery: query }),
@@ -43,7 +49,9 @@ export const useFilterStore = create<FilterState>((set, get) => ({
   
   setPersonalizedEvents: (enabled: boolean) => set({ personalizedEvents: enabled }),
   
-  setSortBy: (sort: 'likes' | 'time') => set({ sortBy: sort }),
+  setSortBy: (sort: 'likes' | 'time' | 'distance') => set({ sortBy: sort }),
+
+  setDisplayedEvents: (events: Event[]) => set({ displayedEvents: events }),
   
   // Helper actions
   toggleGenre: (genre: string) => {

@@ -92,12 +92,16 @@ export const Badge = memo(({
       <Animated.Text
         style={[
           {
-            fontSize: 14,
+            fontSize: 12,
             fontFamily: 'Inter_500Medium',
             textAlign: 'center',
+            numberOfLines: 1,
+            ellipsizeMode: 'tail',
           },
           textAnimatedStyle,
         ]}
+        numberOfLines={1}
+        ellipsizeMode="tail"
       >
         {label}
       </Animated.Text>

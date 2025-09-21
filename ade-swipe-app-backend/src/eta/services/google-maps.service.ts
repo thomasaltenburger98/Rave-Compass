@@ -30,14 +30,17 @@ export interface GoogleMapsRouteResponse {
 export class GoogleMapsService {
   private readonly logger = new Logger(GoogleMapsService.name);
   private readonly apiKey: string;
-  private readonly baseUrl = 'https://routes.googleapis.com/directions/v2:computeRoutes';
+  private readonly baseUrl =
+    'https://routes.googleapis.com/directions/v2:computeRoutes';
 
   constructor(private configService: ConfigService) {
     this.apiKey = this.configService.get<string>('GOOGLE_MAPS_API_KEY') || '';
     if (!this.apiKey) {
       this.logger.warn('Google Maps API key not configured');
     }
-    this.logger.log('[GoogleMapsService] Google Maps API key configured:' + this.apiKey);
+    this.logger.log(
+      '[GoogleMapsService] Google Maps API key configured:' + this.apiKey,
+    );
   }
 
   async calculateRoute(
@@ -45,46 +48,57 @@ export class GoogleMapsService {
     originLng: number,
     destinationLat: number,
     destinationLng: number,
-    transportMode: string = 'walking'
+    transportMode: string = 'walking',
   ): Promise<RouteResponse | null> {
-
-    this.logger.log(`Calculating route from ${originLat},${originLng} to ${destinationLat},${destinationLng} via ${transportMode}`);
+    this.logger.log(
+      `Calculating route from ${originLat},${originLng} to ${destinationLat},${destinationLng} via ${transportMode}`,
+    );
 
     if (!this.apiKey) {
-      this.logger.error('Google Maps API key not configured'); return null;
+      this.logger.error('Google Maps API key not configured');
+      return null;
     }
 
     const body = {
-      origin: { location: { latLng: { latitude: originLat, longitude: originLng } } },
-      destination: { location: { latLng: { latitude: destinationLat, longitude: destinationLng } } },
+      origin: {
+        location: { latLng: { latitude: originLat, longitude: originLng } },
+      },
+      destination: {
+        location: {
+          latLng: { latitude: destinationLat, longitude: destinationLng },
+        },
+      },
       travelMode: this.mapTransportMode(transportMode),
       // Für Autofahren mit Verkehr: routingPreference: 'TRAFFIC_AWARE',
       // Optional: languageCode: 'de-AT', units: 'METRIC'
     };
 
     try {
-      const { data } = await axios.post(
-        this.baseUrl,
-        body,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            'X-Goog-Api-Key': this.apiKey,
-            // Liefere nur, was du brauchst → schneller & günstiger
-            'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters'
-          }
-        }
-      );
+      const { data } = await axios.post(this.baseUrl, body, {
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Goog-Api-Key': this.apiKey,
+          // Liefere nur, was du brauchst → schneller & günstiger
+          'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters',
+        },
+      });
 
       const route = data?.routes?.[0];
-      if (!route) { this.logger.warn('No routes found'); return null; }
+      if (!route) {
+        this.logger.warn('No routes found');
+        return null;
+      }
 
-      const minutes = Math.ceil(this.parseISODurationToSeconds(route.duration) / 60);
+      const minutes = Math.ceil(
+        this.parseISODurationToSeconds(route.duration) / 60,
+      );
       const km = Math.round((route.distanceMeters / 1000) * 100) / 100;
 
       return { estimatedMinutes: minutes, distanceKm: km, transportMode };
     } catch (e: any) {
-      this.logger.error(`Routes API error: ${e?.response?.data?.error?.message ?? e.message}`);
+      this.logger.error(
+        `Routes API error: ${e?.response?.data?.error?.message ?? e.message}`,
+      );
       return null;
     }
   }
@@ -93,10 +107,12 @@ export class GoogleMapsService {
     originLat: number,
     originLng: number,
     events: Event[],
-    transportMode: string = 'walking'
+    transportMode: string = 'walking',
   ): Promise<RouteResponse[] | null> {
     // Compute Route Matrix (1 Origin → N Destinations)
-    this.logger.log(`Calculating route from ${originLat},${originLng} to ${events.length} events via ${transportMode}`);
+    this.logger.log(
+      `Calculating route from ${originLat},${originLng} to ${events.length} events via ${transportMode}`,
+    );
 
     if (!this.apiKey) {
       this.logger.error('Google Maps API key not configured');
@@ -110,13 +126,15 @@ export class GoogleMapsService {
       const longitude = ev.longitude;
 
       if (typeof latitude !== 'number' || typeof longitude !== 'number') {
-        this.logger.warn(`Event[${idx}] missing coordinates – will be skipped in matrix request.`);
+        this.logger.warn(
+          `Event[${idx}] missing coordinates – will be skipped in matrix request.`,
+        );
       }
 
       return {
         waypoint: {
-          location: { latLng: { latitude, longitude } }
-        }
+          location: { latLng: { latitude, longitude } },
+        },
       };
     });
 
@@ -141,9 +159,9 @@ export class GoogleMapsService {
       origins: [
         {
           waypoint: {
-            location: { latLng: { latitude: originLat, longitude: originLng } }
-          }
-        }
+            location: { latLng: { latitude: originLat, longitude: originLng } },
+          },
+        },
       ],
       destinations: validDestinations,
       travelMode: this.mapTransportMode(transportMode),
@@ -161,11 +179,11 @@ export class GoogleMapsService {
             'X-Goog-Api-Key': this.apiKey,
             // Nur benötigte Felder zurückgeben (schneller/günstiger)
             'X-Goog-FieldMask':
-              'originIndex,destinationIndex,duration,distanceMeters,status'
+              'originIndex,destinationIndex,duration,distanceMeters,status',
           },
           // computeRouteMatrix streamt zeilenweise JSON → als Text entgegennehmen und selbst parsen
-          responseType: 'text'
-        }
+          responseType: 'text',
+        },
       );
 
       this.logger.log('[calculateRoutes] data', data);
@@ -176,27 +194,36 @@ export class GoogleMapsService {
         console.log('[calculateRoutes] data[i]', dataObject[i]);
         const destinationIndex = dataObject[i].destinationIndex;
         const originalEventIndex = destIndexMap[destinationIndex];
-        const minutes = Math.ceil(this.parseISODurationToSeconds(dataObject[i].duration)/60);
-        const km = dataObject[i].distanceMeters/1000;
-        results.push({ estimatedMinutes: minutes, distanceKm: km, transportMode, eventId: events[originalEventIndex].id });
+        const minutes = Math.ceil(
+          this.parseISODurationToSeconds(dataObject[i].duration) / 60,
+        );
+        const km = dataObject[i].distanceMeters / 1000;
+        results.push({
+          estimatedMinutes: minutes,
+          distanceKm: km,
+          transportMode,
+          eventId: events[originalEventIndex].id,
+        });
       }
       return results;
     } catch (e: any) {
       this.logger.error(
-        `Route Matrix API error: ${e?.response?.data?.error?.message ?? e.message}`
+        `Route Matrix API error: ${e?.response?.data?.error?.message ?? e.message}`,
       );
       return null;
     }
   }
 
-
   private parseISODurationToSeconds(d: string): number {
     // einfache Fälle abdecken (z.B. "123s" oder "PT5M30S")
     if (/^\d+s$/.test(d)) return parseInt(d);
-    const m = /P(?:\d+Y)?(?:\d+M)?(?:\d+D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?/.exec(d);
+    const m =
+      /P(?:\d+Y)?(?:\d+M)?(?:\d+D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?/.exec(
+        d,
+      );
     if (!m) return 0;
     const [_, h, min, s] = m;
-    return (Number(h || 0) * 3600) + (Number(min || 0) * 60) + Number(s || 0);
+    return Number(h || 0) * 3600 + Number(min || 0) * 60 + Number(s || 0);
   }
 
   private mapTransportMode(transportMode: string): string {
@@ -216,21 +243,21 @@ export class GoogleMapsService {
     originLng: number,
     destinationLat: number,
     destinationLng: number,
-    transportMode: string = 'walking'
+    transportMode: string = 'walking',
   ): RouteResponse {
     // Calculate straight-line distance using Haversine formula
     const distanceKm = this.calculateHaversineDistance(
       originLat,
       originLng,
       destinationLat,
-      destinationLng
+      destinationLng,
     );
 
     // Estimate time based on transport mode and distance
     const estimatedMinutes = this.estimateTravelTime(distanceKm, transportMode);
 
     this.logger.log(
-      `Fallback route calculated: ${estimatedMinutes} minutes, ${distanceKm.toFixed(2)} km via ${transportMode}`
+      `Fallback route calculated: ${estimatedMinutes} minutes, ${distanceKm.toFixed(2)} km via ${transportMode}`,
     );
 
     return {
@@ -244,7 +271,7 @@ export class GoogleMapsService {
     lat1: number,
     lng1: number,
     lat2: number,
-    lng2: number
+    lng2: number,
   ): number {
     const R = 6371; // Earth's radius in kilometers
     const dLat = this.toRadians(lat2 - lat1);
@@ -253,9 +280,9 @@ export class GoogleMapsService {
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
       Math.cos(this.toRadians(lat1)) *
-      Math.cos(this.toRadians(lat2)) *
-      Math.sin(dLng / 2) *
-      Math.sin(dLng / 2);
+        Math.cos(this.toRadians(lat2)) *
+        Math.sin(dLng / 2) *
+        Math.sin(dLng / 2);
 
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
@@ -265,7 +292,10 @@ export class GoogleMapsService {
     return degrees * (Math.PI / 180);
   }
 
-  private estimateTravelTime(distanceKm: number, transportMode: string): number {
+  private estimateTravelTime(
+    distanceKm: number,
+    transportMode: string,
+  ): number {
     // Average speeds in km/h for different transport modes
     const speeds: Record<string, number> = {
       walking: 5, // 5 km/h

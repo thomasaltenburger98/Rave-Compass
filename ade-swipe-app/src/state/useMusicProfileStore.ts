@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { MusicProfile, MusicProfileSchema } from '@/schemas/musicProfile';
-import { getMusicFacets, getMusicGenres, getUserGenreProfile } from '@/api/endpoints';
+import { getMusicFacets, getMusicGenres, getUpdateUserGenreProfile, getUserGenreProfile } from '@/api/endpoints';
 import { MusicFacet, MusicGenre, UserGenreProfile } from '@/utils/types';
 
 interface MusicProfileState {
@@ -22,7 +22,7 @@ interface MusicProfileState {
   resetProfile: () => void;
   saveProfile: () => Promise<void>;
   loadProfile: () => Promise<void>;
-  loadUserProfile: (userId: string) => Promise<void>;
+  loadUserProfile: () => Promise<void>;
   loadStaticData: () => Promise<void>;
   validateProfile: () => { isValid: boolean; errors: string[] };
   getProfileSummary: () => { genres: string[]; topFacets: { id: string; label: string; value: number }[] };
@@ -84,12 +84,20 @@ export const useMusicProfileStore = create<MusicProfileState>()(
             facets: state.facets,
             timestamp: new Date()
           };
+          const selectedGenreMap: Record<string, number> = Object.fromEntries(
+            profile.selectedGenres.map(s => [s,1])
+          )
+          const facetMap: Record<string, number> = Object.fromEntries(
+            Object.entries(profile.facets).map(([facetId, value]) => [facetId, value/10])
+          );
 
           // Validate before saving
           const validation = MusicProfileSchema.safeParse(profile);
           if (!validation.success) {
             throw new Error(`Validation failed: ${validation.error.message}`);
           }
+
+          await getUpdateUserGenreProfile({ genreScores: selectedGenreMap, facetScores: facetMap });
 
           // Save to AsyncStorage (already handled by persist middleware)
           set({
@@ -120,11 +128,12 @@ export const useMusicProfileStore = create<MusicProfileState>()(
         }
       },
 
-      loadUserProfile: async (userId: string) => {
+      loadUserProfile: async () => {
         set({ isLoadingUserProfile: true });
 
         try {
-          const userProfile = await getUserGenreProfile(userId);
+          const userProfile = await getUserGenreProfile();
+          console.log('userProfile: ', userProfile);
 
           // Handle case where API returns successful response but empty/null data
           if (!userProfile || (!userProfile.genreScores && !userProfile.facetScores)) {
@@ -152,6 +161,7 @@ export const useMusicProfileStore = create<MusicProfileState>()(
           // Convert facet scores to slider values (assuming scores are already 1-10 scale)
           if (userProfile.facetScores) {
             Object.entries(userProfile.facetScores).forEach(([facetId, score]) => {
+              console.log('facet ' + facetId + ' score: ' + score);
               facets[facetId] = Math.max(1, Math.min(10, score*10));
             });
           }

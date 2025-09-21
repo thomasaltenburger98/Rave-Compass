@@ -10,10 +10,14 @@ export const CreateArtistDtoSchema = z.object({
   soundcloudUrl: z.string().url().optional(),
   appleId: z.string().optional(),
   spotifyId: z.string().optional(),
-  genres: z.array(z.object({
-    genreId: z.string(),
-    weight: z.number().min(0).max(1),
-  })).optional(),
+  genres: z
+    .array(
+      z.object({
+        genreId: z.string(),
+        weight: z.number().min(0).max(1),
+      }),
+    )
+    .optional(),
 });
 
 export type CreateArtistDto = z.infer<typeof CreateArtistDtoSchema>;

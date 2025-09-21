@@ -1,7 +1,11 @@
+
 import axios from 'axios';
+import Constants from 'expo-constants';
 import { useAuthStore } from '../stores/authStore';
 
-const API_BASE_URL = 'http://localhost:3000/api';
+const API_BASE_URL = (Constants.expoConfig?.extra as any)?.API_BASE_URL ?? 'http://localhost:3000/api';
+
+console.log('🔧 API Client initialized with base URL:', API_BASE_URL);
 
 // Create axios instance
 const apiClient = axios.create({
