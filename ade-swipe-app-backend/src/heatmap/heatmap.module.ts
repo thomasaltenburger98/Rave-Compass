@@ -10,4 +10,3 @@ import { PrismaModule } from '../prisma/prisma.module';
   exports: [HeatmapService],
 })
 export class HeatmapModule {}
-

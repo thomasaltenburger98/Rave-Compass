@@ -20,7 +20,7 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     prisma = app.get<PrismaService>(PrismaService);
-    
+
     await app.init();
 
     // Create test data with enhanced schema
@@ -34,9 +34,7 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
 
     // Create genres, subgenres, and facets
     await prisma.genre.createMany({
-      data: [
-        { id: 'dnb', label: 'Drum & Bass' },
-      ],
+      data: [{ id: 'dnb', label: 'Drum & Bass' }],
       skipDuplicates: true,
     });
 
@@ -89,9 +87,7 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
         name: 'Netsky',
         genreId: 'dnb',
         subgenres: {
-          create: [
-            { subgenreId: 'dnb.liquid', weight: 1.0 },
-          ],
+          create: [{ subgenreId: 'dnb.liquid', weight: 1.0 }],
         },
         facets: {
           create: [
@@ -109,9 +105,7 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
         name: 'LTJ Bukem',
         genreId: 'dnb',
         subgenres: {
-          create: [
-            { subgenreId: 'dnb.liquid', weight: 1.0 },
-          ],
+          create: [{ subgenreId: 'dnb.liquid', weight: 1.0 }],
         },
         facets: {
           create: [
@@ -129,9 +123,7 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
         name: 'Noisia',
         genreId: 'dnb',
         subgenres: {
-          create: [
-            { subgenreId: 'dnb.neuro', weight: 1.0 },
-          ],
+          create: [{ subgenreId: 'dnb.neuro', weight: 1.0 }],
         },
         facets: {
           create: [
@@ -156,7 +148,7 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
     await prisma.subGenre.deleteMany();
     await prisma.genre.deleteMany();
     await prisma.user.delete({ where: { id: testUserId } });
-    
+
     await app.close();
   });
 
@@ -209,7 +201,7 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
         .expect(200);
 
       const profile = profileResponse.body;
-      
+
       // Should have fine-grained scores
       expect(profile.subgenreScores).toBeDefined();
       expect(profile.facetScores).toBeDefined();
@@ -217,16 +209,16 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
 
       // Liquid DnB should be positive
       expect(profile.subgenreScores['dnb.liquid']).toBeGreaterThan(0);
-      
+
       // Neuro DnB should be negative
       expect(profile.subgenreScores['dnb.neuro']).toBeLessThan(0);
-      
+
       // Melodic facet should be positive
       expect(profile.facetScores['melodic']).toBeGreaterThan(0);
-      
+
       // Dark facet should be negative
       expect(profile.facetScores['dark']).toBeLessThan(0);
-      
+
       // CRITICAL: Main DnB genre should be protected (>= 0) despite dislikes
       expect(profile.genreScores['dnb']).toBeGreaterThanOrEqual(0);
     });
@@ -263,9 +255,7 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
           name: 'Calibre',
           genreId: 'dnb',
           subgenres: {
-            create: [
-              { subgenreId: 'dnb.liquid', weight: 1.0 },
-            ],
+            create: [{ subgenreId: 'dnb.liquid', weight: 1.0 }],
           },
           facets: {
             create: [
@@ -281,25 +271,21 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
         .expect(200);
 
       expect(Array.isArray(response.body)).toBe(true);
-      
+
       // Should recommend the liquid artist
-      const recommendedNames = response.body.map(r => r.artist.name);
+      const recommendedNames = response.body.map((r) => r.artist.name);
       expect(recommendedNames).toContain('Calibre');
-      
+
       // Should NOT recommend neuro artists we haven't seen
       const neuroArtist = await prisma.artist.create({
         data: {
           name: 'Black Sun Empire',
           genreId: 'dnb',
           subgenres: {
-            create: [
-              { subgenreId: 'dnb.neuro', weight: 1.0 },
-            ],
+            create: [{ subgenreId: 'dnb.neuro', weight: 1.0 }],
           },
           facets: {
-            create: [
-              { facetId: 'dark', weight: 1.0 },
-            ],
+            create: [{ facetId: 'dark', weight: 1.0 }],
           },
         },
       });
@@ -308,12 +294,12 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
         .get(`/api/recommend/artists?userId=${testUserId}&limit=10`)
         .expect(200);
 
-      const allRecommendedNames = response2.body.map(r => r.artist.name);
-      
+      const allRecommendedNames = response2.body.map((r) => r.artist.name);
+
       // Liquid artists should be ranked higher than neuro
       const calibreIndex = allRecommendedNames.indexOf('Calibre');
       const neuroIndex = allRecommendedNames.indexOf('Black Sun Empire');
-      
+
       if (calibreIndex >= 0 && neuroIndex >= 0) {
         expect(calibreIndex).toBeLessThan(neuroIndex);
       }
@@ -332,11 +318,11 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
         const recommendation = response.body[0];
         expect(recommendation).toHaveProperty('reason');
         expect(typeof recommendation.reason).toBe('string');
-        
+
         // Reason should mention specific subgenres or facets
         expect(
           recommendation.reason.toLowerCase().includes('liquid') ||
-          recommendation.reason.toLowerCase().includes('melodic')
+            recommendation.reason.toLowerCase().includes('melodic'),
         ).toBe(true);
       }
     });
@@ -349,17 +335,19 @@ describe('Enhanced Recommendation Flow - DnB Fine-Grained (e2e)', () => {
         .expect(200);
 
       const stats = statsResponse.body;
-      
+
       // Should show both likes and dislikes
       expect(stats.likes).toBeGreaterThan(0);
       expect(stats.dislikes).toBeGreaterThan(0);
-      
+
       // Top subgenres should include liquid positively
       const topSubgenres = stats.topSubgenres;
       expect(Array.isArray(topSubgenres)).toBe(true);
-      
+
       if (topSubgenres.length > 0) {
-        const liquidSubgenre = topSubgenres.find(s => s.subgenre?.id === 'dnb.liquid');
+        const liquidSubgenre = topSubgenres.find(
+          (s) => s.subgenre?.id === 'dnb.liquid',
+        );
         expect(liquidSubgenre).toBeDefined();
         expect(liquidSubgenre.score).toBeGreaterThan(0);
       }

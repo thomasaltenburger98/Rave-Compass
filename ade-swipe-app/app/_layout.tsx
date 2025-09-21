@@ -10,6 +10,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 // Import debug utils to make them globally available and auto-run in development
 import '@/utils/debug';
 import { LocationProvider } from '@/components/LocationProvider';
+import { NotificationProvider } from '@/components/NotificationProvider';
 
 export default function RootLayout() {
   const [interLoaded] = useInter({ Inter_400Regular, Inter_500Medium });
@@ -27,7 +28,9 @@ export default function RootLayout() {
       <GestureHandlerRootView style={{ flex:1 }}>
         <QueryClientProvider client={new QueryClient()}>
           <LocationProvider>
-            <Stack screenOptions={{ headerShown: false }} />
+            <NotificationProvider>
+              <Stack screenOptions={{ headerShown: false }} />
+            </NotificationProvider>
           </LocationProvider>
         </QueryClientProvider>
       </GestureHandlerRootView>

@@ -1,0 +1,10 @@
+{
+  "Simulator Target Bundle": "org.name.adeswipeapp",
+  "aps": {
+    "alert": "🧪 Simple test notification from xcrun simctl!",
+    "badge": 1,
+    "sound": "default"
+  },
+  "type": "test",
+  "message": "This is a basic test notification"
+}

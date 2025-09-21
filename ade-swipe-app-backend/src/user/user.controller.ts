@@ -1,4 +1,16 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, Request, UsePipes } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Request,
+  UsePipes,
+} from '@nestjs/common';
 import { UserService } from './user.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
@@ -25,9 +37,11 @@ export class UserController {
 
   @Post(':userId/location')
   //@UsePipes(new ZodValidationPipe(locationDto.LocationDtoSchema))
-  setLocation(@Param('userId') userId: string, @Body() location: locationDto.LocationDto) {
+  setLocation(
+    @Param('userId') userId: string,
+    @Body() location: locationDto.LocationDto,
+  ) {
     console.log('setLocation', userId, location);
     return this.userService.setLocation(userId, location);
   }
-  
 }

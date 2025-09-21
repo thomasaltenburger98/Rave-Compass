@@ -17,6 +17,7 @@ import { VibesModule } from './vibes/vibes.module';
 import { FestivalsModule } from './festivals/festivals.module';
 import { DevicesModule } from './devices/devices.module';
 import { ReminderModule } from './reminder/reminder.module';
+import { FirebaseModule } from './firebase/firebase.module';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { ReminderModule } from './reminder/reminder.module';
     FestivalsModule,
     DevicesModule,
     ReminderModule,
+    FirebaseModule,
   ],
 })
 export class AppModule {}

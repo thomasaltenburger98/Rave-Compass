@@ -92,7 +92,9 @@ describe('FeedbackService', () => {
         action: FeedbackAction.LIKE,
       };
 
-      jest.spyOn(prismaService.feedback, 'findUnique').mockResolvedValue(existing as any);
+      jest
+        .spyOn(prismaService.feedback, 'findUnique')
+        .mockResolvedValue(existing as any);
       jest.spyOn(prismaService.feedback, 'update').mockResolvedValue({
         ...existing,
         action: FeedbackAction.DISLIKE,
@@ -137,14 +139,14 @@ describe('FeedbackService', () => {
           id: 'f2',
           action: FeedbackAction.LIKE,
           artist: {
-            genres: [
-              { genreId: 'techno.peak', weight: 1.0 },
-            ],
+            genres: [{ genreId: 'techno.peak', weight: 1.0 }],
           },
         },
       ];
 
-      jest.spyOn(prismaService.feedback, 'findMany').mockResolvedValue(feedbacks as any);
+      jest
+        .spyOn(prismaService.feedback, 'findMany')
+        .mockResolvedValue(feedbacks as any);
       jest.spyOn(prismaService.userGenreProfile, 'upsert').mockResolvedValue({
         userId: 'user1',
         scores: {
@@ -167,20 +169,21 @@ describe('FeedbackService', () => {
           id: 'f1',
           action: FeedbackAction.DISLIKE,
           artist: {
-            genres: [
-              { genreId: 'house.tech', weight: 1.0 },
-            ],
+            genres: [{ genreId: 'house.tech', weight: 1.0 }],
           },
         },
       ];
 
-      jest.spyOn(prismaService.feedback, 'findMany').mockResolvedValue(feedbacks as any);
+      jest
+        .spyOn(prismaService.feedback, 'findMany')
+        .mockResolvedValue(feedbacks as any);
       jest.spyOn(prismaService.userGenreProfile, 'upsert').mockImplementation(
-        async ({ create, update }) => ({
-          userId: 'user1',
-          scores: create?.scores || update?.scores,
-          updatedAt: new Date(),
-        } as any)
+        async ({ create, update }) =>
+          ({
+            userId: 'user1',
+            scores: create?.scores || update?.scores,
+            updatedAt: new Date(),
+          }) as any,
       );
 
       const result = await service.updateUserProfile('user1');
@@ -216,7 +219,9 @@ describe('FeedbackService', () => {
       ];
 
       jest.spyOn(service, 'getUserProfile').mockResolvedValue(profile as any);
-      jest.spyOn(prismaService.genre, 'findMany').mockResolvedValue(genres as any);
+      jest
+        .spyOn(prismaService.genre, 'findMany')
+        .mockResolvedValue(genres as any);
 
       const result = await service.getTopGenres('user1', 3);
 

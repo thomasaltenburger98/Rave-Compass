@@ -27,9 +27,7 @@ describe('Enhanced FeedbackService - Genre Guard', () => {
     id: 'netsky1',
     name: 'Netsky',
     genreId: 'dnb',
-    subgenres: [
-      { subgenreId: 'dnb.liquid', weight: 1.0 },
-    ],
+    subgenres: [{ subgenreId: 'dnb.liquid', weight: 1.0 }],
     facets: [
       { facetId: 'melodic', weight: 1.0 },
       { facetId: 'vocals', weight: 0.5 },
@@ -90,15 +88,18 @@ describe('Enhanced FeedbackService - Genre Guard', () => {
         },
       ];
 
-      jest.spyOn(prismaService.feedback, 'findMany').mockResolvedValue(feedbacks as any);
+      jest
+        .spyOn(prismaService.feedback, 'findMany')
+        .mockResolvedValue(feedbacks as any);
       jest.spyOn(prismaService.userGenreProfile, 'upsert').mockImplementation(
-        async ({ create, update }) => ({
-          userId: 'user1',
-          genreScores: create?.genreScores || update?.genreScores,
-          subgenreScores: create?.subgenreScores || update?.subgenreScores,
-          facetScores: create?.facetScores || update?.facetScores,
-          updatedAt: new Date(),
-        } as any)
+        async ({ create, update }) =>
+          ({
+            userId: 'user1',
+            genreScores: create?.genreScores || update?.genreScores,
+            subgenreScores: create?.subgenreScores || update?.subgenreScores,
+            facetScores: create?.facetScores || update?.facetScores,
+            updatedAt: new Date(),
+          }) as any,
       );
 
       const result = await service.updateUserProfile('user1');
@@ -145,15 +146,18 @@ describe('Enhanced FeedbackService - Genre Guard', () => {
         },
       ];
 
-      jest.spyOn(prismaService.feedback, 'findMany').mockResolvedValue(feedbacks as any);
+      jest
+        .spyOn(prismaService.feedback, 'findMany')
+        .mockResolvedValue(feedbacks as any);
       jest.spyOn(prismaService.userGenreProfile, 'upsert').mockImplementation(
-        async ({ create, update }) => ({
-          userId: 'user1',
-          genreScores: create?.genreScores || update?.genreScores,
-          subgenreScores: create?.subgenreScores || update?.subgenreScores,
-          facetScores: create?.facetScores || update?.facetScores,
-          updatedAt: new Date(),
-        } as any)
+        async ({ create, update }) =>
+          ({
+            userId: 'user1',
+            genreScores: create?.genreScores || update?.genreScores,
+            subgenreScores: create?.subgenreScores || update?.subgenreScores,
+            facetScores: create?.facetScores || update?.facetScores,
+            updatedAt: new Date(),
+          }) as any,
       );
 
       const result = await service.updateUserProfile('user1');
@@ -184,15 +188,18 @@ describe('Enhanced FeedbackService - Genre Guard', () => {
         },
       ];
 
-      jest.spyOn(prismaService.feedback, 'findMany').mockResolvedValue(feedbacks as any);
+      jest
+        .spyOn(prismaService.feedback, 'findMany')
+        .mockResolvedValue(feedbacks as any);
       jest.spyOn(prismaService.userGenreProfile, 'upsert').mockImplementation(
-        async ({ create, update }) => ({
-          userId: 'user1',
-          genreScores: create?.genreScores || update?.genreScores,
-          subgenreScores: create?.subgenreScores || update?.subgenreScores,
-          facetScores: create?.facetScores || update?.facetScores,
-          updatedAt: new Date(),
-        } as any)
+        async ({ create, update }) =>
+          ({
+            userId: 'user1',
+            genreScores: create?.genreScores || update?.genreScores,
+            subgenreScores: create?.subgenreScores || update?.subgenreScores,
+            facetScores: create?.facetScores || update?.facetScores,
+            updatedAt: new Date(),
+          }) as any,
       );
 
       const result = await service.updateUserProfile('user1');
@@ -218,12 +225,24 @@ describe('Enhanced FeedbackService - Genre Guard', () => {
       };
 
       const mockSubgenres = [
-        { id: 'dnb.liquid', label: 'Liquid Drum & Bass', genre: { id: 'dnb', label: 'Drum & Bass' } },
-        { id: 'techno.melodic', label: 'Melodic Techno', genre: { id: 'techno', label: 'Techno' } },
+        {
+          id: 'dnb.liquid',
+          label: 'Liquid Drum & Bass',
+          genre: { id: 'dnb', label: 'Drum & Bass' },
+        },
+        {
+          id: 'techno.melodic',
+          label: 'Melodic Techno',
+          genre: { id: 'techno', label: 'Techno' },
+        },
       ];
 
-      jest.spyOn(service, 'getUserProfile').mockResolvedValue(mockProfile as any);
-      jest.spyOn(prismaService.subGenre, 'findMany').mockResolvedValue(mockSubgenres as any);
+      jest
+        .spyOn(service, 'getUserProfile')
+        .mockResolvedValue(mockProfile as any);
+      jest
+        .spyOn(prismaService.subGenre, 'findMany')
+        .mockResolvedValue(mockSubgenres as any);
 
       const result = await service.getTopSubgenres('user1', 3);
 
@@ -242,9 +261,9 @@ describe('Enhanced FeedbackService - Genre Guard', () => {
         genreScores: {},
         subgenreScores: {},
         facetScores: {
-          'melodic': 2.5,
-          'dark': -1.0,
-          'vocals': 1.5,
+          melodic: 2.5,
+          dark: -1.0,
+          vocals: 1.5,
         },
       };
 
@@ -253,8 +272,12 @@ describe('Enhanced FeedbackService - Genre Guard', () => {
         { id: 'vocals', label: 'Vocals' },
       ];
 
-      jest.spyOn(service, 'getUserProfile').mockResolvedValue(mockProfile as any);
-      jest.spyOn(prismaService.facet, 'findMany').mockResolvedValue(mockFacets as any);
+      jest
+        .spyOn(service, 'getUserProfile')
+        .mockResolvedValue(mockProfile as any);
+      jest
+        .spyOn(prismaService.facet, 'findMany')
+        .mockResolvedValue(mockFacets as any);
 
       const result = await service.getTopFacets('user1', 3);
 

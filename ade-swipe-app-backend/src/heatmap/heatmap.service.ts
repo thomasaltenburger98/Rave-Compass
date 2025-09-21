@@ -24,7 +24,10 @@ export class HeatmapService {
       select: { latitude: true, longitude: true },
     });
 
-    const locationMap = new Map<string, { latitude: number; longitude: number; count: number }>();
+    const locationMap = new Map<
+      string,
+      { latitude: number; longitude: number; count: number }
+    >();
 
     for (const u of users) {
       const lat = u.latitude!;
@@ -34,7 +37,11 @@ export class HeatmapService {
       if (existing) {
         existing.count += 1;
       } else {
-        locationMap.set(key, { latitude: parseFloat(lat.toFixed(3)), longitude: parseFloat(lng.toFixed(3)), count: 1 });
+        locationMap.set(key, {
+          latitude: parseFloat(lat.toFixed(3)),
+          longitude: parseFloat(lng.toFixed(3)),
+          count: 1,
+        });
       }
     }
 
@@ -59,7 +66,7 @@ export class HeatmapService {
   async cleanupOldUserLocations() {
     try {
       const cutoffDate = new Date(Date.now() - 5 * 60 * 60 * 1000); // 5 Stunden
-      
+
       const updatedCount = await this.prisma.user.updateMany({
         where: {
           updatedAt: { lt: cutoffDate },
@@ -73,10 +80,11 @@ export class HeatmapService {
         },
       });
 
-      this.logger.log(`Cleaned up location data for ${updatedCount.count} users`);
+      this.logger.log(
+        `Cleaned up location data for ${updatedCount.count} users`,
+      );
     } catch (error) {
       this.logger.error('Failed to cleanup old user locations', error);
     }
   }
 }
-

@@ -1,18 +1,18 @@
-import { 
-  Controller, 
-  Get, 
-  Post, 
-  Body, 
-  Param, 
-  Query, 
-  UsePipes, 
-  UseGuards, 
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Param,
+  Query,
+  UsePipes,
+  UseGuards,
   Request,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
 import { FestivalsService } from './festivals.service';
-import { 
+import {
   GetFestivalsQueryDto,
   FestivalResponseDto,
   FestivalSelectionRequestDto,
@@ -52,7 +52,7 @@ export class FestivalsController {
 
     // Validate query parameters
     const validatedQuery = GetFestivalsDtoSchema.parse(query);
-    
+
     return this.festivalsService.findAll(validatedQuery);
   }
 
@@ -64,10 +64,11 @@ export class FestivalsController {
   @Post('select')
   @UsePipes(new ZodValidationPipe(FestivalSelectionDtoSchema))
   @HttpCode(HttpStatus.OK)
-  async selectFestival(
-    @Body() selectionDto: FestivalSelectionRequestDto,
-  ) {
-    return this.festivalsService.selectFestival(selectionDto.userId, selectionDto);
+  async selectFestival(@Body() selectionDto: FestivalSelectionRequestDto) {
+    return this.festivalsService.selectFestival(
+      selectionDto.userId,
+      selectionDto,
+    );
   }
 
   @Get('user/selection')

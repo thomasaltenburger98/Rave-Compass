@@ -1,0 +1,21 @@
+{
+  "Simulator Target Bundle": "org.name.adeswipeapp",
+  "aps": {
+    "alert": {
+      "title": "🎵 Techno Stage starts soon!",
+      "subtitle": "ADE Swipe Festival",
+      "body": "Charlotte de Witte is starting in 30 minutes at Warehouse North. Time to head out!"
+    },
+    "badge": 1,
+    "sound": "default",
+    "category": "event-reminder",
+    "mutable-content": 1
+  },
+  "eventId": "test-event-123",
+  "type": "event_reminder",
+  "venue": "Warehouse North",
+  "artistName": "Charlotte de Witte",
+  "startTime": "22:30",
+  "latitude": "52.3676",
+  "longitude": "4.9041"
+}

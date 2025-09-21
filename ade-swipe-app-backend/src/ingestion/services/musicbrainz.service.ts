@@ -15,13 +15,15 @@ export class MusicBrainzService {
     private configService: ConfigService,
     private genreMapper: GenreMapperService,
   ) {
-    this.userAgent = this.configService.get<string>('MUSICBRAINZ_APP') || 'ADE-Swipe-Festival-App/1.0.0';
+    this.userAgent =
+      this.configService.get<string>('MUSICBRAINZ_APP') ||
+      'ADE-Swipe-Festival-App/1.0.0';
   }
 
   async searchArtist(artistName: string) {
     try {
       await this.rateLimitDelay();
-      
+
       const response = await firstValueFrom(
         this.httpService.get(`${this.baseUrl}artist/`, {
           params: {
@@ -32,12 +34,15 @@ export class MusicBrainzService {
           headers: {
             'User-Agent': this.userAgent,
           },
-        })
+        }),
       );
 
       return response.data.artists?.[0] || null;
     } catch (error) {
-      this.logger.error(`Failed to search artist ${artistName}:`, error.message);
+      this.logger.error(
+        `Failed to search artist ${artistName}:`,
+        error.message,
+      );
       return null;
     }
   }
@@ -45,7 +50,7 @@ export class MusicBrainzService {
   async getArtistById(mbid: string) {
     try {
       await this.rateLimitDelay();
-      
+
       const response = await firstValueFrom(
         this.httpService.get(`${this.baseUrl}artist/${mbid}`, {
           params: {
@@ -55,7 +60,7 @@ export class MusicBrainzService {
           headers: {
             'User-Agent': this.userAgent,
           },
-        })
+        }),
       );
 
       return response.data;
@@ -67,7 +72,7 @@ export class MusicBrainzService {
 
   async enrichArtistWithGenres(artistName: string, mbid?: string) {
     let artistData;
-    
+
     if (mbid) {
       artistData = await this.getArtistById(mbid);
     } else {
@@ -76,26 +81,26 @@ export class MusicBrainzService {
         artistData = await this.getArtistById(searchResult.id);
       }
     }
-    
+
     if (!artistData) {
       return [];
     }
-    
+
     // Extract tags and genres
     const tags = artistData.tags || [];
     const genres = artistData.genres || [];
-    
+
     // Combine and map
     const allTags = [
-      ...tags.map(t => ({ name: t.name, count: t.count || 0 })),
-      ...genres.map(g => ({ name: g.name, count: g.count || 0 })),
+      ...tags.map((t) => ({ name: t.name, count: t.count || 0 })),
+      ...genres.map((g) => ({ name: g.name, count: g.count || 0 })),
     ];
-    
+
     return this.genreMapper.mapMusicBrainzTags(allTags);
   }
 
   private async rateLimitDelay() {
     // MusicBrainz requires 1 request per second
-    await new Promise(resolve => setTimeout(resolve, 1100));
+    await new Promise((resolve) => setTimeout(resolve, 1100));
   }
 }

@@ -150,6 +150,7 @@ model Event {
   latitude     Float?
   longitude    Float?
   etas         ETA[]
+  reminderJobs ReminderJob[]
 
   @@index([city])
   @@index([startAt])

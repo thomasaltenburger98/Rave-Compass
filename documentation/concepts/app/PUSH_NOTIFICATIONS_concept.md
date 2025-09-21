@@ -87,3 +87,39 @@
 
 ## Ergebnis
 Mit dieser Architektur werden Nutzer zuverlässig erinnert, rechtzeitig loszugehen. ETA-Rechecks berücksichtigen Verkehrslage, der Buffer ist anpassbar, und Push-Aktionen erhöhen die Interaktion (Snooze, Route). Die Lösung nutzt gängige Push-Infrastruktur und ist skalierbar.
+
+
+--- 
+
+## Enhancements
+
+### 8.1 Interactive Notification Actions
+- **Push-Aktionen**: "Snooze" (10 Min später), "Route öffnen" (Maps-App), "Event anzeigen" (Deep Link), "Nicht teilnehmen" (Reminder stoppen)
+- **Frontend**: Notification Categories definieren, Action Response Handler implementieren
+- **Backend**: Action-spezifische API-Endpunkte für Snooze/Not-Going Logic
+- **Payload-Erweiterung**: Android Action Buttons + iOS Category Support in Firebase FCM
+- **Technische Umsetzung**: Firebase FCM liefert Notifications mit Actions, App verarbeitet User-Responses
+
+### 8.2 Rich Notifications
+- **Media-Unterstützung**: Event-Bilder, Artist-Fotos in Push-Nachrichten
+- **Erweiterte Inhalte**: Lineup-Preview, Venue-Informationen, Weather-Updates
+- **Personalisierung**: User-spezifische Inhalte basierend auf Musikgeschmack
+- **Platform-Features**: iOS Rich Notifications, Android BigPictureStyle
+
+### 8.3 Advanced Scheduling
+- **Dynamische ETA-Updates**: Verkehrslage-basierte Push-Zeit-Anpassung alle 15 Min
+- **Multi-Event-Konflikt**: Warnung bei überschneidenden Events mit Wegzeiten
+- **Weather-Integration**: Zusätzliche Vorlaufzeit bei schlechtem Wetter
+- **Smart-Timing**: Machine Learning für optimale Reminder-Zeitpunkte
+
+### 8.4 Analytics & Optimization
+- **Action-Tracking**: Welche Notification-Actions werden am meisten genutzt
+- **Delivery-Analytics**: Push-Zustellungsraten, Öffnungsraten, Action-Conversion
+- **A/B-Testing**: Verschiedene Notification-Texte und Timing-Strategien
+- **Performance-Monitoring**: ETA-Genauigkeit, User-Feedback zur Timing-Qualität
+
+### 8.5 Smart Notifications
+- **Location-Based**: Nur Events in Nähe des aktuellen Standorts
+- **Genre-Filtering**: Notifications nur für präferierte Musik-Genres
+- **Social-Integration**: "Freunde gehen auch hin" Benachrichtigungen
+- **Adaptive-Learning**: System lernt User-Verhalten und optimiert Timing automatisch 

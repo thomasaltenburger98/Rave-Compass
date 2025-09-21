@@ -15,7 +15,8 @@ export class LastFmService {
     private configService: ConfigService,
     private genreMapper: GenreMapperService,
   ) {
-    this.apiKey = this.configService.get<string>('LASTFM_API_KEY') || 'placeholder-key';
+    this.apiKey =
+      this.configService.get<string>('LASTFM_API_KEY') || 'placeholder-key';
   }
 
   async getArtistInfo(artistName: string) {
@@ -28,12 +29,15 @@ export class LastFmService {
             api_key: this.apiKey,
             format: 'json',
           },
-        })
+        }),
       );
 
       return response.data.artist;
     } catch (error) {
-      this.logger.error(`Failed to fetch artist info for ${artistName}:`, error.message);
+      this.logger.error(
+        `Failed to fetch artist info for ${artistName}:`,
+        error.message,
+      );
       return null;
     }
   }
@@ -48,12 +52,15 @@ export class LastFmService {
             api_key: this.apiKey,
             format: 'json',
           },
-        })
+        }),
       );
 
       return response.data.toptags?.tag || [];
     } catch (error) {
-      this.logger.error(`Failed to fetch tags for ${artistName}:`, error.message);
+      this.logger.error(
+        `Failed to fetch tags for ${artistName}:`,
+        error.message,
+      );
       return [];
     }
   }
@@ -69,12 +76,15 @@ export class LastFmService {
             format: 'json',
             limit,
           },
-        })
+        }),
       );
 
       return response.data.similarartists?.artist || [];
     } catch (error) {
-      this.logger.error(`Failed to fetch similar artists for ${artistName}:`, error.message);
+      this.logger.error(
+        `Failed to fetch similar artists for ${artistName}:`,
+        error.message,
+      );
       return [];
     }
   }
@@ -82,28 +92,28 @@ export class LastFmService {
   async enrichArtistWithGenres(artistName: string) {
     // Get artist tags
     const tags = await this.getArtistTopTags(artistName);
-    
+
     // Get similar artists for better genre inference
     const similarArtists = await this.getSimilarArtists(artistName, 5);
-    
+
     // Collect tags from similar artists (lighter weight)
     const similarTags: string[] = [];
     for (const similar of similarArtists.slice(0, 3)) {
       const simTags = await this.getArtistTopTags(similar.name);
-      similarTags.push(...simTags.slice(0, 3).map(t => t.name));
+      similarTags.push(...simTags.slice(0, 3).map((t) => t.name));
     }
-    
+
     // Map primary tags
     const primaryMappings = this.genreMapper.mapLastFmTags(tags.slice(0, 10));
-    
+
     // Map similar artist tags with lower weight
     const similarMappings = this.genreMapper.mapTagsToGenres(similarTags);
-    
+
     // Aggregate with more weight on primary
     if (primaryMappings.length > 0) {
       return primaryMappings;
     }
-    
+
     // Fallback to similar artist genres
     return similarMappings;
   }

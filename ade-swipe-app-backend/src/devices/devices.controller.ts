@@ -1,10 +1,15 @@
-import { Controller, Post, Delete, Body, Param, UsePipes } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Delete,
+  Body,
+  Param,
+  UsePipes,
+} from '@nestjs/common';
 import { DevicesService } from './devices.service';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
-import {
-  CreateDeviceTokenDto,
-  CreateDeviceTokenDtoSchema,
-} from './dto/device-token.dto';
+import type { CreateDeviceTokenDto } from './dto/device-token.dto';
+import { CreateDeviceTokenDtoSchema } from './dto/device-token.dto';
 
 @Controller('devices')
 export class DevicesController {

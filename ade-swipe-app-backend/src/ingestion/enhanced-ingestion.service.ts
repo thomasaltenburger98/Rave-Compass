@@ -32,10 +32,13 @@ export class EnhancedIngestionService {
     private gptService: EnhancedGptService,
   ) {}
 
-  async enrichArtistEnhanced(artistId: string, source: IngestionSource = IngestionSource.ALL) {
+  async enrichArtistEnhanced(
+    artistId: string,
+    source: IngestionSource = IngestionSource.ALL,
+  ) {
     const artist = await this.prisma.artist.findUnique({
       where: { id: artistId },
-      include: { 
+      include: {
         subgenres: true,
         facets: true,
       },
@@ -45,7 +48,9 @@ export class EnhancedIngestionService {
       throw new Error(`Artist ${artistId} not found`);
     }
 
-    this.logger.log(`Enriching artist ${artist.name} with enhanced system using ${source}`);
+    this.logger.log(
+      `Enriching artist ${artist.name} with enhanced system using ${source}`,
+    );
 
     let enrichedData: EnhancedArtistData | null = null;
 
@@ -53,26 +58,31 @@ export class EnhancedIngestionService {
       case IngestionSource.MUSICBRAINZ:
         enrichedData = await this.enrichFromMusicBrainz(artist);
         break;
-      
+
       case IngestionSource.LASTFM:
         enrichedData = await this.enrichFromLastFm(artist);
         break;
-      
+
       case IngestionSource.GPT:
         enrichedData = await this.enrichFromGpt(artist);
         break;
-      
+
       case IngestionSource.ALL:
         enrichedData = await this.enrichFromAllSourcesEnhanced(artist);
         break;
-      
+
       default:
         this.logger.warn(`Source ${source} not implemented yet`);
     }
 
-    if (enrichedData && (enrichedData.subgenres.length > 0 || enrichedData.facets.length > 0)) {
+    if (
+      enrichedData &&
+      (enrichedData.subgenres.length > 0 || enrichedData.facets.length > 0)
+    ) {
       await this.updateArtistWithEnhancedData(artistId, enrichedData);
-      this.logger.log(`Updated ${artist.name} with ${enrichedData.subgenres.length} subgenres, ${enrichedData.facets.length} facets`);
+      this.logger.log(
+        `Updated ${artist.name} with ${enrichedData.subgenres.length} subgenres, ${enrichedData.facets.length} facets`,
+      );
     } else {
       this.logger.warn(`No enhanced data found for ${artist.name}`);
     }
@@ -80,7 +90,9 @@ export class EnhancedIngestionService {
     return enrichedData;
   }
 
-  private async enrichFromMusicBrainz(artist: any): Promise<EnhancedArtistData | null> {
+  private async enrichFromMusicBrainz(
+    artist: any,
+  ): Promise<EnhancedArtistData | null> {
     const mapping = await this.musicBrainzService.enrichArtistWithGenres(
       artist.name,
       artist.musicBrainzId,
@@ -92,7 +104,7 @@ export class EnhancedIngestionService {
 
     // Convert old format to enhanced format
     // This is a simplified conversion - in practice, you'd enhance the MusicBrainz service
-    const tags = mapping.map(m => m.genreId);
+    const tags = mapping.map((m) => m.genreId);
     const enhancedMapping = this.genreMapper.mapTagsToEnhancedGenres(tags);
 
     return {
@@ -102,17 +114,24 @@ export class EnhancedIngestionService {
     };
   }
 
-  private async enrichFromLastFm(artist: any): Promise<EnhancedArtistData | null> {
+  private async enrichFromLastFm(
+    artist: any,
+  ): Promise<EnhancedArtistData | null> {
     // Get artist tags
-    const tags = await this.lastFmService.getArtistTopTags(artist.lastfmName || artist.name);
-    
+    const tags = await this.lastFmService.getArtistTopTags(
+      artist.lastfmName || artist.name,
+    );
+
     if (tags.length === 0) {
       return null;
     }
 
     // Get similar artists for context
-    const similarArtists = await this.lastFmService.getSimilarArtists(artist.name, 3);
-    
+    const similarArtists = await this.lastFmService.getSimilarArtists(
+      artist.name,
+      3,
+    );
+
     // Collect additional tags from similar artists
     const allTags = [...tags];
     for (const similar of similarArtists.slice(0, 2)) {
@@ -140,7 +159,9 @@ export class EnhancedIngestionService {
     return result;
   }
 
-  private async enrichFromAllSourcesEnhanced(artist: any): Promise<EnhancedArtistData | null> {
+  private async enrichFromAllSourcesEnhanced(
+    artist: any,
+  ): Promise<EnhancedArtistData | null> {
     const allMappings: any[] = [];
 
     // Try MusicBrainz
@@ -161,7 +182,9 @@ export class EnhancedIngestionService {
     return this.enrichFromGpt(artist);
   }
 
-  private aggregateEnhancedData(dataSets: EnhancedArtistData[]): EnhancedArtistData {
+  private aggregateEnhancedData(
+    dataSets: EnhancedArtistData[],
+  ): EnhancedArtistData {
     const subgenreMap = new Map<string, number[]>();
     const facetMap = new Map<string, number[]>();
     const genres: string[] = [];
@@ -221,11 +244,14 @@ export class EnhancedIngestionService {
     }
 
     // Most common main genre
-    const mainGenre = genres.length > 0 
-      ? genres.sort((a, b) => 
-          genres.filter(g => g === b).length - genres.filter(g => g === a).length
-        )[0]
-      : undefined;
+    const mainGenre =
+      genres.length > 0
+        ? genres.sort(
+            (a, b) =>
+              genres.filter((g) => g === b).length -
+              genres.filter((g) => g === a).length,
+          )[0]
+        : undefined;
 
     return {
       subgenres,
@@ -234,7 +260,10 @@ export class EnhancedIngestionService {
     };
   }
 
-  private async updateArtistWithEnhancedData(artistId: string, data: EnhancedArtistData) {
+  private async updateArtistWithEnhancedData(
+    artistId: string,
+    data: EnhancedArtistData,
+  ) {
     // Clear existing associations
     await this.prisma.artistSubgenre.deleteMany({
       where: { artistId },
@@ -246,7 +275,7 @@ export class EnhancedIngestionService {
     // Create new subgenre associations
     if (data.subgenres.length > 0) {
       await this.prisma.artistSubgenre.createMany({
-        data: data.subgenres.map(s => ({
+        data: data.subgenres.map((s) => ({
           artistId,
           subgenreId: s.subgenreId,
           weight: s.weight,
@@ -257,7 +286,7 @@ export class EnhancedIngestionService {
     // Create new facet associations
     if (data.facets.length > 0) {
       await this.prisma.artistFacet.createMany({
-        data: data.facets.map(f => ({
+        data: data.facets.map((f) => ({
           artistId,
           facetId: f.facetId,
           weight: f.weight,
@@ -274,7 +303,9 @@ export class EnhancedIngestionService {
     }
   }
 
-  async enrichAllArtistsEnhanced(source: IngestionSource = IngestionSource.ALL) {
+  async enrichAllArtistsEnhanced(
+    source: IngestionSource = IngestionSource.ALL,
+  ) {
     const artists = await this.prisma.artist.findMany({
       where: {
         subgenres: {
@@ -284,20 +315,22 @@ export class EnhancedIngestionService {
       take: 50, // Process in batches
     });
 
-    this.logger.log(`Enriching ${artists.length} artists without subgenres/facets`);
+    this.logger.log(
+      `Enriching ${artists.length} artists without subgenres/facets`,
+    );
 
-            const results: any[] = [];
+    const results: any[] = [];
     for (const artist of artists) {
       try {
         const data = await this.enrichArtistEnhanced(artist.id, source);
-        results.push({ 
-          artist: artist.name, 
+        results.push({
+          artist: artist.name,
           subgenres: data?.subgenres.length || 0,
           facets: data?.facets.length || 0,
         });
-        
+
         // Rate limiting
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise((resolve) => setTimeout(resolve, 100));
       } catch (error) {
         this.logger.error(`Failed to enrich ${artist.name}:`, error.message);
       }
@@ -325,10 +358,7 @@ export class EnhancedIngestionService {
       }),
       this.prisma.artist.count({
         where: {
-          AND: [
-            { subgenres: { none: {} } },
-            { facets: { none: {} } },
-          ],
+          AND: [{ subgenres: { none: {} } }, { facets: { none: {} } }],
         },
       }),
     ]);
@@ -370,8 +400,12 @@ export class EnhancedIngestionService {
 
     for (const artist of dnbArtists) {
       this.logger.log(`${artist.name}:`);
-      this.logger.log(`  Subgenres: ${artist.subgenres.map(s => `${s.subgenre.label} (${s.weight})`).join(', ')}`);
-      this.logger.log(`  Facets: ${artist.facets.map(f => `${f.facet.label} (${f.weight})`).join(', ')}`);
+      this.logger.log(
+        `  Subgenres: ${artist.subgenres.map((s) => `${s.subgenre.label} (${s.weight})`).join(', ')}`,
+      );
+      this.logger.log(
+        `  Facets: ${artist.facets.map((f) => `${f.facet.label} (${f.weight})`).join(', ')}`,
+      );
     }
 
     return dnbArtists;

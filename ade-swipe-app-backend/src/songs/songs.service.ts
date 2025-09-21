@@ -14,7 +14,7 @@ export class SongsService {
       data: {
         ...songData,
         artists: {
-          create: artists.map(a => ({
+          create: artists.map((a) => ({
             artistId: a.artistId,
           })),
         },
@@ -142,7 +142,7 @@ export class SongsService {
 
     // Create new associations
     await this.prisma.songArtist.createMany({
-      data: artists.map(a => ({
+      data: artists.map((a) => ({
         songId,
         artistId: a.artistId,
       })),

@@ -19,4 +19,3 @@ export const GetUserQuerySchema = z.object({
 });
 
 export type GetUserQuery = z.infer<typeof GetUserQuerySchema>;
-

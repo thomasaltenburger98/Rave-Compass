@@ -1,8 +1,27 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UsePipes, Sse, MessageEvent, UseGuards, Request } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  UsePipes,
+  Sse,
+  MessageEvent,
+  UseGuards,
+  Request,
+} from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { EventsService } from './events.service';
 import { ETAService } from '../eta/eta.service';
-import type { CreateEventDto, UpdateEventDto, SearchEventDto, SearchEventResultDto } from './dto/event.dto';
+import type {
+  CreateEventDto,
+  UpdateEventDto,
+  SearchEventDto,
+  SearchEventResultDto,
+} from './dto/event.dto';
 import { CreateEventDtoSchema, UpdateEventDtoSchema } from './dto/event.dto';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -18,7 +37,7 @@ interface AuthenticatedRequest {
 export class EventsController {
   constructor(
     private eventsService: EventsService,
-    private etaService: ETAService
+    private etaService: ETAService,
   ) {}
 
   @Post()
@@ -28,10 +47,7 @@ export class EventsController {
   }
 
   @Get()
-  findAll(
-    @Query('skip') skip?: string,
-    @Query('take') take?: string,
-  ) {
+  findAll(@Query('skip') skip?: string, @Query('take') take?: string) {
     return this.eventsService.findAll({
       skip: skip ? parseInt(skip) : undefined,
       take: take ? parseInt(take) : undefined,
@@ -59,14 +75,14 @@ export class EventsController {
       skip: skip ? parseInt(skip) : undefined,
       take: take ? parseInt(take) : undefined,
     };
-    let result = await this.eventsService.search(dto);
+    const result = await this.eventsService.search(dto);
     result.events = await this.mergeEventsWithETA(result.events, '1');
 
     return result;
   }
 
   // @Get('upcoming')
-/*   findUpcoming(
+  /*   findUpcoming(
     @Query('city') city?: string,
     @Query('limit') limit?: string,
     @Query('skip') skip?: string,
@@ -121,18 +137,33 @@ export class EventsController {
   }
 
   @Post(':id/rate')
-  rate(@Param('id') id: string, @Body() body: { mood: number, capacity: number }) {
+  rate(
+    @Param('id') id: string,
+    @Body() body: { mood: number; capacity: number },
+  ) {
     return this.eventsService.rateEvent(id, body.mood, body.capacity);
   }
 
   @Get(':id/comments')
-  comments(@Param('id') id: string, @Query('skip') skip?: string, @Query('take') take?: string) {
-    return this.eventsService.getComments(id, skip ? parseInt(skip) : 0, take ? parseInt(take) : 10);
+  comments(
+    @Param('id') id: string,
+    @Query('skip') skip?: string,
+    @Query('take') take?: string,
+  ) {
+    return this.eventsService.getComments(
+      id,
+      skip ? parseInt(skip) : 0,
+      take ? parseInt(take) : 10,
+    );
   }
 
   @Post(':id/comment')
   //@UseGuards(JwtAuthGuard)
-  comment(@Param('id') id: string, @Body() body: { comment: string }, @Request() req: AuthenticatedRequest) {
+  comment(
+    @Param('id') id: string,
+    @Body() body: { comment: string },
+    @Request() req: AuthenticatedRequest,
+  ) {
     const userId = req.user.userId; // Extract authenticated user ID from JWT token
     return this.eventsService.addComment(id, userId, body.comment);
   }
@@ -148,19 +179,26 @@ export class EventsController {
    * @param userId User ID to fetch ETA data for
    * @returns Events with ETA data merged in
    */
-  private async mergeEventsWithETA(eventsParam: Promise<any[]> | any[], userId: string) {
+  private async mergeEventsWithETA(
+    eventsParam: Promise<any[]> | any[],
+    userId: string,
+  ) {
     console.log('[mergeEventsWithETA]', userId);
     const events = await eventsParam;
-    
+
     // Process events in parallel to get ETA data
     let etaData;
     try {
       console.log('[mergeEventsWithETA] findByUserAndEvents: ');
-      etaData = await this.etaService.findByUserAndEvents(userId, events, 'walking');
+      etaData = await this.etaService.findByUserAndEvents(
+        userId,
+        events,
+        'walking',
+      );
     } catch (error) {
       return events;
     }
-    
+
     const eventsWithETA = events.map((event) => {
       const eta = etaData.find((eta) => eta.eventId === event.id);
       return {

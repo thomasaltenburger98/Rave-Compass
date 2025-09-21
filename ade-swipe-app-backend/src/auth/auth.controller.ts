@@ -1,4 +1,11 @@
-import { Controller, Post, Body, HttpCode, HttpStatus, UsePipes } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  HttpCode,
+  HttpStatus,
+  UsePipes,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import type { SignupDto, LoginDto } from './dto/auth.dto';
 import { SignupDtoSchema, LoginDtoSchema } from './dto/auth.dto';

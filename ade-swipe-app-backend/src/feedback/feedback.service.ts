@@ -85,7 +85,7 @@ export class FeedbackService {
 
   async createBatch(dto: BatchFeedbackDto) {
     const results: Feedback[] = [];
-    
+
     for (const feedback of dto.feedbacks) {
       try {
         const result = await this.create({
@@ -95,7 +95,9 @@ export class FeedbackService {
         });
         results.push(result);
       } catch (error) {
-        this.logger.warn(`Failed to create feedback for artist ${feedback.artistId}: ${error.message}`);
+        this.logger.warn(
+          `Failed to create feedback for artist ${feedback.artistId}: ${error.message}`,
+        );
       }
     }
 
@@ -182,16 +184,16 @@ export class FeedbackService {
     // Process each feedback
     for (const feedback of feedbacks) {
       const isLike = feedback.action === FeedbackAction.LIKE;
-      
+
       // Process SubGenres - STRONG impact
       for (const artistSubgenre of feedback.artist.subgenres) {
         const subgenreId = artistSubgenre.subgenreId;
         const weight = artistSubgenre.weight;
-        
+
         if (!profile.subgenreScores[subgenreId]) {
           profile.subgenreScores[subgenreId] = 0;
         }
-        
+
         if (isLike) {
           // LIKE: strong positive impact
           profile.subgenreScores[subgenreId] += weight * 1.0;
@@ -200,16 +202,16 @@ export class FeedbackService {
           profile.subgenreScores[subgenreId] -= weight * 1.0;
         }
       }
-      
+
       // Process Facets - STRONG impact
       for (const artistFacet of feedback.artist.facets) {
         const facetId = artistFacet.facetId;
         const weight = artistFacet.weight;
-        
+
         if (!profile.facetScores[facetId]) {
           profile.facetScores[facetId] = 0;
         }
-        
+
         if (isLike) {
           // LIKE: strong positive impact
           profile.facetScores[facetId] += weight * 1.0;
@@ -218,15 +220,15 @@ export class FeedbackService {
           profile.facetScores[facetId] -= weight * 1.0;
         }
       }
-      
+
       // Process Main Genre - WEAK impact
       if (feedback.artist.genreId) {
         const genreId = feedback.artist.genreId;
-        
+
         if (!profile.genreScores[genreId]) {
           profile.genreScores[genreId] = 0;
         }
-        
+
         if (isLike) {
           // LIKE: light positive impact
           profile.genreScores[genreId] += 0.3;
@@ -257,7 +259,9 @@ export class FeedbackService {
       },
     });
 
-    this.logger.log(`Profile updated with ${Object.keys(profile.subgenreScores).length} subgenres, ${Object.keys(profile.facetScores).length} facets`);
+    this.logger.log(
+      `Profile updated with ${Object.keys(profile.subgenreScores).length} subgenres, ${Object.keys(profile.facetScores).length} facets`,
+    );
     return savedProfile;
   }
 
@@ -267,35 +271,49 @@ export class FeedbackService {
    */
   private applyGenreGuard(profile: UserProfile, userId: string): GenreScores {
     const protectedGenreScores = { ...profile.genreScores };
-    
+
     // Group subgenres by main genre
     const genreToSubgenres: { [genreId: string]: string[] } = {
-      'techno': ['techno.peak', 'techno.melodic', 'techno.hypnotic', 'techno.hard'],
-      'house': ['house.tech', 'house.progressive', 'house.deep', 'house.afro'],
-      'trance': ['trance.uplifting', 'trance.psy', 'trance.progressive'],
-      'hard': ['hard.euphoric', 'hard.raw', 'hard.hardcore'],
-      'dnb': ['dnb.liquid', 'dnb.neuro', 'dnb.jumpup', 'dnb.dancefloor'],
+      techno: [
+        'techno.peak',
+        'techno.melodic',
+        'techno.hypnotic',
+        'techno.hard',
+      ],
+      house: ['house.tech', 'house.progressive', 'house.deep', 'house.afro'],
+      trance: ['trance.uplifting', 'trance.psy', 'trance.progressive'],
+      hard: ['hard.euphoric', 'hard.raw', 'hard.hardcore'],
+      dnb: ['dnb.liquid', 'dnb.neuro', 'dnb.jumpup', 'dnb.dancefloor'],
     };
-    
+
     // Check each genre for protection
     for (const [genreId, subgenreIds] of Object.entries(genreToSubgenres)) {
       let hasPositiveSubgenre = false;
-      
+
       // Check if any subgenre in this genre has positive score
       for (const subgenreId of subgenreIds) {
-        if (profile.subgenreScores[subgenreId] && profile.subgenreScores[subgenreId] > 0) {
+        if (
+          profile.subgenreScores[subgenreId] &&
+          profile.subgenreScores[subgenreId] > 0
+        ) {
           hasPositiveSubgenre = true;
           break;
         }
       }
-      
+
       // If genre has positive subgenres, don't let genre score go below 0
-      if (hasPositiveSubgenre && protectedGenreScores[genreId] && protectedGenreScores[genreId] < 0) {
-        this.logger.debug(`Genre guard protecting ${genreId}: setting to 0 (was ${protectedGenreScores[genreId]})`);
+      if (
+        hasPositiveSubgenre &&
+        protectedGenreScores[genreId] &&
+        protectedGenreScores[genreId] < 0
+      ) {
+        this.logger.debug(
+          `Genre guard protecting ${genreId}: setting to 0 (was ${protectedGenreScores[genreId]})`,
+        );
         protectedGenreScores[genreId] = 0;
       }
     }
-    
+
     return protectedGenreScores;
   }
 
@@ -305,11 +323,11 @@ export class FeedbackService {
     });
 
     if (!profile) {
-      return { 
-        userId, 
-        genreScores: {}, 
-        subgenreScores: {}, 
-        facetScores: {} 
+      return {
+        userId,
+        genreScores: {},
+        subgenreScores: {},
+        facetScores: {},
       };
     }
 
@@ -333,13 +351,13 @@ export class FeedbackService {
       .map(([subgenreId, score]) => ({ subgenreId, score }));
 
     // Get subgenre details
-    const subgenreIds = sortedSubgenres.map(s => s.subgenreId);
+    const subgenreIds = sortedSubgenres.map((s) => s.subgenreId);
     const subgenres = await this.prisma.subGenre.findMany({
       where: { id: { in: subgenreIds } },
       include: { genre: true },
     });
 
-    const subgenreMap = new Map(subgenres.map(s => [s.id, s]));
+    const subgenreMap = new Map(subgenres.map((s) => [s.id, s]));
 
     return sortedSubgenres.map(({ subgenreId, score }) => ({
       subgenre: subgenreMap.get(subgenreId),
@@ -358,12 +376,12 @@ export class FeedbackService {
       .map(([facetId, score]) => ({ facetId, score }));
 
     // Get facet details
-    const facetIds = sortedFacets.map(f => f.facetId);
+    const facetIds = sortedFacets.map((f) => f.facetId);
     const facets = await this.prisma.facet.findMany({
       where: { id: { in: facetIds } },
     });
 
-    const facetMap = new Map(facets.map(f => [f.id, f]));
+    const facetMap = new Map(facets.map((f) => [f.id, f]));
 
     return sortedFacets.map(({ facetId, score }) => ({
       facet: facetMap.get(facetId),
@@ -398,11 +416,11 @@ export class FeedbackService {
   async getFeedbackStats(userId: string) {
     const [total, likes, dislikes] = await Promise.all([
       this.prisma.feedback.count({ where: { userId } }),
-      this.prisma.feedback.count({ 
-        where: { userId, action: FeedbackAction.LIKE } 
+      this.prisma.feedback.count({
+        where: { userId, action: FeedbackAction.LIKE },
       }),
-      this.prisma.feedback.count({ 
-        where: { userId, action: FeedbackAction.DISLIKE } 
+      this.prisma.feedback.count({
+        where: { userId, action: FeedbackAction.DISLIKE },
       }),
     ]);
 

@@ -23,6 +23,14 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-font',
     [
+      'expo-notifications',
+      {
+        sounds: ['notification_sound.wav'],
+        icon: './assets/notification-icon.png',
+        color: '#ffffff',
+      },
+    ],
+    [
       'expo-location',
       {
         locationAlwaysAndWhenInUsePermission: 'Allow $(PRODUCT_NAME) to use your location to show nearby events and calculate ETAs.',
@@ -41,6 +49,9 @@ const config: ExpoConfig = {
   ],
   ios: {
     bundleIdentifier: 'com.anonymous.adeswipeapp',
+    entitlements: {
+      'aps-environment': 'development',
+    },
     infoPlist: {
       // Allow canOpenURL/openURL checks for YouTube
       LSApplicationQueriesSchemes: ['youtube'],
@@ -48,10 +59,12 @@ const config: ExpoConfig = {
         'location',
         'background-fetch',
         'background-processing',
+        'remote-notification',
       ],
       NSLocationAlwaysAndWhenInUseUsageDescription: 'ADE Swipe App needs access to location to show nearby events and provide location-based features.',
       NSLocationAlwaysUsageDescription: 'ADE Swipe App needs background location access to provide location updates even when the app is not active.',
       NSLocationWhenInUseUsageDescription: 'ADE Swipe App needs access to location to show nearby events and provide location-based features.',
+      NSUserNotificationsUsageDescription: 'ADE Swipe App sends notifications to remind you about upcoming events.',
     },
     supportsTablet: true,
   },

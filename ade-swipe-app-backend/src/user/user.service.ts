@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, Logger, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  Logger,
+  ConflictException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto, UpdateUserDto } from './dto/user.dto';
 import * as bcrypt from 'bcrypt';
@@ -8,10 +13,9 @@ import { LocationDto } from './dto/location.dto';
 export class UserService {
   private readonly logger = new Logger(UserService.name);
 
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   async create(dto: CreateUserDto) {
-
     // Check if user exists
     const existingUser = await this.prisma.user.findUnique({
       where: { email: dto.email },
@@ -41,7 +45,10 @@ export class UserService {
 
     if (user?.latitude && user?.longitude) {
       console.log('[setLocation] user has location');
-      const distance = this.calcDistanceOfLocation({ latitude: user.latitude, longitude: user.longitude }, location);
+      const distance = this.calcDistanceOfLocation(
+        { latitude: user.latitude, longitude: user.longitude },
+        location,
+      );
       console.log('[setLocation] distance: ' + distance);
       if (distance < 150) {
         return;
@@ -62,7 +69,10 @@ export class UserService {
     });
   }
 
-  private calcDistanceOfLocation(oldLocation: LocationDto, newLocation: LocationDto) {
+  private calcDistanceOfLocation(
+    oldLocation: LocationDto,
+    newLocation: LocationDto,
+  ) {
     // Use the Haversine formula to get distance in meters between two lat/lon points
     const toRad = (value: number) => (value * Math.PI) / 180;
     const R = 6371000; // Earth's radius in meters
@@ -75,8 +85,7 @@ export class UserService {
 
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1) * Math.cos(lat2) *
-      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
 
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 

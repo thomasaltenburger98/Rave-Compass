@@ -11,10 +11,12 @@ export type CreateFeedbackDto = z.infer<typeof CreateFeedbackDtoSchema>;
 
 export const BatchFeedbackDtoSchema = z.object({
   userId: z.string(),
-  feedbacks: z.array(z.object({
-    artistId: z.string(),
-    action: z.nativeEnum(FeedbackAction),
-  })),
+  feedbacks: z.array(
+    z.object({
+      artistId: z.string(),
+      action: z.nativeEnum(FeedbackAction),
+    }),
+  ),
 });
 
 export type BatchFeedbackDto = z.infer<typeof BatchFeedbackDtoSchema>;

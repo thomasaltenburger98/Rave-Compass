@@ -5,9 +5,13 @@ export const CreateSongDtoSchema = z.object({
   soundcloudUrl: z.string().url().optional(),
   appleId: z.string().optional(),
   spotifyId: z.string().optional(),
-  artists: z.array(z.object({
-    artistId: z.string(),
-  })).min(1), // At least one artist is required
+  artists: z
+    .array(
+      z.object({
+        artistId: z.string(),
+      }),
+    )
+    .min(1), // At least one artist is required
 });
 
 export type CreateSongDto = z.infer<typeof CreateSongDtoSchema>;

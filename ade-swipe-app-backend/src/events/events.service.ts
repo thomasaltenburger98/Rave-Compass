@@ -1,6 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { CreateEventDto, UpdateEventDto, SearchEventDto, SearchEventResultDto } from './dto/event.dto';
+import {
+  CreateEventDto,
+  UpdateEventDto,
+  SearchEventDto,
+  SearchEventResultDto,
+} from './dto/event.dto';
 import { Prisma } from '@prisma/client';
 import { Subject, interval, merge } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
@@ -14,7 +19,9 @@ export class EventsService {
   commentStream(eventId: string) {
     // Heartbeat to keep SSE connections alive through proxies and RN fetch
     const heartbeat$ = interval(15000).pipe(
-      map(() => ({ data: JSON.stringify({ type: 'keepalive', message: 'ping' }) })),
+      map(() => ({
+        data: JSON.stringify({ type: 'keepalive', message: 'ping' }),
+      })),
     );
 
     console.log('Init stream for event:', eventId);
@@ -43,13 +50,15 @@ export class EventsService {
         ...eventData,
         startAt: new Date(eventData.startAt),
         endAt: eventData.endAt ? new Date(eventData.endAt) : undefined,
-        lineup: lineup ? {
-          create: lineup.map(l => ({
-            artistId: l.artistId,
-            stage: l.stage,
-            slotTime: l.slotTime ? new Date(l.slotTime) : undefined,
-          })),
-        } : undefined,
+        lineup: lineup
+          ? {
+              create: lineup.map((l) => ({
+                artistId: l.artistId,
+                stage: l.stage,
+                slotTime: l.slotTime ? new Date(l.slotTime) : undefined,
+              })),
+            }
+          : undefined,
       },
       include: {
         lineup: {
@@ -123,15 +132,18 @@ export class EventsService {
     });
 
     // Add top 5 facets for each event
-    return events.map(event => {
+    return events.map((event) => {
       // Calculate facet weights from all lineup artists
-      const facetWeights = new Map<string, { facet: any; totalWeight: number }>();
-      
-      event.lineup.forEach(lineupItem => {
-        lineupItem.artist.facets.forEach(artistFacet => {
+      const facetWeights = new Map<
+        string,
+        { facet: any; totalWeight: number }
+      >();
+
+      event.lineup.forEach((lineupItem) => {
+        lineupItem.artist.facets.forEach((artistFacet) => {
           const facetId = artistFacet.facet.id;
           const existing = facetWeights.get(facetId);
-          
+
           if (existing) {
             existing.totalWeight += artistFacet.weight;
           } else {
@@ -147,7 +159,7 @@ export class EventsService {
       const topFacets = Array.from(facetWeights.values())
         .sort((a, b) => b.totalWeight - a.totalWeight)
         .slice(0, 5)
-        .map(item => ({
+        .map((item) => ({
           ...item.facet,
           totalWeight: item.totalWeight,
         }));
@@ -192,7 +204,7 @@ export class EventsService {
             mood: true,
             capacity: true,
           },
-        }
+        },
       },
     });
 
@@ -202,12 +214,12 @@ export class EventsService {
 
     // Calculate top 5 facets from all lineup artists
     const facetWeights = new Map<string, { facet: any; totalWeight: number }>();
-    
-    event.lineup.forEach(lineupItem => {
-      lineupItem.artist.facets.forEach(artistFacet => {
+
+    event.lineup.forEach((lineupItem) => {
+      lineupItem.artist.facets.forEach((artistFacet) => {
         const facetId = artistFacet.facet.id;
         const existing = facetWeights.get(facetId);
-        
+
         if (existing) {
           existing.totalWeight += artistFacet.weight;
         } else {
@@ -223,7 +235,7 @@ export class EventsService {
     const topFacets = Array.from(facetWeights.values())
       .sort((a, b) => b.totalWeight - a.totalWeight)
       .slice(0, 5)
-      .map(item => ({
+      .map((item) => ({
         ...item.facet,
         totalWeight: item.totalWeight,
       }));
@@ -255,13 +267,15 @@ export class EventsService {
         ...eventData,
         startAt: eventData.startAt ? new Date(eventData.startAt) : undefined,
         endAt: eventData.endAt ? new Date(eventData.endAt) : undefined,
-        lineup: lineup ? {
-          create: lineup.map(l => ({
-            artistId: l.artistId,
-            stage: l.stage,
-            slotTime: l.slotTime ? new Date(l.slotTime) : undefined,
-          })),
-        } : undefined,
+        lineup: lineup
+          ? {
+              create: lineup.map((l) => ({
+                artistId: l.artistId,
+                stage: l.stage,
+                slotTime: l.slotTime ? new Date(l.slotTime) : undefined,
+              })),
+            }
+          : undefined,
       },
       include: {
         lineup: {
@@ -447,8 +461,9 @@ export class EventsService {
   async like(id: string) {
     return this.prisma.event.update({
       where: { id },
-      data: { 
-        likes: { increment: 1 } },
+      data: {
+        likes: { increment: 1 },
+      },
     });
   }
 
@@ -469,18 +484,24 @@ export class EventsService {
 
     if (mood) {
       const ratedMood = await this.prisma.eventRating.findFirst({
-        where: { eventId }
+        where: { eventId },
       });
       countMoodRated = ratedMood?.countMoodRated;
-  
+
       // If this is the first rating, just use the new mood value.
       // Otherwise, calculate the new average incrementally.
-      if (ratedMood && typeof ratedMood.mood === 'number' && ratedMood.countMoodRated > 0) {
-        newMood = ratedMood.mood * (1 - RECENT_WEIGHT_ALPHA) + mood * RECENT_WEIGHT_ALPHA;
+      if (
+        ratedMood &&
+        typeof ratedMood.mood === 'number' &&
+        ratedMood.countMoodRated > 0
+      ) {
+        newMood =
+          ratedMood.mood * (1 - RECENT_WEIGHT_ALPHA) +
+          mood * RECENT_WEIGHT_ALPHA;
       } else {
         newMood = mood;
       }
-  
+
       if (!ratedMood) {
         await this.prisma.eventRating.create({
           data: { eventId, mood, countMoodRated: 1 },
@@ -489,14 +510,20 @@ export class EventsService {
     }
     if (capacity) {
       const ratedCapacity = await this.prisma.eventRating.findFirst({
-        where: { eventId }
+        where: { eventId },
       });
       countCapacityRated = ratedCapacity?.countCapacityRated;
-  
+
       // If this is the first rating, just use the new mood value.
       // Otherwise, calculate the new average incrementally.
-      if (ratedCapacity && typeof ratedCapacity.capacity === 'number' && ratedCapacity.countCapacityRated > 0) {
-        newCapacity = ratedCapacity.capacity * (1 - RECENT_WEIGHT_ALPHA) + capacity * RECENT_WEIGHT_ALPHA;
+      if (
+        ratedCapacity &&
+        typeof ratedCapacity.capacity === 'number' &&
+        ratedCapacity.countCapacityRated > 0
+      ) {
+        newCapacity =
+          ratedCapacity.capacity * (1 - RECENT_WEIGHT_ALPHA) +
+          capacity * RECENT_WEIGHT_ALPHA;
       } else {
         newCapacity = capacity;
       }
@@ -508,7 +535,7 @@ export class EventsService {
       }
     }
 
-    let data = {};
+    const data = {};
     if (newMood !== undefined && countMoodRated !== undefined) {
       data['mood'] = newMood;
       data['countMoodRated'] = (countMoodRated ?? 0) + 1;
@@ -533,8 +560,8 @@ export class EventsService {
     // TODO: remove this when we have a proper authentication system
     if (userId === '1') {
       userId = (await this.prisma.user.findFirst())?.id ?? '1';
-    } 
-    
+    }
+
     const created = await this.prisma.eventComment.create({
       data: { eventId, userId, comment },
       include: {
@@ -570,7 +597,7 @@ export class EventsService {
       where: { eventId },
       skip,
       take,
-      orderBy: ({ createdAt: 'asc' } as any),
+      orderBy: { createdAt: 'asc' } as any,
       include: {
         event: false,
         user: {
@@ -583,7 +610,7 @@ export class EventsService {
     });
 
     // Transform to match Comment type structure
-    return comments.map(comment => ({
+    return comments.map((comment) => ({
       id: comment.id,
       userId: comment.userId,
       eventId: comment.eventId,
@@ -595,6 +622,4 @@ export class EventsService {
       isLiked: false,
     }));
   }
-
-  
 }

@@ -1,7 +1,21 @@
-import { Controller, Get, Post, Delete, Body, Param, Query, UseGuards, Request, UsePipes } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Delete,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Request,
+  UsePipes,
+} from '@nestjs/common';
 import { FeedbackService } from './feedback.service';
 import type { CreateFeedbackDto, BatchFeedbackDto } from './dto/feedback.dto';
-import { CreateFeedbackDtoSchema, BatchFeedbackDtoSchema } from './dto/feedback.dto';
+import {
+  CreateFeedbackDtoSchema,
+  BatchFeedbackDtoSchema,
+} from './dto/feedback.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 
@@ -26,7 +40,10 @@ export class FeedbackController {
     @Param('userId') userId: string,
     @Query('limit') limit?: string,
   ) {
-    return this.feedbackService.getUserFeedback(userId, limit ? parseInt(limit) : 50);
+    return this.feedbackService.getUserFeedback(
+      userId,
+      limit ? parseInt(limit) : 50,
+    );
   }
 
   @Get('user/:userId/stats')
@@ -44,7 +61,10 @@ export class FeedbackController {
     @Param('userId') userId: string,
     @Query('limit') limit?: string,
   ) {
-    return this.feedbackService.getTopSubgenres(userId, limit ? parseInt(limit) : 5);
+    return this.feedbackService.getTopSubgenres(
+      userId,
+      limit ? parseInt(limit) : 5,
+    );
   }
 
   @Get('user/:userId/top-subgenres')
@@ -52,7 +72,10 @@ export class FeedbackController {
     @Param('userId') userId: string,
     @Query('limit') limit?: string,
   ) {
-    return this.feedbackService.getTopSubgenres(userId, limit ? parseInt(limit) : 5);
+    return this.feedbackService.getTopSubgenres(
+      userId,
+      limit ? parseInt(limit) : 5,
+    );
   }
 
   @Get('user/:userId/top-facets')
@@ -60,7 +83,10 @@ export class FeedbackController {
     @Param('userId') userId: string,
     @Query('limit') limit?: string,
   ) {
-    return this.feedbackService.getTopFacets(userId, limit ? parseInt(limit) : 5);
+    return this.feedbackService.getTopFacets(
+      userId,
+      limit ? parseInt(limit) : 5,
+    );
   }
 
   @Delete('user/:userId/artist/:artistId')

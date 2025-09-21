@@ -4,46 +4,54 @@ import OpenAI from 'openai';
 import { z } from 'zod';
 
 const GptEnhancedResponseSchema = z.object({
-  subgenres: z.array(z.object({
-    id: z.enum([
-      'techno.peak',
-      'techno.melodic',
-      'techno.hypnotic',
-      'techno.hard',
-      'house.tech',
-      'house.progressive',
-      'house.deep',
-      'house.afro',
-      'trance.uplifting',
-      'trance.psy',
-      'trance.progressive',
-      'hard.euphoric',
-      'hard.raw',
-      'hard.hardcore',
-      'dnb.liquid',
-      'dnb.neuro',
-      'dnb.jumpup',
-      'dnb.dancefloor',
-    ]),
-    confidence: z.number().min(0).max(1),
-  })).max(3),
-  facets: z.array(z.object({
-    id: z.enum([
-      'melodic',
-      'dark',
-      'energetic',
-      'vocals',
-      'anthemic',
-      'rolling',
-      'minimal',
-      'groovy',
-      'no-vocals',
-      'atmospheric',
-      'driving',
-      'uplifting',
-    ]),
-    confidence: z.number().min(0).max(1),
-  })).max(3),
+  subgenres: z
+    .array(
+      z.object({
+        id: z.enum([
+          'techno.peak',
+          'techno.melodic',
+          'techno.hypnotic',
+          'techno.hard',
+          'house.tech',
+          'house.progressive',
+          'house.deep',
+          'house.afro',
+          'trance.uplifting',
+          'trance.psy',
+          'trance.progressive',
+          'hard.euphoric',
+          'hard.raw',
+          'hard.hardcore',
+          'dnb.liquid',
+          'dnb.neuro',
+          'dnb.jumpup',
+          'dnb.dancefloor',
+        ]),
+        confidence: z.number().min(0).max(1),
+      }),
+    )
+    .max(3),
+  facets: z
+    .array(
+      z.object({
+        id: z.enum([
+          'melodic',
+          'dark',
+          'energetic',
+          'vocals',
+          'anthemic',
+          'rolling',
+          'minimal',
+          'groovy',
+          'no-vocals',
+          'atmospheric',
+          'driving',
+          'uplifting',
+        ]),
+        confidence: z.number().min(0).max(1),
+      }),
+    )
+    .max(3),
 });
 
 type GptEnhancedResponse = z.infer<typeof GptEnhancedResponseSchema>;
@@ -144,15 +152,20 @@ Classify with maximum precision - especially for DnB subgenres.`;
         else if (firstSubgenre.startsWith('dnb.')) mainGenre = 'dnb';
       }
 
-      this.logger.log(`GPT inferred ${subgenres.length} subgenres, ${facets.length} facets for ${artistName}`);
-      
+      this.logger.log(
+        `GPT inferred ${subgenres.length} subgenres, ${facets.length} facets for ${artistName}`,
+      );
+
       return {
         subgenres,
         facets,
         mainGenre,
       };
     } catch (error) {
-      this.logger.error(`Enhanced GPT inference failed for ${artistName}:`, error.message);
+      this.logger.error(
+        `Enhanced GPT inference failed for ${artistName}:`,
+        error.message,
+      );
       return { subgenres: [], facets: [] };
     }
   }
@@ -160,7 +173,10 @@ Classify with maximum precision - especially for DnB subgenres.`;
   /**
    * Special method for DnB artists to ensure precise classification
    */
-  async inferDnbSubgenre(artistName: string, trackTitles?: string[]): Promise<string | null> {
+  async inferDnbSubgenre(
+    artistName: string,
+    trackTitles?: string[],
+  ): Promise<string | null> {
     if (!this.openai) {
       return null;
     }
@@ -191,9 +207,14 @@ Which DnB subgenre?`;
       });
 
       const content = response.choices[0]?.message?.content?.trim();
-      
+
       // Validate response
-      const validSubgenres = ['dnb.liquid', 'dnb.neuro', 'dnb.jumpup', 'dnb.dancefloor'];
+      const validSubgenres = [
+        'dnb.liquid',
+        'dnb.neuro',
+        'dnb.jumpup',
+        'dnb.dancefloor',
+      ];
       if (content && validSubgenres.includes(content)) {
         this.logger.log(`GPT DnB classification for ${artistName}: ${content}`);
         return content;
@@ -201,7 +222,10 @@ Which DnB subgenre?`;
 
       return null;
     } catch (error) {
-      this.logger.error(`DnB classification failed for ${artistName}:`, error.message);
+      this.logger.error(
+        `DnB classification failed for ${artistName}:`,
+        error.message,
+      );
       return null;
     }
   }

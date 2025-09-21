@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UsePipes } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  UsePipes,
+} from '@nestjs/common';
 import { SongsService } from './songs.service';
 import type { CreateSongDto, UpdateSongDto } from './dto/song.dto';
 import { CreateSongDtoSchema, UpdateSongDtoSchema } from './dto/song.dto';
@@ -18,8 +28,6 @@ export class SongsController {
      First: 10 random songs 
      Then: each 10 songs which are based on the liked (sub-)genres and facets; songs from artists the user might like */
   // TODO
-
-
 
   @Get()
   findAll(
