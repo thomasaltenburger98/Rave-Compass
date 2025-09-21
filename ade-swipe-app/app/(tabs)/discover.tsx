@@ -7,7 +7,7 @@ import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { colors } from '@/theme/tokens';
 import { formatDate } from '@/utils/format';
-import { useEventsSearchQuery, useLikeEventMutation, useGenresQuery, useVibesQuery } from '@/api/hooks';
+import { useEventsSearchQuery, useAllEventsQuery, useLikeEventMutation, useGenresQuery, useVibesQuery } from '@/api/hooks';
 import { Event } from '@/utils/types';
 import { LikeBurst } from '@/components/ui/LikeBurst';
 import { useLikesStore } from '@/state/useLikesStore';
@@ -220,16 +220,14 @@ export default function DiscoverScreen() {
     eta: distanceFilter || undefined,
   };
 
-  console.log('Query params:', queryParams);
-
-  const { data: searchData, isLoading, error } = useEventsSearchQuery(queryParams);
+  const { data: searchData, isLoading, error, refetch } = useEventsSearchQuery(queryParams);
 
   const events = searchData?.events || [];
 
   // Memoize events by their IDs to prevent unnecessary re-renders
   const memoizedEvents = useMemo(() => events, [events.map(e => e.id).join(',')]);
 
-  // Update displayed events when new data arrives
+  // Update displayed events when new data arrives or when displayedEvents is empty but we have data
   useEffect(() => {
     if (memoizedEvents.length > 0) {
       if (currentSkip === 0) {
@@ -252,12 +250,25 @@ export default function DiscoverScreen() {
     }
   }, [memoizedEvents, currentSkip, setSharedDisplayedEvents]);
 
+  // Ensure displayedEvents is populated when we have data but displayedEvents is empty
+  useEffect(() => {
+    if (displayedEvents.length === 0 && memoizedEvents.length > 0 && currentSkip === 0) {
+      setDisplayedEvents(memoizedEvents);
+      setSharedDisplayedEvents(memoizedEvents);
+    }
+  }, [displayedEvents.length, memoizedEvents, currentSkip, setSharedDisplayedEvents]);
+
   // Reset pagination when filters change
   useEffect(() => {
     setCurrentSkip(0);
     setDisplayedEvents([]);
     setSharedDisplayedEvents([]);
   }, [searchQuery, selectedGenres, selectedVibes, distanceFilter, sortBy, personalizedEvents, setSharedDisplayedEvents]);
+
+  // Force refetch when personalizedEvents changes to ensure we get fresh data
+  useEffect(() => {
+    refetch();
+  }, [personalizedEvents, refetch]);
 
   const availableGenres = useMemo(() => {
     return (genresData ?? []).map(g => ({
