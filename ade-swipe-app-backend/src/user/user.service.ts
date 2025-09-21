@@ -192,15 +192,14 @@ export class UserService {
       facets: feedback.artist.facets.map((af) => af.facet.id),
     }));
 
-    // TODO enable before going live !!!
     // Call GPT-based ML service to calculate genre scores
-    /* const mlResponse = await this.mlService.calculateGenreProfile_GPT({
+    const mlResponse = await this.mlService.calculateGenreProfile_GPT({
       userId,
       feedback: feedbackData,
-    }); */
+    });
 
     // Set mlResponse to empty
-    const mlResponse = {} as UserGenreProfileResponse;
+    /* const mlResponse = {} as UserGenreProfileResponse; */
     mlResponse.genreScores = {};
     mlResponse.subgenreScores = {};
     mlResponse.facetScores = {};

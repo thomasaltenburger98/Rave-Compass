@@ -431,6 +431,7 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
         { subgenreId: 'house.progressive', weight: 1.0 },
         { subgenreId: 'techno.melodic', weight: 0.5 },
       ],
+      spotifyId: '5sm0jQ1mq0dusiLtDJ2b4R',
       facets: [
         { facetId: 'melodic', weight: 1.0 },
         { facetId: 'atmospheric', weight: 0.5 },
@@ -459,6 +460,7 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
         { subgenreId: 'dnb.neuro', weight: 1.0 },
         { subgenreId: 'dnb.dancefloor', weight: 0.5 },
       ],
+      spotifyId: '0QaSiI5TLA4N7mcsdxShDO',
       facets: [
         { facetId: 'dark', weight: 1.0 },
         { facetId: 'energetic', weight: 0.5 },
@@ -471,6 +473,7 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
       subgenres: [
         { subgenreId: 'dnb.liquid', weight: 1.0 },
       ],
+      spotifyId: '5TgQ66WuWkoQ2xYxaSTnVP',
       facets: [
         { facetId: 'melodic', weight: 1.0 },
         { facetId: 'vocals', weight: 0.5 },
@@ -551,6 +554,7 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
       subgenres: [
         { subgenreId: 'hard.euphoric', weight: 1.0 },
       ],
+      spotifyId: '6C0KWmCdqrLU2LzzWBPbOy',
       facets: [
         { facetId: 'uplifting', weight: 1.0 },
         { facetId: 'anthemic', weight: 0.5 },

@@ -309,33 +309,56 @@ export default function SwipeScreen() {
                     height: 0,
                   },
                   shadowOpacity: 0.8,
-                  shadowRadius: 10,
-                  elevation: 8
+                  shadowRadius: 20,
+                  elevation: 15
                 }}
               >
                 <TouchableOpacity onPress={handleGetResults}>
-                  <LinearGradient
-                    colors={colors.accent.gradient as any}
-                    start={{ x: 0.25, y: 0 }}
-                    end={{ x: 1, y: 0.5 }}
+                  {/* Glass button with gradient shadow/glow */}
+                  <View
                     style={{
+                      borderRadius: 20,
+                      backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                      backdropFilter: 'blur(20px)',
+                      borderWidth: 1,
+                      borderColor: 'rgba(255, 255, 255, 0.3)',
                       paddingVertical: 8,
                       paddingHorizontal: 16,
-                      borderRadius: 20,
                       alignItems: 'center',
+                      overflow: 'hidden',
                     }}
                   >
+                    {/* Subtle inner glass highlight */}
+                    <LinearGradient
+                      colors={[
+                        colors.accent.gradient[0],
+                        colors.accent.gradient[0],
+                        'transparent'
+                      ]}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                      }}
+                    />
                     <Text
                       style={{
                         color: 'white',
                         fontSize: 14,
                         fontFamily: 'SpaceGrotesk_700Bold',
-                        textAlign: 'center'
+                        textAlign: 'center',
+                        textShadowColor: 'rgba(0, 0, 0, 0.4)',
+                        textShadowOffset: { width: 0, height: 1 },
+                        textShadowRadius: 3,
                       }}
                     >
                       {'Get\nResults'}
                     </Text>
-                  </LinearGradient>
+                  </View>
                 </TouchableOpacity>
               </Animated.View>
             )}
@@ -419,8 +442,6 @@ export default function SwipeScreen() {
 
       <StatusBar style="light" />
       <NowPlayingPill
-        onLike={handleLike}
-        onSkip={handleSkip}
         onTriggerLike={() => swipeDeckRef.current?.triggerLike()}
         onTriggerSkip={() => swipeDeckRef.current?.triggerSkip()}
       />

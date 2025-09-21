@@ -6,13 +6,11 @@ import { usePlayerStore } from '@/state/usePlayerStore';
 import { Ionicons } from '@expo/vector-icons';
 
 interface NowPlayingPillProps {
-  onLike?: (item: any) => void;
-  onSkip?: (item: any) => void;
   onTriggerLike?: () => void;
   onTriggerSkip?: () => void;
 }
 
-export function NowPlayingPill({ onLike, onSkip, onTriggerLike, onTriggerSkip }: NowPlayingPillProps = {}) {
+export function NowPlayingPill({ onTriggerLike, onTriggerSkip }: NowPlayingPillProps = {}) {
   const [expanded, setExpanded] = useState(false);
   const { isPlaying, current, source, play, pause, resume } = usePlayerStore();
   const size = 56;
@@ -160,7 +158,6 @@ export function NowPlayingPill({ onLike, onSkip, onTriggerLike, onTriggerSkip }:
         accessibilityLabel="Dislike"
         onPress={() => {
           if (currentItem) {
-            onSkip?.(currentItem);
             onTriggerSkip?.();
           }
         }}
@@ -193,7 +190,6 @@ export function NowPlayingPill({ onLike, onSkip, onTriggerLike, onTriggerSkip }:
         accessibilityLabel="Like"
         onPress={() => {
           if (currentItem) {
-            onLike?.(currentItem);
             onTriggerLike?.();
           }
         }}

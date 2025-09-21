@@ -484,7 +484,7 @@ export class FeedbackService {
           },
         });
       }
-      throw new ConflictException('User artist feedback already exists');
+      throw new ConflictException('User artist feedback already exists – new value updated');
     }
 
     // Create new feedback

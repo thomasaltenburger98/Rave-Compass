@@ -136,6 +136,7 @@ export class FeedbackController {
   ) {
     console.log('#### I AM HERE: createUserArtistFeedback ####');
     const authenticatedUserId = req.user.sub;
+    console.log('Authenticated user ID:', authenticatedUserId);
     return this.feedbackService.createUserArtistFeedback({
       ...dto,
       userId: authenticatedUserId,
@@ -143,9 +144,15 @@ export class FeedbackController {
   }
 
   @Post('artist/batch')
+  @UseGuards(JwtAuthGuard)
   @UsePipes(new ZodValidationPipe(BatchUserArtistFeedbackDtoSchema))
-  createBatchUserArtistFeedback(@Body() dto: BatchUserArtistFeedbackDto) {
-    return this.feedbackService.createBatchUserArtistFeedback(dto);
+  createBatchUserArtistFeedback(@Request() req: AuthenticatedRequest, @Body() dto: BatchUserArtistFeedbackDto) {
+    return this.feedbackService.createBatchUserArtistFeedback(
+      {
+      ...dto,
+      userId: req.user.sub,
+    }
+    );
   }
 
   @Get('artist/:userId')
