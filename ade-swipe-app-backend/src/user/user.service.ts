@@ -129,7 +129,7 @@ export class UserService {
       // Always wait 10 seconds before returning cached profile
       const waitTime = 0.25 * 1000; // 10 seconds in milliseconds
       this.logger.log(`Waiting ${waitTime}ms before returning cached profile`);
-      await new Promise(resolve => setTimeout(resolve, waitTime));
+      await new Promise((resolve) => setTimeout(resolve, waitTime));
 
       return {
         userId: existingProfile.userId,

@@ -72,6 +72,7 @@ export const useLocationStore = create<LocationState>((set, get) => ({
         
         // Get initial location
         const initialLocation = await locationService.requestLocationUpdate();
+        console.log('[initialize] Initial location obtained:', initialLocation);
         if (initialLocation) {
           get().setLocation(initialLocation);
         }
@@ -164,6 +165,7 @@ export const useLocationStore = create<LocationState>((set, get) => ({
       isLocationEnabled: true,
     });
     
+    debugger;
     console.log('Location updated:', {
       lat: location.latitude,
       lng: location.longitude,

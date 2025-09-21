@@ -5,19 +5,16 @@ import { Logger } from '@nestjs/common';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-
   // Enable CORS
   app.enableCors({
     origin: true,
     credentials: true,
   });
 
-
   // Global prefix
   app.setGlobalPrefix('api', {
     exclude: ['health'],
   });
-
 
   const port = process.env.PORT || 3000;
   const host = process.env.HOST || '0.0.0.0';

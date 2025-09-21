@@ -171,6 +171,7 @@ export class LocationService {
       console.log(`[INIT] Starting LocationService initialization...`);
       
       const hasForegroundPermission = await this.requestForegroundPermission();
+      console.log(`[INIT] Foreground permission granted: ${hasForegroundPermission}`);
       if (!hasForegroundPermission) {
         return false;
       }
@@ -706,24 +707,27 @@ export class LocationService {
       return;
     }
 
-    try {
+    /* try {
       await AsyncStorage.setItem(KEY_LAST_FIX, JSON.stringify(this.current));
     } catch {
       // Silent fail for persistence
-    }
+    } */
   }
 
   /** Restore state from storage */
   private async restoreState() {
     try {
-      const fix = await AsyncStorage.getItem(KEY_LAST_FIX);
-      if (fix) this.current = JSON.parse(fix);
-      
+      // Don't restore location data - always get fresh location
+      // const fix = await AsyncStorage.getItem(KEY_LAST_FIX);
+      // if (fix) this.current = JSON.parse(fix);
+
       const eta = await AsyncStorage.getItem(KEY_LAST_ETA);
       if (eta) this.lastBackendUpdate = undefined;
-      
+
       const burstAt = await AsyncStorage.getItem(KEY_LAST_BURST_AT);
       if (burstAt) this.lastBurstAt = Number(burstAt) || 0;
+
+      console.log('[RESTORE] State restored without cached location data');
     } catch {
       // Silent fail for restore
     }
@@ -732,9 +736,23 @@ export class LocationService {
   /** Request coarse location fix */
   public async requestCoarseFix(): Promise<LocationData | null> {
     try {
-      const loc = await Location.getCurrentPositionAsync({ 
-        accuracy: Location.Accuracy.Low 
+      const loc = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Low
       });
+
+      // For initial location requests, always accept the location
+      const data = this.createLocationData(loc);
+
+      // If this is the first location or we want to force an update
+      if (!this.current) {
+        console.log('[COARSE-FIX] First location, accepting directly');
+        this.current = data;
+        this.locationChangeCb?.(data);
+        await this.persistState();
+        return data;
+      }
+
+      // Otherwise use normal handling
       await this.handleIncomingLocation(loc, 'coarse-fg');
       return this.current;
     } catch (e) {

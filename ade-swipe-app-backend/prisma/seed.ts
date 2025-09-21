@@ -34,8 +34,8 @@ async function main() {
   console.log(`✅ Created ${Object.keys(genres).length} genres, ${Object.keys(subgenres).length} subgenres, ${Object.keys(facets).length} facets`);
 
   // Create Demo Users
-  //const users = await createUsers();
-  //console.log(`✅ Created ${users.length} users`);
+  const users = await createUsers();
+  console.log(`✅ Created ${users.length} users`);
 
   // Create Festivals
   const festivals = await createFestivals();
@@ -50,28 +50,28 @@ async function main() {
   console.log(`✅ Created ${events.length} events`);
 
   // Create Demo Comments
-  //const comments = await createComments(events, users);
-  //console.log(`✅ Created ${comments.length} comments`);
+  const comments = await createComments(events, users);
+  console.log(`✅ Created ${comments.length} comments`);
 
   // Create Demo ETA
-  //const etas = await createETA(events, users);
-  //console.log(`✅ Created ${etas.length} ETA`);
+  const etas = await createETA(events, users);
+  console.log(`✅ Created ${etas.length} ETA`);
 
   // Create EventGenres and EventFacets based on lineups
   await createEventTags(events, genres, facets);
   console.log('✅ Created event genres and facets');
 
   // Create sample UserArtistFeedback
-  //const userArtistFeedback = await createUserArtistFeedback(users, artists);
-  //console.log(`✅ Created ${userArtistFeedback.length} user artist feedback`);
+  const userArtistFeedback = await createUserArtistFeedback(users, artists);
+  console.log(`✅ Created ${userArtistFeedback.length} user artist feedback`);
 
   // Create tracks from frontend seed data
   const tracks = await createTracks(artists);
   console.log(`✅ Prepared ${tracks.length} track entries`);
 
   // Generate recommended feed items
-  //const feedItems = await generateRecommendedFeed(events, artists, users);
-  //console.log(`✅ Generated ${feedItems.length} feed recommendation items`);
+  const feedItems = await generateRecommendedFeed(events, artists, users);
+  console.log(`✅ Generated ${feedItems.length} feed recommendation items`);
 
   console.log('🎉 Enhanced seed completed successfully!');
 }
@@ -199,10 +199,36 @@ async function createTaxonomy() {
 
 async function createUsers() {
   const userData = [
-    { email: 'demo@example.com', password: 'demo123', latitude: 52.3702, longitude: 4.8952 },
-    { email: 'techno.lover@example.com', password: 'techno123', latitude: 52.3602, longitude: 4.8852 },
-    { email: 'trance.fan@example.com', password: 'trance123', latitude: 52.3602, longitude: 4.8852 },
-    { email: 'dnb.head@example.com', password: 'dnb123', latitude: 52.3652, longitude: 4.8902 },
+    // Location 1: 47.075892, 15.438049 (12 users)
+    { email: 'demo@example.com', password: 'demo123', latitude: 47.075892, longitude: 15.438049 },
+    { email: 'techno.lover@example.com', password: 'techno123', latitude: 47.075892, longitude: 15.438049 },
+    { email: 'trance.fan@example.com', password: 'trance123', latitude: 47.075892, longitude: 15.438049 },
+    { email: 'dnb.head@example.com', password: 'dnb123', latitude: 47.075892, longitude: 15.438049 },
+    { email: 'house.lover@example.com', password: 'house123', latitude: 47.075892, longitude: 15.438049 },
+    { email: 'progressive.fan@example.com', password: 'prog123', latitude: 47.075892, longitude: 15.438049 },
+    { email: 'melodic.vibes@example.com', password: 'melodic123', latitude: 47.075892, longitude: 15.438049 },
+    { email: 'festival.goer@example.com', password: 'festival123', latitude: 47.075892, longitude: 15.438049 },
+    { email: 'electronic.music@example.com', password: 'electronic123', latitude: 47.075892, longitude: 15.438049 },
+    { email: 'spring.festival@example.com', password: 'spring123', latitude: 47.075892, longitude: 15.438049 },
+    { email: 'graz.local@example.com', password: 'graz123', latitude: 47.075892, longitude: 15.438049 },
+    { email: 'austria.beats@example.com', password: 'austria123', latitude: 47.075892, longitude: 15.438049 },
+    
+    // Location 2: 47.068265, 15.441480 (5 users)
+    { email: 'city.center@example.com', password: 'city123', latitude: 47.068265, longitude: 15.441480 },
+    { email: 'underground.scene@example.com', password: 'underground123', latitude: 47.068265, longitude: 15.441480 },
+    { email: 'bass.head@example.com', password: 'bass123', latitude: 47.068265, longitude: 15.441480 },
+    { email: 'vinyl.collector@example.com', password: 'vinyl123', latitude: 47.068265, longitude: 15.441480 },
+    { email: 'rave.culture@example.com', password: 'rave123', latitude: 47.068265, longitude: 15.441480 },
+    
+    // Location 3: 47.074158, 15.445260 (8 users)
+    { email: 'hard.dance@example.com', password: 'hard123', latitude: 47.074158, longitude: 15.445260 },
+    { email: 'euphoric.hardstyle@example.com', password: 'euphoric123', latitude: 47.074158, longitude: 15.445260 },
+    { email: 'psytrance.journey@example.com', password: 'psy123', latitude: 47.074158, longitude: 15.445260 },
+    { email: 'liquid.dnb@example.com', password: 'liquid123', latitude: 47.074158, longitude: 15.445260 },
+    { email: 'ambient.sounds@example.com', password: 'ambient123', latitude: 47.074158, longitude: 15.445260 },
+    { email: 'minimal.techno@example.com', password: 'minimal123', latitude: 47.074158, longitude: 15.445260 },
+    { email: 'deep.house@example.com', password: 'deep123', latitude: 47.074158, longitude: 15.445260 },
+    { email: 'acid.techno@example.com', password: 'acid123', latitude: 47.074158, longitude: 15.445260 },
   ];
 
   const users: any[] = [];
@@ -234,6 +260,17 @@ async function createFestivals() {
       image: 'https://assets.bitwig.net/media/image/bitwig-event_2210_ade_story/Bitwig-Event_2209-ADE-HD.jpg',
       website: 'https://www.a-d-e.nl',
       ticketUrl: 'https://www.a-d-e.nl/tickets',
+    },
+    {
+      name: 'Spring Festival',
+      description: 'Graz\'s premier electronic music festival celebrating the arrival of spring',
+      city: 'Graz',
+      country: 'Austria',
+      startDate: new Date('2026-05-01T14:00:00Z'),
+      endDate: new Date('2026-05-03T23:59:00Z'),
+      image: 'https://www.graztourismus.at/Sightseeing-Kultur/Sehensw%C3%BCrdigkeiten/Schlossberg/Schlossberg/19775/image-thumb__19775__lightbox/schlossberg-in-graz-%28c%29-graz-tourismus---eibl-%282%29.066baaff.jpg',
+      website: 'https://www.springfestival-graz.at',
+      ticketUrl: 'https://www.springfestival-graz.at/tickets',
     },
     {
       name: 'Tomorrowland',
@@ -570,6 +607,7 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
 
 async function createEvents(artists: any[], festivals: any[]) {
   const adeFestival = festivals.find(f => f.name.includes('ADE'));
+  const springFestival = festivals.find(f => f.name.includes('Spring Festival'));
 
   // Merge original events with mock data from frontend
   const eventData = [
@@ -683,6 +721,92 @@ async function createEvents(artists: any[], festivals: any[]) {
       latitude: 52.3598,
       longitude: 4.8856,
     },
+    
+    // Spring Festival Events (September 21-22, 2025 in Graz, Austria)
+    {
+      name: 'Spring Festival Opening - Electronic Awakening',
+      city: 'Graz',
+      venue: 'Stadthalle Graz',
+      startAt: new Date('2025-09-21T22:00:00Z'),
+      endAt: new Date('2025-09-22T05:00:00Z'),
+      ticketUrl: 'https://springfestival-graz.at/opening',
+      lineup: ['Eric Prydz', 'Solomun', 'Tale of Us'],
+      likes: 42,
+      latitude: 47.0707,
+      longitude: 15.4395,
+    },
+    {
+      name: 'Spring Techno Night',
+      city: 'Graz',
+      venue: 'Dom im Berg',
+      startAt: new Date('2025-09-21T22:00:00Z'),
+      endAt: new Date('2025-09-22T06:00:00Z'),
+      ticketUrl: 'https://springfestival-graz.at/techno',
+      lineup: ['Charlotte de Witte', 'Amelie Lens', 'Stephan Bodzin'],
+      likes: 38,
+      latitude: 47.0738,
+      longitude: 15.4357,
+    },
+    {
+      name: 'Liquid Spring - DnB Sessions',
+      city: 'Graz',
+      venue: 'Orpheum',
+      startAt: new Date('2025-09-22T14:00:00Z'),
+      endAt: new Date('2025-09-22T21:00:00Z'),
+      ticketUrl: 'https://springfestival-graz.at/dnb',
+      lineup: ['Netsky', 'LTJ Bukem'],
+      likes: 28,
+      latitude: 47.0707,
+      longitude: 15.4395,
+    },
+    {
+      name: 'Spring House Garden',
+      city: 'Graz',
+      venue: 'Stadtpark Open Air',
+      startAt: new Date('2025-09-22T10:00:00Z'),
+      endAt: new Date('2025-09-22T17:00:00Z'),
+      ticketUrl: 'https://springfestival-graz.at/house',
+      lineup: ['Fisher', 'Chris Lake'],
+      likes: 33,
+      latitude: 47.0655,
+      longitude: 15.4490,
+    },
+    {
+      name: 'Trance Spring Euphoria',
+      city: 'Graz',
+      venue: 'Helmut List Halle',
+      startAt: new Date('2025-09-22T18:00:00Z'),
+      endAt: new Date('2025-09-23T02:00:00Z'),
+      ticketUrl: 'https://springfestival-graz.at/trance',
+      lineup: ['Armin van Buuren', 'Above & Beyond', 'Vini Vici'],
+      likes: 45,
+      latitude: 47.0590,
+      longitude: 15.4541,
+    },
+    {
+      name: 'Spring Festival Finale - Hard Energy',
+      city: 'Graz',
+      venue: 'Merkur Arena',
+      startAt: new Date('2025-09-22T20:00:00Z'),
+      endAt: new Date('2025-09-23T03:00:00Z'),
+      ticketUrl: 'https://springfestival-graz.at/finale',
+      lineup: ['Headhunterz', 'Radical Redemption'],
+      likes: 37,
+      latitude: 47.0583,
+      longitude: 15.4608,
+    },
+    {
+      name: 'Underground Spring - Neuro DnB',
+      city: 'Graz',
+      venue: 'Postgarage',
+      startAt: new Date('2025-09-22T16:00:00Z'),
+      endAt: new Date('2025-09-22T23:00:00Z'),
+      ticketUrl: 'https://springfestival-graz.at/underground',
+      lineup: ['Sub Focus', 'Noisia'],
+      likes: 31,
+      latitude: 47.0709,
+      longitude: 15.4381,
+    },
   ];
 
   const events: any[] = [];
@@ -701,10 +825,16 @@ async function createEvents(artists: any[], festivals: any[]) {
       }
     }
     
+    // Determine which festival this event belongs to based on city
+    let festivalId = adeFestival?.id; // Default to ADE
+    if (eventDataWithoutLineup.city === 'Graz') {
+      festivalId = springFestival?.id;
+    }
+    
     const event = await prisma.event.create({
       data: {
         ...eventDataWithoutLineup,
-        festivalId: adeFestival?.id,
+        festivalId: festivalId,
         lineup: {
           create: lineupData,
         },
@@ -737,42 +867,80 @@ async function createEvents(artists: any[], festivals: any[]) {
 }
 
 async function createComments(events: any[], users: any[]) {
+  // Find Spring Festival events (events in Graz)
+  const springEvents = events.filter(e => e.city === 'Graz');
+  const adeEvents = events.filter(e => e.city === 'Amsterdam');
+  
   const commentData = [
-    { eventId: events[0].id, userId: users[0].id, comment: 'Stimmung brilliant' },
-    { eventId: events[0].id, userId: users[1].id, comment: 'Musik ist unglaublich' },
-    { eventId: events[0].id, userId: users[2].id, comment: 'Beste Location' },
-    { eventId: events[1].id, userId: users[3].id, comment: 'Hammer Lineup!' },
-    { eventId: events[1].id, userId: users[0].id, comment: 'Sound war perfekt' },
-    { eventId: events[2].id, userId: users[1].id, comment: 'Krasse Atmosphäre' },
-    { eventId: events[2].id, userId: users[2].id, comment: 'Bass war so heftig' },
-    { eventId: events[3].id, userId: users[3].id, comment: 'Melodien waren göttlich' },
-    { eventId: events[3].id, userId: users[0].id, comment: 'Progressive at its best' },
-    { eventId: events[4].id, userId: users[1].id, comment: 'Trance Vibes pur' },
-    { eventId: events[4].id, userId: users[2].id, comment: 'Emotionale Reise' },
-    { eventId: events[5].id, userId: users[3].id, comment: 'Hard Dance Wahnsinn' },
+    // ADE Comments
+    { eventId: adeEvents[0]?.id, userId: users[0].id, comment: 'Stimmung brilliant' },
+    { eventId: adeEvents[0]?.id, userId: users[1].id, comment: 'Musik ist unglaublich' },
+    { eventId: adeEvents[0]?.id, userId: users[2].id, comment: 'Beste Location' },
+    { eventId: adeEvents[1]?.id, userId: users[3].id, comment: 'Hammer Lineup!' },
+    { eventId: adeEvents[1]?.id, userId: users[0].id, comment: 'Sound war perfekt' },
+    { eventId: adeEvents[2]?.id, userId: users[1].id, comment: 'Krasse Atmosphäre' },
+    { eventId: adeEvents[2]?.id, userId: users[2].id, comment: 'Bass war so heftig' },
+    { eventId: adeEvents[3]?.id, userId: users[3].id, comment: 'Melodien waren göttlich' },
+    { eventId: adeEvents[3]?.id, userId: users[0].id, comment: 'Progressive at its best' },
+    { eventId: adeEvents[4]?.id, userId: users[1].id, comment: 'Trance Vibes pur' },
+    { eventId: adeEvents[4]?.id, userId: users[2].id, comment: 'Emotionale Reise' },
+    { eventId: adeEvents[5]?.id, userId: users[3].id, comment: 'Hard Dance Wahnsinn' },
+    
+    // Spring Festival Comments
+    { eventId: springEvents[0]?.id, userId: users[0].id, comment: 'Frühlingsgefühle pur!' },
+    { eventId: springEvents[0]?.id, userId: users[1].id, comment: 'Graz ist perfekt für Electronic Music' },
+    { eventId: springEvents[1]?.id, userId: users[2].id, comment: 'Dom im Berg hat incredible Akustik' },
+    { eventId: springEvents[1]?.id, userId: users[3].id, comment: 'Techno in den Bergen - einmalig!' },
+    { eventId: springEvents[2]?.id, userId: users[0].id, comment: 'Liquid DnB passt perfekt zum Frühling' },
+    { eventId: springEvents[2]?.id, userId: users[1].id, comment: 'Netsky war phenomenal' },
+    { eventId: springEvents[3]?.id, userId: users[2].id, comment: 'Open Air House im Stadtpark - genial!' },
+    { eventId: springEvents[3]?.id, userId: users[3].id, comment: 'Fisher hat den Park zum Beben gebracht' },
+    { eventId: springEvents[4]?.id, userId: users[0].id, comment: 'Trance Euphoria - name says it all' },
+    { eventId: springEvents[4]?.id, userId: users[1].id, comment: 'Armin van Buuren in Graz - Traum erfüllt' },
+    { eventId: springEvents[5]?.id, userId: users[2].id, comment: 'Hard Energy Finale war brutal gut' },
+    { eventId: springEvents[6]?.id, userId: users[3].id, comment: 'Underground Vibes in der Postgarage' },
   ];
   const comments: any[] = [];
   for (const commentInfo of commentData) {
-    const comment = await prisma.eventComment.create({
-      data: commentInfo,
-    });
-    comments.push(comment);
+    // Only create comment if eventId exists
+    if (commentInfo.eventId) {
+      const comment = await prisma.eventComment.create({
+        data: commentInfo,
+      });
+      comments.push(comment);
+    }
   }
   return comments;
 }
 
 async function createETA(events: any[], users: any[]) {
+  // Find Spring Festival events (events in Graz) and ADE events
+  const springEvents = events.filter(e => e.city === 'Graz');
+  const adeEvents = events.filter(e => e.city === 'Amsterdam');
+  
   const etaData = [
-    { userId: users[0].id, eventId: events[0].id, estimatedMinutes: 20, transportMode: 'public_transport', createdAt: new Date(), lastUpdated: new Date() },
-    { userId: users[1].id, eventId: events[1].id, estimatedMinutes: 30, transportMode: 'public_transport', createdAt: new Date(), lastUpdated: new Date() },
-    { userId: users[2].id, eventId: events[2].id, estimatedMinutes: 40, transportMode: 'public_transport', createdAt: new Date(), lastUpdated: new Date() },
+    // ADE ETAs
+    { userId: users[0].id, eventId: adeEvents[0]?.id, estimatedMinutes: 20, transportMode: 'public_transport', createdAt: new Date(), lastUpdated: new Date() },
+    { userId: users[1].id, eventId: adeEvents[1]?.id, estimatedMinutes: 30, transportMode: 'public_transport', createdAt: new Date(), lastUpdated: new Date() },
+    { userId: users[2].id, eventId: adeEvents[2]?.id, estimatedMinutes: 40, transportMode: 'public_transport', createdAt: new Date(), lastUpdated: new Date() },
+    
+    // Spring Festival ETAs
+    { userId: users[0].id, eventId: springEvents[0]?.id, estimatedMinutes: 15, transportMode: 'public_transport', createdAt: new Date(), lastUpdated: new Date() },
+    { userId: users[1].id, eventId: springEvents[1]?.id, estimatedMinutes: 25, transportMode: 'walking', createdAt: new Date(), lastUpdated: new Date() },
+    { userId: users[2].id, eventId: springEvents[2]?.id, estimatedMinutes: 18, transportMode: 'public_transport', createdAt: new Date(), lastUpdated: new Date() },
+    { userId: users[3].id, eventId: springEvents[3]?.id, estimatedMinutes: 12, transportMode: 'walking', createdAt: new Date(), lastUpdated: new Date() },
+    { userId: users[0].id, eventId: springEvents[4]?.id, estimatedMinutes: 22, transportMode: 'public_transport', createdAt: new Date(), lastUpdated: new Date() },
+    { userId: users[1].id, eventId: springEvents[5]?.id, estimatedMinutes: 35, transportMode: 'public_transport', createdAt: new Date(), lastUpdated: new Date() },
   ];
   const etas: any[] = [];
   for (const etaInfo of etaData) {
-    const eta = await prisma.eTA.create({
-      data: etaInfo,
-    });
-    etas.push(eta);
+    // Only create ETA if eventId exists
+    if (etaInfo.eventId) {
+      const eta = await prisma.eTA.create({
+        data: etaInfo,
+      });
+      etas.push(eta);
+    }
   }
   return etas;
 }
@@ -886,16 +1054,27 @@ async function createUserArtistFeedback(users: any[], artists: any[]) {
 // Create tracks with media URLs from frontend seed data
 async function createTracks(artists: any[]) {
   const trackData = [
+    // Original tracks
     { artistName: 'Mau P', title: 'Hyperlight', source: 'soundcloud', previewUrl: 'https://soundcloud.com/forss/flickermood', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/293&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"></iframe>' },
     { artistName: 'Hard Prism', title: 'Voltage Rush', source: 'spotify', previewUrl: null },
     { artistName: 'DNB Ghost', title: 'Submerge', source: 'soundcloud', previewUrl: 'https://soundcloud.com/bonobo/kiara', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/2967&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"></iframe>' },
     { artistName: 'Synth Wave', title: 'Neon Dreams', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/sample1.mp3' },
     { artistName: 'Beat Machine', title: 'Digital Storm', source: 'soundcloud', previewUrl: 'https://soundcloud.com/odesza/say-my-name-feat-zyra' },
+    
+    // Tracks for Spring Festival artists
     { artistName: 'Armin van Buuren', title: 'In and out of Love', source: 'youtube', videoId: 'vFm8hAk6iPM', channelId: 'UCuAXFkgsw1L7xaCfnd5JJOw', channelName: 'Armin Van Buuren', thumbnailUrl: 'https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg', videoDuration: 420 },
+    { artistName: 'Armin van Buuren', title: 'Spring Festival Anthem', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/armin-spring.mp3' },
     { artistName: 'Tale Of Us', title: 'Monument', source: 'youtube', videoId: 'M7lc1UVf-VE', channelId: 'UCWcHjkpkgNh8z5B7FJiFB0g', channelName: 'Tale Of Us', thumbnailUrl: 'https://img.youtube.com/vi/M7lc1UVf-VE/maxresdefault.jpg', videoDuration: 380 },
+    { artistName: 'Tale Of Us', title: 'Graz Sessions', source: 'soundcloud', previewUrl: 'https://soundcloud.com/taleofus/graz-sessions', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/tale-graz&color=%23ff5500&auto_play=false"></iframe>' },
     { artistName: 'Amelie Lens', title: 'Higher', source: 'youtube', videoId: 'jNQXAC9IVRw', channelId: 'UCmSynKP6bHN4xIC8czaRcAA', channelName: 'Amelie Lens', thumbnailUrl: 'https://img.youtube.com/vi/jNQXAC9IVRw/maxresdefault.jpg', videoDuration: 360 },
-    { artistName: 'Ben Böhmer', title: 'Beyond Beliefs', source: 'youtube', videoId: 'RxvLLl-wQ3I', channelId: 'UCX9Q2LqRKYFktV3RDdQgYJw', channelName: 'Ben Böhmer', thumbnailUrl: 'https://img.youtube.com/vi/RxvLLl-wQ3I/maxresdefault.jpg', videoDuration: 480 },
-    { artistName: 'Boris Brejcha', title: 'Black Pearl', source: 'youtube', videoId: 'Qskm9MTz2V4', channelId: 'UCCKWJCqIEZlWl4AE7SQO90Q', channelName: 'Boris Brejcha', thumbnailUrl: 'https://img.youtube.com/vi/Qskm9MTz2V4/maxresdefault.jpg', videoDuration: 500 }
+    { artistName: 'Charlotte de Witte', title: 'Spring Techno', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/charlotte-spring.mp3' },
+    { artistName: 'Eric Prydz', title: 'Alpine Progressive', source: 'youtube', videoId: 'prydzAlpine', channelId: 'EricPrydzOfficial', channelName: 'Eric Prydz', thumbnailUrl: 'https://img.youtube.com/vi/prydzAlpine/maxresdefault.jpg', videoDuration: 540 },
+    { artistName: 'Solomun', title: 'Graz Garden', source: 'soundcloud', previewUrl: 'https://soundcloud.com/solomun/graz-garden', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/solomun-graz&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Fisher', title: 'Spring House Vibes', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/fisher-spring.mp3' },
+    { artistName: 'Chris Lake', title: 'Stadtpark Sessions', source: 'youtube', videoId: 'chrisStadtpark', channelId: 'ChrisLakeOfficial', channelName: 'Chris Lake', thumbnailUrl: 'https://img.youtube.com/vi/chrisStadtpark/maxresdefault.jpg', videoDuration: 320 },
+    { artistName: 'Netsky', title: 'Liquid Spring', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/netsky-liquid.mp3' },
+    { artistName: 'Above & Beyond', title: 'Alpine Trance', source: 'youtube', videoId: 'aboveAlpine', channelId: 'AboveAndBeyond', channelName: 'Above & Beyond', thumbnailUrl: 'https://img.youtube.com/vi/aboveAlpine/maxresdefault.jpg', videoDuration: 450 },
+    { artistName: 'Headhunterz', title: 'Spring Energy', source: 'soundcloud', previewUrl: 'https://soundcloud.com/headhunterz/spring-energy', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/headhunterz-spring&color=%23ff5500&auto_play=false"></iframe>' },
   ];
 
   // Note: This is sample track data. In production, tracks would be stored in a separate Track model

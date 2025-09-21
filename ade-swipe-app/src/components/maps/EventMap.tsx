@@ -186,6 +186,8 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
   }, []);
 
   const handleCenterOnUserLocation = useCallback(() => {
+    debugger;
+    console.log('[handleCenterOnUserLocation] Centering map on user location', currentLocation);
     if (currentLocation && mapRef.current) {
       console.log('🎯 Centering map on user location:', currentLocation);
       mapRef.current.animateToLocation(

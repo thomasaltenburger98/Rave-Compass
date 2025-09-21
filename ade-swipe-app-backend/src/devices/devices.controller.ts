@@ -22,7 +22,10 @@ export class DevicesController {
   @Post()
   @UsePipes(new ZodValidationPipe(CreateDeviceTokenDtoSchema))
   @UseGuards(JwtAuthGuard)
-  create(@Request() req: AuthenticatedRequest, @Body() dto: CreateDeviceTokenDto) {
+  create(
+    @Request() req: AuthenticatedRequest,
+    @Body() dto: CreateDeviceTokenDto,
+  ) {
     req.user.sub; // userId from JWT payload
     return this.devicesService.create(req.user.sub, dto);
   }

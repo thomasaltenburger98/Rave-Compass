@@ -347,16 +347,39 @@ export class EventsService {
     });
   }
 
-  async search(dto: SearchEventDto): Promise<SearchEventResultDto> {
-    console.log('EventsService.search called with dto:', dto);
+  async search(
+    dto: SearchEventDto,
+    userId?: string,
+  ): Promise<SearchEventResultDto> {
+    console.log(
+      'EventsService.search called with dto:',
+      dto,
+      'userId:',
+      userId,
+    );
 
     // If personalized events are requested, return random events temporarily
     if (dto.personalized) {
       console.log('Returning personalized events');
-      return this.getPersonalizedEvents(dto);
+      return this.getPersonalizedEvents(dto, userId);
     }
 
     const AND: Prisma.EventWhereInput[] = [];
+
+    // Add festival selection filter if user has selected a festival
+    if (userId) {
+      const userFestivalSelection =
+        await this.prisma.userFestivalSelection.findUnique({
+          where: { userId },
+          select: { festivalId: true },
+        });
+
+      if (userFestivalSelection) {
+        AND.push({
+          festivalId: userFestivalSelection.festivalId,
+        });
+      }
+    }
 
     if (dto.city) {
       AND.push({
@@ -482,15 +505,39 @@ export class EventsService {
    */
   private async getPersonalizedEvents(
     dto: SearchEventDto,
+    userId?: string,
   ): Promise<SearchEventResultDto> {
+    // Build festival filter condition
+    let festivalId: string | null = null;
+
+    if (userId) {
+      const userFestivalSelection =
+        await this.prisma.userFestivalSelection.findUnique({
+          where: { userId },
+          select: { festivalId: true },
+        });
+
+      if (userFestivalSelection) {
+        festivalId = userFestivalSelection.festivalId;
+      }
+    }
+
     // Get random events using raw SQL for better randomization
-    const events = await this.prisma.$queryRaw`
-      SELECT * FROM "Event"
-      WHERE "startAt" >= NOW()
-      ORDER BY RANDOM()
-      LIMIT ${dto.take || 20}
-      OFFSET ${dto.skip || 0}
-    `;
+    const events = festivalId
+      ? await this.prisma.$queryRaw`
+          SELECT * FROM "Event"
+          WHERE "startAt" >= NOW() AND "festivalId" = ${festivalId}
+          ORDER BY RANDOM()
+          LIMIT ${dto.take || 20}
+          OFFSET ${dto.skip || 0}
+        `
+      : await this.prisma.$queryRaw`
+          SELECT * FROM "Event"
+          WHERE "startAt" >= NOW()
+          ORDER BY RANDOM()
+          LIMIT ${dto.take || 20}
+          OFFSET ${dto.skip || 0}
+        `;
 
     // Transform raw results to match expected format
     const formattedEvents = await Promise.all(
@@ -524,7 +571,7 @@ export class EventsService {
     };
   }
 
-  async findUpcoming(city?: string, limit = 20, skip = 0) {
+  async findUpcoming(city?: string, limit = 20, skip = 0, userId?: string) {
     const where: Prisma.EventWhereInput = {
       startAt: {
         gte: new Date(),
@@ -536,6 +583,19 @@ export class EventsService {
         contains: city,
         mode: 'insensitive',
       };
+    }
+
+    // Add festival selection filter if user has selected a festival
+    if (userId) {
+      const userFestivalSelection =
+        await this.prisma.userFestivalSelection.findUnique({
+          where: { userId },
+          select: { festivalId: true },
+        });
+
+      if (userFestivalSelection) {
+        where.festivalId = userFestivalSelection.festivalId;
+      }
     }
 
     return await this.findAll({

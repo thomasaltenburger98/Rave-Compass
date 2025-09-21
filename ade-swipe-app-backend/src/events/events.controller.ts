@@ -84,7 +84,7 @@ export class EventsController {
       sortBy: sortBy as 'likes' | 'time' | 'distance' | undefined,
       personalized: personalized === 'true',
     };
-    const result = await this.eventsService.search(dto);
+    const result = await this.eventsService.search(dto, userId);
     result.events = await this.mergeEventsWithETA(result.events, userId);
 
     // Handle distance sorting after ETA data is merged
@@ -124,6 +124,7 @@ export class EventsController {
       city,
       limit ? parseInt(limit) : 20,
       skip ? parseInt(skip) : 0,
+      req.user.userId,
     );
 
     return this.mergeEventsWithETA(events, req.user.userId);

@@ -48,7 +48,9 @@ export class ReminderService {
         totalNotificationsSent += tokens.length;
       }
 
-      this.logger.log(`Test notification sent to ${totalNotificationsSent} devices at ${new Date().toISOString()}`);
+      this.logger.log(
+        `Test notification sent to ${totalNotificationsSent} devices at ${new Date().toISOString()}`,
+      );
     } catch (error) {
       this.logger.error('Error sending test notification:', error);
     }
@@ -140,13 +142,10 @@ export class ReminderService {
           .map((lineup: any) => lineup.artist.name)
           .join(', ');
 
-        const startTime = new Date(event.startAt).toLocaleTimeString(
-          'en-US',
-          {
-            hour: 'numeric',
-            minute: '2-digit',
-          },
-        );
+        const startTime = new Date(event.startAt).toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+        });
 
         await this.firebaseService.sendPushNotification(tokens, {
           title: `${artistNames} starts soon!`,
