@@ -130,6 +130,12 @@ export class UserService {
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
     if (existingProfile && existingProfile.updatedAt > oneHourAgo) {
       this.logger.log(`Returning cached profile for user ${userId}`);
+
+      // Always wait 10 seconds before returning cached profile
+      const waitTime = 0.25 * 1000; // 10 seconds in milliseconds
+      this.logger.log(`Waiting ${waitTime}ms before returning cached profile`);
+      await new Promise(resolve => setTimeout(resolve, waitTime));
+
       return {
         userId: existingProfile.userId,
         genreScores: existingProfile.genreScores as Record<string, number>,
@@ -192,10 +198,16 @@ export class UserService {
     }));
 
     // Call GPT-based ML service to calculate genre scores
-    const mlResponse = await this.mlService.calculateGenreProfile_GPT({
+    /* const mlResponse = await this.mlService.calculateGenreProfile_GPT({
       userId,
       feedback: feedbackData,
-    });
+    }); */
+
+    // Set mlResponse to empty
+    const mlResponse = {} as UserGenreProfileResponse;
+    mlResponse.genreScores = {};
+    mlResponse.subgenreScores = {};
+    mlResponse.facetScores = {};
 
     // Save/update UserGenreProfile in database
     const updatedProfile = await this.prisma.userGenreProfile.upsert({

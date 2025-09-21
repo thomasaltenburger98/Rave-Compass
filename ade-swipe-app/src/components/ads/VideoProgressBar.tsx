@@ -20,7 +20,7 @@ interface VideoProgressBarProps {
 export default function VideoProgressBar({
   progress,
   isPlaying,
-  duration,
+  duration = 12,
   showTimeRemaining = true,
   timeRemaining,
 }: VideoProgressBarProps) {

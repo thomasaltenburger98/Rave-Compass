@@ -23,6 +23,7 @@ export default function AdDisplayWrapper({ apiLoadingComplete, onContentReady }:
     canProceedToContent,
     minimumDisplayCompleted,
     initializeAd,
+    startAdDisplay,
     checkCanProceed,
     resetAdState,
   } = useAdDisplayStore();
@@ -36,26 +37,33 @@ export default function AdDisplayWrapper({ apiLoadingComplete, onContentReady }:
     }
   }, [isInitialized, isLoading, error, initializeAd]);
 
+  // Start ad display after initialization
+  useEffect(() => {
+    if (isInitialized && !isDisplaying && !error) {
+      startAdDisplay();
+    }
+  }, [isInitialized, isDisplaying, error, startAdDisplay]);
+
   // Check if we can proceed to content
   useEffect(() => {
-    const canProceed = checkCanProceed(apiLoadingComplete);
+    const canProceed = minimumDisplayCompleted && apiLoadingComplete;
     if (canProceed && !shouldShowContent) {
       setShouldShowContent(true);
       setTimeout(() => {
         onContentReady();
       }, 300); // Small delay for smooth transition
     }
-  }, [apiLoadingComplete, minimumDisplayCompleted, canProceedToContent, checkCanProceed, shouldShowContent, onContentReady]);
+  }, [apiLoadingComplete, minimumDisplayCompleted, shouldShowContent, onContentReady]);
 
   const handleAdComplete = () => {
-    if (apiLoadingComplete) {
-      setShouldShowContent(true);
+    setShouldShowContent(true);
+    setTimeout(() => {
       onContentReady();
-    }
+    }, 100);
   };
 
   const handleAdError = (errorMessage: string) => {
-    console.error('Ad error in wrapper:', errorMessage);
+    console.error('Real ad error in wrapper:', errorMessage);
 
     // Create error handler to manage fallback
     const errorHandler = new AdErrorHandlerService(
@@ -66,15 +74,16 @@ export default function AdDisplayWrapper({ apiLoadingComplete, onContentReady }:
       (error) => console.error('Error handler:', error)
     );
 
-    // Handle different error types appropriately
-    if (errorMessage.includes('network') || errorMessage.includes('Network')) {
+    // Handle different real ad error types
+    if (errorMessage.includes('network') || errorMessage.includes('Network') || errorMessage.includes('NETWORK_ERROR')) {
       errorHandler.handleNetworkError();
-    } else if (errorMessage.includes('timeout') || errorMessage.includes('Timeout')) {
+    } else if (errorMessage.includes('timeout') || errorMessage.includes('Timeout') || errorMessage.includes('REQUEST_TIMEOUT')) {
       errorHandler.handleTimeout();
-    } else if (errorMessage.includes('video') || errorMessage.includes('Video')) {
-      errorHandler.handleVideoPlaybackError();
-    } else if (errorMessage.includes('No ad') || errorMessage.includes('no ad')) {
+    } else if (errorMessage.includes('No ad') || errorMessage.includes('no ad') || errorMessage.includes('NO_FILL')) {
       errorHandler.handleNoAdAvailable();
+    } else if (errorMessage.includes('INVALID_REQUEST')) {
+      console.warn('Invalid ad request - check ad unit ID and configuration');
+      errorHandler.handleSDKError(new Error('Invalid ad configuration'));
     } else {
       errorHandler.handleSDKError(new Error(errorMessage));
     }
@@ -82,6 +91,7 @@ export default function AdDisplayWrapper({ apiLoadingComplete, onContentReady }:
 
   // If there's an error loading ads, show fallback loading state
   if (error) {
+    console.log('Ad error detected, showing fallback loading state:', error);
     return (
       <LoadingFallback
         minimumDisplayTime={adManager.getConfig().minimumDisplayTime}

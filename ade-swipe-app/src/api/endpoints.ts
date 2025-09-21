@@ -274,7 +274,9 @@ export async function getHeatmapPoints(): Promise<HeatmapPoint[]> {
 // User Genre Profile API endpoint
 export async function getUserGenreProfile(userId: string): Promise<UserGenreProfile> {
   try {
-    const response = await api.get(`/user/${userId}/genre-profile`);
+    const response = await api.get(`/user/${userId}/genre-profile`, {
+      timeout: 20000 // 20 seconds timeout
+    });
     return {
       ...response.data,
       updatedAt: new Date(response.data.updatedAt),

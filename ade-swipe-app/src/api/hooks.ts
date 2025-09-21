@@ -257,13 +257,13 @@ export function useSelectFestivalMutation() {
 }
 
 // User Genre Profile hook
-export function useUserGenreProfileQuery(userId: string) {
+export function useUserGenreProfileQuery(userId: string, options?: { enabled?: boolean }) {
   return useQuery<UserGenreProfile>({
     queryKey: ['user', 'genre-profile', userId],
     queryFn: () => getUserGenreProfile(userId),
-    enabled: !!userId, // Only run if we have a userId
-    staleTime: 60 * 60 * 1000, // 1 hour - profiles don't change very often
-    gcTime: 2 * 60 * 60 * 1000, // 2 hours
+    enabled: options?.enabled !== undefined ? options.enabled && !!userId : !!userId, // Only run if we have a userId and it's enabled
+    staleTime: 1, // 1 hour - profiles don't change very often
+    gcTime: 1, // 2 hours
   });
 }
 

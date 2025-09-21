@@ -55,7 +55,7 @@ export const useAdDisplayStore = create<AdDisplayStore>((set, get) => ({
 
     try {
       await adManager.initialize();
-      const ad = await adManager.loadNativeVideoAd('swipe-results');
+      const ad = await adManager.loadNativeVideoAd();
 
       set({
         isInitialized: true,
@@ -94,8 +94,6 @@ export const useAdDisplayStore = create<AdDisplayStore>((set, get) => ({
       const currentState = get();
       if (currentState.isDisplaying) {
         set({ minimumDisplayCompleted: true });
-        // Check if we can proceed after minimum time is met
-        get().checkCanProceed(true); // Assume API might be done by now
       }
     }, config.minimumDisplayTime * 1000);
   },
@@ -129,13 +127,7 @@ export const useAdDisplayStore = create<AdDisplayStore>((set, get) => ({
 
   checkCanProceed: (apiLoadingComplete: boolean) => {
     const state = get();
-    const canProceed = state.minimumDisplayCompleted && apiLoadingComplete;
-
-    if (canProceed && state.isDisplaying) {
-      set({ canProceedToContent: true });
-    }
-
-    return canProceed;
+    return state.minimumDisplayCompleted && apiLoadingComplete;
   },
 
   resetAdState: () => {
