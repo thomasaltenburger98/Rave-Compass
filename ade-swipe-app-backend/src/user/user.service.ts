@@ -199,10 +199,10 @@ export class UserService {
     });
 
     // Set mlResponse to empty
-    /* const mlResponse = {} as UserGenreProfileResponse; */
+    /* const mlResponse = {} as UserGenreProfileResponse;
     mlResponse.genreScores = {};
     mlResponse.subgenreScores = {};
-    mlResponse.facetScores = {};
+    mlResponse.facetScores = {}; */
 
     // Save/update UserGenreProfile in database
     const updatedProfile = await this.prisma.userGenreProfile.upsert({

@@ -1,5 +1,9 @@
 import { ExpoConfig } from 'expo/config';
 
+const isProdBuild =
+  process.env.EAS_BUILD_PROFILE === 'production' ||
+  process.env.NODE_ENV === 'production';
+
 const config: ExpoConfig = {
   name: 'Rave Radar',
   slug: 'rave-radar',
@@ -54,7 +58,7 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: 'com.tomaltenburger.raveradar',
     entitlements: {
-      'aps-environment': 'development',
+      'aps-environment': isProdBuild ? 'production' : 'development',
     },
     infoPlist: {
       // Allow canOpenURL/openURL checks for YouTube
