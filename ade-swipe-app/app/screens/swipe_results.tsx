@@ -8,11 +8,13 @@ import { colors, radii } from '@/theme/tokens';
 import { useSwipeResultsWithAds } from '@/hooks/useSwipeResultsWithAds';
 import AdDisplayWrapper from '@/components/ads/AdDisplayWrapper';
 import * as Haptics from 'expo-haptics';
+import { useFilterStore } from '@/state/useFilterStore';
 
 export default function SwipeResults() {
   // For demo purposes, using a hardcoded userId. In real app, this would come from auth context
   const { userId } = useLocalSearchParams();
   const userIdString = Array.isArray(userId) ? userId[0] : userId || 'demo-user-id';
+  const { personalizedEvents, setPersonalizedEvents, setDisplayedEvents: setSharedDisplayedEvents } = useFilterStore();
 
   const {
     data: genreProfile,
@@ -26,7 +28,8 @@ export default function SwipeResults() {
 
   const handleNavigateToEvents = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    router.push('/(tabs)/events');
+    setPersonalizedEvents(true);
+    router.push('/(tabs)/discover');
   };
 
   const handleNavigateToProfile = () => {

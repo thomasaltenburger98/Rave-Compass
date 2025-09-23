@@ -507,9 +507,14 @@ export class EventsService {
     dto: SearchEventDto,
     userId?: string,
   ): Promise<SearchEventResultDto> {
-    // Build festival filter condition
+    console.log('Getting personalized events for user:', userId);
+
+    // Build where condition for random events
+    const where: Prisma.EventWhereInput = {};
+
     let festivalId: string | null = null;
 
+    // Add festival filter if user has selected a festival
     if (userId) {
       const userFestivalSelection =
         await this.prisma.userFestivalSelection.findUnique({
@@ -519,40 +524,50 @@ export class EventsService {
 
       if (userFestivalSelection) {
         festivalId = userFestivalSelection.festivalId;
+        where.festivalId = festivalId;
+        console.log('Filtering by festival:', festivalId);
+
+        // Debug: Let's check if this festival actually has events
+        const eventCount = await this.prisma.event.count({
+          where: { festivalId: festivalId }
+        });
+        console.log(`Festival ${festivalId} has ${eventCount} total events in DB`);
+      } else {
+        console.log('No festival selection found for user:', userId);
       }
+    } else {
+      console.log('No userId provided for personalized events');
     }
 
-    // Get random events using raw SQL for better randomization
-    const events = festivalId
-      ? await this.prisma.$queryRaw`
-          SELECT * FROM "Event"
-          WHERE "startAt" >= NOW() AND "festivalId" = ${festivalId}
-          ORDER BY RANDOM()
-          LIMIT ${dto.take || 20}
-          OFFSET ${dto.skip || 0}
-        `
-      : await this.prisma.$queryRaw`
-          SELECT * FROM "Event"
-          WHERE "startAt" >= NOW()
-          ORDER BY RANDOM()
-          LIMIT ${dto.take || 20}
-          OFFSET ${dto.skip || 0}
-        `;
+    console.log('Query where condition:', JSON.stringify(where, null, 2));
+    console.log('Query parameters:', { skip: dto.skip || 0, take: dto.take || 20 });
 
-    // Transform raw results to match expected format
-    const formattedEvents = await Promise.all(
-      (events as any[]).map(async (event: any) => {
-        return await this.findOne(event.id);
-      }),
-    );
+    // Use findAll with random ordering for better performance and proper typing
+    console.log('About to call findAll with params:', {
+      skip: dto.skip || 0,
+      take: dto.take || 20,
+      where,
+      orderBy: { id: 'asc' }
+    });
 
-    // Get all available genres and vibes for filters
-    const allEvents = await this.findAll({});
+    const randomEvents = await this.findAll({
+      skip: dto.skip || 0,
+      take: dto.take || 20,
+      where,
+      orderBy: { id: 'asc' }, // We'll randomize the IDs we select instead
+    });
 
+    console.log(`Found ${randomEvents.length} events after findAll query`);
+
+    // If we have events, shuffle them for randomness
+    const shuffledEvents = randomEvents.sort(() => Math.random() - 0.5);
+
+    // Get available filters efficiently by using the events we found
     const availableGenresSet = new Set<string>();
     const availableVibesSet = new Set<string>();
 
-    allEvents.forEach((e) => {
+    // Use the random events to populate filters instead of loading all events
+    shuffledEvents.forEach((e) => {
       e.lineup?.forEach((l) => {
         const genreId = l.artist.genre?.id;
         if (genreId) availableGenresSet.add(genreId);
@@ -564,8 +579,12 @@ export class EventsService {
       });
     });
 
+    console.log(`Returning ${shuffledEvents.length} personalized events${festivalId ? ' (festival-filtered)' : ''}`);
+    console.log('Available genres:', Array.from(availableGenresSet));
+    console.log('Available vibes:', Array.from(availableVibesSet));
+
     return {
-      events: formattedEvents,
+      events: shuffledEvents,
       availableGenres: Array.from(availableGenresSet),
       availableVibes: Array.from(availableVibesSet),
     };

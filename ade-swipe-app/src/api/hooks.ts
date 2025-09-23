@@ -92,8 +92,8 @@ export function useEventsSearchQuery(params: {
       params.eta
     ],
     queryFn: () => searchEvents(params),
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
+    staleTime: params.personalized ? 0 : 2 * 60 * 1000, // No caching for personalized events, 2 mins for regular
+    gcTime: 5 * 60 * 1000,
   });
 }
 

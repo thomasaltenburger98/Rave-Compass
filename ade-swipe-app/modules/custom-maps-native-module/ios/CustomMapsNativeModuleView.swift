@@ -125,25 +125,35 @@ extension CustomMapsNativeModuleView: MKMapViewDelegate {
   
   // Helper method to add marker with ID tracking
   func addMarkerWithId(_ marker: MKPointAnnotation, id: String) {
-    markerIdMap[marker] = id
-    mapView.addAnnotation(marker)
-    print("📍 Added marker with ID: \(id)")
+    DispatchQueue.main.async {
+      self.markerIdMap[marker] = id
+      self.mapView.addAnnotation(marker)
+      print("📍 Added marker with ID: \(id)")
+    }
   }
   
   // Helper method to remove marker and clear ID tracking
   func removeMarkerWithId(_ id: String) {
-    if let marker = markerIdMap.first(where: { $0.value == id })?.key {
-      markerIdMap.removeValue(forKey: marker)
-      mapView.removeAnnotation(marker)
-      print("📍 Removed marker with ID: \(id)")
+    DispatchQueue.main.async {
+      if let marker = self.markerIdMap.first(where: { $0.value == id })?.key {
+        self.markerIdMap.removeValue(forKey: marker)
+        self.mapView.removeAnnotation(marker)
+        print("📍 Removed marker with ID: \(id)")
+      }
     }
   }
   
   // Helper method to clear all markers
   func clearAllMarkers() {
-    markerIdMap.removeAll()
-    mapView.removeAnnotations(mapView.annotations)
-    print("📍 Cleared all markers")
+    DispatchQueue.main.async {
+      // Only clear non-user location annotations
+      let annotationsToRemove = self.mapView.annotations.filter { !($0 is MKUserLocation) }
+      if !annotationsToRemove.isEmpty {
+        self.mapView.removeAnnotations(annotationsToRemove)
+      }
+      self.markerIdMap.removeAll()
+      print("📍 Cleared \(annotationsToRemove.count) markers")
+    }
   }
   
   // Handle overlay rendering for heatmap

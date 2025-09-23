@@ -5,6 +5,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
+import { useQueryClient } from '@tanstack/react-query';
 import { colors } from '@/theme/tokens';
 import { formatDate } from '@/utils/format';
 import { useEventsSearchQuery, useAllEventsQuery, useLikeEventMutation, useGenresQuery, useVibesQuery } from '@/api/hooks';
@@ -126,6 +127,8 @@ export default function DiscoverScreen() {
   const [tempSelectedGenres, setTempSelectedGenres] = useState<string[]>([]);
   const [tempSelectedVibes, setTempSelectedVibes] = useState<string[]>([]);
 
+  const queryClient = useQueryClient();
+
   // Use shared filter store
   const {
     searchQuery,
@@ -197,6 +200,7 @@ export default function DiscoverScreen() {
         return;
       }
     }
+
     setPersonalizedEvents(enabled);
   }
 
@@ -211,8 +215,8 @@ export default function DiscoverScreen() {
 
   const queryParams = {
     q: personalizedEvents ? undefined : (searchQuery || undefined),
-    genres: personalizedEvents ? [] : selectedGenres,
-    vibes: personalizedEvents ? [] : selectedVibes,
+    genres: personalizedEvents ? undefined : (selectedGenres.length > 0 ? selectedGenres : undefined),
+    vibes: personalizedEvents ? undefined : (selectedVibes.length > 0 ? selectedVibes : undefined),
     take: 3,
     skip: currentSkip,
     sortBy: sortBy,
@@ -227,7 +231,7 @@ export default function DiscoverScreen() {
   // Memoize events by their IDs to prevent unnecessary re-renders
   const memoizedEvents = useMemo(() => events, [events.map(e => e.id).join(',')]);
 
-  // Update displayed events when new data arrives or when displayedEvents is empty but we have data
+  // Update displayed events when new data arrives
   useEffect(() => {
     if (memoizedEvents.length > 0) {
       if (currentSkip === 0) {
@@ -247,16 +251,12 @@ export default function DiscoverScreen() {
         });
       }
       setIsLoadingMore(false);
+    } else if (currentSkip === 0) {
+      // Clear displayed events if no data and it's a fresh query
+      setDisplayedEvents([]);
+      setSharedDisplayedEvents([]);
     }
   }, [memoizedEvents, currentSkip, setSharedDisplayedEvents]);
-
-  // Ensure displayedEvents is populated when we have data but displayedEvents is empty
-  useEffect(() => {
-    if (displayedEvents.length === 0 && memoizedEvents.length > 0 && currentSkip === 0) {
-      setDisplayedEvents(memoizedEvents);
-      setSharedDisplayedEvents(memoizedEvents);
-    }
-  }, [displayedEvents.length, memoizedEvents, currentSkip, setSharedDisplayedEvents]);
 
   // Reset pagination when filters change
   useEffect(() => {
@@ -265,10 +265,16 @@ export default function DiscoverScreen() {
     setSharedDisplayedEvents([]);
   }, [searchQuery, selectedGenres, selectedVibes, distanceFilter, sortBy, personalizedEvents, setSharedDisplayedEvents]);
 
-  // Force refetch when personalizedEvents changes to ensure we get fresh data
+  // Update displayed events when data changes (without triggering additional requests)
   useEffect(() => {
-    refetch();
-  }, [personalizedEvents, refetch]);
+    if (!isLoading && events.length > 0 && currentSkip === 0) {
+      setDisplayedEvents(events);
+      setSharedDisplayedEvents(events);
+    } else if (!isLoading && events.length === 0 && currentSkip === 0) {
+      setDisplayedEvents([]);
+      setSharedDisplayedEvents([]);
+    }
+  }, [isLoading, events, currentSkip, setSharedDisplayedEvents]);
 
   const availableGenres = useMemo(() => {
     return (genresData ?? []).map(g => ({
