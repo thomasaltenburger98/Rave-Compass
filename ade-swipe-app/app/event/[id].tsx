@@ -576,6 +576,43 @@ export default function EventDetailsScreen() {
     }
   };
 
+  // Handle navigation to event location
+  const handleNavigationPress = async () => {
+    if (!event) return;
+    
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      
+      // Create the location query string
+      const locationQuery = encodeURIComponent(`${event.venue}, ${event.city}`);
+      
+      // Try to open native maps app with fallbacks
+      const mapsUrls = [
+        `maps://app?daddr=${locationQuery}`, // iOS Maps
+        `comgooglemaps://maps?daddr=${locationQuery}`, // Google Maps iOS
+        `https://maps.google.com/maps?daddr=${locationQuery}` // Web fallback
+      ];
+      
+      let opened = false;
+      
+      for (const url of mapsUrls) {
+        if (await Linking.canOpenURL(url)) {
+          await Linking.openURL(url);
+          opened = true;
+          console.log(`Navigation opened for ${event.venue}, ${event.city}`);
+          break;
+        }
+      }
+      
+      if (!opened) {
+        Alert.alert('Navigation', 'Keine Navigations-App verfügbar');
+      }
+    } catch (error) {
+      console.error('Error opening navigation:', error);
+      Alert.alert('Fehler', 'Navigation konnte nicht geöffnet werden');
+    }
+  };
+
   // Handle rating submission
   const handleRatingSubmit = async () => {
     if (!event) return;
@@ -856,31 +893,61 @@ export default function EventDetailsScreen() {
           </View>
         </View>
 
-        {/* Event Rating Button */}
+        {/* Event Action Buttons */}
         <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
-          <TouchableOpacity
-            onPress={() => setShowRatingModal(true)}
-            style={{
-              backgroundColor: 'rgba(255,255,255,0.05)',
-              borderRadius: 16,
-              padding: 20,
-              borderWidth: 1,
-              borderColor: 'rgba(255,255,255,0.1)',
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Ionicons name="star" size={20} color={colors.accent.techno} />
-            <Text style={{
-              color: 'white',
-              fontSize: 18,
-              fontFamily: 'SpaceGrotesk_700Bold',
-              marginLeft: 12,
-            }}>
-              Event bewerten
-            </Text>
-          </TouchableOpacity>
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            {/* Event Rating Button */}
+            <TouchableOpacity
+              onPress={() => setShowRatingModal(true)}
+              style={{
+                flex: 1,
+                backgroundColor: 'rgba(255,255,255,0.05)',
+                borderRadius: 16,
+                padding: 20,
+                borderWidth: 1,
+                borderColor: 'rgba(255,255,255,0.1)',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons name="star" size={20} color={colors.accent.techno} />
+              <Text style={{
+                color: 'white',
+                fontSize: 16,
+                fontFamily: 'SpaceGrotesk_700Bold',
+                marginLeft: 8,
+              }}>
+                Bewerten
+              </Text>
+            </TouchableOpacity>
+            
+            {/* Navigation Button */}
+            <TouchableOpacity
+              onPress={handleNavigationPress}
+              style={{
+                flex: 1,
+                backgroundColor: 'rgba(255,255,255,0.05)',
+                borderRadius: 16,
+                padding: 20,
+                borderWidth: 1,
+                borderColor: 'rgba(255,255,255,0.1)',
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Ionicons name="navigate" size={20} color={colors.accent.techno} />
+              <Text style={{
+                color: 'white',
+                fontSize: 16,
+                fontFamily: 'SpaceGrotesk_700Bold',
+                marginLeft: 8,
+              }}>
+                Route
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* Artists Lineup */}

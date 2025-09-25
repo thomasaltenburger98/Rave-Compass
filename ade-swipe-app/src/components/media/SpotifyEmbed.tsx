@@ -20,8 +20,8 @@ type Props = {
 export function SpotifyEmbed({ 
   artistId,
   trackId, 
-  width = 300, 
-  height = 352,
+  width = 320, 
+  height = 432,
   onReady,
   onPlay,
   onPause,

@@ -15,12 +15,24 @@ export default function MapScreen() {
   const [showUserLocation, setShowUserLocation] = useState(true);
   const [showHeatmap, setShowHeatmap] = useState(false);
 
-  // Use shared filter store to get events displayed on Discover screen
-  const { displayedEvents } = useFilterStore();
+  // Use filter store and fetch events with date filtering
+  const { dateFilter, setDateFilter, selectedGenres, selectedVibes, sortBy, personalizedEvents } = useFilterStore();
 
-  const events = displayedEvents;
-  const isLoading = displayedEvents.length === 0;
-  const error = null;
+  // Get today's date in ISO format
+  const today = new Date().toISOString().split('T')[0];
+
+  // Always fetch events fresh from API
+  const { data: searchData, isLoading, error, refetch } = useEventsSearchQuery({
+    genres: selectedGenres,
+    vibes: selectedVibes,
+    sortBy,
+    personalized: personalizedEvents,
+    from: dateFilter === 'today' ? today : undefined,
+    to: dateFilter === 'today' ? today : undefined,
+    take: 100 // Get more events for map display
+  });
+
+  const events = searchData?.events || [];
 
 
   const handleEventSelected = (event: Event) => {
@@ -38,6 +50,10 @@ export default function MapScreen() {
 
   const toggleHeatmap = () => {
     setShowHeatmap(!showHeatmap);
+  };
+
+  const toggleTodayFilter = () => {
+    setDateFilter(dateFilter === 'today' ? null : 'today');
   };
 
   if (isLoading) {
@@ -69,23 +85,7 @@ export default function MapScreen() {
       
       {/* Header */}
       <View style={styles.header}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <Ionicons name="arrow-back" size={24} color="white" />
-        </TouchableOpacity>
-        
         <Text style={styles.headerTitle}>Karte</Text>
-        
-        <TouchableOpacity 
-          style={styles.settingsButton}
-          onPress={() => {
-            // Add settings functionality here
-          }}
-        >
-          <Ionicons name="settings-outline" size={24} color="white" />
-        </TouchableOpacity>
       </View>
 
       {/* Map Controls */}
@@ -109,25 +109,29 @@ export default function MapScreen() {
             style={[styles.controlButton, showHeatmap && styles.controlButtonActive]}
             onPress={toggleHeatmap}
           >
-            <Ionicons 
-              name="flame" 
-              size={16} 
-              color={showHeatmap ? 'white' : 'rgba(255,255,255,0.7)'} 
+            <Ionicons
+              name="flame"
+              size={16}
+              color={showHeatmap ? 'white' : 'rgba(255,255,255,0.7)'}
             />
             <Text style={[styles.controlButtonText, showHeatmap && styles.controlButtonTextActive]}>
               Heatmap
             </Text>
           </TouchableOpacity>
 
-{/*           <TouchableOpacity
-            style={styles.controlButton}
-            onPress={() => {
-              // Add filter functionality here
-            }}
+          <TouchableOpacity
+            style={[styles.controlButton, dateFilter === 'today' && styles.controlButtonActive]}
+            onPress={toggleTodayFilter}
           >
-            <Ionicons name="filter" size={16} color="rgba(255,255,255,0.7)" />
-            <Text style={styles.controlButtonText}>Filter</Text>
-          </TouchableOpacity> */}
+            <Ionicons
+              name="today"
+              size={16}
+              color={dateFilter === 'today' ? 'white' : 'rgba(255,255,255,0.7)'}
+            />
+            <Text style={[styles.controlButtonText, dateFilter === 'today' && styles.controlButtonTextActive]}>
+              Heute
+            </Text>
+          </TouchableOpacity>
         </ScrollView>
       </View>
 
@@ -184,6 +188,7 @@ const styles = StyleSheet.create({
     fontSize: 32,
     fontFamily: 'SpaceGrotesk_700Bold',
     textAlign: 'center',
+    flex: 1,
   },
   settingsButton: {
     width: 40,

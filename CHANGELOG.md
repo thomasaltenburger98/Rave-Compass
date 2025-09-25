@@ -5,7 +5,54 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - Personalized Discovery & Event Management
+## [Unreleased] - Bug Fixes, Festival Management & Push Notifications
+
+### Added
+- **Push Notification System**: Complete push notification implementation with Firebase Cloud Messaging
+- **Device Management**: Device token registration and push notification preferences
+- **iOS Push Notifications**: Apple Push Notification service integration with proper entitlements
+- **Graz Festival Data**: Added comprehensive seed data for Graz festival events and venues
+- **iOS App Certificates**: Added Apple Developer certificates and provisioning profiles for distribution
+
+### Changed
+- **Events Service**: Enhanced event filtering by selected festival with improved query performance
+- **Location Service**: Fixed location initialization issues and improved GPS accuracy
+- **Swipe Screen**: Enhanced swipe functionality with better error handling and state management
+- **Discovery Screen**: Fixed personalized events toggle data fetching and improved UI responsiveness
+- **Feedback System**: Enhanced artist feedback collection with improved validation
+- **Spotify Integration**: Added Spotify seed data for selected artists in database
+- **Custom Maps Module**: Improved native iOS map component with better location handling
+
+### Fixed
+- **Event Discovery**: Fixed multiple bugs in event search and filtering functionality
+- **Location Initialization**: Resolved GPS initialization issues on app startup
+- **Swipe Results**: Fixed display issues in swipe results screen
+- **API Hooks**: Improved error handling in data fetching hooks
+- **NowPlaying Component**: Fixed playback controls and state synchronization
+
+### Backend
+- **Push Notifications**: Added Firebase integration for push notification delivery
+- **Device Management**: New devices controller and service for token management
+- **Events API**: Enhanced with festival-specific filtering and improved pagination
+- **User Service**: Updated location handling and push notification preferences
+- **Database Schema**: Added push notification tables and device management models
+
+### Technical
+- **iOS Configuration**: Updated Xcode project with push notification capabilities
+- **Package Dependencies**: Added Firebase and push notification libraries
+- **Database Migrations**: Schema updates for push notification system
+- **Prisma Seed**: Enhanced with Graz festival data and Spotify integration
+
+### Git Commits
+- de6a182: Bug fixes in events service, discovery screen, swipe results, and API hooks
+- 5b0bf91: Added iOS certificates and app configuration updates
+- 147cd96: Swipe functionality fixes and Spotify seed data for artists
+- 5ff549d: Festival-specific event filtering and Graz festival seed data
+- 29a4024: Fixed personalized events toggle data fetching
+- 7b66533: Push notification merge conflict resolution
+- 862051c: Complete push notification system implementation
+
+## [Previous] - Personalized Discovery & Event Management
 
 ### Added
 - **Personalized Events Discovery**: Toggle for AI-powered personalized event recommendations with temporary random implementation

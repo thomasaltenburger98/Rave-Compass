@@ -55,8 +55,12 @@ const config: ExpoConfig = {
       },
     ],
   ],
+  updates: {
+    url: "https://u.expo.dev/dbf436a2-ffb8-4f6d-be71-7c20aec3594a"
+  },
   ios: {
     bundleIdentifier: 'com.tomaltenburger.raveradar',
+    runtimeVersion: "1.0.0",
     entitlements: {
       'aps-environment': isProdBuild ? 'production' : 'development',
     },

@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Modal, FlatList, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, FlatList, ActivityIndicator } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, useMemo, useEffect } from 'react';
@@ -18,103 +18,10 @@ import { LikesService } from '@/services/likesService';
 import { EventCard } from '../components/eventcard';
 import { usePersonalizedFilter } from '@/hooks/usePersonalizedFilter';
 import { hasIntroBeenShown } from '../screens/RecommendedFilterIntroScreen';
+import { GenreVibeModal } from 'components/ui/GenreVibeModal';
 
 type FilterItem = { id: string; label: string; disabled?: boolean };
 
-const GenreVibeModal = ({ visible, onClose, items, selectedItems, onToggle, title }: {
-  visible: boolean;
-  onClose: () => void;
-  items: FilterItem[];
-  selectedItems: string[];
-  onToggle: (item: string) => void;
-  title: string;
-}) => (
-  <Modal visible={visible} transparent animationType="fade">
-    <TouchableOpacity 
-      style={{
-        flex: 1,
-        backgroundColor: 'rgba(0,0,0,0.8)',
-        justifyContent: 'center',
-        alignItems: 'center',
-        paddingHorizontal: 32,
-      }}
-      activeOpacity={1}
-      onPress={onClose}
-    >
-      <TouchableOpacity
-        activeOpacity={1}
-        onPress={(e) => e.stopPropagation()}
-        style={{
-          backgroundColor: colors.bg[1],
-          borderRadius: 20,
-          padding: 24,
-          width: '100%',
-          maxHeight: '70%',
-        }}
-      >
-        <Text style={{
-          color: 'white',
-          fontSize: 20,
-          fontFamily: 'SpaceGrotesk_700Bold',
-          marginBottom: 20,
-          textAlign: 'center',
-        }}>
-          {title}
-        </Text>
-        
-        <ScrollView>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-            {items.map((item) => (
-              <TouchableOpacity
-                key={item.id}
-                disabled={item.disabled}
-                onPress={() => !item.disabled && onToggle(item.id)}
-                style={{
-                  backgroundColor: selectedItems.includes(item.id) ? colors.accent.techno : 'rgba(255,255,255,0.1)',
-                  paddingHorizontal: 16,
-                  paddingVertical: 10,
-                  borderRadius: 20,
-                  marginRight: 8,
-                  marginBottom: 8,
-                  borderWidth: 1,
-                  borderColor: selectedItems.includes(item.id) ? colors.accent.techno : 'rgba(255,255,255,0.2)',
-                  opacity: item.disabled ? 0.3 : 1,
-                }}
-              >
-                <Text style={{
-                  color: selectedItems.includes(item.id) ? 'white' : 'rgba(255,255,255,0.8)',
-                  fontSize: 14,
-                  fontFamily: 'Inter_400Regular',
-                }}>
-                  {item.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </ScrollView>
-
-        <TouchableOpacity
-          onPress={onClose}
-          style={{
-            backgroundColor: colors.accent.techno,
-            paddingVertical: 12,
-            borderRadius: 25,
-            marginTop: 20,
-            alignItems: 'center',
-          }}
-        >
-          <Text style={{
-            color: 'white',
-            fontSize: 16,
-            fontFamily: 'SpaceGrotesk_700Bold',
-          }}>
-            Fertig
-          </Text>
-        </TouchableOpacity>
-      </TouchableOpacity>
-    </TouchableOpacity>
-  </Modal>
-);
 
 export default function DiscoverScreen() {
   const [showGenreModal, setShowGenreModal] = useState(false);
@@ -607,31 +514,6 @@ export default function DiscoverScreen() {
         }}
         title="Vibe auswählen"
       />
-
-      {/* Floating Map Button */}
-      <TouchableOpacity
-        onPress={() => router.push('/map')}
-        style={{
-          position: 'absolute',
-          bottom: 25,
-          right: 24,
-          width: 60,
-          height: 60,
-          borderRadius: 30,
-          borderColor: colors.glass.border,
-          borderWidth: 1,
-          backgroundColor: colors.glass.border,
-          justifyContent: 'center',
-          alignItems: 'center',
-/*           shadowColor: colors.accent.techno,
-          shadowOffset: { width: 0, height: 0 },
-          shadowOpacity: 0.15,
-          shadowRadius: 15, */
-          elevation: 8,
-        }}
-      >
-        <Ionicons name="map" size={24} color="white" />
-      </TouchableOpacity>
 
       <StatusBar style="light" />
     </View>

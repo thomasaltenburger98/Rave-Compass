@@ -82,6 +82,9 @@ export function useEventsSearchQuery(params: {
     queryKey: [
       'events',
       'search',
+      params.from,
+      params.to,
+      params.city,
       params.q,
       params.genres,
       params.vibes,

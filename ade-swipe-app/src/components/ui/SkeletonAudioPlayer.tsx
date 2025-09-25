@@ -21,7 +21,7 @@ type Props = {
 
 export function SkeletonAudioPlayer({ 
   source, 
-  width = 300, 
+  width = 350, 
   height,
   shimmerDuration = 1500
 }: Props) {
@@ -30,11 +30,11 @@ export function SkeletonAudioPlayer({
   // Set default height based on source
   const defaultHeight = (() => {
     switch (source) {
-      case 'spotify': return 352;
-      case 'soundcloud': return 166;
-      case 'youtube': return 200;
-      case 'apple': return 150;
-      default: return 200;
+      case 'spotify': return 420;
+      case 'soundcloud': return 400;
+      case 'youtube': return 280;
+      case 'apple': return 200;
+      default: return 280;
     }
   })();
 

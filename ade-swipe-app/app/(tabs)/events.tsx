@@ -1,5 +1,6 @@
-import { View, Text, ScrollView } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '@/theme/tokens';
 import { useLikesStore } from '@/state/useLikesStore';
@@ -19,14 +20,15 @@ const formatDate = (dateString: string) => {
 const formatTime = (dateString: string) => fmtTime(dateString, 'en-GB');
 
 const EventCard = ({ event }: { event: Event }) => (
-  <View style={{
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)'
-  }}>
+  <TouchableOpacity onPress={() => router.push(`/event/${event.id}`)}>
+    <View style={{
+      backgroundColor: 'rgba(255,255,255,0.1)',
+      borderRadius: 12,
+      padding: 16,
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: 'rgba(255,255,255,0.1)'
+    }}>
     <Text style={{
       color: 'white',
       fontSize: 18,
@@ -52,7 +54,8 @@ const EventCard = ({ event }: { event: Event }) => (
     }}>
       🕐 {formatTime(event.startAt)}{event.endAt ? ` - ${formatTime(event.endAt)}` : ''}
     </Text>
-  </View>
+    </View>
+  </TouchableOpacity>
 );
 
 export default function EventsScreen() {

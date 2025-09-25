@@ -34,7 +34,7 @@ export default function SwipeResults() {
 
   const handleNavigateToProfile = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    router.push('/(tabs)/profile');
+    router.push('/music-profile');
   };
 
   // Show ad display wrapper while loading or during ad display
@@ -476,7 +476,7 @@ export default function SwipeResults() {
               fontFamily: 'SpaceGrotesk_600SemiBold',
               marginLeft: 12,
             }}>
-              Manage Profile Settings
+              Customize Music Taste
             </Text>
           </TouchableOpacity>
         </View>

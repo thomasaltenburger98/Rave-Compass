@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState, createContext, useContext, useImperativeHandle, forwardRef } from 'react';
 import { View, PanResponder, Animated, Dimensions } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useSwipeFeedbackStore } from '@/state/useSwipeFeedbackStore';
 
 const { width } = Dimensions.get('window');
 
@@ -70,6 +71,8 @@ export const SwipeCardSimple = forwardRef<SwipeCardRef, Props>(({ onLike, onSkip
   const isAnimating = useRef(false);
   const [blockSwipe, setBlockSwipe] = useState(false);
   const blockSwipeRef = useRef(false);
+  const triggerHighlight = useSwipeFeedbackStore(state => state.triggerHighlight);
+  const setPreview = useSwipeFeedbackStore(state => state.setPreview);
 
   // Update both state and ref when blocking changes
   const updateBlockSwipe = (block: boolean) => {
@@ -160,14 +163,25 @@ export const SwipeCardSimple = forwardRef<SwipeCardRef, Props>(({ onLike, onSkip
     },
     onPanResponderMove: (_, gestureState) => {
       if (isAnimating.current) return;
-      
+
       pan.setValue({ x: gestureState.dx, y: gestureState.dy });
       rotation.setValue(gestureState.dx / width * 30);
+
+      // Preview highlight while dragging
+      if (gestureState.dx < -10) {
+        setPreview('dislike');
+      } else if (gestureState.dx > 10) {
+        setPreview('like');
+      } else {
+        setPreview(null);
+      }
     },
     onPanResponderRelease: (_, gestureState) => {
       if (isAnimating.current) return;
       
       pan.flattenOffset();
+      // Clear preview when releasing (will be re-set via highlight if swipe completes)
+      setPreview(null);
       
       const threshold = width * 0.4;
       const velocity = gestureState.vx;
@@ -204,7 +218,14 @@ export const SwipeCardSimple = forwardRef<SwipeCardRef, Props>(({ onLike, onSkip
           try {
             if (direction === 'right') {
               onLike();
+              try { triggerHighlight('like'); } catch {}
             } else {
+              // Trigger global dislike highlight before executing skip callback
+              try {
+                triggerHighlight('dislike');
+              } catch (e) {
+                console.warn('Failed to trigger dislike highlight', e);
+              }
               onSkip();
             }
           } catch (error) {

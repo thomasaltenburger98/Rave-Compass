@@ -4,6 +4,7 @@ import { Canvas, Circle, Path, Skia } from '@shopify/react-native-skia';
 import { colors } from '@/theme/tokens';
 import { usePlayerStore } from '@/state/usePlayerStore';
 import { Ionicons } from '@expo/vector-icons';
+import { useSwipeFeedbackStore } from '@/state/useSwipeFeedbackStore';
 
 interface NowPlayingPillProps {
   onTriggerLike?: () => void;
@@ -13,7 +14,12 @@ interface NowPlayingPillProps {
 export function NowPlayingPill({ onTriggerLike, onTriggerSkip }: NowPlayingPillProps = {}) {
   const [expanded, setExpanded] = useState(false);
   const { isPlaying, current, source, play, pause, resume } = usePlayerStore();
-  const size = 56;
+  const highlightDislike = useSwipeFeedbackStore(state => state.highlightDislike);
+  const previewDislike = useSwipeFeedbackStore(state => state.previewDislike);
+  const hightlightLike = useSwipeFeedbackStore(state => state.highlightLike);
+  const previewLike = useSwipeFeedbackStore(state => state.previewLike);
+
+  const size = 70;
   const cx = size / 2;
   const cy = size / 2;
   const r = size / 2 - 4;
@@ -67,82 +73,19 @@ export function NowPlayingPill({ onTriggerLike, onTriggerSkip }: NowPlayingPillP
   if (!current) return null;
   
   return (
-    <View style={{ position: 'absolute', left: 16, right: 16, bottom: 30 }}>
-      {/* Track Info Container */}
-      <Pressable
-        onPress={handlePlayPause}
-        accessibilityRole="button"
-        accessibilityLabel={isPlaying ? "Pause" : "Play"}
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingVertical: 16,
-          paddingHorizontal: 20,
-          backgroundColor: colors.glass.border,
-          borderRadius: 24,
-          borderWidth: 1,
-          borderColor: 'rgba(255,255,255,0.08)',
-          shadowColor: '#000',
-          shadowOpacity: 0.3,
-          shadowRadius: 12,
-          shadowOffset: { width: 0, height: 6 },
-          elevation: 8,
-          width: '60%',
-          marginLeft: '20%'
-        }}
-      >
-        {/* Track info */}
-        <View style={{ flex: 1 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 2 }}>
-            <Text
-              style={{
-                color: 'white',
-                fontFamily: 'SpaceGrotesk_700Bold',
-                fontSize: 15,
-                flex: 1
-              }}
-              numberOfLines={1}
-            >
-              {displayArtist}
-            </Text>
-            {source && (
-              <Text
-                style={{
-                  color: sourceColor,
-                  fontSize: 10,
-                  fontFamily: 'Inter_500Medium',
-                  textTransform: 'uppercase',
-                  marginLeft: 8,
-                }}
-              >
-                {source}
-              </Text>
-            )}
-          </View>
-          {current.genre && (
-          <Text
-              style={{
-                color: 'rgba(255,255,255,0.7)',
-                fontFamily: 'Inter_400Regular',
-                fontSize: 12
-              }}
-              numberOfLines={1}>
-              Genre: { current.genre }
-          </Text>
-          )}
-        </View>
-      </Pressable>
-
+    <View style={{ position: 'absolute', left: 16, right: 16, bottom: 105 }}>
       {/* Dislike Button - Left */}
       <Pressable
         style={({ pressed }) => ({
           position: 'absolute',
-          left: 8,
+          left: 32,
           top: 8,
-          width: 56,
-          height: 56,
-          borderRadius: 28,
-          backgroundColor: pressed ? 'rgba(255, 107, 107, 0.9)' : colors.glass.border,
+          width: 70,
+          height: 70,
+          borderRadius: 35,
+          backgroundColor: (highlightDislike || previewDislike)
+            ? 'rgba(255, 107, 107, 0.95)'
+            : (pressed ? 'rgba(255, 107, 107, 0.9)' : colors.glass.border),
           justifyContent: 'center',
           alignItems: 'center',
 /*           shadowColor: '#ff6b6b',
@@ -162,19 +105,19 @@ export function NowPlayingPill({ onTriggerLike, onTriggerSkip }: NowPlayingPillP
           }
         }}
       >
-        <Ionicons name="heart-dislike" size={24} color="white" />
+        <Ionicons name="heart-dislike" size={32} color="white" />
       </Pressable>
 
       {/* Like Button - Right */}
       <Pressable
         style={({ pressed }) => ({
           position: 'absolute',
-          right: 8,
+          right: 32,
           top: 8,
-          width: 56,
-          height: 56,
-          borderRadius: 28,
-          backgroundColor: pressed ? 'rgba(144, 238, 144, 0.9)' : colors.glass.border,
+          width: 70,
+          height: 70,
+          borderRadius: 35,
+          backgroundColor: (hightlightLike || previewLike) ? 'rgba(144, 238, 144, 0.9)' : (pressed ? 'rgba(144, 238, 144, 0.9)' : colors.glass.border),
           justifyContent: 'center',
           alignItems: 'center',
 /*           shadowColor: '#90ee90',
@@ -194,7 +137,7 @@ export function NowPlayingPill({ onTriggerLike, onTriggerSkip }: NowPlayingPillP
           }
         }}
       >
-        <Ionicons name="heart" size={24} color="white" />
+        <Ionicons name="heart" size={32} color="white" />
       </Pressable>
     </View>
   );

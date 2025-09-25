@@ -9,6 +9,7 @@ export interface FilterState {
   distanceFilter: '15' | '30' | null;
   personalizedEvents: boolean;
   sortBy: 'likes' | 'time' | 'distance';
+  dateFilter: 'today' | 'all' | null;
 
   // Shared displayed events for Map
   displayedEvents: Event[];
@@ -20,6 +21,7 @@ export interface FilterState {
   setDistanceFilter: (filter: '15' | '30' | null) => void;
   setPersonalizedEvents: (enabled: boolean, hasGenreProfile?: boolean) => void;
   setSortBy: (sort: 'likes' | 'time' | 'distance') => void;
+  setDateFilter: (filter: 'today' | 'all' | null) => void;
   setDisplayedEvents: (events: Event[]) => void;
 
   // Helper actions
@@ -36,6 +38,7 @@ export const useFilterStore = create<FilterState>((set, get) => ({
   distanceFilter: null,
   personalizedEvents: false,
   sortBy: 'likes',
+  dateFilter: null,
   displayedEvents: [],
   
   // Actions
@@ -50,6 +53,8 @@ export const useFilterStore = create<FilterState>((set, get) => ({
   setPersonalizedEvents: (enabled: boolean) => set({ personalizedEvents: enabled }),
   
   setSortBy: (sort: 'likes' | 'time' | 'distance') => set({ sortBy: sort }),
+
+  setDateFilter: (filter: 'today' | 'all' | null) => set({ dateFilter: filter }),
 
   setDisplayedEvents: (events: Event[]) => set({ displayedEvents: events }),
   
@@ -77,5 +82,6 @@ export const useFilterStore = create<FilterState>((set, get) => ({
     distanceFilter: null,
     personalizedEvents: false,
     sortBy: 'likes',
+    dateFilter: null,
   }),
 }));
