@@ -30,6 +30,9 @@ const config: ExpoConfig = {
     'expo-router',
     'expo-font',
     'expo-notifications',
+    'expo-background-task',
+    'expo-build-properties',
+    'expo-secure-store',
     [
       'expo-location',
       {
@@ -86,7 +89,6 @@ const config: ExpoConfig = {
       foregroundImage: './assets/adaptive-icon.png',
       backgroundColor: '#ffffff',
     },
-    edgeToEdge: true,
     permissions: [
       'ACCESS_FINE_LOCATION',
       'ACCESS_COARSE_LOCATION',

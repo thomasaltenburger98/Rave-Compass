@@ -163,14 +163,14 @@ export default function DiscoverScreen() {
       setDisplayedEvents([]);
       setSharedDisplayedEvents([]);
     }
-  }, [memoizedEvents, currentSkip, setSharedDisplayedEvents]);
+  }, [memoizedEvents, currentSkip]);
 
   // Reset pagination when filters change
   useEffect(() => {
     setCurrentSkip(0);
     setDisplayedEvents([]);
     setSharedDisplayedEvents([]);
-  }, [searchQuery, selectedGenres, selectedVibes, distanceFilter, sortBy, personalizedEvents, setSharedDisplayedEvents]);
+  }, [searchQuery, selectedGenres, selectedVibes, distanceFilter, sortBy, personalizedEvents]);
 
   // Update displayed events when data changes (without triggering additional requests)
   useEffect(() => {
@@ -181,7 +181,7 @@ export default function DiscoverScreen() {
       setDisplayedEvents([]);
       setSharedDisplayedEvents([]);
     }
-  }, [isLoading, events, currentSkip, setSharedDisplayedEvents]);
+  }, [isLoading, events, currentSkip]);
 
   const availableGenres = useMemo(() => {
     return (genresData ?? []).map(g => ({

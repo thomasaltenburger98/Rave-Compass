@@ -87,6 +87,16 @@ export class EventsController {
     const result = await this.eventsService.search(dto, userId);
     result.events = await this.mergeEventsWithETA(result.events, userId);
 
+
+    // Filter by ETA if 'eta' query param is provided
+    if (eta) {
+      const etaLimit = parseInt(eta);
+      result.events = result.events.filter((event) => {
+        // Only include events with eta <= etaLimit (and eta not null)
+        return event.eta !== null && event.eta <= etaLimit;
+      });
+    }
+
     // Handle distance sorting after ETA data is merged
     if (dto.sortBy === 'distance') {
       result.events = result.events.sort((a, b) => {
