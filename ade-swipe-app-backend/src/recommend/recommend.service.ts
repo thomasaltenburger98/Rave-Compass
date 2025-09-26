@@ -735,35 +735,46 @@ export class RecommendService {
     };
   }
 
-  async getFeed(params: { userId?: string; limit: number }) {
-    const { userId, limit } = params;
+  // TODO
+  async getFeed(params: { userId?: string; limit?: number; skip?: number; take?: number }) {
+    const { userId, limit, skip, take } = params;
 
-    // Get events with full artist and track information
-    const events = await this.prisma.event.findMany({
-      take: limit,
-      orderBy: { startAt: 'desc' },
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { festivalSelection: true },
+    });
+    const festivalId = user?.festivalSelection?.festivalId;
+
+    console.log('[getFeed] user:', userId, 'festivalId:', festivalId);
+    
+    // Use take parameter first, then limit, then default
+    const takeParam = take || limit || 10;
+
+    // Count total first for pagination end detection
+    const totalForFestival = festivalId
+      ? await this.prisma.lineup.count({ where: { event: { festivalId } } })
+      : await this.prisma.lineup.count();
+
+    // Query lineups directly (artist + event) filtered by festival
+    const lineups = await this.prisma.lineup.findMany({
+      skip: skip,
+      take: takeParam,
+      where: festivalId ? { event: { festivalId } } : undefined,
+      orderBy: [{ event: { startAt: 'desc' } }],
       include: {
-        lineup: {
+        artist: {
           include: {
-            artist: {
-              include: {
-                genre: true,
-                subgenres: {
-                  include: {
-                    subgenre: true,
-                  },
-                },
-                facets: {
-                  include: {
-                    facet: true,
-                  },
-                },
-              },
-            },
+            genre: true,
+            subgenres: { include: { subgenre: true } },
+            facets: { include: { facet: true } },
           },
         },
+        event: true,
       },
     });
+
+    console.log(`[getFeed] Retrieved ${lineups.length} lineup entries for user ${userId}`);
+    console.log(`[getFeed] total lineup entries for this filter: ${totalForFestival}`);
 
     // Get user profile for scoring if userId is provided
     let profile: UserProfile | null = null;
@@ -771,18 +782,18 @@ export class RecommendService {
       profile = await this.feedbackService.getUserProfile(userId);
     }
 
-    // Transform events into feed items
-    const feedItems = events.map((event, index) => {
-      const mainArtist = event.lineup[0]?.artist;
-
-      // Calculate score based on user profile or use default
-      let score = 0.95 - index * 0.05; // Default descending scores
+    // Build feed items from lineups directly
+  const isLastPage = (skip || 0) + lineups.length >= totalForFestival;
+  const feedItems = lineups.map((l, index) => {
+      const mainArtist = l.artist;
+      const event = l.event;
+      // Calculate score based on user profile or use default (descending bias by index)
+      let score = 0.95 - index * 0.01; // smaller decrement since list is already flattened
       if (profile && mainArtist) {
         const scoreDetails = this.calculateArtistScore(mainArtist, profile);
         score = Math.max(0, Math.min(1, scoreDetails.totalScore));
       }
 
-      // Create track information (simulated from artist data)
       const track = {
         id: `track_${mainArtist?.id || event.id}`,
         artistId: mainArtist?.id,
@@ -794,7 +805,9 @@ export class RecommendService {
           : null,
       };
 
+      let lastPaginationReached = isLastPage;
       return {
+        lastPaginationReached,
         track,
         artist: mainArtist
           ? {

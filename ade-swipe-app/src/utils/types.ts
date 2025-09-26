@@ -214,7 +214,7 @@ export type Lineup = {
   artist: Artist;
 };
 
-export type FeedItem = { track: Track; artist: Artist; event?: Event; score?: number };
+export type FeedItem = { track: Track; artist: Artist; event?: Event; score?: number; lastPaginationReached?: boolean };
 
 export type FeedbackAction = 'LIKE' | 'skip' | 'DISLIKE';
 

@@ -5,9 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - Bug Fixes, Festival Management & Push Notifications
+## [Unreleased] - ADE Artist Expansion & Feed Pagination
 
 ### Added
+- **ADE Artist Catalog Expansion**: Added 18 new ADE techno/house/progressive artists with detailed music profiles
+- **ADE Event Venues**: Added 6 new ADE events across Amsterdam venues
+- **Feed Pagination System**: Implemented skip/take parameters for infinite scroll functionality
+- **Festival-Based Filtering**: Enhanced feed filtering by user's selected festival
+- **Pagination End Detection**: Added lastPagination detection for proper infinite swipe termination
 - **Push Notification System**: Complete push notification implementation with Firebase Cloud Messaging
 - **Device Management**: Device token registration and push notification preferences
 - **iOS Push Notifications**: Apple Push Notification service integration with proper entitlements
@@ -15,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **iOS App Certificates**: Added Apple Developer certificates and provisioning profiles for distribution
 
 ### Changed
+- **Recommendation Feed Service**: Enhanced with pagination support (skip/take parameters) and festival-specific filtering
+- **Frontend API Integration**: Updated endpoints and hooks to support new pagination system for feed swipe 
+- **SwipeDeck Component**: Enhanced feed handling with improved infinite scroll support
+- **EventMap & EventCard**: Updated components for better integration with new artist data
+- **Location Store**: Enhanced functionality for better location-based features
+- **Type Definitions**: Updated frontend types to support new pagination and artist data structures
 - **Events Service**: Enhanced event filtering by selected festival with improved query performance
 - **Location Service**: Fixed location initialization issues and improved GPS accuracy
 - **Swipe Screen**: Enhanced swipe functionality with better error handling and state management
@@ -31,6 +42,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **NowPlaying Component**: Fixed playback controls and state synchronization
 
 ### Backend
+- **Recommendation Controller**: Added pagination parameters (skip/take) to feed endpoint for infinite scroll
+- **Recommendation Service**: Enhanced getFeed method with festival-based filtering and pagination logic
+- **Database Seed Data**: Massive expansion with 18 new ADE artists, 6 new events, and 56 new tracks
+- **Event Lineups**: Created comprehensive lineups for new ADE events across Amsterdam venues
+- **Track Integration**: Added multi-platform track support (Spotify, YouTube, SoundCloud) for new artists
 - **Push Notifications**: Added Firebase integration for push notification delivery
 - **Device Management**: New devices controller and service for token management
 - **Events API**: Enhanced with festival-specific filtering and improved pagination
@@ -38,12 +54,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Database Schema**: Added push notification tables and device management models
 
 ### Technical
+- **Feed Pagination Logic**: Implemented skip/take pagination with end-of-feed detection for infinite scroll
+- **Festival-Based Queries**: Enhanced database queries to filter by user's selected festival
+- **Lineup-Based Feed**: Restructured feed query: get lineups directly instead of events for better performance
+- **Artist Data Integration**: Comprehensive artist profile system with genre/subgenre/facet classifications
+- **Multi-Platform Track Support**: Added Spotify, YouTube, and SoundCloud integration for new artists
 - **iOS Configuration**: Updated Xcode project with push notification capabilities
 - **Package Dependencies**: Added Firebase and push notification libraries
 - **Database Migrations**: Schema updates for push notification system
-- **Prisma Seed**: Enhanced with Graz festival data and Spotify integration
+- **Prisma Seed**: Enhanced with massive ADE artist catalog and event data
 
 ### Git Commits
+- [Current]: ADE artist catalog expansion and feed pagination implementation
 - de6a182: Bug fixes in events service, discovery screen, swipe results, and API hooks
 - 5b0bf91: Added iOS certificates and app configuration updates
 - 147cd96: Swipe functionality fixes and Spotify seed data for artists

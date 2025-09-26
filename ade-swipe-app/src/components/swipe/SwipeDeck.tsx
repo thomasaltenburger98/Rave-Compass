@@ -10,6 +10,7 @@ type Props<T> = {
   onLike: (item: Item<T>) => void;
   onSkip: (item: Item<T>) => void;
   onLoadMore?: () => void;
+  onFeedExhausted?: () => void; // Called when last page consumed
 };
 
 export interface SwipeDeckRef {
@@ -17,13 +18,16 @@ export interface SwipeDeckRef {
   triggerSkip: () => void;
 }
 
-export const SwipeDeck = forwardRef<SwipeDeckRef, Props<any>>(({ items, renderCard, onLike, onSkip, onLoadMore }, ref) => {
+export const SwipeDeck = forwardRef<SwipeDeckRef, Props<any>>(({ items, renderCard, onLike, onSkip, onLoadMore, onFeedExhausted }, ref) => {
   const [stack, setStack] = useState(items);
   const swipeCardRef = useRef<SwipeCardRef>(null);
+  const loadingMoreRef = useRef(false); // verhindert mehrfaches Triggern
 
   // Update stack when items change
   useEffect(() => {
     setStack(items);
+    // Reset loading flag nachdem neue Items ankamen (oder auch nicht)
+    loadingMoreRef.current = false;
   }, [items]);
 
   const handleLike = useCallback(() => {
@@ -35,9 +39,17 @@ export const SwipeDeck = forwardRef<SwipeDeckRef, Props<any>>(({ items, renderCa
           console.log('Calling onLike for item:', prev[0].key);
           onLike(prev[0]);
         }
-        if (newStack.length === 0 && onLoadMore) {
-          console.log('Stack empty, triggering load more...');
-          onLoadMore();
+        const currentTop = prev[0];
+        const paginationEnded = currentTop?.lastPaginationReached;
+        if (newStack.length === 0) {
+          if (paginationEnded) {
+            console.log('[SwipeDeck] Feed exhausted after like');
+            onFeedExhausted?.();
+          } else if (onLoadMore && !loadingMoreRef.current) {
+            console.log('Stack empty, triggering load more...');
+            loadingMoreRef.current = true;
+            onLoadMore();
+          }
         }
         return newStack;
       });
@@ -55,9 +67,17 @@ export const SwipeDeck = forwardRef<SwipeDeckRef, Props<any>>(({ items, renderCa
           console.log('Calling onSkip for item:', prev[0].key);
           onSkip(prev[0]);
         }
-        if (newStack.length === 0 && onLoadMore) {
-          console.log('Stack empty, triggering load more...');
-          onLoadMore();
+        const currentTop = prev[0];
+        const paginationEnded = currentTop?.lastPaginationReached;
+        if (newStack.length === 0) {
+          if (paginationEnded) {
+            console.log('[SwipeDeck] Feed exhausted after skip');
+            onFeedExhausted?.();
+          } else if (onLoadMore && !loadingMoreRef.current) {
+            console.log('Stack empty, triggering load more...');
+            loadingMoreRef.current = true;
+            onLoadMore();
+          }
         }
         return newStack;
       });

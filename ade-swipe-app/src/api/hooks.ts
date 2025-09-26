@@ -26,9 +26,19 @@ import {
   getUserFestivalSelection
 } from './festivals';
 
-export function useFeedQuery() {
+export function useFeedQuery(params?: { skip?: number; take?: number; limit?: number }) {
   // TODO remove "track" from "feed": "track" is not needed anymore because feeds should only represent the artist itself, not the track
-  return useQuery<FeedItem[]>({ queryKey: ['feed', 'next'], queryFn: () => getFeedNext() });
+  const rawSkip = params?.skip ?? 0;
+  const take = params?.take ?? params?.limit ?? 10;
+  // Normalize skip to page boundary (multiples of take)
+  const normalizedSkip = Math.floor(rawSkip / take) * take;
+  const keyIndex = Math.floor(normalizedSkip / take);
+
+  return useQuery<FeedItem[]>({
+    // Use normalized values so React Query caches a single request per page
+    queryKey: ['feed', 'page', keyIndex, take],
+    queryFn: () => getFeedNext({ ...params, skip: normalizedSkip, take }),
+  });
 }
 
 export function useFeedbackMutation() {

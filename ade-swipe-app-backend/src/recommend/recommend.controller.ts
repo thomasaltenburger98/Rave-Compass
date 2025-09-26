@@ -63,11 +63,15 @@ export class RecommendController {
   getFeed(
     @Request() req: AuthenticatedRequest,
     @Query('limit') limit?: string,
+    @Query('skip') skip?: string,
+    @Query('take') take?: string,
   ) {
     const userId = req.user.sub;
     return this.recommendService.getFeed({
       userId,
-      limit: limit ? parseInt(limit) : 10,
+      limit: limit ? parseInt(limit) : undefined,
+      skip: skip ? parseInt(skip) : undefined,
+      take: take ? parseInt(take) : undefined,
     });
   }
 

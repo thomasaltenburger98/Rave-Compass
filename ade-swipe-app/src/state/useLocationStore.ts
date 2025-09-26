@@ -165,7 +165,6 @@ export const useLocationStore = create<LocationState>((set, get) => ({
       isLocationEnabled: true,
     });
     
-    debugger;
     console.log('Location updated:', {
       lat: location.latitude,
       lng: location.longitude,

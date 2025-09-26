@@ -66,8 +66,8 @@ async function main() {
   console.log(`✅ Created ${userArtistFeedback.length} user artist feedback`);
 
   // Create tracks from frontend seed data
-  const tracks = await createTracks(artists);
-  console.log(`✅ Prepared ${tracks.length} track entries`);
+  //const tracks = await createTracks(artists);
+  //console.log(`✅ Prepared ${tracks.length} track entries`);
 
   // Generate recommended feed items
   const feedItems = await generateRecommendedFeed(events, artists, users);
@@ -363,6 +363,259 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
         { facetId: 'no-vocals', weight: 0.25 },
       ],
     },
+    // Newly added ADE Techno / House / Progressive Artists
+    {
+      name: 'Adam Beyer',
+      genreId: 'techno',
+      spotifyId: '1btv9qmIpbp7q1ixCYNdHu',
+      subgenres: [
+        { subgenreId: 'techno.peak', weight: 1.0 },
+        { subgenreId: 'techno.hard', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'driving', weight: 1.0 },
+        { facetId: 'dark', weight: 0.5 },
+        { facetId: 'energetic', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Black Coffee',
+      genreId: 'house',
+      spotifyId: '6wMr4zKPrrR0UVz08WtUWc',
+      subgenres: [
+        { subgenreId: 'house.afro', weight: 1.0 },
+        { subgenreId: 'house.deep', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'groovy', weight: 1.0 },
+        { facetId: 'vocals', weight: 0.5 },
+        { facetId: 'melodic', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Carl Craig',
+      genreId: 'techno',
+      spotifyId: '17dbJyUCrxh4I7iyUrjaHU',
+      subgenres: [
+        { subgenreId: 'techno.melodic', weight: 1.0 },
+        { subgenreId: 'techno.hypnotic', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'experimental', weight: 1.0 },
+        { facetId: 'classic', weight: 0.5 },
+        { facetId: 'melodic', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Chris Liebing',
+      genreId: 'techno',
+      spotifyId: '21444lX8gpmOX36icLmbFI',
+      subgenres: [
+        { subgenreId: 'techno.hard', weight: 1.0 },
+        { subgenreId: 'techno.hypnotic', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'dark', weight: 1.0 },
+        { facetId: 'driving', weight: 0.5 },
+        { facetId: 'minimal', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Dave Clarke',
+      genreId: 'techno',
+      spotifyId: '6Fr9aJBxyMOkTFF0b9JZrQ',
+      subgenres: [
+        { subgenreId: 'techno.hard', weight: 1.0 },
+        { subgenreId: 'techno.peak', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'dark', weight: 1.0 },
+        { facetId: 'driving', weight: 0.5 },
+        { facetId: 'classic', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Don Diablo',
+      genreId: 'house',
+      spotifyId: '1l2ekx5skC4gJH8djERwh1',
+      subgenres: [
+        { subgenreId: 'house.progressive', weight: 1.0 },
+        { subgenreId: 'progressive-house.melodic', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'uplifting', weight: 1.0 },
+        { facetId: 'anthemic', weight: 0.5 },
+        { facetId: 'vocals', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Dubfire',
+      genreId: 'techno',
+      spotifyId: '3bVYqr2NfmwmL4YJisWhJI',
+      subgenres: [
+        { subgenreId: 'techno.hypnotic', weight: 1.0 },
+        { subgenreId: 'minimal-techno.hypnotic', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'dark', weight: 1.0 },
+        { facetId: 'minimal', weight: 0.5 },
+        { facetId: 'hypnotic', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'DVS1',
+      genreId: 'techno',
+      spotifyId: '2xrOogbM0l6NzOSp4zZ3IP',
+      subgenres: [
+        { subgenreId: 'techno.hypnotic', weight: 1.0 },
+        { subgenreId: 'techno.hard', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'dark', weight: 1.0 },
+        { facetId: 'hypnotic', weight: 0.5 },
+        { facetId: 'minimal', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Enrico Sangiuliano',
+      genreId: 'techno',
+      spotifyId: '1u7DsNFbakULvxnDGtMm90',
+      subgenres: [
+        { subgenreId: 'techno.peak', weight: 1.0 },
+        { subgenreId: 'techno.melodic', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'melodic', weight: 1.0 },
+        { facetId: 'driving', weight: 0.5 },
+        { facetId: 'energetic', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'I Hate Models',
+      genreId: 'techno',
+      spotifyId: '0KqSULB80ft2H3aFg6kJmN',
+      subgenres: [
+        { subgenreId: 'techno.hard', weight: 1.0 },
+        { subgenreId: 'techno.melodic', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'dark', weight: 1.0 },
+        { facetId: 'energetic', weight: 0.5 },
+        { facetId: 'emotional', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Ilario Alicante',
+      genreId: 'techno',
+      spotifyId: '4dCGOzY3HL7dZnQ8XU7DDD',
+      subgenres: [
+        { subgenreId: 'techno.peak', weight: 1.0 },
+        { subgenreId: 'techno.melodic', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'groovy', weight: 1.0 },
+        { facetId: 'driving', weight: 0.5 },
+        { facetId: 'melodic', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Jamie Jones',
+      genreId: 'house',
+      spotifyId: '4admDxmnri5Zco0xYrJ0ji',
+      subgenres: [
+        { subgenreId: 'house.tech', weight: 1.0 },
+        { subgenreId: 'tech-house.raw', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'groovy', weight: 1.0 },
+        { facetId: 'vocals', weight: 0.5 },
+        { facetId: 'minimal', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Jan Blomqvist',
+      genreId: 'techno',
+      spotifyId: '5wMlMjOLeJfS5DfxqGfm83',
+      subgenres: [
+        { subgenreId: 'techno.melodic', weight: 1.0 },
+        { subgenreId: 'progressive-house.melodic', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'melodic', weight: 1.0 },
+        { facetId: 'vocals', weight: 0.5 },
+        { facetId: 'emotional', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Ben Klock',
+      genreId: 'techno',
+      spotifyId: '1vJHfCreWAS46V8RZ67ojo',
+      subgenres: [
+        { subgenreId: 'techno.hypnotic', weight: 1.0 },
+        { subgenreId: 'techno.hard', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'dark', weight: 1.0 },
+        { facetId: 'minimal', weight: 0.5 },
+        { facetId: 'driving', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Andrea Oliva',
+      genreId: 'house',
+      spotifyId: '6oqv4rbOMlOZNOUoDFgBSp',
+      subgenres: [
+        { subgenreId: 'house.progressive', weight: 1.0 },
+        { subgenreId: 'house.deep', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'groovy', weight: 1.0 },
+        { facetId: 'melodic', weight: 0.5 },
+        { facetId: 'driving', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Agents of Time',
+      genreId: 'techno',
+      spotifyId: '6Jbyd4qzEtbFtswZP1o6Ht',
+      subgenres: [
+        { subgenreId: 'techno.melodic', weight: 1.0 },
+        { subgenreId: 'progressive-house.melodic', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'melodic', weight: 1.0 },
+        { facetId: 'atmospheric', weight: 0.5 },
+        { facetId: 'hypnotic', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'Camelphat',
+      genreId: 'house',
+      spotifyId: '240wlM8vDrf6S4zCyzGj2W',
+      subgenres: [
+        { subgenreId: 'house.progressive', weight: 1.0 },
+        { subgenreId: 'house.tech', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'melodic', weight: 1.0 },
+        { facetId: 'vocals', weight: 0.5 },
+        { facetId: 'anthemic', weight: 0.25 },
+      ],
+    },
+    {
+      name: 'East End Dubs',
+      genreId: 'tech-house',
+      spotifyId: '5nw8Cj9x9XXKDuuNhl5mF7',
+      subgenres: [
+        { subgenreId: 'tech-house.minimal', weight: 1.0 },
+        { subgenreId: 'house.tech', weight: 0.5 },
+      ],
+      facets: [
+        { facetId: 'minimal', weight: 1.0 },
+        { facetId: 'groovy', weight: 0.5 },
+        { facetId: 'rolling', weight: 0.25 },
+      ],
+    },
     {
       name: 'Tale of Us',
       genreId: 'techno',
@@ -625,6 +878,79 @@ async function createEvents(artists: any[], festivals: any[]) {
       ticketUrl: 'https://awakenings.com/ade',
       lineup: ['Charlotte de Witte', 'Amelie Lens', 'Tale of Us'],
       likes: 10,
+      latitude: 52.3861,
+      longitude: 4.8776,
+    },
+    // Newly added ADE events featuring the new artists
+    {
+      name: 'ADE Techno Icons Night',
+      city: 'Amsterdam',
+      venue: 'Warehouse Elementenstraat',
+      startAt: new Date('2025-10-23T20:00:00Z'),
+      endAt: new Date('2025-10-24T05:00:00Z'),
+      ticketUrl: 'https://ade.nl/techno-icons',
+      lineup: ['Adam Beyer', 'Ben Klock', 'Chris Liebing', 'DVS1'],
+      likes: 48,
+      latitude: 52.3865,
+      longitude: 4.8422,
+    },
+    {
+      name: 'ADE Melodic & Progressive Showcase',
+      city: 'Amsterdam',
+      venue: 'Paradiso',
+      startAt: new Date('2025-10-24T19:00:00Z'),
+      endAt: new Date('2025-10-25T04:30:00Z'),
+      ticketUrl: 'https://ade.nl/melodic-progressive',
+      lineup: ['Innellea', 'Agents of Time', 'Enrico Sangiuliano', 'Guy J'],
+      likes: 52,
+      latitude: 52.3638,
+      longitude: 4.8835,
+    },
+    {
+      name: 'ADE House & Groove Session',
+      city: 'Amsterdam',
+      venue: 'Shelter',
+      startAt: new Date('2025-10-25T18:00:00Z'),
+      endAt: new Date('2025-10-26T02:00:00Z'),
+      ticketUrl: 'https://ade.nl/house-groove',
+      lineup: ['Black Coffee', 'Jamie Jones', 'Camelphat', 'Hot Since 82'],
+      likes: 44,
+      latitude: 52.3840,
+      longitude: 4.9003,
+    },
+    {
+      name: 'ADE Underground Assault',
+      city: 'Amsterdam',
+      venue: 'Underground Bunker',
+      startAt: new Date('2025-10-26T22:00:00Z'),
+      endAt: new Date('2025-10-27T07:00:00Z'),
+      ticketUrl: 'https://ade.nl/underground-assault',
+      lineup: ['I Hate Models', 'Helena Hauff', '999999999', 'Dubfire'],
+      likes: 41,
+      latitude: 52.3598,
+      longitude: 4.8856,
+    },
+    {
+      name: 'ADE Legends & Classics',
+      city: 'Amsterdam',
+      venue: 'Melkweg',
+      startAt: new Date('2025-10-24T21:00:00Z'),
+      endAt: new Date('2025-10-25T05:30:00Z'),
+      ticketUrl: 'https://ade.nl/legends-classics',
+      lineup: ['Carl Craig', 'Dave Clarke', 'Andrea Oliva', 'Apollonia'],
+      likes: 46,
+      latitude: 52.3635,
+      longitude: 4.8811,
+    },
+    {
+      name: 'ADE Fusion Marathon',
+      city: 'Amsterdam',
+      venue: 'Gashouder',
+      startAt: new Date('2025-10-25T14:00:00Z'),
+      endAt: new Date('2025-10-25T23:00:00Z'),
+      ticketUrl: 'https://ade.nl/fusion-marathon',
+      lineup: ['Don Diablo', 'Jan Blomqvist', 'East End Dubs', 'Indira Paganotto', 'Guy Mantzur', 'Ilario Alicante'],
+      likes: 50,
       latitude: 52.3861,
       longitude: 4.8776,
     },
@@ -1079,6 +1405,62 @@ async function createTracks(artists: any[]) {
     { artistName: 'Netsky', title: 'Liquid Spring', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/netsky-liquid.mp3' },
     { artistName: 'Above & Beyond', title: 'Alpine Trance', source: 'youtube', videoId: 'aboveAlpine', channelId: 'AboveAndBeyond', channelName: 'Above & Beyond', thumbnailUrl: 'https://img.youtube.com/vi/aboveAlpine/maxresdefault.jpg', videoDuration: 450 },
     { artistName: 'Headhunterz', title: 'Spring Energy', source: 'soundcloud', previewUrl: 'https://soundcloud.com/headhunterz/spring-energy', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/headhunterz-spring&color=%23ff5500&auto_play=false"></iframe>' },
+    
+    // Tracks for newly added ADE artists
+    { artistName: 'Adam Beyer', title: 'Teach Me', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/adam-beyer-teach-me.mp3' },
+    { artistName: 'Adam Beyer', title: 'Your Mind', source: 'youtube', videoId: 'adamBeyerYourMind', channelId: 'AdamBeyerOfficial', channelName: 'Adam Beyer', thumbnailUrl: 'https://img.youtube.com/vi/adamBeyerYourMind/maxresdefault.jpg', videoDuration: 390 },
+    { artistName: 'Black Coffee', title: 'Drive', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/black-coffee-drive.mp3' },
+    { artistName: 'Black Coffee', title: 'Superman', source: 'youtube', videoId: 'blackCoffeeSuperman', channelId: 'BlackCoffeeOfficial', channelName: 'Black Coffee', thumbnailUrl: 'https://img.youtube.com/vi/blackCoffeeSuperman/maxresdefault.jpg', videoDuration: 420 },
+    { artistName: 'Carl Craig', title: 'At Les', source: 'soundcloud', previewUrl: 'https://soundcloud.com/carl-craig/at-les', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/carl-craig-at-les&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Carl Craig', title: 'Science Fiction', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/carl-craig-science-fiction.mp3' },
+    { artistName: 'Chris Liebing', title: 'Burn Slow', source: 'youtube', videoId: 'chrisLiebingBurnSlow', channelId: 'ChrisLiebingOfficial', channelName: 'Chris Liebing', thumbnailUrl: 'https://img.youtube.com/vi/chrisLiebingBurnSlow/maxresdefault.jpg', videoDuration: 360 },
+    { artistName: 'Chris Liebing', title: 'American Madness', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/chris-liebing-american-madness.mp3' },
+    { artistName: 'Dave Clarke', title: 'Red Three', source: 'soundcloud', previewUrl: 'https://soundcloud.com/dave-clarke/red-three', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/dave-clarke-red-three&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Dave Clarke', title: 'Protective Custody', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/dave-clarke-protective-custody.mp3' },
+    { artistName: 'Don Diablo', title: 'Survive', source: 'youtube', videoId: 'donDiabloSurvive', channelId: 'DonDiabloOfficial', channelName: 'Don Diablo', thumbnailUrl: 'https://img.youtube.com/vi/donDiabloSurvive/maxresdefault.jpg', videoDuration: 200 },
+    { artistName: 'Don Diablo', title: 'Chemicals', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/don-diablo-chemicals.mp3' },
+    { artistName: 'Dubfire', title: 'Roadkill', source: 'soundcloud', previewUrl: 'https://soundcloud.com/dubfire/roadkill', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/dubfire-roadkill&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Dubfire', title: 'Ribcage', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/dubfire-ribcage.mp3' },
+    { artistName: 'DVS1', title: 'Transition', source: 'youtube', videoId: 'dvs1Transition', channelId: 'DVS1Official', channelName: 'DVS1', thumbnailUrl: 'https://img.youtube.com/vi/dvs1Transition/maxresdefault.jpg', videoDuration: 480 },
+    { artistName: 'DVS1', title: 'Black Russian', source: 'soundcloud', previewUrl: 'https://soundcloud.com/dvs1/black-russian', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/dvs1-black-russian&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Enrico Sangiuliano', title: 'Astral Projection', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/enrico-sangiuliano-astral-projection.mp3' },
+    { artistName: 'Enrico Sangiuliano', title: 'Moon Rocks', source: 'youtube', videoId: 'enricoSangiulianoMoonRocks', channelId: 'EnricoSangiulianoOfficial', channelName: 'Enrico Sangiuliano', thumbnailUrl: 'https://img.youtube.com/vi/enricoSangiulianoMoonRocks/maxresdefault.jpg', videoDuration: 390 },
+    { artistName: 'I Hate Models', title: 'Warehouse Memories', source: 'soundcloud', previewUrl: 'https://soundcloud.com/ihatemodels/warehouse-memories', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/ihatemodels-warehouse-memories&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'I Hate Models', title: 'Daydream', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/i-hate-models-daydream.mp3' },
+    { artistName: 'Ilario Alicante', title: 'Vacaciones en Chile', source: 'youtube', videoId: 'ilarioAlicanteVacaciones', channelId: 'IlarioAlicanteOfficial', channelName: 'Ilario Alicante', thumbnailUrl: 'https://img.youtube.com/vi/ilarioAlicanteVacaciones/maxresdefault.jpg', videoDuration: 360 },
+    { artistName: 'Ilario Alicante', title: 'Groove Theorem', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/ilario-alicante-groove-theorem.mp3' },
+    { artistName: 'Jamie Jones', title: 'Hungry For The Power', source: 'soundcloud', previewUrl: 'https://soundcloud.com/jamie-jones/hungry-for-the-power', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/jamie-jones-hungry-for-the-power&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Jamie Jones', title: 'Summertime', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/jamie-jones-summertime.mp3' },
+    { artistName: 'Jan Blomqvist', title: 'More', source: 'youtube', videoId: 'janBlomqvistMore', channelId: 'JanBlomqvistOfficial', channelName: 'Jan Blomqvist', thumbnailUrl: 'https://img.youtube.com/vi/janBlomqvistMore/maxresdefault.jpg', videoDuration: 260 },
+    { artistName: 'Jan Blomqvist', title: 'Dancing People Are Never Wrong', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/jan-blomqvist-dancing-people.mp3' },
+    { artistName: 'Ben Klock', title: 'Subzero', source: 'soundcloud', previewUrl: 'https://soundcloud.com/ben-klock/subzero', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/ben-klock-subzero&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Ben Klock', title: 'Before One', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/ben-klock-before-one.mp3' },
+    { artistName: 'Andrea Oliva', title: 'Polunga', source: 'youtube', videoId: 'andreaOlivaPolunga', channelId: 'AndreaOlivaOfficial', channelName: 'Andrea Oliva', thumbnailUrl: 'https://img.youtube.com/vi/andreaOlivaPolunga/maxresdefault.jpg', videoDuration: 400 },
+    { artistName: 'Andrea Oliva', title: 'Redemption', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/andrea-oliva-redemption.mp3' },
+    { artistName: 'Agents of Time', title: 'Paradigm', source: 'soundcloud', previewUrl: 'https://soundcloud.com/agents-of-time/paradigm', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/agents-of-time-paradigm&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Agents of Time', title: 'Wasted', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/agents-of-time-wasted.mp3' },
+    { artistName: 'Camelphat', title: 'Cola', source: 'youtube', videoId: 'camelphatCola', channelId: 'CamelphatOfficial', channelName: 'Camelphat', thumbnailUrl: 'https://img.youtube.com/vi/camelphatCola/maxresdefault.jpg', videoDuration: 320 },
+    { artistName: 'Camelphat', title: 'Breathe', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/camelphat-breathe.mp3' },
+    { artistName: 'Apollonia', title: 'Tour à Tour', source: 'soundcloud', previewUrl: 'https://soundcloud.com/apollonia/tour-a-tour', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/apollonia-tour-a-tour&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Apollonia', title: 'Mouche Toi', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/apollonia-mouche-toi.mp3' },
+    { artistName: 'East End Dubs', title: 'If Ur Reading This', source: 'youtube', videoId: 'eastEndDubsIfUrReading', channelId: 'EastEndDubsOfficial', channelName: 'East End Dubs', thumbnailUrl: 'https://img.youtube.com/vi/eastEndDubsIfUrReading/maxresdefault.jpg', videoDuration: 350 },
+    { artistName: 'East End Dubs', title: 'Peckham Soul', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/east-end-dubs-peckham-soul.mp3' },
+    { artistName: 'Eats Everything', title: 'Dancing (Again!)', source: 'soundcloud', previewUrl: 'https://soundcloud.com/eats-everything/dancing-again', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/eats-everything-dancing-again&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Eats Everything', title: 'Space Raiders', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/eats-everything-space-raiders.mp3' },
+    { artistName: 'Hot Since 82', title: 'Buggin', source: 'youtube', videoId: 'hotSince82Buggin', channelId: 'HotSince82Official', channelName: 'Hot Since 82', thumbnailUrl: 'https://img.youtube.com/vi/hotSince82Buggin/maxresdefault.jpg', videoDuration: 380 },
+    { artistName: 'Hot Since 82', title: 'Stronger', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/hot-since-82-stronger.mp3' },
+    { artistName: 'Helena Hauff', title: 'Qualm', source: 'soundcloud', previewUrl: 'https://soundcloud.com/helena-hauff/qualm', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/helena-hauff-qualm&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Helena Hauff', title: 'Steel', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/helena-hauff-steel.mp3' },
+    { artistName: 'Guy J', title: 'Lamur', source: 'youtube', videoId: 'guyJLamur', channelId: 'GuyJOfficial', channelName: 'Guy J', thumbnailUrl: 'https://img.youtube.com/vi/guyJLamur/maxresdefault.jpg', videoDuration: 450 },
+    { artistName: 'Guy J', title: 'Her', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/guy-j-her.mp3' },
+    { artistName: 'Guy Mantzur', title: 'Moments Of Clarity', source: 'soundcloud', previewUrl: 'https://soundcloud.com/guy-mantzur/moments-of-clarity', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/guy-mantzur-moments-of-clarity&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Guy Mantzur', title: 'Epika', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/guy-mantzur-epika.mp3' },
+    { artistName: 'Indira Paganotto', title: 'Techno', source: 'youtube', videoId: 'indiraPaganottoTechno', channelId: 'IndiraPaganottoOfficial', channelName: 'Indira Paganotto', thumbnailUrl: 'https://img.youtube.com/vi/indiraPaganottoTechno/maxresdefault.jpg', videoDuration: 340 },
+    { artistName: 'Indira Paganotto', title: 'Rave', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/indira-paganotto-rave.mp3' },
+    { artistName: 'Innellea', title: 'Vigilans', source: 'soundcloud', previewUrl: 'https://soundcloud.com/innellea/vigilans', embedHtml: '<iframe width="100%" height="166" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/innellea-vigilans&color=%23ff5500&auto_play=false"></iframe>' },
+    { artistName: 'Innellea', title: 'Hyena', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/innellea-hyena.mp3' },
+    { artistName: '999999999', title: 'This Reality', source: 'youtube', videoId: 'nineNinesThisReality', channelId: 'NineNinesOfficial', channelName: '999999999', thumbnailUrl: 'https://img.youtube.com/vi/nineNinesThisReality/maxresdefault.jpg', videoDuration: 420 },
+    { artistName: '999999999', title: 'Acid Storm', source: 'spotify', previewUrl: 'https://p.scdn.co/mp3-preview/999999999-acid-storm.mp3' },
   ];
 
   // Note: This is sample track data. In production, tracks would be stored in a separate Track model

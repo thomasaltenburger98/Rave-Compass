@@ -74,7 +74,7 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
             fontFamily: 'SpaceGrotesk_700Bold',
             marginBottom: 4,
           }}>
-            {event.name.length > 20 ? event.name.slice(0, 20) + '...' : event.name}
+            {event.name.length > 17 ? event.name.slice(0, 17) + '...' : event.name}
           </Text>
           <Text style={{
             color: 'rgba(255,255,255,0.6)',

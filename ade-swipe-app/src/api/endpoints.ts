@@ -10,12 +10,20 @@ export interface HeatmapPoint {
 }
 
 
-export async function getFeedNext(): Promise<FeedItem[]> {
+export async function getFeedNext(params?: { skip?: number; take?: number; limit?: number }): Promise<FeedItem[]> {
   try {
-    const params = new URLSearchParams();
-    params.append('limit', '5');
+    const urlParams = new URLSearchParams();
 
-    const response = await api.get(`/recommend/feed?${params.toString()}`);
+    // Use provided parameters or defaults
+    const rawSkip = params?.skip ?? 0;
+    const take = params?.take ?? params?.limit ?? 10;
+    // Always align skip to page boundary (multiples of take)
+    const skip = Math.floor(rawSkip / take) * take;
+
+    if (skip > 0) urlParams.append('skip', skip.toString());
+    urlParams.append('take', take.toString());
+
+    const response = await api.get(`/recommend/feed?${urlParams.toString()}`);
     return response.data;
   } catch (error) {
     console.error('Failed to fetch feed from backend:', error);

@@ -23,9 +23,10 @@ const { width, height } = Dimensions.get('window');
 export default function SwipeScreen() {
   console.log('🔄 SwipeScreen RENDERED at:', new Date().toISOString());
 
-  const { data, isLoading, error, isFetching, refetch } = useFeedQuery();
-  const [allItems, setAllItems] = useState<(FeedItem & { key: string })[]>([]);
+  const swipeThreshold = 10;
   const [swipeCount, setSwipeCount] = useState(0);
+  const { data, isLoading, error, isFetching, refetch } = useFeedQuery({ take: swipeThreshold, skip: swipeCount });
+  const [allItems, setAllItems] = useState<(FeedItem & { key: string })[]>([]);
   const { mutate: submitArtistFeedback } = useArtistFeedbackMutation();
   
   // Animation values for pulsating effect
@@ -36,8 +37,25 @@ export default function SwipeScreen() {
   const { setPersonalizedEvents } = useFilterStore();
   const swipeDeckRef = useRef<SwipeDeckRef>(null);
 
+  const [showThresholdInfo, setShowThresholdInfo] = useState(false);
+  const [isFeedExhausted, setIsFeedExhausted] = useState(false);
+
+  useEffect(() => {
+    if (isFeedExhausted && !showThresholdInfo) {
+      setShowThresholdInfo(true);
+    }
+  }, [isFeedExhausted, showThresholdInfo]);
+
+  // Show threshold info when exactly at threshold
+  useEffect(() => {
+    if (swipeCount === swipeThreshold) {
+      setShowThresholdInfo(true);
+    }
+  }, [swipeCount]);
+
   // Update allItems when new data arrives
   useEffect(() => {
+    console.log('UPDATED swipe.tsx');
     if (data) {
       const newItems = data.map((f: FeedItem, i: number) => ({ ...f, key: `${f.track.id}-${Date.now()}-${i}` }));
       setAllItems(newItems);
@@ -46,7 +64,7 @@ export default function SwipeScreen() {
 
   // Pulsating animation effect
   useEffect(() => {
-    if (swipeCount >= 5) {
+    if (swipeCount >= swipeThreshold) {
       const createPulseAnimation = () => {
         return Animated.loop(
           Animated.parallel([
@@ -119,6 +137,12 @@ export default function SwipeScreen() {
 
   const renderCard = useCallback((item: any, isActive: boolean) => {
     console.log('isActive: ' + isActive + ' for item: ' + item.track.title);
+    if (!item.artist) {
+      return (
+        <View></View>
+      )
+    }
+
     return (
       <View>
         
@@ -241,15 +265,26 @@ export default function SwipeScreen() {
 
     // Check if user has enough swipes for meaningful results
     if (swipeCount < 5) {
-      // This shouldn't happen since button only shows at swipeCount >= 5
+      // This shouldn't happen since button only shows at swipeCount >= swipeThreshold
       console.warn('Not enough swipes for meaningful results');
       return;
     }
+
+    // Hide threshold info screen
+    setShowThresholdInfo(false);
 
     // Navigate to swipe results page
     // The results page will fetch the UserGenreProfile data
     router.push('/screens/swipe_results');
   }, [swipeCount]);
+
+  const handleContinueSwiping = useCallback(() => {
+    // Provide haptic feedback
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+    // Hide threshold info screen and continue swiping
+    setShowThresholdInfo(false);
+  }, []);
 
   // Handlers for intro screen
   const handleIntroStartSwiping = useCallback(async () => {
@@ -298,7 +333,7 @@ export default function SwipeScreen() {
             Swipe
           </Text>
           <View style={{ flex: 1, alignItems: 'flex-end' }}>
-            {swipeCount >= 5 && (
+            {swipeCount >= swipeThreshold && (
               <Animated.View
                 style={{
                   transform: [{ scale: pulseAnim }],
@@ -374,14 +409,155 @@ export default function SwipeScreen() {
         </Text>
       </View>
 
-      {/* Cards */}
+      {/* Progress bar */}
+      <View style={{ width: '100%', paddingHorizontal: 24, marginBottom: 16 }}>
+        <View style={{ height: 8, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 8, overflow: 'hidden' }}>
+          <View
+            style={{
+              width: `${Math.min((swipeCount / swipeThreshold) * 100, 100)}%`,
+              height: '100%',
+              backgroundColor: colors.accent.techno,
+              borderRadius: 8,
+            }}
+          />
+        </View>
+        <Text style={{
+          color: 'rgba(255,255,255,0.7)',
+          fontSize: 13,
+          fontFamily: 'Inter_400Regular',
+          textAlign: 'right',
+          marginTop: 4
+        }}>
+          {swipeCount} / {swipeThreshold} swipes
+        </Text>
+      </View>
+
+      {/* Cards or Threshold Info */}
       <View style={{ flex: 1, paddingHorizontal: 16 }}>
-        {isLoading ? (
+        {showThresholdInfo ? (
+          <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+            <View
+              style={{
+                width: '100%',
+                maxWidth: 340,
+                backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                borderRadius: 24,
+                borderWidth: 1,
+                borderColor: 'rgba(255, 255, 255, 0.2)',
+                paddingVertical: 40,
+                paddingHorizontal: 28,
+                shadowColor: '#000',
+                shadowOffset: {
+                  width: 0,
+                  height: 10,
+                },
+                shadowOpacity: 0.3,
+                shadowRadius: 20,
+                elevation: 20,
+              }}
+            >
+              <View style={{ alignItems: 'center', marginBottom: 32 }}>
+                <Text style={{
+                  color: '#FFFFFF',
+                  fontSize: 28,
+                  fontFamily: 'SpaceGrotesk_700Bold',
+                  textAlign: 'center',
+                  marginBottom: 16,
+                  textShadowColor: 'rgba(0, 0, 0, 0.3)',
+                  textShadowOffset: { width: 0, height: 2 },
+                  textShadowRadius: 4,
+                }}>
+                  🎯 Ready for Results?
+                </Text>
+
+                <Text style={{
+                  color: '#FFFFFF',
+                  fontSize: 17,
+                  fontFamily: 'Inter_500Medium',
+                  textAlign: 'center',
+                  lineHeight: 26,
+                  opacity: 0.9,
+                  textShadowColor: 'rgba(0, 0, 0, 0.2)',
+                  textShadowOffset: { width: 0, height: 1 },
+                  textShadowRadius: 2,
+                }}>
+                  You've swiped on {swipeCount} tracks! Get your personalized event recommendations now, or keep swiping for even more precise results.
+                </Text>
+              </View>
+
+              <View style={{ gap: 16 }}>
+                <TouchableOpacity
+                  onPress={handleGetResults}
+                  style={{
+                    backgroundColor: colors.accent.techno,
+                    paddingVertical: 18,
+                    paddingHorizontal: 28,
+                    borderRadius: 20,
+                    alignItems: 'center',
+                    shadowColor: colors.accent.techno,
+                    shadowOffset: {
+                      width: 0,
+                      height: 6,
+                    },
+                    shadowOpacity: 0.4,
+                    shadowRadius: 8,
+                    elevation: 10,
+                  }}
+                >
+                  <Text style={{
+                    color: '#FFFFFF',
+                    fontSize: 18,
+                    fontFamily: 'SpaceGrotesk_700Bold',
+                    textShadowColor: 'rgba(0, 0, 0, 0.2)',
+                    textShadowOffset: { width: 0, height: 1 },
+                    textShadowRadius: 2,
+                  }}>
+                    🎉 Get My Results
+                  </Text>
+                </TouchableOpacity>
+
+                {!isFeedExhausted && (
+                  <TouchableOpacity
+                    onPress={handleContinueSwiping}
+                    style={{
+                      backgroundColor: 'rgba(255, 255, 255, 0.15)',
+                      paddingVertical: 18,
+                      paddingHorizontal: 28,
+                      borderRadius: 20,
+                      alignItems: 'center',
+                      borderWidth: 2,
+                      borderColor: 'rgba(255, 255, 255, 0.3)',
+                      shadowColor: '#000',
+                      shadowOffset: {
+                        width: 0,
+                        height: 4,
+                      },
+                      shadowOpacity: 0.2,
+                      shadowRadius: 6,
+                      elevation: 8,
+                    }}
+                  >
+                    <Text style={{
+                      color: '#FFFFFF',
+                      fontSize: 18,
+                      fontFamily: 'SpaceGrotesk_700Bold',
+                      textShadowColor: 'rgba(0, 0, 0, 0.3)',
+                      textShadowOffset: { width: 0, height: 1 },
+                      textShadowRadius: 2,
+                    }}>
+                      🔄 Keep Swiping for Better Results
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            </View>
+          </View>
+        ) : isLoading ? (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             <ActivityIndicator size="large" color={colors.accent.techno} />
-            <Text style={{ 
-              color: 'rgba(255,255,255,0.7)', 
-              fontSize: 16, 
+            <Text style={{
+              color: 'rgba(255,255,255,0.7)',
+              fontSize: 16,
               fontFamily: 'Inter_400Regular',
               marginTop: 16
             }}>
@@ -390,18 +566,18 @@ export default function SwipeScreen() {
           </View>
         ) : error ? (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ 
-              color: 'rgba(255,255,255,0.7)', 
-              fontSize: 16, 
+            <Text style={{
+              color: 'rgba(255,255,255,0.7)',
+              fontSize: 16,
               fontFamily: 'Inter_400Regular',
               textAlign: 'center',
               marginBottom: 8
             }}>
               Failed to load feed
             </Text>
-            <Text style={{ 
-              color: 'rgba(255,255,255,0.5)', 
-              fontSize: 14, 
+            <Text style={{
+              color: 'rgba(255,255,255,0.5)',
+              fontSize: 14,
               fontFamily: 'Inter_400Regular',
               textAlign: 'center'
             }}>
@@ -415,21 +591,22 @@ export default function SwipeScreen() {
             onLike={handleLike}
             onSkip={handleSkip}
             onLoadMore={handleLoadMore}
+            onFeedExhausted={() => setIsFeedExhausted(true)}
             renderCard={renderCard}
           />
         ) : (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={{ 
-              color: 'rgba(255,255,255,0.7)', 
-              fontSize: 16, 
+            <Text style={{
+              color: 'rgba(255,255,255,0.7)',
+              fontSize: 16,
               fontFamily: 'Inter_400Regular',
               textAlign: 'center'
             }}>
               No tracks available
             </Text>
-            <Text style={{ 
-              color: 'rgba(255,255,255,0.5)', 
-              fontSize: 14, 
+            <Text style={{
+              color: 'rgba(255,255,255,0.5)',
+              fontSize: 14,
               fontFamily: 'Inter_400Regular',
               textAlign: 'center',
               marginTop: 8
@@ -441,10 +618,12 @@ export default function SwipeScreen() {
       </View>
 
       <StatusBar style="light" />
-      <NowPlayingPill
-        onTriggerLike={() => swipeDeckRef.current?.triggerLike()}
-        onTriggerSkip={() => swipeDeckRef.current?.triggerSkip()}
-      />
+      { !showThresholdInfo ? (
+        <NowPlayingPill
+          onTriggerLike={() => swipeDeckRef.current?.triggerLike()}
+          onTriggerSkip={() => swipeDeckRef.current?.triggerSkip()}
+        />
+      ) : null}
       </>
       )}
     </View>
