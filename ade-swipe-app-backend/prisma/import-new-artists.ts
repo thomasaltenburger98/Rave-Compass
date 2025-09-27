@@ -5,7 +5,28 @@ const prisma = new PrismaClient();
 async function importAllData() {
   console.log('🎵 Starting complete data import/update for production...');
 
-  // Get existing data from production
+  // Clear existing artists, events, and lineups (preserving other data)
+  console.log('🗑️  Clearing existing artists, events, and lineups...');
+
+  // Delete in correct order to respect foreign key constraints
+  await prisma.recommendationEvidence.deleteMany();
+  await prisma.recommendation.deleteMany();
+  await prisma.userArtistFeedback.deleteMany();
+  await prisma.eventFacet.deleteMany();
+  await prisma.eventGenre.deleteMany();
+  await prisma.feedback.deleteMany();
+  await prisma.eventRating.deleteMany();
+  await prisma.eventComment.deleteMany();
+  await prisma.eTA.deleteMany();
+  await prisma.lineup.deleteMany();
+  await prisma.event.deleteMany();
+  await prisma.artistFacet.deleteMany();
+  await prisma.artistSubgenre.deleteMany();
+  await prisma.artist.deleteMany();
+
+  console.log('✅ Cleared existing data');
+
+  // Get existing reference data from production
   const genres = await prisma.genre.findMany();
   const subgenres = await prisma.subGenre.findMany();
   const facets = await prisma.facet.findMany();
@@ -738,10 +759,8 @@ async function importAllData() {
     },
   ];
 
-  // Import artists with upsert logic
+  // Import all artists (fresh insert)
   const importedArtists: any[] = [];
-  let updatedArtistCount = 0;
-  let createdArtistCount = 0;
 
   for (const artistInfo of artistData) {
     try {
@@ -757,34 +776,9 @@ async function importAllData() {
 
       const { subgenres, facets, ...artistDataWithoutTags } = artistInfo;
 
-      // Check if artist exists
-      const existingArtist = await prisma.artist.findFirst({
-        where: {
-          OR: [
-            { name: artistInfo.name },
-            { spotifyId: artistInfo.spotifyId || 'never-match' }
-          ]
-        }
-      });
-
-      // Use upsert to create or update artist
-      const artist = await prisma.artist.upsert({
-        where: {
-          id: existingArtist?.id || 'new-artist',
-        },
-        update: {
-          ...artistDataWithoutTags,
-          // Clear existing relationships and recreate them
-          subgenres: {
-            deleteMany: {},
-            create: validSubgenres,
-          },
-          facets: {
-            deleteMany: {},
-            create: validFacets,
-          },
-        },
-        create: {
+      // Create new artist
+      const artist = await prisma.artist.create({
+        data: {
           ...artistDataWithoutTags,
           subgenres: {
             create: validSubgenres,
@@ -808,24 +802,15 @@ async function importAllData() {
       });
 
       importedArtists.push(artist);
-
-      if (existingArtist) {
-        updatedArtistCount++;
-        console.log(`🔄 Updated ${artist.name}`);
-      } else {
-        createdArtistCount++;
-        console.log(`✅ Created ${artist.name}`);
-      }
+      console.log(`✅ Created ${artist.name}`);
 
     } catch (error) {
       console.error(`❌ Failed to import ${artistInfo.name}:`, error);
     }
   }
 
-  // Import events with upsert logic
+  // Import all events (fresh insert)
   const importedEvents: any[] = [];
-  let updatedEventCount = 0;
-  let createdEventCount = 0;
 
   for (const eventInfo of eventData) {
     try {
@@ -851,25 +836,9 @@ async function importAllData() {
         festivalId = springFestival?.id;
       }
 
-      // Check if event exists
-      const existingEvent = await prisma.event.findFirst({
-        where: { name: eventInfo.name }
-      });
-
-      // Use upsert for events
-      const event = await prisma.event.upsert({
-        where: {
-          id: existingEvent?.id || 'new-event',
-        },
-        update: {
-          ...eventDataWithoutLineup,
-          festivalId: festivalId,
-          lineup: {
-            deleteMany: {},
-            create: lineupData,
-          },
-        },
-        create: {
+      // Create new event
+      const event = await prisma.event.create({
+        data: {
           ...eventDataWithoutLineup,
           festivalId: festivalId,
           lineup: {
@@ -886,14 +855,7 @@ async function importAllData() {
       });
 
       importedEvents.push(event);
-
-      if (existingEvent) {
-        updatedEventCount++;
-        console.log(`🔄 Updated event ${event.name}`);
-      } else {
-        createdEventCount++;
-        console.log(`✅ Created event ${event.name}`);
-      }
+      console.log(`✅ Created event ${event.name}`);
 
     } catch (error) {
       console.error(`❌ Failed to import event ${eventInfo.name}:`, error);
@@ -901,8 +863,8 @@ async function importAllData() {
   }
 
   console.log(`\n🎉 Import completed!`);
-  console.log(`👤 Artists: ${createdArtistCount} created, ${updatedArtistCount} updated`);
-  console.log(`🎪 Events: ${createdEventCount} created, ${updatedEventCount} updated`);
+  console.log(`👤 Artists: ${importedArtists.length} created`);
+  console.log(`🎪 Events: ${importedEvents.length} created`);
   console.log(`📊 Total processed: ${artistData.length} artists, ${eventData.length} events`);
 
   await prisma.$disconnect();
