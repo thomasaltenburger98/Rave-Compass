@@ -73,7 +73,7 @@ export default function OnboardingFirstPage() {
 
         {/* Next Button */}
         <TouchableOpacity
-          onPress={() => router.push('/onboarding/second')}
+          onPress={() => router.push('/onboarding/third')}
           style={{
             backgroundColor: colors.accent.techno,
             paddingHorizontal: 48,

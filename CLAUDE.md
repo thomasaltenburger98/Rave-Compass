@@ -106,6 +106,44 @@ Both projects use `@/*` import aliases:
 - YouTube for artist media content
 - Location services for event mapping
 
+## Deployment Commands
+
+### OTA Updates
+```bash
+# Make sure you're logged in to Expo
+eas login
+
+# Configure project for OTA updates (if not already)
+eas update:configure
+
+# Publish an update to the default branch (e.g. "production")
+eas update --branch production --message "Fix event list pagination and add new artists"
+
+# Publish to a specific branch (e.g. "preview")
+eas update --branch preview --message "Testing new UI changes"
+
+# (Optional) Publish a development build update
+eas update --branch development --message "Debug build fixes"
+```
+
+### Native Updates (iOS)
+```bash
+# Make sure you're logged in
+eas login
+
+# Create a build for iOS (App Store / TestFlight)
+eas build --platform ios --profile production
+
+# Create a build for iOS but for internal distribution (ad-hoc/TestFlight beta)
+eas build --platform ios --profile preview
+
+# Submit build to App Store Connect (after build completes)
+eas submit --platform ios
+
+# (Optional) Directly build and submit in one step
+eas build --platform ios --profile production --auto-submit
+```
+
 # important-instruction-reminders
 Do what has been asked; nothing more, nothing less.
 NEVER create files unless they're absolutely necessary for achieving your goal.

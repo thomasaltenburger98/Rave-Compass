@@ -13,6 +13,7 @@ import '@/utils/debug';
 import { LocationProvider } from '@/components/LocationProvider';
 import { NotificationProvider } from '@/components/NotificationProvider';
 import { useAuthStore } from './stores/authStore';
+import * as Updates from 'expo-updates';
 
 export default function RootLayout() {
   const [interLoaded] = useInter({ Inter_400Regular, Inter_500Medium });
@@ -34,6 +35,33 @@ export default function RootLayout() {
       });
     }
   }, [loaded, initialize]);
+
+  // EAS Update: check on app start for production/TestFlight builds and reload if available
+  useEffect(() => {
+    const runUpdateCheck = async () => {
+      try {
+        if (__DEV__) return; // avoid update checks in dev
+        if (!Updates.isEnabled) return;
+
+        console.log('[Updates] channel:', (Updates as any).channel);
+        console.log('[Updates] runtimeVersion:', Updates.runtimeVersion);
+
+        const update = await Updates.checkForUpdateAsync();
+        if (update.isAvailable) {
+          console.log('[Updates] Update available. Fetching…');
+          await Updates.fetchUpdateAsync();
+          console.log('[Updates] Update fetched. Reloading…');
+          await Updates.reloadAsync();
+        } else {
+          console.log('[Updates] No update available');
+        }
+      } catch (e) {
+        console.warn('[Updates] Update check failed:', e);
+      }
+    };
+
+    runUpdateCheck();
+  }, []);
 
   // Show loading screen while fonts are loading or auth is initializing
   if (!fontsLoaded || !isInitialized) {
@@ -86,5 +114,4 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
-
 

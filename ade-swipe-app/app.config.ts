@@ -8,7 +8,9 @@ const config: ExpoConfig = {
   name: 'Rave Radar',
   slug: 'rave-radar',
   scheme: 'raveradar',
-  version: '1.0.0',
+  version: '1.1.0',
+  // Top-level runtimeVersion ensures both iOS and Android builds receive only compatible OTA updates
+  runtimeVersion: '1.1.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
@@ -59,11 +61,12 @@ const config: ExpoConfig = {
     ],
   ],
   updates: {
-    url: "https://u.expo.dev/dbf436a2-ffb8-4f6d-be71-7c20aec3594a"
+    url: "https://u.expo.dev/dbf436a2-ffb8-4f6d-be71-7c20aec3594a",
+    // Ensure the app checks for updates on launch in production/TestFlight
+    checkAutomatically: 'ON_LOAD',
   },
   ios: {
     bundleIdentifier: 'com.tomaltenburger.raveradar',
-    runtimeVersion: "1.0.0",
     entitlements: {
       'aps-environment': isProdBuild ? 'production' : 'development',
     },
@@ -96,9 +99,6 @@ const config: ExpoConfig = {
       'WAKE_LOCK',
       'FOREGROUND_SERVICE',
     ],
-  },
-  web: {
-    favicon: './assets/favicon.png',
   },
   experiments: {
     typedRoutes: true,

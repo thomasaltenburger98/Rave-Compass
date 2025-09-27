@@ -48,11 +48,11 @@ export interface OnboardingState {
   reset: () => void;
 }
 
-const STEP_ORDER: OnboardingStep[] = ['spotify', 'festivals', 'genres', 'days', 'location', 'notifications', 'completed'];
+const STEP_ORDER: OnboardingStep[] = ['festivals', 'genres', 'days', 'location', 'notifications', 'completed'];
 
 export const useOnboardingStore = create<OnboardingState>((set, get) => ({
   // Initial state
-  currentStep: 'spotify',
+  currentStep: 'festivals',
   stepProgress: 0,
   isCompleted: false,
 
@@ -235,7 +235,7 @@ export const useOnboardingStore = create<OnboardingState>((set, get) => ({
     
     reset: () => {
       set({
-        currentStep: 'spotify',
+        currentStep: 'festivals',
         stepProgress: 0,
         isCompleted: false,
         spotifyConnected: false,
