@@ -752,14 +752,32 @@ export class RecommendService {
 
     // Count total first for pagination end detection
     const totalForFestival = festivalId
-      ? await this.prisma.lineup.count({ where: { event: { festivalId } } })
-      : await this.prisma.lineup.count();
+      ? await this.prisma.lineup.count({
+        where: {
+          ...(festivalId ? { event: { festivalId } } : {}),
+          artist: {
+            OR: [
+              { spotifyId: { not: null } },
+              { soundcloudUrl: { not: null } },
+            ],
+          },
+        }
+      })
+      : await this.prisma.lineup.count(); 
 
     // Query lineups directly (artist + event) filtered by festival
     const lineups = await this.prisma.lineup.findMany({
       skip: skip,
       take: takeParam,
-      where: festivalId ? { event: { festivalId } } : undefined,
+      where: {
+        ...(festivalId ? { event: { festivalId } } : {}),
+        artist: {
+          OR: [
+            { spotifyId: { not: null } },
+            { soundcloudUrl: { not: null } },
+          ],
+        },
+      },
       orderBy: [{ event: { startAt: 'desc' } }],
       include: {
         artist: {

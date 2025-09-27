@@ -694,6 +694,7 @@ async function createArtistsWithDetails(genres: any, subgenres: any, facets: any
     {
       name: 'Solomun',
       genreId: 'house',
+      spotifyId: '5wJK4kQAkVGjqM9x46KQOC',
       subgenres: [
         { subgenreId: 'house.deep', weight: 1.0 },
         { subgenreId: 'techno.melodic', weight: 0.5 },
