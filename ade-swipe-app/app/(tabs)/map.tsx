@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, ActivityIndicator, Text, TouchableOpacity, ScrollView } from 'react-native';
+import { View, StyleSheet, ActivityIndicator, Text, TouchableOpacity, ScrollView, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +14,7 @@ export default function MapScreen() {
   const [mapType, setMapType] = useState<'normal' | 'satellite' | 'hybrid'>('normal');
   const [showUserLocation, setShowUserLocation] = useState(true);
   const [showHeatmap, setShowHeatmap] = useState(false);
+  const isAndroid = Platform.OS === 'android';
 
   // Use filter store and fetch events with date filtering
   const { dateFilter, setDateFilter, selectedGenres, selectedVibes, sortBy, personalizedEvents } = useFilterStore();
@@ -89,51 +90,53 @@ export default function MapScreen() {
       </View>
 
       {/* Map Controls */}
-      <View style={styles.mapControls}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <TouchableOpacity
-            style={[styles.controlButton, mapType !== 'normal' && styles.controlButtonActive]}
-            onPress={toggleMapType}
-          >
-            <Ionicons 
-              name={mapType === 'normal' ? 'map' : mapType === 'satellite' ? 'globe' : 'layers'} 
-              size={16} 
-              color={mapType !== 'normal' ? 'white' : 'rgba(255,255,255,0.7)'} 
-            />
-            <Text style={[styles.controlButtonText, mapType !== 'normal' && styles.controlButtonTextActive]}>
-              {mapType === 'normal' ? 'Standard' : mapType === 'satellite' ? 'Satellit' : 'Hybrid'}
-            </Text>
-          </TouchableOpacity>
+      {!isAndroid && (
+        <View style={styles.mapControls}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <TouchableOpacity
+              style={[styles.controlButton, mapType !== 'normal' && styles.controlButtonActive]}
+              onPress={toggleMapType}
+            >
+              <Ionicons
+                name={mapType === 'normal' ? 'map' : mapType === 'satellite' ? 'globe' : 'layers'}
+                size={16}
+                color={mapType !== 'normal' ? 'white' : 'rgba(255,255,255,0.7)'}
+              />
+              <Text style={[styles.controlButtonText, mapType !== 'normal' && styles.controlButtonTextActive]}>
+                {mapType === 'normal' ? 'Standard' : mapType === 'satellite' ? 'Satellit' : 'Hybrid'}
+              </Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.controlButton, showHeatmap && styles.controlButtonActive]}
-            onPress={toggleHeatmap}
-          >
-            <Ionicons
-              name="flame"
-              size={16}
-              color={showHeatmap ? 'white' : 'rgba(255,255,255,0.7)'}
-            />
-            <Text style={[styles.controlButtonText, showHeatmap && styles.controlButtonTextActive]}>
-              Heatmap
-            </Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.controlButton, showHeatmap && styles.controlButtonActive]}
+              onPress={toggleHeatmap}
+            >
+              <Ionicons
+                name="flame"
+                size={16}
+                color={showHeatmap ? 'white' : 'rgba(255,255,255,0.7)'}
+              />
+              <Text style={[styles.controlButtonText, showHeatmap && styles.controlButtonTextActive]}>
+                Heatmap
+              </Text>
+            </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.controlButton, dateFilter === 'today' && styles.controlButtonActive]}
-            onPress={toggleTodayFilter}
-          >
-            <Ionicons
-              name="today"
-              size={16}
-              color={dateFilter === 'today' ? 'white' : 'rgba(255,255,255,0.7)'}
-            />
-            <Text style={[styles.controlButtonText, dateFilter === 'today' && styles.controlButtonTextActive]}>
-              Heute
-            </Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </View>
+            <TouchableOpacity
+              style={[styles.controlButton, dateFilter === 'today' && styles.controlButtonActive]}
+              onPress={toggleTodayFilter}
+            >
+              <Ionicons
+                name="today"
+                size={16}
+                color={dateFilter === 'today' ? 'white' : 'rgba(255,255,255,0.7)'}
+              />
+              <Text style={[styles.controlButtonText, dateFilter === 'today' && styles.controlButtonTextActive]}>
+                Heute
+              </Text>
+            </TouchableOpacity>
+          </ScrollView>
+        </View>
+      )}
 
       {/* Map */}
       <View style={styles.mapContainer}>
