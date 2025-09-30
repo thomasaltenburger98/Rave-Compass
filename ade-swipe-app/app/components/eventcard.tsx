@@ -202,15 +202,22 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
         <View style={{ width: 140 }}>
           {/* ETA */}
           { event.eta && (
-            <View style={{ marginBottom: 12 }}>
+            <View style={{ marginBottom: 12, alignItems: 'flex-end' }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <Text style={{
                 color: 'rgba(255,255,255,0.8)',
                 fontSize: 12,
                 fontFamily: 'Inter_400Regular',
-                marginBottom: 4,
+                marginRight: 4,
               }}>
-                { event.eta } minutes away
+                {event.eta}
               </Text>
+              <Ionicons
+                name="walk"
+                size={22}
+                color="rgba(255,255,255,0.8)"
+              />
+              </View>
             </View>
           ) }
 
@@ -313,7 +320,9 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
 
           { /* Add to wishlist button */ }
           <View style={{
-            alignItems: 'flex-end',
+            position: 'absolute',
+            bottom: 0,
+            right: 0,
             overflow: 'visible', // Allow animation to extend outside container
           }}>
             <TouchableOpacity
