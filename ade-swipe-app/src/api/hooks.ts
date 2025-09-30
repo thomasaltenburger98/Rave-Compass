@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, Festival, UserFestivalSelection, FestivalSelectionPayload, UserGenreProfile } from '@/utils/types';
+import { FeedItem, FeedbackAction, Event, Genre, EventFacet, Festival, UserFestivalSelection, FestivalSelectionPayload, UserGenreProfile } from '@/utils/types';
 import {
   getFeedNext,
   postFeedback,
@@ -10,10 +10,6 @@ import {
   getUpcomingEvents,
   getEventById,
   likeEvent,
-  rateEvent,
-  subscribeToComments,
-  getComments,
-  postComment,
   getGenres,
   getVibes,
   getUserGenreProfile,
@@ -148,75 +144,6 @@ export function useLikeEventMutation() {
     },
     onError: (error, { eventId }) => {
       console.error(`Failed to like/unlike event ${eventId}:`, error);
-    }
-  });
-}
-
-// Rate event mutation
-export function useRateEventMutation() {
-  const queryClient = useQueryClient();
-  
-  return useMutation({
-    mutationFn: ({ eventId, ratings }: { eventId: string; ratings: { mood?: number; capacity?: number } }) => 
-      rateEvent(eventId, ratings),
-    onSuccess: (_, { eventId }) => {
-      // Invalidate and refetch event-related queries to get updated data
-      queryClient.invalidateQueries({ queryKey: ['events'] });
-      // Also invalidate the specific event query
-      queryClient.invalidateQueries({ queryKey: ['events', 'detail', eventId] });
-    },
-    onError: (error, { eventId }) => {
-      console.error(`Failed to rate event ${eventId}:`, error);
-    }
-  });
-}
-
-// Live comments via SSE
-export function useCommentsQuery(eventId?: string) {
-  const [comments, setComments] = useState<Comment[]>([]);
-  const unsubscribeRef = useRef<null | (() => void)>(null);
-
-  useEffect(() => {
-    if (!eventId) return;
-
-    // Reset comments when event changes
-    getComments(eventId).then(setComments);
-
-    unsubscribeRef.current = subscribeToComments(eventId, {
-      onOpen: () => {},
-      onComment: (comment) => {
-        setComments((prev) => [...prev, comment]);
-      },
-      onError: (err) => {
-        console.error('SSE comments error:', err);
-      },
-    });
-
-    return () => {
-      if (unsubscribeRef.current) {
-        unsubscribeRef.current();
-        unsubscribeRef.current = null;
-      }
-    };
-  }, [eventId]);
-
-  return { comments };
-}
-
-// Post comment mutation
-export function usePostCommentMutation() {
-  const queryClient = useQueryClient();
-  
-  return useMutation({
-    mutationFn: ({ eventId, comment }: { eventId: string; comment: string }) => 
-      postComment(eventId, comment),
-    onSuccess: (_, { eventId }) => {
-      // Invalidate comments to refresh the list
-      queryClient.invalidateQueries({ queryKey: ['comments', eventId] });
-      console.log(`Comment posted for event ${eventId}`);
-    },
-    onError: (error, { eventId }) => {
-      console.error(`Failed to post comment for event ${eventId}:`, error);
     }
   });
 }

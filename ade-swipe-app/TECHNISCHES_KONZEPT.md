@@ -227,8 +227,6 @@ type Event = {
   city: string;
   lineup?: Lineup[];
   likes?: number;
-  capacity?: number;
-  mood?: number;
 };
 
 // Track

@@ -8,7 +8,6 @@ import { Event, Comment } from '@/utils/types';
 import { formatDate, formatTime, formatDateTime } from '@/utils/format';
 import { LikeBurst } from '@/components/ui/LikeBurst';
 import { useLikesStore } from '@/state/useLikesStore';
-import { getComments } from '@/api/endpoints';
 
 interface EventCardProps {
   event: Event;
@@ -18,37 +17,8 @@ interface EventCardProps {
 }
 
 export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasClash = false }: EventCardProps) => {
-  const [comments, setComments] = useState<Comment[]>([]);
-  const [currentCommentIndex, setCurrentCommentIndex] = useState(0);
-  const [isLoadingComments, setIsLoadingComments] = useState(false);
   const { isLiked } = useLikesStore();
   const eventIsLiked = isLiked(event.id);
-
-  useEffect(() => {
-    const fetchComments = async () => {
-      setIsLoadingComments(true);
-      try {
-        const eventComments = await getComments(event.id);
-        setComments(eventComments);
-      } catch (error) {
-        console.error('Error fetching comments:', error);
-        // Keep comments empty on error
-      } finally {
-        setIsLoadingComments(false);
-      }
-    };
-
-    fetchComments();
-  }, [event.id]);
-
-  useEffect(() => {
-    if (comments.length > 0) {
-      const interval = setInterval(() => {
-        setCurrentCommentIndex((prev) => (prev + 1) % comments.length);
-      }, 4000);
-      return () => clearInterval(interval);
-    }
-  }, [comments.length]);
 
   return (
     <TouchableOpacity onPress={() => router.push(`/event/${event.id}`)}>
@@ -220,103 +190,6 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
               </View>
             </View>
           ) }
-
-          {/* Capacity */}
-          <View style={{ marginBottom: 12 }}>
-            <Text style={{
-              color: 'rgba(255,255,255,0.8)',
-              fontSize: 12,
-              fontFamily: 'Inter_400Regular',
-              marginBottom: 4,
-            }}>
-              Auslastung
-            </Text>
-            <View style={{
-              height: 6,
-              backgroundColor: 'rgba(255,255,255,0.2)',
-              borderRadius: 3,
-              overflow: 'hidden',
-            }}>
-              <LinearGradient
-                colors={['#FFFFFF', '#FF6B6B']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={{
-                  height: '100%',
-                  width: `${event.capacity ? event.capacity * 100 : 0}%`,
-                }}
-              />
-            </View>
-          </View>
-
-          {/* Mood */}
-          <View style={{ marginBottom: 12 }}>
-            <Text style={{
-              color: 'rgba(255,255,255,0.8)',
-              fontSize: 12,
-              fontFamily: 'Inter_400Regular',
-              marginBottom: 4,
-            }}>
-              Stimmung
-            </Text>
-            <View style={{
-              height: 6,
-              backgroundColor: 'rgba(255,255,255,0.2)',
-              borderRadius: 3,
-              overflow: 'hidden',
-            }}>
-              <LinearGradient
-                colors={['#FFD700', '#4A90E2']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={{
-                  height: '100%',
-                  width: `${event.mood ? event.mood * 100 : 0}%`,
-                }}
-              />
-            </View>
-          </View>
-
-          {/* Comments */}
-          <View style={{ marginBottom: 16 }}>
-            {isLoadingComments ? (
-              <Text style={{
-                color: 'rgba(255,255,255,0.5)',
-                fontSize: 12,
-                fontFamily: 'Inter_400Regular',
-                fontStyle: 'italic',
-              }}>
-                Loading comments...
-              </Text>
-            ) : comments.length > 0 ? (
-              <>
-                <Text style={{
-                  color: 'rgba(255,255,255,0.9)',
-                  fontSize: 12,
-                  fontFamily: 'Inter_400Regular',
-                  marginBottom: 2,
-                }}>
-                  "{comments[currentCommentIndex].comment}"
-                </Text>
-                <Text style={{
-                  color: 'rgba(255,255,255,0.5)',
-                  fontSize: 10,
-                  fontFamily: 'Inter_400Regular',
-                }}>
-                  – {formatDateTime(comments[currentCommentIndex].createdAt, 'en-GB')}
-                </Text>
-              </>
-            ) : (
-              <Text style={{
-                color: 'rgba(255,255,255,0.5)',
-                fontSize: 12,
-                fontFamily: 'Inter_400Regular',
-                fontStyle: 'italic',
-              }}>
-                No comments yet
-              </Text>
-            )}
-          </View>
 
           { /* Add to wishlist button */ }
           <View style={{

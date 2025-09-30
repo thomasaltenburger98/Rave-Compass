@@ -102,7 +102,6 @@ model User {
   latitude     Float?
   longitude    Float?
   feedbacks    Feedback[]
-  EventComment EventComment[]
   etas         ETA[]
   artistFeedbacks UserArtistFeedback[]
   recommendations Recommendation[]
@@ -268,23 +267,7 @@ export enum IngestionSource {
 
 ### 4.3 Real-time Features
 
-#### 4.3.1 Server-Sent Events für Live-Kommentare
-```typescript
-commentStream(eventId: string) {
-  const heartbeat$ = interval(15000).pipe(
-    map(() => ({ data: JSON.stringify({ type: 'keepalive' }) }))
-  );
-  
-  const comments$ = this.commentSubject.pipe(
-    filter((e) => e.eventId === eventId),
-    map((e) => ({ data: JSON.stringify(e.comment) }))
-  );
-  
-  return merge(heartbeat$, comments$);
-}
-```
-
-#### 4.3.2 ETA-Berechnung
+#### 4.3.1 ETA-Berechnung
 ```typescript
 model ETA {
   id                String   @id @default(cuid())
@@ -331,9 +314,6 @@ POST /api/events                   // Event erstellen
 PATCH /api/events/:id              // Event aktualisieren
 DELETE /api/events/:id             // Event löschen
 POST /api/events/:id/like          // Event liken
-POST /api/events/:id/rate          // Event bewerten
-POST /api/events/:id/comment       // Kommentar hinzufügen
-GET /api/events/:id/comments/sse   // Live-Kommentare (SSE)
 
 // Event-Genre/Facet-Management
 POST /api/events/:id/update-tags   // Event-Tags automatisch aktualisieren

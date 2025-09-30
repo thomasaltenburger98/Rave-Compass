@@ -8,12 +8,9 @@ import {
   Delete,
   Query,
   UsePipes,
-  Sse,
-  MessageEvent,
   UseGuards,
   Request,
 } from '@nestjs/common';
-import { Observable } from 'rxjs';
 import { EventsService } from './events.service';
 import { ETAService } from '../eta/eta.service';
 import type {
@@ -163,43 +160,6 @@ export class EventsController {
     } else {
       return this.eventsService.dislike(id);
     }
-  }
-
-  @Post(':id/rate')
-  rate(
-    @Param('id') id: string,
-    @Body() body: { mood: number; capacity: number },
-  ) {
-    return this.eventsService.rateEvent(id, body.mood, body.capacity);
-  }
-
-  @Get(':id/comments')
-  comments(
-    @Param('id') id: string,
-    @Query('skip') skip?: string,
-    @Query('take') take?: string,
-  ) {
-    return this.eventsService.getComments(
-      id,
-      skip ? parseInt(skip) : 0,
-      take ? parseInt(take) : 10,
-    );
-  }
-
-  @Post(':id/comment')
-  //@UseGuards(JwtAuthGuard)
-  comment(
-    @Param('id') id: string,
-    @Body() body: { comment: string },
-    @Request() req: AuthenticatedRequest,
-  ) {
-    const userId = req.user.userId; // Extract authenticated user ID from JWT token
-    return this.eventsService.addComment(id, userId, body.comment);
-  }
-
-  @Sse(':id/comments/sse')
-  commentsSse(@Param('id') id: string): Observable<MessageEvent> {
-    return this.eventsService.commentStream(id);
   }
 
   // New EventGenre and EventFacet endpoints

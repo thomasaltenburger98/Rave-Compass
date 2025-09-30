@@ -202,8 +202,6 @@ export type Event = {
   festival?: Festival;
   lineup?: Lineup[];
   likes?: number;
-  capacity?: number; // TODO: backend
-  mood?: number; // TODO: backend
   facets?: EventFacet[] | string[]; // Support both API format and mock format
   eta?: number;
   latitude?: number;

@@ -22,7 +22,6 @@ model User {
   latitude     Float?
   longitude    Float?
   feedbacks    Feedback[]
-  EventComment EventComment[]
   etas         ETA[]
   festivalSelection UserFestivalSelection?
   artistFeedbacks UserArtistFeedback[]
@@ -133,8 +132,6 @@ model Event {
   likes        Int           @default(0)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
-  EventRating  EventRating[]
-  EventComment EventComment[]
   latitude     Float?
   longitude    Float?
   etas         ETA[]
@@ -146,29 +143,6 @@ model Event {
   @@index([city])
   @@index([startAt])
   @@index([festivalId])
-}
-
-model EventRating {
-  id                 String @id @default(cuid())
-  event              Event  @relation(fields: [eventId], references: [id])
-  mood               Float  @default(0.0)
-  countMoodRated     Int    @default(0)
-  capacity           Float  @default(0.0)
-  countCapacityRated Int    @default(0)
-  eventId            String @unique
-}
-
-model EventComment {
-  id           String @id @default(cuid())
-  event        Event  @relation(fields: [eventId], references: [id])
-  user         User   @relation(fields: [userId], references: [id])
-  comment      String
-  createdAt    DateTime @default(now())
-  eventId      String
-  userId       String
-
-  @@index([eventId])
-  @@index([userId])
 }
 
 model Lineup {

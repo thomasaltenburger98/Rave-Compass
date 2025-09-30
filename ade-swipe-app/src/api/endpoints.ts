@@ -1,6 +1,5 @@
-import { FeedItem, FeedbackAction, Event, Comment, Genre, EventFacet, UserGenreProfile, MusicFacet, MusicGenre } from '@/utils/types';
+import { FeedItem, FeedbackAction, Event, Genre, EventFacet, UserGenreProfile, MusicFacet, MusicGenre } from '@/utils/types';
 import { api, API_BASE_URL } from './client';
-import EventSource from "react-native-sse";
 
 export interface HeatmapPoint {
   latitude: number;
@@ -158,103 +157,6 @@ export async function likeEvent(id: string, like: boolean): Promise<void> {
     await api.post(`/events/${id}/like`, { like: like });
   } catch (error) {
     console.error(`Failed to like event ${id}:`, error);
-    throw error;
-  }
-}
-
-export async function rateEvent(id: string, ratings: {
-  mood?: number;
-  capacity?: number;
-}): Promise<void> {
-  try {
-    await api.post(`/events/${id}/rate`, ratings);
-  } catch (error) {
-    console.error(`Failed to rate event ${id}:`, error);
-    throw error;
-  }
-}
-
-export async function getComments(eventId: string): Promise<Comment[]> {
-  try {
-    const response = await api.get(`/events/${eventId}/comments`);
-    return response.data;
-  } catch (error) {
-    console.error(`Failed to fetch comments for event ${eventId}:`, error);
-    throw error;
-  }
-}
-
-// Subscribe to Server-Sent Events for live comments
-// Returns an unsubscribe function to stop the stream
-export function subscribeToComments(
-  eventId: string,
-  handlers: {
-    onComment: (comment: Comment) => void;
-    onOpen?: () => void;
-    onError?: (error: unknown) => void;
-  }
-): () => void {
-  const url = `${API_BASE_URL}/events/${eventId}/comments/sse`;
-  const { onComment, onOpen, onError } = handlers;
-
-  // Create EventSource instance
-  const eventSource = new EventSource(url, {
-    headers: {
-      'Accept': 'text/event-stream',
-      'Cache-Control': 'no-cache',
-    },
-  });
-
-  // Handle connection opened
-  eventSource.addEventListener('open', () => {
-    console.log('SSE connection opened for event:', eventId);
-    onOpen?.();
-  });
-
-  // Handle new comment messages
-  eventSource.addEventListener('message', (event) => {
-    console.log('SSE message received for event:', eventId, event.data);
-    try {
-      if (!event.data) {
-        console.warn('Received SSE message with empty data');
-        return;
-      }
-      
-      const data = JSON.parse(event.data);
-      
-      // Skip heartbeat messages
-      if (data.type === 'keepalive') {
-        console.log('Received SSE heartbeat');
-        return;
-      }
-      
-      // Handle comment data - data should be a Comment object
-      const comment: Comment = data;
-      onComment(comment);
-    } catch (error) {
-      console.error('Failed to parse SSE comment data:', error);
-      onError?.(error);
-    }
-  });
-
-  // Handle errors
-  eventSource.addEventListener('error', (error) => {
-    console.error('SSE connection error for event:', eventId, error);
-    onError?.(error);
-  });
-
-  // Return cleanup function
-  return () => {
-    console.log('Closing SSE connection for event:', eventId);
-    eventSource.close();
-  };
-}
-
-export async function postComment(eventId: string, comment: string): Promise<void> {
-  try {
-    await api.post(`/events/${eventId}/comment`, { comment });
-  } catch (error) {
-    console.error(`Failed to post comment for event ${eventId}:`, error);
     throw error;
   }
 }

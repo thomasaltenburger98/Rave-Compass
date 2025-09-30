@@ -172,24 +172,7 @@ const likedEventsCount = LikesService.getLikedEventsCount();
 **Funktionalitäten**:
 - **Event Information**: Name, Venue, Zeit, Stadt
 - **Lineup**: Artist-Liste mit Personalisierungs-Badges
-- **Event Stats**: Auslastung, Stimmung, Vibes
-- **Rating System**: Bewertung von Stimmung und Auslastung
-- **Comments**: Live-Kommentare via Server-Sent Events
-- **Actions**: Like, Ticket-Kauf, Kommentar hinzufügen
-
-**Rating Modal**:
-```typescript
-const RatingSlider = ({ value, onValueChange, title, icon, colors, minLabel, maxLabel }) => {
-  // Interaktive Slider für Bewertungen
-  // Haptic Feedback bei Änderungen
-  // Gradient-basierte Visualisierung
-};
-```
-
-**Comments System**:
-- **Real-time**: Server-Sent Events für Live-Updates
-- **Interactive**: Like-Funktionalität für Kommentare
-- **Modal**: Add-Comment-Modal mit Validierung
+- **Actions**: Like, Ticket-Kauf, Navigation
 
 ---
 
@@ -645,14 +628,6 @@ export async function searchEvents(params): Promise<Event[]>
 export async function getUpcomingEvents(city?: string, limit?: number, skip?: number): Promise<Event[]>
 export async function getEventById(id: string): Promise<Event>
 export async function likeEvent(id: string, like: boolean): Promise<void>
-export async function rateEvent(id: string, ratings): Promise<void>
-```
-
-**Real-time API**:
-```typescript
-export function subscribeToComments(eventId: string, handlers): () => void
-export async function getComments(eventId: string): Promise<Comment[]>
-export async function postComment(eventId: string, comment: string): Promise<void>
 ```
 
 ### React Query Hooks (`src/api/hooks.ts`)
@@ -666,15 +641,12 @@ export function useAllEventsQuery(params?)
 export function useEventsSearchQuery(params)
 export function useUpcomingEventsQuery(params?)
 export function useEventQuery(id: string)
-export function useCommentsQuery(eventId?: string)
 ```
 
 **Mutation Hooks**:
 ```typescript
 export function useFeedbackMutation()
 export function useLikeEventMutation()
-export function useRateEventMutation()
-export function usePostCommentMutation()
 ```
 
 **Features**:
@@ -720,8 +692,6 @@ export type Event = {
   sourceUrl?: string;
   lineup?: Lineup[];
   likes?: number;
-  capacity?: number;
-  mood?: number;
   facets?: EventFacet[] | string[];
 };
 

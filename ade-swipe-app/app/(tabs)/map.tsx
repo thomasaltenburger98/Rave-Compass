@@ -107,7 +107,7 @@ export default function MapScreen() {
               </Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
+            {/* <TouchableOpacity
               style={[styles.controlButton, showHeatmap && styles.controlButtonActive]}
               onPress={toggleHeatmap}
             >
@@ -119,7 +119,7 @@ export default function MapScreen() {
               <Text style={[styles.controlButtonText, showHeatmap && styles.controlButtonTextActive]}>
                 Heatmap
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
 
             <TouchableOpacity
               style={[styles.controlButton, dateFilter === 'today' && styles.controlButtonActive]}
