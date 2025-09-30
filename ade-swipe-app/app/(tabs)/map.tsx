@@ -154,7 +154,14 @@ export default function MapScreen() {
       {events.length > 0 && (
         <View style={styles.eventCountBadge}>
           <Text style={styles.eventCountText}>
-            {events.length} Event{events.length !== 1 ? 's' : ''} in der Nähe
+            {events.length} Event{events.length !== 1 ? 's' : ''}
+          </Text>
+        </View>
+      )}
+      {events.length === 0 && (
+        <View style={styles.eventCountBadge}>
+          <Text style={styles.eventCountText}>
+            Heute leider keine Events
           </Text>
         </View>
       )}

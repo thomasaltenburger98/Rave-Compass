@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import { LocationData, LocationServiceConfig, locationService } from '@/services/LocationService';
+import { AppState, AppStateStatus } from 'react-native';
+import * as Location from 'expo-location';
 
 interface LocationState {
   // Location data
@@ -29,32 +31,47 @@ interface LocationState {
   setLocation: (location: LocationData) => void;
   clearError: () => void;
   cleanup: () => Promise<void>;
+  checkPermissions: () => Promise<void>;
 }
 
-export const useLocationStore = create<LocationState>((set, get) => ({
-  // Initial state
-  currentLocation: null,
-  lastKnownLocation: null,
-  isInitialized: false,
-  isLocationEnabled: false,
-  hasLocationPermission: false,
-  hasBackgroundPermission: false,
-  config: {
-    enableBackgroundUpdates: true,
-    coarseDistanceInterval: 2000,
-    cooldownMs: 120000,
-    hysteresisMeters: 100,
-    mode: 'walk',
-    etaMinMinutes: 2,
-    etaPercent: 0.2,
-    significantChangesOnly: true,
-    //enableGPSBursts: true,
-    coarseTimeIntervalMs: 20 * 60 * 1000, // 20 minutes
-    gpsBurstTimeoutMs: 30 * 1000, // 30 seconds
-  },
-  isLoading: false,
-  isUpdating: false,
-  error: null,
+// AppState listener to check permissions when app comes to foreground
+let appStateSubscription: ReturnType<typeof AppState.addEventListener> | null = null;
+
+export const useLocationStore = create<LocationState>((set, get) => {
+  // Set up AppState listener
+  if (!appStateSubscription) {
+    appStateSubscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
+      if (nextAppState === 'active') {
+        // Check permissions when app comes to foreground
+        get().checkPermissions();
+      }
+    });
+  }
+
+  return {
+    // Initial state
+    currentLocation: null,
+    lastKnownLocation: null,
+    isInitialized: false,
+    isLocationEnabled: false,
+    hasLocationPermission: false,
+    hasBackgroundPermission: false,
+    config: {
+      enableBackgroundUpdates: true,
+      coarseDistanceInterval: 2000,
+      cooldownMs: 120000,
+      hysteresisMeters: 100,
+      mode: 'walk',
+      etaMinMinutes: 2,
+      etaPercent: 0.2,
+      significantChangesOnly: true,
+      //enableGPSBursts: true,
+      coarseTimeIntervalMs: 20 * 60 * 1000, // 20 minutes
+      gpsBurstTimeoutMs: 30 * 1000, // 30 seconds
+    },
+    isLoading: false,
+    isUpdating: false,
+    error: null,
 
   // Initialize location service
   initialize: async () => {
@@ -88,19 +105,23 @@ export const useLocationStore = create<LocationState>((set, get) => ({
         console.log('Location store initialized successfully');
         return true;
       } else {
-        set({ 
+        // Permission denied - cleanup and terminate service
+        await locationService.cleanup();
+        set({
           isInitialized: false,
           isLocationEnabled: false,
           hasLocationPermission: false,
           hasBackgroundPermission: false,
           isLoading: false,
-          error: 'Failed to initialize location service',
+          error: 'Location permission denied',
         });
         return false;
       }
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-      set({ 
+      // Cleanup on error
+      await locationService.cleanup();
+      set({
         isInitialized: false,
         isLocationEnabled: false,
         hasLocationPermission: false,
@@ -182,7 +203,7 @@ export const useLocationStore = create<LocationState>((set, get) => ({
   cleanup: async () => {
     try {
       await locationService.cleanup();
-      set({ 
+      set({
         isInitialized: false,
         isLocationEnabled: false,
         currentLocation: null,
@@ -193,7 +214,29 @@ export const useLocationStore = create<LocationState>((set, get) => ({
       console.error('Failed to cleanup location store:', error);
     }
   },
-}));
+
+  // Check permissions (for detecting revoked permissions)
+  checkPermissions: async () => {
+    try {
+      const { status } = await Location.getForegroundPermissionsAsync();
+
+      if (status !== 'granted' && get().isInitialized) {
+        console.log('[PERMISSION-CHECK] Location permission revoked - cleaning up service');
+        await get().cleanup();
+        set({
+          hasLocationPermission: false,
+          error: 'Location permission was revoked',
+        });
+      } else if (status === 'granted' && !get().isInitialized) {
+        console.log('[PERMISSION-CHECK] Location permission granted - initializing service');
+        await get().initialize();
+      }
+    } catch (error) {
+      console.error('Failed to check location permissions:', error);
+    }
+  },
+  };
+});
 
 // Stable selectors to prevent infinite loops
 export const useCurrentLocation = () => useLocationStore((state) => state.currentLocation);

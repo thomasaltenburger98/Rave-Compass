@@ -4,19 +4,15 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, radii } from '@/theme/tokens';
-import { LocationStatus } from '@/components/ui/LocationStatus';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { useMusicProfileStore } from '@/state/useMusicProfileStore';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { selectedGenres, getProfileSummary } = useMusicProfileStore();
 
   const handleMusicProfilePress = () => {
     router.push('/music-profile');
   };
-
-  const profileSummary = getProfileSummary();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg[0] }}>
@@ -102,19 +98,6 @@ export default function ProfileScreen() {
               />
             </Pressable>
           </View>
-        </View>
-
-        {/* Placeholder for additional features */}
-        <View style={{ paddingHorizontal: 24, marginTop: 32 }}>
-          <Text style={{
-            color: 'rgba(255,255,255,0.5)',
-            fontSize: 14,
-            fontFamily: 'Inter_400Regular',
-            textAlign: 'center',
-            fontStyle: 'italic'
-          }}>
-            Weitere Profil-Features folgen bald...
-          </Text>
         </View>
       </ScrollView>
 
