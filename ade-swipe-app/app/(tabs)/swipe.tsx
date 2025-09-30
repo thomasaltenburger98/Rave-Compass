@@ -481,7 +481,8 @@ export default function SwipeScreen() {
                   textShadowOffset: { width: 0, height: 1 },
                   textShadowRadius: 2,
                 }}>
-                  You've swiped on {swipeCount} tracks! Get your personalized event recommendations now, or keep swiping for even more precise results.
+                  {!isFeedExhausted && `You've swiped on ${swipeCount} tracks! Get your personalized event recommendations now, or keep swiping for even more precise results.`}
+                  {isFeedExhausted && `You've swiped on ${swipeCount} tracks! Get your personalized event recommendations now.`}
                 </Text>
               </View>
 

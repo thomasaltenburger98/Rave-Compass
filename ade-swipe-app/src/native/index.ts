@@ -1,13 +1,11 @@
 // Native Apple Maps Module Registration
 // This file registers the native modules with React Native
 
-import { NativeModules, NativeEventEmitter } from 'react-native';
+import { NativeModules, NativeEventEmitter, Platform } from 'react-native';
 
-// Export the native modules
-export const AppleMapsModule = NativeModules.CustomMapsNativeModule;
-
-// Export the event emitter
-export const AppleMapsEventEmitter = new NativeEventEmitter(AppleMapsModule);
+// Only access native module on iOS to avoid Android startup issues
+export const AppleMapsModule = Platform.OS === 'ios' ? NativeModules.CustomMapsNativeModule : null;
+export const AppleMapsEventEmitter = AppleMapsModule ? new NativeEventEmitter(AppleMapsModule) : null;
 
 // Export types and components
 export * from '../components/maps/NativeAppleMaps';

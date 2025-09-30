@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, Dimensions, SafeAreaView } from 'react-native';
+import { View, Text, TouchableOpacity, Dimensions, SafeAreaView, ScrollView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -128,57 +128,63 @@ export default function OnboardingFourthPage() {
       {/* Header with progress */}
       <OnboardingHeader stepProgress={stepProgress} />
       
-      <View style={{ flex: 1, paddingHorizontal: 32 }}>
-        {/* Header */}
-        <View style={{ paddingTop: 20, paddingBottom: 40 }}>
-          <Text style={{ 
-            color: 'white', 
-            fontSize: 32, 
-            fontFamily: 'SpaceGrotesk_700Bold',
-            textAlign: 'center',
-            marginBottom: 16
-          }}>
-            On what days do you want to attend the festival?
-          </Text>
-          <Text style={{ 
-            color: 'rgba(255,255,255,0.7)', 
-            fontSize: 16, 
-            fontFamily: 'Inter_400Regular',
-            textAlign: 'center'
-          }}>
-            Select the days you plan to attend festivals
-          </Text>
-        </View>
+      <View style={{ flex: 1, paddingTop: 10 }}>
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingHorizontal: 32, paddingBottom: 20 }}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Header */}
+          <View style={{ paddingTop: 20, paddingBottom: 40 }}>
+            <Text style={{
+              color: 'white',
+              fontSize: 32,
+              fontFamily: 'SpaceGrotesk_700Bold',
+              textAlign: 'center',
+              marginBottom: 16
+            }}>
+              On what days do you want to attend the festival?
+            </Text>
+            <Text style={{
+              color: 'rgba(255,255,255,0.7)',
+              fontSize: 16,
+              fontFamily: 'Inter_400Regular',
+              textAlign: 'center'
+            }}>
+              Select the days you plan to attend festivals
+            </Text>
+          </View>
 
-        {/* Calendar Icon */}
-        <View style={{ 
-          alignSelf: 'center',
-          width: 80, 
-          height: 80, 
-          borderRadius: 40, 
-          backgroundColor: colors.accent.techno + '20',
-          justifyContent: 'center',
-          alignItems: 'center',
-          marginBottom: 40,
-          borderWidth: 2,
-          borderColor: colors.accent.techno + '40'
-        }}>
-          <Text style={{ 
-            color: colors.accent.techno, 
-            fontSize: 32, 
-            fontFamily: 'SpaceGrotesk_700Bold' 
+          {/* Calendar Icon */}
+          <View style={{
+            alignSelf: 'center',
+            width: 80,
+            height: 80,
+            borderRadius: 40,
+            backgroundColor: colors.accent.techno + '20',
+            justifyContent: 'center',
+            alignItems: 'center',
+            marginBottom: 40,
+            borderWidth: 2,
+            borderColor: colors.accent.techno + '40'
           }}>
-            📅
-          </Text>
-        </View>
+            <Text style={{
+              color: colors.accent.techno,
+              fontSize: 32,
+              fontFamily: 'SpaceGrotesk_700Bold'
+            }}>
+              📅
+            </Text>
+          </View>
 
-        {/* Day Selection */}
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          {festivalDays.map(renderDayButton)}
-        </View>
+          {/* Day Selection */}
+          <View style={{ alignItems: 'center' }}>
+            {festivalDays.map(renderDayButton)}
+          </View>
+        </ScrollView>
 
         {/* Continue Button */}
-        <View style={{ paddingBottom: 20 }}>
+        <View style={{ paddingHorizontal: 32, paddingBottom: 20 }}>
           <TouchableOpacity
             onPress={handleContinue}
             disabled={selectedDays.length === 0}

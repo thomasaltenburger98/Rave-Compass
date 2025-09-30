@@ -143,6 +143,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
   }, [facets, setFacet]);
 
   const summary = getProfileSummary();
+  const isInitialLoading = isLoadingUserProfile && availableGenres.length === 0;
 
   const saveButtonStyle = useAnimatedStyle(() => {
     const canSave = selectedGenres.length > 0 && hasChanges && !isLoading && !isLoadingUserProfile;
@@ -161,6 +162,47 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
         end={{ x: 1, y: 1 }}
         style={{ position: 'absolute', inset: 0 }}
       />
+
+      {/* Full Screen Loading */}
+      {isInitialLoading && (
+        <View style={{
+          position: 'absolute',
+          inset: 0,
+          backgroundColor: colors.bg[0],
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 1000
+        }}>
+          <View style={{
+            backgroundColor: 'rgba(255,255,255,0.05)',
+            borderRadius: 20,
+            padding: 32,
+            alignItems: 'center'
+          }}>
+            <ActivityIndicator
+              color={colors.accent.techno}
+              size="large"
+              style={{ marginBottom: 16 }}
+            />
+            <Text style={{
+              color: 'white',
+              fontSize: 18,
+              fontFamily: 'SpaceGrotesk_600SemiBold',
+              marginBottom: 8
+            }}>
+              Lade Musikprofil
+            </Text>
+            <Text style={{
+              color: 'rgba(255,255,255,0.6)',
+              fontSize: 14,
+              fontFamily: 'Inter_400Regular',
+              textAlign: 'center'
+            }}>
+              Bitte warten...
+            </Text>
+          </View>
+        </View>
+      )}
 
       {/* Header */}
       <View style={{

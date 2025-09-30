@@ -7,12 +7,13 @@ const isProdBuild =
 const config: ExpoConfig = {
   name: 'Rave Radar',
   slug: 'rave-radar',
+  platforms: ['ios', 'android'],
   scheme: 'raveradar',
-  version: '1.1.0',
+  version: '1.2.0',
   // Top-level runtimeVersion ensures both iOS and Android builds receive only compatible OTA updates
-  runtimeVersion: '1.1.0',
+  runtimeVersion: '1.2.0',
   orientation: 'portrait',
-  icon: './assets/icon.png',
+  icon: './icon.png',
   userInterfaceStyle: 'light',
   newArchEnabled: true,
   splash: {
@@ -21,7 +22,7 @@ const config: ExpoConfig = {
     backgroundColor: '#ffffff',
   },
   extra: {
-    API_BASE_URL: process.env.API_BASE_URL ?? 'https://your-production-api.com/api',
+    API_BASE_URL: process.env.API_BASE_URL ?? 'https://ade-swipe-festival-app-production.up.railway.app/api',
     SOUNDCLOUD_OEMBED_URL: process.env.SOUNDCLOUD_OEMBED_URL ?? 'https://soundcloud.com/oembed',
     eas: {
       projectId: 'dbf436a2-ffb8-4f6d-be71-7c20aec3594a',
