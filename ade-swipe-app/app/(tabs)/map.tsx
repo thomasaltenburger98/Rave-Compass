@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { View, StyleSheet, ActivityIndicator, Text, TouchableOpacity, ScrollView, Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -9,12 +9,15 @@ import { Event } from '@/utils/types';
 import { colors } from '@/theme/tokens';
 import { useEventsSearchQuery } from '@/api/hooks';
 import { useFilterStore } from '@/state/useFilterStore';
+import { EventCountBadge, EventCountBadgeRef } from 'app/components/EventCountBadge';
 
 export default function MapScreen() {
   const [mapType, setMapType] = useState<'normal' | 'satellite' | 'hybrid'>('normal');
   const [showUserLocation, setShowUserLocation] = useState(true);
   const [showHeatmap, setShowHeatmap] = useState(false);
+  const [showEventCountBadge, setShowEventCountBadge] = useState(true);
   const isAndroid = Platform.OS === 'android';
+  const eventCountBadgeRef = useRef<EventCountBadgeRef>(null);
 
   // Use filter store and fetch events with date filtering
   const { dateFilter, setDateFilter, selectedGenres, selectedVibes, sortBy, personalizedEvents } = useFilterStore();
@@ -36,8 +39,13 @@ export default function MapScreen() {
   const events = searchData?.events || [];
 
 
-  const handleEventSelected = (event: Event) => {
-    console.log('🎪 Event selected:', event.name);
+  const handleEventSelected = (event: Event | null) => {
+    console.log('🎪 Event selected:', event?.name);
+    if (event) {
+      //setShowUserLocation(false);
+    } else {
+      //setShowUserLocation(true);
+    }
     // Navigate to event details or show event info
     // You can implement navigation here using expo-router
   };
@@ -140,31 +148,19 @@ export default function MapScreen() {
 
       {/* Map */}
       <View style={styles.mapContainer}>
-        <EventMap 
-          events={events} 
-          onEventSelected={handleEventSelected} 
+        <EventMap
+          events={events}
+          onEventSelected={handleEventSelected}
           style={styles.map}
           mapType={mapType}
           showsUserLocation={showUserLocation}
           showHeatmap={showHeatmap}
+          eventCountBadgeRef={eventCountBadgeRef}
         />
       </View>
 
       {/* Event Count Badge */}
-      {events.length > 0 && (
-        <View style={styles.eventCountBadge}>
-          <Text style={styles.eventCountText}>
-            {events.length} Event{events.length !== 1 ? 's' : ''}
-          </Text>
-        </View>
-      )}
-      {events.length === 0 && (
-        <View style={styles.eventCountBadge}>
-          <Text style={styles.eventCountText}>
-            Heute leider keine Events
-          </Text>
-        </View>
-      )}
+      <EventCountBadge ref={eventCountBadgeRef} eventCount={events.length} show={showEventCountBadge} />
 
       <StatusBar style="light" />
     </View>
@@ -254,23 +250,6 @@ const styles = StyleSheet.create({
   },
   map: {
     flex: 1,
-  },
-  eventCountBadge: {
-    position: 'absolute',
-    bottom: 40,
-    left: 24,
-    right: 24,
-    backgroundColor: 'rgba(0,0,0,0.8)',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderRadius: 25,
-    alignItems: 'center',
-    zIndex: 1000,
-  },
-  eventCountText: {
-    color: 'white',
-    fontSize: 16,
-    fontFamily: 'Inter_400Regular',
   },
   loadingContainer: {
     flex: 1,

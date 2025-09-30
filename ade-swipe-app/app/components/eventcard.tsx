@@ -180,7 +180,7 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
                 fontFamily: 'Inter_400Regular',
                 marginRight: 4,
               }}>
-                {event.eta}
+                {event.eta} min
               </Text>
               <Ionicons
                 name="walk"
