@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, TouchableOpacity, TextInput, FlatList, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, FlatList, ActivityIndicator, Keyboard, TouchableWithoutFeedback } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, useMemo, useEffect } from 'react';
@@ -266,28 +266,29 @@ export default function DiscoverScreen() {
 
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg[0] }}>
-      <LinearGradient
-        colors={[colors.bg[0], colors.bg[1], colors.bg[2]]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ position: 'absolute', inset: 0 }}
-      />
-      
-      {/* Header */}
-      <View style={{ paddingTop: 60, paddingHorizontal: 24, paddingBottom: 20 }}>
-        <Text style={{ 
-          color: 'white', 
-          fontSize: 32, 
-          fontFamily: 'SpaceGrotesk_700Bold',
-          textAlign: 'center',
-          marginBottom: 8
-        }}>
-          Entdecke
-        </Text>
-      </View>
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <View style={{ flex: 1, backgroundColor: colors.bg[0] }}>
+        <LinearGradient
+          colors={[colors.bg[0], colors.bg[1], colors.bg[2]]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ position: 'absolute', inset: 0 }}
+        />
 
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 100 }}>
+        {/* Header */}
+        <View style={{ paddingTop: 60, paddingHorizontal: 24, paddingBottom: 20 }}>
+          <Text style={{
+            color: 'white',
+            fontSize: 32,
+            fontFamily: 'SpaceGrotesk_700Bold',
+            textAlign: 'center',
+            marginBottom: 8
+          }}>
+            Entdecke
+          </Text>
+        </View>
+
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 100 }} keyboardShouldPersistTaps="handled">
         {/* Filters */}
         <View style={{ paddingHorizontal: 24, marginBottom: 20 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
@@ -325,13 +326,6 @@ export default function DiscoverScreen() {
               onPress={() => setDistanceFilter(distanceFilter === '30' ? null : '30')}
               icon="location"
               disabled={!isLocationAvailable}
-            />
-            <FilterButton
-              title="Karte"
-              active={false}
-              onPress={() => router.push('/map')}
-              icon="map"
-              bgColorGradient={['#4CAF50', '#8BC34A']}
             />
           </ScrollView>
         </View>
@@ -515,7 +509,8 @@ export default function DiscoverScreen() {
         title="Vibe auswählen"
       />
 
-      <StatusBar style="light" />
-    </View>
+        <StatusBar style="light" />
+      </View>
+    </TouchableWithoutFeedback>
   );
 }

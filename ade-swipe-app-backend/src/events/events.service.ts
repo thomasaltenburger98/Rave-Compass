@@ -10,6 +10,12 @@ import { Prisma } from '@prisma/client';
 
 @Injectable()
 export class EventsService {
+  private personalizedEventsCache = new Map<string, {
+    eventIds: string[],
+    timestamp: number
+  }>();
+  private readonly CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
   constructor(private prisma: PrismaService) {}
 
 
@@ -60,13 +66,22 @@ export class EventsService {
     take?: number;
     where?: Prisma.EventWhereInput;
     orderBy?: Prisma.EventOrderByWithRelationInput;
+    ids?: string[]; // Optional: explicit list of event IDs to fetch
   }) {
-    const { skip, take, where, orderBy } = params || {};
+    const { skip, take, where, orderBy, ids } = params || {};
 
-    const events = await this.prisma.event.findMany({
+    // Merge provided where with ids filter if ids were supplied
+    let finalWhere: Prisma.EventWhereInput | undefined = where;
+    if (ids && ids.length > 0) {
+      finalWhere = finalWhere
+        ? { AND: [finalWhere, { id: { in: ids } }] }
+        : { id: { in: ids } };
+    }
+
+    let events = await this.prisma.event.findMany({
       skip: skip,
       take: take,
-      where: where,
+      where: finalWhere,
       orderBy: orderBy || { startAt: 'asc' },
       include: {
         lineup: {
@@ -96,7 +111,15 @@ export class EventsService {
       },
     });
 
-    // Add top 5 facets for each event
+    // If ids were specified, ensure result ordering matches input order
+    if (!orderBy && ids && ids.length > 0) {
+      const orderMap = new Map(ids.map((id, idx) => [id, idx]));
+      events = events.sort(
+        (a, b) => (orderMap.get(a.id) ?? 0) - (orderMap.get(b.id) ?? 0),
+      );
+    }
+
+    // Add top 5 facets for each event (pre-computed preferred, fallback legacy aggregation)
     return await Promise.all(
       events.map(async (event) => {
         // Try to get pre-computed EventFacets first
@@ -312,11 +335,28 @@ export class EventsService {
       'userId:',
       userId,
     );
-
-    // If personalized events are requested, return random events temporarily
-    if (dto.personalized) {
+    let personalizedEventIndices: string[] = [];
+    if (dto.personalized && userId) {
       console.log('Returning personalized events');
-      return this.getPersonalizedEvents(dto, userId);
+
+      // Check cache first
+      const cached = this.personalizedEventsCache.get(userId);
+      const now = Date.now();
+
+      if (cached && (now - cached.timestamp) < this.CACHE_TTL_MS) {
+        console.log('Using cached personalized events for user:', userId);
+        personalizedEventIndices = cached.eventIds;
+      } else {
+        console.log('Computing new personalized events for user:', userId);
+        personalizedEventIndices = (await this.getPersonalizedEvents(dto, userId)).events.map(e => e.id);
+        personalizedEventIndices = personalizedEventIndices.slice(0, 5); // TODO remove temporary solution later
+
+        // Store in cache
+        this.personalizedEventsCache.set(userId, {
+          eventIds: personalizedEventIndices,
+          timestamp: now
+        });
+      }
     }
 
     const AND: Prisma.EventWhereInput[] = [];
@@ -416,6 +456,7 @@ export class EventsService {
       take: dto.take || 20,
       where: whereWithFilters,
       orderBy: orderBy,
+      ids: personalizedEventIndices, // If personalized, limit to those IDs
     });
 
     const whereWithoutGenre = AND.filter((c) => c !== genreCondition);
@@ -506,8 +547,8 @@ export class EventsService {
     });
 
     const randomEvents = await this.findAll({
-      skip: dto.skip || 0,
-      take: dto.take || 20,
+      //skip: dto.skip || 0,
+      //take: dto.take || 20,
       where,
       orderBy: { id: 'asc' }, // We'll randomize the IDs we select instead
     });

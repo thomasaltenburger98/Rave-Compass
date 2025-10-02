@@ -9,9 +9,9 @@ const config: ExpoConfig = {
   slug: 'rave-radar',
   platforms: ['ios', 'android'],
   scheme: 'raveradar',
-  version: '1.2.0',
+  version: '1.2.1',
   // Top-level runtimeVersion ensures both iOS and Android builds receive only compatible OTA updates
-  runtimeVersion: '1.2.0',
+  runtimeVersion: '1.2.1',
   orientation: 'portrait',
   icon: './icon.png',
   userInterfaceStyle: 'light',
@@ -63,6 +63,9 @@ const config: ExpoConfig = {
   ],
   updates: {
     url: "https://u.expo.dev/dbf436a2-ffb8-4f6d-be71-7c20aec3594a",
+    requestHeaders: {
+      "expo-channel-name": "production"
+    },
     // Ensure the app checks for updates on launch in production/TestFlight
     checkAutomatically: 'ON_LOAD',
   },

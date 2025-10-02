@@ -92,33 +92,27 @@ export default function EventDetailsScreen() {
   // Handle navigation to event location
   const handleNavigationPress = async () => {
     if (!event) return;
-    
+
     try {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      
+
       // Create the location query string
       const locationQuery = encodeURIComponent(`${event.venue}, ${event.city}`);
-      
-      // Try to open native maps app with fallbacks
-      const mapsUrls = [
-        `maps://app?daddr=${locationQuery}`, // iOS Maps
-        `comgooglemaps://maps?daddr=${locationQuery}`, // Google Maps iOS
-        `https://maps.google.com/maps?daddr=${locationQuery}` // Web fallback
-      ];
-      
-      let opened = false;
-      
-      for (const url of mapsUrls) {
-        if (await Linking.canOpenURL(url)) {
-          await Linking.openURL(url);
-          opened = true;
-          console.log(`Navigation opened for ${event.venue}, ${event.city}`);
-          break;
-        }
-      }
-      
-      if (!opened) {
-        Alert.alert('Navigation', 'Keine Navigations-App verfügbar');
+
+      // Try Apple Maps first on iOS, then fall back to Google Maps
+      const appleMapsUrl = `http://maps.apple.com/?daddr=${locationQuery}`;
+      const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${locationQuery}`;
+
+      // Check if Apple Maps URL scheme is available (iOS only)
+      const canOpenAppleMaps = await Linking.canOpenURL(appleMapsUrl);
+
+      if (canOpenAppleMaps) {
+        await Linking.openURL(appleMapsUrl);
+        console.log(`Apple Maps opened for ${event.venue}, ${event.city}`);
+      } else {
+        // Fall back to Google Maps
+        await Linking.openURL(googleMapsUrl);
+        console.log(`Google Maps opened for ${event.venue}, ${event.city}`);
       }
     } catch (error) {
       console.error('Error opening navigation:', error);
