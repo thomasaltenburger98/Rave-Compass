@@ -23,9 +23,9 @@ const { width, height } = Dimensions.get('window');
 export default function SwipeScreen() {
   console.log('🔄 SwipeScreen RENDERED at:', new Date().toISOString());
 
-  const swipeThreshold = 10;
+  const [swipeThreshold, setSwipeThreshold] = useState(10);
   const [swipeCount, setSwipeCount] = useState(0);
-  const { data, isLoading, error, isFetching, refetch } = useFeedQuery({ take: swipeThreshold, skip: swipeCount });
+  const { data, isLoading, error, isFetching, refetch } = useFeedQuery({ take: swipeThreshold, skip: 0 });
   const [allItems, setAllItems] = useState<(FeedItem & { key: string })[]>([]);
   const { mutate: submitArtistFeedback } = useArtistFeedbackMutation();
   
@@ -51,14 +51,18 @@ export default function SwipeScreen() {
     if (swipeCount === swipeThreshold) {
       setShowThresholdInfo(true);
     }
-  }, [swipeCount]);
+  }, [swipeCount, swipeThreshold]);
 
   // Update allItems when new data arrives
   useEffect(() => {
     console.log('UPDATED swipe.tsx');
-    if (data) {
+    if (data && !isFetching) {
       const newItems = data.map((f: FeedItem, i: number) => ({ ...f, key: `${f.track.id}-${Date.now()}-${i}` }));
-      setAllItems(newItems);
+      if (newItems.length < swipeThreshold && newItems.length > 0) {
+        console.log(`Feed returned only ${newItems.length} items, adjusting swipe threshold accordingly`);
+        setSwipeThreshold(newItems.length);
+      }
+      setAllItems(newItems); 
     }
   }, [data, isFetching]);
 
@@ -263,13 +267,6 @@ export default function SwipeScreen() {
     // Provide haptic feedback
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-    // Check if user has enough swipes for meaningful results
-    if (swipeCount < 5) {
-      // This shouldn't happen since button only shows at swipeCount >= swipeThreshold
-      console.warn('Not enough swipes for meaningful results');
-      return;
-    }
-
     // Hide threshold info screen
     setShowThresholdInfo(false);
 
@@ -409,28 +406,43 @@ export default function SwipeScreen() {
         </Text>
       </View>
 
-      {/* Progress bar */}
-      <View style={{ width: '100%', paddingHorizontal: 24, marginBottom: 16 }}>
-        <View style={{ height: 8, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 8, overflow: 'hidden' }}>
-          <View
-            style={{
-              width: `${Math.min((swipeCount / swipeThreshold) * 100, 100)}%`,
-              height: '100%',
-              backgroundColor: colors.accent.techno,
-              borderRadius: 8,
-            }}
-          />
-        </View>
-        <Text style={{
-          color: 'rgba(255,255,255,0.7)',
-          fontSize: 13,
-          fontFamily: 'Inter_400Regular',
-          textAlign: 'right',
-          marginTop: 4
-        }}>
-          {swipeCount} / {swipeThreshold} swipes
-        </Text>
-      </View>
+            {/* Progress bar */}
+            {allItems.length > 0 && (
+              <View style={{ width: '100%', paddingHorizontal: 24, marginBottom: 16 }}>
+                <View style={{ height: 8, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 8, overflow: 'hidden' }}>
+                  <View
+                    style={{
+                      width: `${Math.min((swipeCount / swipeThreshold) * 100, 100)}%`,
+                      height: '100%',
+                      backgroundColor: colors.accent.techno,
+                      borderRadius: 8,
+                    }}
+                  />
+                </View>
+                {swipeCount > swipeThreshold && allItems.length > 0 && (
+                  <Text style={{
+                    color: 'rgba(255,255,255,0.7)',
+                    fontSize: 13,
+                    fontFamily: 'Inter_400Regular',
+                    textAlign: 'right',
+                    marginTop: 4
+                  }}>
+                    {swipeCount} swipes
+                  </Text>
+                )}
+                {swipeCount <= swipeThreshold && (
+                  <Text style={{
+                    color: 'rgba(255,255,255,0.7)',
+                    fontSize: 13,
+                    fontFamily: 'Inter_400Regular',
+                    textAlign: 'right',
+                    marginTop: 4
+                  }}>
+                    {swipeCount} / {swipeThreshold} swipes
+                  </Text>
+                )}
+              </View>
+            )}
 
       {/* Cards or Threshold Info */}
       <View style={{ flex: 1, paddingHorizontal: 16 }}>
@@ -603,7 +615,7 @@ export default function SwipeScreen() {
               fontFamily: 'Inter_400Regular',
               textAlign: 'center'
             }}>
-              No tracks available
+              No further artists available
             </Text>
             <Text style={{
               color: 'rgba(255,255,255,0.5)',

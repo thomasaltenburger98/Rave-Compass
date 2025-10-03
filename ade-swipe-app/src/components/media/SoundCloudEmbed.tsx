@@ -121,6 +121,8 @@ export function SoundCloudEmbed({
             let widget;
             let progressInterval;
             let loadTimeout;
+            let playAttempted = false;
+            let iframeFullyLoaded = false;
             
             let currentPosition = 0;
             let currentDuration = 0;
@@ -134,6 +136,23 @@ export function SoundCloudEmbed({
               }));
             }, 10000);
 
+            function attemptAutoplay() {
+              if (!playAttempted && iframeFullyLoaded) {
+                playAttempted = true;
+                const iframe = document.querySelector('iframe');
+                if (iframe && iframe.contentWindow) {
+                  iframe.contentWindow.postMessage('{"method":"play"}', 'https://w.soundcloud.com');
+                  
+                  // Notify React Native that autoplay was attempted
+                  window.ReactNativeWebView?.postMessage(JSON.stringify({ 
+                    type: 'autoplay-attempted',
+                    source: 'soundcloud',
+                    trackId: '${trackId}'
+                  }));
+                }
+              }
+            }
+
             window.addEventListener('message', function(event) {
               if (event.origin === 'https://w.soundcloud.com') {
                 try {
@@ -142,6 +161,8 @@ export function SoundCloudEmbed({
                   switch(data.method) {
                     case 'ready':
                       clearTimeout(loadTimeout);
+                      iframeFullyLoaded = true;
+                      attemptAutoplay();
                       window.ReactNativeWebView?.postMessage(JSON.stringify({ 
                         type: 'ready',
                         source: 'soundcloud',
@@ -220,13 +241,13 @@ export function SoundCloudEmbed({
               }
             }
             
-            // Auto-play when loaded
+            // Fallback: Mark as loaded after timeout and attempt autoplay
             setTimeout(() => {
-              const iframe = document.querySelector('iframe');
-              if (iframe) {
-                iframe.contentWindow.postMessage('{"method":"play"}', 'https://w.soundcloud.com');
+              if (!iframeFullyLoaded) {
+                iframeFullyLoaded = true;
+                attemptAutoplay();
               }
-            }, 1000);
+            }, 2500);
           </script>
         </body>
       </html>
