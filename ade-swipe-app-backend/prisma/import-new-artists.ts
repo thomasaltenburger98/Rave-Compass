@@ -15,8 +15,8 @@ async function importAllData() {
   await prisma.eventFacet.deleteMany();
   await prisma.eventGenre.deleteMany();
   await prisma.feedback.deleteMany();
-  await prisma.eventRating.deleteMany();
-  await prisma.eventComment.deleteMany();
+  //await prisma.eventRating.deleteMany();
+  //await prisma.eventComment.deleteMany();
   await prisma.eTA.deleteMany();
   await prisma.lineup.deleteMany();
   await prisma.event.deleteMany();

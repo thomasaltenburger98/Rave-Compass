@@ -17,8 +17,8 @@ async function main() {
   await prisma.lineup.deleteMany();
   await prisma.artistFacet.deleteMany();
   await prisma.artistSubgenre.deleteMany();
-  await prisma.eventRating.deleteMany();
-  await prisma.eventComment.deleteMany();
+  //await prisma.eventRating.deleteMany();
+  //await prisma.eventComment.deleteMany();
   await prisma.event.deleteMany();
   await prisma.artist.deleteMany();
   await prisma.facet.deleteMany();
@@ -50,8 +50,8 @@ async function main() {
   console.log(`✅ Created ${events.length} events`);
 
   // Create Demo Comments
-  const comments = await createComments(events, users);
-  console.log(`✅ Created ${comments.length} comments`);
+  //const comments = await createComments(events, users);
+  //console.log(`✅ Created ${comments.length} comments`);
 
   // Create Demo ETA
   const etas = await createETA(events, users);
@@ -1197,7 +1197,7 @@ async function createEvents(artists: any[], festivals: any[]) {
   return events;
 }
 
-async function createComments(events: any[], users: any[]) {
+/* async function createComments(events: any[], users: any[]) {
   // Find Spring Festival events (events in Graz)
   const springEvents = events.filter(e => e.city === 'Graz');
   const adeEvents = events.filter(e => e.city === 'Amsterdam');
@@ -1242,7 +1242,7 @@ async function createComments(events: any[], users: any[]) {
     }
   }
   return comments;
-}
+} */
 
 async function createETA(events: any[], users: any[]) {
   // Find Spring Festival events (events in Graz) and ADE events
