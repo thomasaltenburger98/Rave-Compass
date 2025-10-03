@@ -44,7 +44,7 @@ export function SpotifyEmbed({
   const createSpotifyHTML = () => {
     if (!artistId || !shouldLoad) return '';
 
-    const spotifyEmbedUrl = `https://open.spotify.com/embed/artist/${artistId}?utm_source=generator`;
+    const spotifyEmbedUrl = `https://open.spotify.com/embed/artist/${artistId}?utm_source=generator&theme=0`;
 
     const html = `
       <!DOCTYPE html>
@@ -88,6 +88,9 @@ export function SpotifyEmbed({
             onload="handleIframeLoad()"
           ></iframe>
           <script>
+            let playAttempted = false;
+            let iframeFullyLoaded = false;
+
             function handleIframeLoad() {
               // Notify React Native that the iframe is ready
               window.ReactNativeWebView?.postMessage(JSON.stringify({ 
@@ -97,12 +100,47 @@ export function SpotifyEmbed({
               }));
             }
 
+            function attemptAutoplay() {
+              if (!playAttempted && iframeFullyLoaded) {
+                playAttempted = true;
+                const iframe = document.getElementById('spotify-embed');
+                if (iframe && iframe.contentWindow) {
+                  // Send play command to Spotify iframe
+                  iframe.contentWindow.postMessage({
+                    command: 'toggle',
+                    value: 'play'
+                  }, '*');
+                  
+                  // Also try clicking the play button programmatically
+                  const clickEvent = new MouseEvent('click', {
+                    view: window,
+                    bubbles: true,
+                    cancelable: true
+                  });
+                  iframe.dispatchEvent(clickEvent);
+                  
+                  // Notify React Native that autoplay was attempted
+                  window.ReactNativeWebView?.postMessage(JSON.stringify({ 
+                    type: 'autoplay-attempted',
+                    source: 'spotify',
+                    trackId: '${trackId}'
+                  }));
+                }
+              }
+            }
+
             // Listen for Spotify Web Playback SDK events (if available)
             window.addEventListener('message', function(event) {
               if (event.origin === 'https://open.spotify.com') {
                 try {
                   const data = event.data;
                   if (typeof data === 'object') {
+                    // Check if Spotify embed is ready
+                    if (data.type === 'ready' || data.type === 'playback_update') {
+                      iframeFullyLoaded = true;
+                      attemptAutoplay();
+                    }
+                    
                     switch(data.type) {
                       case 'player_state_changed':
                         if (data.paused === false) {
@@ -137,6 +175,14 @@ export function SpotifyEmbed({
                 }
               }
             });
+
+            // Fallback: Mark as loaded after timeout and attempt autoplay
+            setTimeout(() => {
+              if (!iframeFullyLoaded) {
+                iframeFullyLoaded = true;
+                attemptAutoplay();
+              }
+            }, 2500);
 
             // Auto-ready notification after a short delay
             setTimeout(() => {
