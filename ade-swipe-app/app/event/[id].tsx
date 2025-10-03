@@ -6,7 +6,8 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Linking,
-  Alert
+  Alert,
+  Platform,
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -96,23 +97,56 @@ export default function EventDetailsScreen() {
     try {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-      // Create the location query string
-      const locationQuery = encodeURIComponent(`${event.venue}, ${event.city}`);
+      const rawAddress = `${event.venue}, ${event.city}`;
+      const encoded = encodeURIComponent(rawAddress);
 
-      // Try Apple Maps first on iOS, then fall back to Google Maps
-      const appleMapsUrl = `http://maps.apple.com/?daddr=${locationQuery}`;
-      const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${locationQuery}`;
+      if (Platform.OS === 'ios') {
+        // 1. Try Apple Maps (always present, but maps:// scheme gives native app)
+        const appleMapsUrl = `maps://?daddr=${encoded}`; // use maps:// instead of http to prefer native
+        const canOpenApple = await Linking.canOpenURL(appleMapsUrl);
+        if (canOpenApple) {
+          await Linking.openURL(appleMapsUrl);
+          console.log(`Apple Maps opened for ${rawAddress}`);
+          return;
+        }
 
-      // Check if Apple Maps URL scheme is available (iOS only)
-      const canOpenAppleMaps = await Linking.canOpenURL(appleMapsUrl);
+        // 2. Try Google Maps native app via URL scheme (needs LSApplicationQueriesSchemes entry)
+        const googleMapsAppUrl = `comgooglemaps://?daddr=${encoded}&directionsmode=walking`;
+        const canOpenGoogleApp = await Linking.canOpenURL(googleMapsAppUrl);
+        if (canOpenGoogleApp) {
+          await Linking.openURL(googleMapsAppUrl);
+          console.log(`Google Maps app opened for ${rawAddress}`);
+          return;
+        }
 
-      if (canOpenAppleMaps) {
-        await Linking.openURL(appleMapsUrl);
-        console.log(`Apple Maps opened for ${event.venue}, ${event.city}`);
+        // 3. Fallback to web Google Maps
+        const googleMapsWebUrl = `https://www.google.com/maps/dir/?api=1&destination=${encoded}`;
+        await Linking.openURL(googleMapsWebUrl);
+        console.log(`Google Maps web fallback opened for ${rawAddress}`);
       } else {
-        // Fall back to Google Maps
-        await Linking.openURL(googleMapsUrl);
-        console.log(`Google Maps opened for ${event.venue}, ${event.city}`);
+        // ANDROID
+        // 1. Try geo: intent (opens native map app - usually Google Maps)
+        const geoIntent = `geo:0,0?q=${encoded}`;
+        const canOpenGeo = await Linking.canOpenURL(geoIntent);
+        if (canOpenGeo) {
+          await Linking.openURL(geoIntent);
+          console.log(`Geo intent opened for ${rawAddress}`);
+          return;
+        }
+
+        // 2. Try Google Maps app scheme (some Android devices may register this as well)
+        const googleMapsAppUrl = `comgooglemaps://?daddr=${encoded}&directionsmode=walking`;
+        const canOpenGoogleApp = await Linking.canOpenURL(googleMapsAppUrl);
+        if (canOpenGoogleApp) {
+          await Linking.openURL(googleMapsAppUrl);
+          console.log(`Google Maps app opened for ${rawAddress}`);
+          return;
+        }
+
+        // 3. Web fallback
+        const googleMapsWebUrl = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+        await Linking.openURL(googleMapsWebUrl);
+        console.log(`Google Maps web fallback opened for ${rawAddress}`);
       }
     } catch (error) {
       console.error('Error opening navigation:', error);

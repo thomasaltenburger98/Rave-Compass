@@ -750,34 +750,40 @@ export class RecommendService {
     // Use take parameter first, then limit, then default
     const takeParam = take || limit || 10;
 
-    // Count total first for pagination end detection
-    const totalForFestival = festivalId
-      ? await this.prisma.lineup.count({
-        where: {
-          ...(festivalId ? { event: { festivalId } } : {}),
-          artist: {
-            OR: [
-              { spotifyId: { not: null } },
-              { soundcloudUrl: { not: null } },
-            ],
-          },
-        }
-      })
-      : await this.prisma.lineup.count(); 
+    // Gather swiped (existing feedback) artist ids for this user (if any)
+    const swipedArtistIds: string[] = userId
+      ? (
+          await this.prisma.userArtistFeedback.findMany({
+            where: { userId },
+            select: { artistId: true },
+          })
+        ).map((f) => f.artistId)
+      : [];
 
-    // Query lineups directly (artist + event) filtered by festival
+    // Base artist filter (must have at least a playback source)
+    const artistFilter: any = {
+      OR: [
+        { spotifyId: { not: null } },
+        { soundcloudUrl: { not: null } },
+      ],
+    };
+    if (swipedArtistIds.length > 0) {
+      artistFilter.id = { notIn: swipedArtistIds };
+    }
+
+    const baseWhere: any = {
+      ...(festivalId ? { event: { festivalId } } : {}),
+      artist: artistFilter,
+    };
+
+    // Count remaining (unswiped) entries for pagination detection
+    const totalForFestival = await this.prisma.lineup.count({ where: baseWhere });
+
+    // Query remaining lineups directly (artist + event) filtered by festival & unswiped
     const lineups = await this.prisma.lineup.findMany({
       skip: skip,
       take: takeParam,
-      where: {
-        ...(festivalId ? { event: { festivalId } } : {}),
-        artist: {
-          OR: [
-            { spotifyId: { not: null } },
-            { soundcloudUrl: { not: null } },
-          ],
-        },
-      },
+      where: baseWhere,
       orderBy: [{ event: { startAt: 'desc' } }],
       include: {
         artist: {

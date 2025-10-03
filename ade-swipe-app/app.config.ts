@@ -76,7 +76,7 @@ const config: ExpoConfig = {
     },
     infoPlist: {
       // Allow canOpenURL/openURL checks for YouTube
-      LSApplicationQueriesSchemes: ['youtube'],
+      LSApplicationQueriesSchemes: ['youtube', 'comgooglemaps'],
       UIBackgroundModes: [
         'location',
         'fetch',
