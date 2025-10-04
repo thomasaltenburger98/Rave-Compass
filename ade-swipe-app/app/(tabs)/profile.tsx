@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ScrollView, Pressable } from 'react-native';
+import { View, Text, ScrollView, Pressable, Linking } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -16,6 +16,28 @@ export default function ProfileScreen() {
 
   const handleMusicProfilePress = () => {
     router.push('/music-profile');
+  };
+
+  const handlePrivacyPolicyPress = () => {
+    Linking.openURL('https://thomasaltenburger98.github.io/rave-radar/privacy.html');
+  };
+
+  const handleTermsConditionsPress = () => {
+    Linking.openURL('https://thomasaltenburger98.github.io/rave-radar/terms-conditions.html');
+  };
+
+  const handleSupportPress = async () => {
+    const email = 'abc@xyz.com';
+    const subject = 'Support Request';
+    const body = '';
+    const url = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    
+    const canOpen = await Linking.canOpenURL(url);
+    if (canOpen) {
+      await Linking.openURL(url);
+    } else {
+      console.error('Cannot open email app');
+    }
   };
 
   const handleDebugTap = () => {
@@ -132,6 +154,7 @@ export default function ProfileScreen() {
             paddingVertical: 8
           }}>
             <Pressable
+              onPress={handlePrivacyPolicyPress}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -154,7 +177,7 @@ export default function ProfileScreen() {
                   fontSize: 16,
                   fontFamily: 'Inter_600SemiBold'
                 }}>
-                  Datenschutz
+                  Privacy Policy
                 </Text>
               </View>
 
@@ -166,6 +189,7 @@ export default function ProfileScreen() {
             </Pressable>
 
             <Pressable
+              onPress={handleTermsConditionsPress}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -188,7 +212,7 @@ export default function ProfileScreen() {
                   fontSize: 16,
                   fontFamily: 'Inter_600SemiBold'
                 }}>
-                  Nutzungsbedingungen
+                  Terms & Conditions
                 </Text>
               </View>
 
@@ -200,6 +224,7 @@ export default function ProfileScreen() {
             </Pressable>
 
             <Pressable
+              onPress={handleSupportPress}
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
