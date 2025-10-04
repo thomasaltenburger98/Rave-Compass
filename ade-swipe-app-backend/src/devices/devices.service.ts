@@ -18,4 +18,8 @@ export class DevicesService {
   remove(id: string) {
     return this.prisma.deviceToken.delete({ where: { id } });
   }
+
+  findByUserId(userId: string) {
+    return this.prisma.deviceToken.findMany({ where: { userId } });
+  }
 }

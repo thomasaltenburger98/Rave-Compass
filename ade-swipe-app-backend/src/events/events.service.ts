@@ -14,7 +14,7 @@ export class EventsService {
     eventIds: string[],
     timestamp: number
   }>();
-  private readonly CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+  private readonly CACHE_TTL_MS = 0 * 60 * 1000; // 5 minutes
 
   constructor(private prisma: PrismaService) {}
 
@@ -67,8 +67,9 @@ export class EventsService {
     where?: Prisma.EventWhereInput;
     orderBy?: Prisma.EventOrderByWithRelationInput;
     ids?: string[]; // Optional: explicit list of event IDs to fetch
+    userId?: string; // Optional: user ID for fetching match scores
   }) {
-    const { skip, take, where, orderBy, ids } = params || {};
+    const { skip, take, where, orderBy, ids, userId } = params || {};
 
     // Merge provided where with ids filter if ids were supplied
     let finalWhere: Prisma.EventWhereInput | undefined = where;
@@ -170,15 +171,35 @@ export class EventsService {
             }));
         }
 
+        // Fetch match score from Recommendation if userId is provided
+        let matchScore: number | undefined;
+        if (userId) {
+          const recommendation = await this.prisma.recommendation.findUnique({
+            where: {
+              userId_eventId: {
+                userId,
+                eventId: event.id,
+              },
+            },
+            select: { score: true },
+          });
+
+          if (recommendation) {
+            // Convert score to percentage (0-100)
+            matchScore = Math.round(recommendation.score * 10);
+          }
+        }
+
         return {
           ...event,
           facets: topFacets,
+          ...(matchScore !== undefined && { matchScore }),
         };
       }),
     );
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, userId?: string) {
     const event = await this.prisma.event.findUnique({
       where: { id },
       include: {
@@ -259,9 +280,29 @@ export class EventsService {
         }));
     }
 
+    // Fetch match score from Recommendation if userId is provided
+    let matchScore: number | undefined;
+    if (userId) {
+      const recommendation = await this.prisma.recommendation.findUnique({
+        where: {
+          userId_eventId: {
+            userId,
+            eventId: event.id,
+          },
+        },
+        select: { score: true },
+      });
+
+      if (recommendation) {
+        // Convert score to percentage (0-100)
+        matchScore = Math.round(recommendation.score * 10);
+      }
+    }
+
     return {
       ...event,
       facets: topFacets,
+      ...(matchScore !== undefined && { matchScore }),
     };
   }
 
@@ -336,7 +377,7 @@ export class EventsService {
       userId,
     );
     let personalizedEventIndices: string[] = [];
-    if (dto.personalized && userId) {
+    /* if (dto.personalized && userId) {
       console.log('Returning personalized events');
 
       // Check cache first
@@ -349,7 +390,6 @@ export class EventsService {
       } else {
         console.log('Computing new personalized events for user:', userId);
         personalizedEventIndices = (await this.getPersonalizedEvents(dto, userId)).events.map(e => e.id);
-        personalizedEventIndices = personalizedEventIndices.slice(0, 5); // TODO remove temporary solution later
 
         // Store in cache
         this.personalizedEventsCache.set(userId, {
@@ -357,7 +397,9 @@ export class EventsService {
           timestamp: now
         });
       }
-    }
+    } */
+
+    personalizedEventIndices = (await this.getPersonalizedEvents(dto, userId)).events.map(e => e.id);
 
     const AND: Prisma.EventWhereInput[] = [];
 
@@ -457,6 +499,7 @@ export class EventsService {
       where: whereWithFilters,
       orderBy: orderBy,
       ids: personalizedEventIndices, // If personalized, limit to those IDs
+      userId, // Pass userId for match score
     });
 
     const whereWithoutGenre = AND.filter((c) => c !== genreCondition);
@@ -505,6 +548,10 @@ export class EventsService {
   ): Promise<SearchEventResultDto> {
     console.log('Getting personalized events for user:', userId);
 
+    if (!userId) {
+      throw new Error('User ID is required for personalized events');
+    }
+
     // Build where condition for random events
     const where: Prisma.EventWhereInput = {};
 
@@ -535,6 +582,39 @@ export class EventsService {
       console.log('No userId provided for personalized events');
     }
 
+    // Filter to only events that have recommendations for this user
+    const userRecommendations = await this.prisma.recommendation.findMany({
+      where: {
+        userId,
+        ...(festivalId && {
+          event: {
+            festivalId,
+          },
+        }),
+      },
+      orderBy: {
+        score: 'desc',
+      },
+      select: {
+        eventId: true,
+      },
+    });
+
+    const recommendedEventIds = userRecommendations.map(r => r.eventId);
+    console.log(`Found ${recommendedEventIds.length} recommended events for user`);
+
+    if (recommendedEventIds.length > 0) {
+      where.id = { in: recommendedEventIds };
+    } else {
+      console.log('No recommendations found for user, returning empty result');
+      return {
+        events: [],
+        availableGenres: [],
+        availableVibes: [],
+      };
+    }
+
+
     console.log('Query where condition:', JSON.stringify(where, null, 2));
     console.log('Query parameters:', { skip: dto.skip || 0, take: dto.take || 20 });
 
@@ -546,24 +626,22 @@ export class EventsService {
       orderBy: { id: 'asc' }
     });
 
-    const randomEvents = await this.findAll({
+    const personalizedEvents = await this.findAll({
       //skip: dto.skip || 0,
       //take: dto.take || 20,
       where,
       orderBy: { id: 'asc' }, // We'll randomize the IDs we select instead
+      userId, // Pass userId for match score
     });
 
-    console.log(`Found ${randomEvents.length} events after findAll query`);
-
-    // If we have events, shuffle them for randomness
-    const shuffledEvents = randomEvents.sort(() => Math.random() - 0.5);
+    console.log(`Found ${personalizedEvents.length} events after findAll query`);
 
     // Get available filters efficiently by using the events we found
     const availableGenresSet = new Set<string>();
     const availableVibesSet = new Set<string>();
 
     // Use the random events to populate filters instead of loading all events
-    shuffledEvents.forEach((e) => {
+    personalizedEvents.forEach((e) => {
       e.lineup?.forEach((l) => {
         const genreId = l.artist.genre?.id;
         if (genreId) availableGenresSet.add(genreId);
@@ -575,12 +653,12 @@ export class EventsService {
       });
     });
 
-    console.log(`Returning ${shuffledEvents.length} personalized events${festivalId ? ' (festival-filtered)' : ''}`);
+    console.log(`Returning ${personalizedEvents.length} personalized events${festivalId ? ' (festival-filtered)' : ''}`);
     console.log('Available genres:', Array.from(availableGenresSet));
     console.log('Available vibes:', Array.from(availableVibesSet));
 
     return {
-      events: shuffledEvents,
+      events: personalizedEvents,
       availableGenres: Array.from(availableGenresSet),
       availableVibes: Array.from(availableVibesSet),
     };
@@ -618,6 +696,7 @@ export class EventsService {
       take: limit,
       where,
       orderBy: { startAt: 'asc' },
+      userId, // Pass userId for match score
     });
   }
 

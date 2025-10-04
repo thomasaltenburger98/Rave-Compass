@@ -19,6 +19,21 @@ interface EventCardProps {
 export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasClash = false }: EventCardProps) => {
   const { isLiked } = useLikesStore();
   const eventIsLiked = isLiked(event.id);
+  const [optimisticLikes, setOptimisticLikes] = useState(event.likes);
+
+  // Update optimistic likes when event.likes changes (from refetch)
+  useEffect(() => {
+    setOptimisticLikes(event.likes);
+  }, [event.likes]);
+
+  const handleLocalLikePress = async (e: Event) => {
+    // Optimistically update the likes count
+    const isCurrentlyLiked = isLiked(e.id);
+    setOptimisticLikes(prev => isCurrentlyLiked ? prev - 1 : prev + 1);
+    
+    // Call the parent handler
+    await onLikePress(e);
+  };
 
   return (
     <TouchableOpacity onPress={() => router.push(`/event/${event.id}`)}>
@@ -191,6 +206,30 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
             </View>
           ) }
 
+          {/* Match Score */}
+          {event.matchScore && (
+            <View style={{ marginBottom: 12, alignItems: 'flex-end' }}>
+              <LinearGradient
+                colors={colors.accent.gradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={{
+                  paddingHorizontal: 10,
+                  paddingVertical: 4,
+                  borderRadius: 12,
+                }}
+              >
+                <Text style={{
+                  color: 'white',
+                  fontSize: 12,
+                  fontFamily: 'Inter_600SemiBold',
+                }}>
+                  {event.matchScore}% Match
+                </Text>
+              </LinearGradient>
+            </View>
+          )}
+
           { /* Add to wishlist button */ }
           <View style={{
             position: 'absolute',
@@ -199,7 +238,7 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
             overflow: 'visible', // Allow animation to extend outside container
           }}>
             <TouchableOpacity
-              onPress={() => onLikePress(event)}
+              onPress={() => handleLocalLikePress(event)}
               style={{
                 backgroundColor: hasClash ? 'rgba(255,255,255,0.1)' : (eventIsLiked ? colors.accent.techno : 'rgba(255,255,255,0.1)'),
                 paddingVertical: 8,
@@ -220,7 +259,7 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
                   fontFamily: 'Inter_400Regular',
                   marginLeft: 4,
                 }}>
-                  {event.likes}
+                  {optimisticLikes}
                 </Text>
               </View>
               {/* Like button on the right */}

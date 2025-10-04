@@ -138,8 +138,9 @@ export class EventsController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.eventsService.findOne(id);
+  @UseGuards(JwtAuthGuard)
+  findOne(@Param('id') id: string, @Request() req: AuthenticatedRequest) {
+    return this.eventsService.findOne(id, req.user.userId);
   }
 
   @Patch(':id')

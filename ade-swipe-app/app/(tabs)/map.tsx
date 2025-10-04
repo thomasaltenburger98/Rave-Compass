@@ -9,6 +9,7 @@ import { Event } from '@/utils/types';
 import { colors } from '@/theme/tokens';
 import { useEventsSearchQuery } from '@/api/hooks';
 import { useFilterStore } from '@/state/useFilterStore';
+import { useLikesStore } from '@/state/useLikesStore';
 import { EventCountBadge, EventCountBadgeRef } from 'app/components/EventCountBadge';
 
 export default function MapScreen() {
@@ -16,11 +17,15 @@ export default function MapScreen() {
   const [showUserLocation, setShowUserLocation] = useState(true);
   const [showHeatmap, setShowHeatmap] = useState(false);
   const [showEventCountBadge, setShowEventCountBadge] = useState(true);
+  const [showMyEvents, setShowMyEvents] = useState(false);
   const isAndroid = Platform.OS === 'android';
   const eventCountBadgeRef = useRef<EventCountBadgeRef>(null);
 
   // Use filter store and fetch events with date filtering
   const { dateFilter, setDateFilter, selectedGenres, selectedVibes, sortBy, personalizedEvents } = useFilterStore();
+  
+  // Get liked events
+  const { getLikedEvents } = useLikesStore();
 
   // Get today's date in ISO format
   const today = new Date().toISOString().split('T')[0];
@@ -36,7 +41,10 @@ export default function MapScreen() {
     take: 100 // Get more events for map display
   });
 
-  const events = searchData?.events || [];
+  // Show liked events or search results based on toggle
+  const apiEvents = searchData?.events || [];
+  const likedEvents = getLikedEvents();
+  const events = showMyEvents ? likedEvents : apiEvents;
 
 
   const handleEventSelected = (event: Event | null) => {
@@ -63,6 +71,10 @@ export default function MapScreen() {
 
   const toggleTodayFilter = () => {
     setDateFilter(dateFilter === 'today' ? null : 'today');
+  };
+
+  const toggleMyEvents = () => {
+    setShowMyEvents(!showMyEvents);
   };
 
   if (isLoading) {
@@ -140,6 +152,20 @@ export default function MapScreen() {
               />
               <Text style={[styles.controlButtonText, dateFilter === 'today' && styles.controlButtonTextActive]}>
                 Heute
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.controlButton, showMyEvents && styles.controlButtonActive]}
+              onPress={toggleMyEvents}
+            >
+              <Ionicons
+                name="heart"
+                size={16}
+                color={showMyEvents ? 'white' : 'rgba(255,255,255,0.7)'}
+              />
+              <Text style={[styles.controlButtonText, showMyEvents && styles.controlButtonTextActive]}>
+                Meine Events
               </Text>
             </TouchableOpacity>
           </ScrollView>

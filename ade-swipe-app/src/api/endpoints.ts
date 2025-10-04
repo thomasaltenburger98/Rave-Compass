@@ -152,9 +152,10 @@ export async function getEventById(id: string): Promise<Event> {
   }
 }
 
-export async function likeEvent(id: string, like: boolean): Promise<void> {
+export async function likeEvent(id: string, like: boolean): Promise<Event> {
   try {
-    await api.post(`/events/${id}/like`, { like: like });
+    const response = await api.post<Event>(`/events/${id}/like`, { like: like });
+    return response.data;
   } catch (error) {
     console.error(`Failed to like event ${id}:`, error);
     throw error;
@@ -265,6 +266,17 @@ export async function submitOnboardingData(onboardingData: {
     };
   } catch (error) {
     console.error('Failed to submit onboarding data:', error);
+    throw error;
+  }
+}
+
+// Debug API endpoint
+export async function testPushNotification(): Promise<{ success: boolean; message?: string; event?: { id: string; name: string; time: string } }> {
+  try {
+    const response = await api.post('/devices/test-notification');
+    return response.data;
+  } catch (error) {
+    console.error('Failed to send test notification:', error);
     throw error;
   }
 }

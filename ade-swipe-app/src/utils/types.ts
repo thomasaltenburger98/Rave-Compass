@@ -206,6 +206,7 @@ export type Event = {
   eta?: number;
   latitude?: number;
   longitude?: number;
+  matchScore?: number;
 };
 
 export type Lineup = { 

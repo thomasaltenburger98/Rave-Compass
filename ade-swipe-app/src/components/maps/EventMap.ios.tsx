@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { View, StyleSheet, Linking, Platform, Text, TouchableOpacity, Animated, Easing } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useRouter } from 'expo-router';
@@ -58,18 +59,51 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
     };
   }, [initializeLocation, isLocationInitialized]);
 
+  // Calculate region that fits all event locations
+  const calculateEventRegion = useCallback((): Region => {
+    if (events.length === 0) {
+      return AMSTERDAM_COORDINATES;
+    }
+
+    const validCoords = events
+      .map(event => ({
+        latitude: typeof event.latitude === 'string' ? Number.parseFloat(event.latitude) : event.latitude,
+        longitude: typeof event.longitude === 'string' ? Number.parseFloat(event.longitude) : event.longitude,
+      }))
+      .filter(coord =>
+        typeof coord.latitude === 'number' && !Number.isNaN(coord.latitude) &&
+        typeof coord.longitude === 'number' && !Number.isNaN(coord.longitude)
+      );
+
+    if (validCoords.length === 0) {
+      return AMSTERDAM_COORDINATES;
+    }
+
+    const latitudes = validCoords.map(c => c.latitude);
+    const longitudes = validCoords.map(c => c.longitude);
+
+    const minLat = Math.min(...latitudes);
+    const maxLat = Math.max(...latitudes);
+    const minLng = Math.min(...longitudes);
+    const maxLng = Math.max(...longitudes);
+
+    const centerLat = (minLat + maxLat) / 2;
+    const centerLng = (minLng + maxLng) / 2;
+    const latDelta = Math.max((maxLat - minLat) * 1.3, 0.02); // Add 30% padding
+    const lngDelta = Math.max((maxLng - minLng) * 1.3, 0.02); // Add 30% padding
+
+    return {
+      latitude: centerLat,
+      longitude: centerLng,
+      latitudeDelta: latDelta,
+      longitudeDelta: lngDelta,
+    };
+  }, [events]);
+
   // Get initial region based on user location or default to Amsterdam
   const getInitialRegion = useCallback((): Region => {
-    if (currentLocation) {
-      return {
-        latitude: currentLocation.latitude,
-        longitude: currentLocation.longitude,
-        latitudeDelta: 0.05,
-        longitudeDelta: 0.05,
-      };
-    }
-    return AMSTERDAM_COORDINATES;
-  }, [currentLocation]);
+    return calculateEventRegion();
+  }, [calculateEventRegion]);
 
   // Convert events to markers
   const createEventMarkers = useCallback((eventList: Event[]): MarkerData[] => {
@@ -156,16 +190,24 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
     };
   }, [events, isMapReady, createEventMarkers]);
 
-  // Center map on user location when available
+  // Center map on all events when ready and events change
   useEffect(() => {
-    if (isMapReady && currentLocation && mapRef.current) {
-      mapRef.current.animateToLocation(
-        currentLocation.latitude,
-        currentLocation.longitude,
-        15
-      );
+    if (isMapReady && events.length > 0 && mapRef.current) {
+      const region = calculateEventRegion();
+
+      // Convert latitudeDelta to meters (1 degree latitude ≈ 111km)
+      const latitudeMeters = region.latitudeDelta * 111000;
+
+      // animateToLocation uses: latitudinalMeters = 1000 / zoom
+      // We want: latitudinalMeters = latitudeMeters
+      // Therefore: zoom = 1000 / latitudeMeters
+      const zoom = Math.max(0.1, Math.min(20, 1000 / latitudeMeters));
+
+      console.log(`🗺️ Centering map on events: center=(${region.latitude}, ${region.longitude}), latDelta=${region.latitudeDelta}, latMeters=${latitudeMeters.toFixed(0)}m, zoom=${zoom.toFixed(2)}`);
+
+      void mapRef.current.animateToLocation(region.latitude, region.longitude, zoom);
     }
-  }, [currentLocation, isMapReady]);
+  }, [events, isMapReady, calculateEventRegion]);
 
   // Handle heatmap display
   /* useEffect(() => {
@@ -437,7 +479,19 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
 
             {/* Event Title & Venue */}
             <View style={styles.headerSection}>
-              <Text style={styles.eventTitle}>{selectedEvent.name}</Text>
+              <View style={styles.titleRow}>
+                <Text style={styles.eventTitle}>{selectedEvent.name}</Text>
+                {selectedEvent.matchScore && (
+                  <LinearGradient
+                    colors={colors.accent.gradient}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.matchScoreBadge}
+                  >
+                    <Text style={styles.matchScoreText}>{selectedEvent.matchScore}% Match</Text>
+                  </LinearGradient>
+                )}
+              </View>
               <View style={styles.venueRow}>
                 <Ionicons name="location" size={16} color="rgba(255,255,255,0.6)" />
                 <Text style={styles.venueText}>{selectedEvent.venue}</Text>
@@ -579,11 +633,28 @@ const styles = StyleSheet.create({
   headerSection: {
     marginBottom: 16,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+    gap: 12,
+  },
   eventTitle: {
     fontSize: 22,
     fontFamily: 'SpaceGrotesk_700Bold',
     color: 'white',
-    marginBottom: 6,
+    flex: 1,
+  },
+  matchScoreBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  matchScoreText: {
+    fontSize: 12,
+    fontFamily: 'Inter_600SemiBold',
+    color: 'white',
   },
   venueRow: {
     flexDirection: 'row',

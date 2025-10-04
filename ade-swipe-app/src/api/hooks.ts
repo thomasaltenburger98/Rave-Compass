@@ -136,11 +136,43 @@ export function useLikeEventMutation() {
   
   return useMutation({
     mutationFn: ({ eventId, like }: { eventId: string; like: boolean }) => likeEvent(eventId, like),
-    onSuccess: (_, { eventId }) => {
-      // Invalidate and refetch event-related queries to get updated data
-      queryClient.invalidateQueries({ queryKey: ['events'] });
-      // Also invalidate the specific event query
-      queryClient.invalidateQueries({ queryKey: ['events', 'detail', eventId] });
+    onSuccess: (updatedEvent, { eventId }) => {
+      // Update the specific event in cache with the new likes count
+      queryClient.setQueryData(['events', 'detail', eventId], updatedEvent);
+      
+      // Update the event in any list queries (search, upcoming, all events)
+      queryClient.setQueriesData({ queryKey: ['events'] }, (oldData: any) => {
+        if (!oldData) return oldData;
+        
+        // Handle different response structures
+        if (Array.isArray(oldData)) {
+          // Simple array of events
+          return oldData.map(event => 
+            event.id === eventId ? { ...event, likes: updatedEvent.likes } : event
+          );
+        } else if (oldData.events && Array.isArray(oldData.events)) {
+          // Object with events array (search results)
+          return {
+            ...oldData,
+            events: oldData.events.map((event: Event) => 
+              event.id === eventId ? { ...event, likes: updatedEvent.likes } : event
+            )
+          };
+        } else if (oldData.pages) {
+          // Infinite query with pages
+          return {
+            ...oldData,
+            pages: oldData.pages.map((page: any) => ({
+              ...page,
+              events: page.events?.map((event: Event) => 
+                event.id === eventId ? { ...event, likes: updatedEvent.likes } : event
+              ) || page
+            }))
+          };
+        }
+        
+        return oldData;
+      });
     },
     onError: (error, { eventId }) => {
       console.error(`Failed to like/unlike event ${eventId}:`, error);

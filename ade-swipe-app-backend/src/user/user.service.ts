@@ -224,17 +224,17 @@ export class UserService {
     // BEGIN: replace someday this logic
     // Create random Recommendation entries for this user with random events and random score/rank
     // Also: add RecommendationEvidence
-    const NUM_RECOMMENDATIONS = 3;
-    // Get random events
-    const events = await this.prisma.event.findMany({
-      take: NUM_RECOMMENDATIONS,
-      orderBy: { startAt: 'desc' },
-    });
+    const NUM_RECOMMENDATIONS = 5;
+    // Get all events, shuffle them, and take NUM_RECOMMENDATIONS
+    const allEvents = await this.prisma.event.findMany();
+    const shuffledEvents = allEvents.sort(() => Math.random() - 0.5);
+    const events = shuffledEvents.slice(0, NUM_RECOMMENDATIONS);
+
 
     for (let i = 0; i < events.length; i++) {
       const event = events[i];
       // Generate random score and rank
-      const score = Math.random() * 10;
+      const score = Math.random() * 2 + 8;
       const rank = i + 1;
       // Create Recommendation
       const recommendation = await this.prisma.recommendation.upsert({
