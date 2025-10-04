@@ -399,7 +399,9 @@ export class EventsService {
       }
     } */
 
-    personalizedEventIndices = (await this.getPersonalizedEvents(dto, userId)).events.map(e => e.id);
+    if (dto.personalized && userId) {
+      personalizedEventIndices = (await this.getPersonalizedEvents(dto, userId)).events.map(e => e.id);
+    }
 
     const AND: Prisma.EventWhereInput[] = [];
 
