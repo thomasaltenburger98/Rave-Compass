@@ -106,7 +106,7 @@ export async function searchEvents(params: {
   sortBy?: 'likes' | 'time' | 'distance';
   personalized?: boolean;
   eta?: string;
-}): Promise<{ events: Event[]; availableGenres: string[]; availableVibes: string[] }> {
+}): Promise<{ events: Event[]; availableGenres: string[]; availableVibes: string[]; hasMore: boolean }> {
   try {
     const searchParams = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {

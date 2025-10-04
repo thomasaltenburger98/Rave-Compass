@@ -112,6 +112,7 @@ export default function DiscoverScreen() {
   }
 
   const handleLoadMore = () => {
+    if (!searchData?.hasMore) return;
     setIsLoadingMore(true);
     setCurrentSkip(currentSkip + 3);
   };
@@ -202,7 +203,7 @@ export default function DiscoverScreen() {
   // Check if location-based filters should be disabled
   const isLocationAvailable = isLocationInitialized;
 
-  const FilterButton = ({ title, active, disabled, onPress, icon, bgColorGradient }: { title: string; active?: boolean; disabled?: boolean; onPress: () => void; icon?: string; bgColorGradient?: string[] }) => {
+  const FilterButton = ({ title, active, disabled, onPress, icon, bgColorGradient }: { title: string; active?: boolean; disabled?: boolean; onPress: () => void; icon?: string; bgColorGradient?: readonly string[] }) => {
     const buttonContent = (
       <>
         {icon && <Ionicons name={icon as any} size={16} color={active ? 'white' : 'rgba(255,255,255,0.7)'} style={{ marginRight: 6 }} />}
@@ -433,7 +434,7 @@ export default function DiscoverScreen() {
               )}
 
               {/* Load More Button */}
-              {events.length === 3 && !isLoadingMore && (
+              {searchData?.hasMore && !isLoadingMore && (
                 <View style={{ marginTop: 20, alignItems: 'center' }}>
                   <TouchableOpacity
                     onPress={handleLoadMore}

@@ -84,7 +84,7 @@ export function useEventsSearchQuery(params: {
   personalized?: boolean;
   eta?: string;
 }) {
-  return useQuery<{ events: Event[]; availableGenres: string[]; availableVibes: string[] }>({
+  return useQuery<{ events: Event[]; availableGenres: string[]; availableVibes: string[]; hasMore: boolean }>({
     queryKey: [
       'events',
       'search',

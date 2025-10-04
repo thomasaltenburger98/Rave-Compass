@@ -495,14 +495,23 @@ export class EventsService {
       orderBy = { startAt: 'asc' };
     }
 
+    const requestedTake = dto.take || 20;
+
+    // Fetch one extra event to determine if there are more
     const events = await this.findAll({
       skip: dto.skip,
-      take: dto.take || 20,
+      take: requestedTake + 1,
       where: whereWithFilters,
       orderBy: orderBy,
       ids: personalizedEventIndices, // If personalized, limit to those IDs
       userId, // Pass userId for match score
     });
+
+    // Check if we got more than requested
+    const hasMore = events.length > requestedTake;
+
+    // Return only the requested amount
+    const eventsToReturn = hasMore ? events.slice(0, requestedTake) : events;
 
     const whereWithoutGenre = AND.filter((c) => c !== genreCondition);
     const eventsForGenres = await this.findAll({
@@ -533,9 +542,10 @@ export class EventsService {
     });
 
     return {
-      events,
+      events: eventsToReturn,
       availableGenres: Array.from(availableGenresSet),
       availableVibes: Array.from(availableVibesSet),
+      hasMore,
     };
   }
 
@@ -613,6 +623,7 @@ export class EventsService {
         events: [],
         availableGenres: [],
         availableVibes: [],
+        hasMore: false,
       };
     }
 
@@ -620,17 +631,20 @@ export class EventsService {
     console.log('Query where condition:', JSON.stringify(where, null, 2));
     console.log('Query parameters:', { skip: dto.skip || 0, take: dto.take || 20 });
 
+    const requestedTake = dto.take || 20;
+
     // Use findAll with random ordering for better performance and proper typing
     console.log('About to call findAll with params:', {
       skip: dto.skip || 0,
-      take: dto.take || 20,
+      take: requestedTake + 1,
       where,
       orderBy: { id: 'asc' }
     });
 
+    // Fetch one extra event to determine if there are more
     const personalizedEvents = await this.findAll({
-      //skip: dto.skip || 0,
-      //take: dto.take || 20,
+      skip: dto.skip || 0,
+      take: requestedTake + 1,
       where,
       orderBy: { id: 'asc' }, // We'll randomize the IDs we select instead
       userId, // Pass userId for match score
@@ -638,12 +652,18 @@ export class EventsService {
 
     console.log(`Found ${personalizedEvents.length} events after findAll query`);
 
+    // Check if we got more than requested
+    const hasMore = personalizedEvents.length > requestedTake;
+
+    // Return only the requested amount
+    const eventsToReturn = hasMore ? personalizedEvents.slice(0, requestedTake) : personalizedEvents;
+
     // Get available filters efficiently by using the events we found
     const availableGenresSet = new Set<string>();
     const availableVibesSet = new Set<string>();
 
-    // Use the random events to populate filters instead of loading all events
-    personalizedEvents.forEach((e) => {
+    // Use the events to populate filters
+    eventsToReturn.forEach((e) => {
       e.lineup?.forEach((l) => {
         const genreId = l.artist.genre?.id;
         if (genreId) availableGenresSet.add(genreId);
@@ -655,14 +675,15 @@ export class EventsService {
       });
     });
 
-    console.log(`Returning ${personalizedEvents.length} personalized events${festivalId ? ' (festival-filtered)' : ''}`);
+    console.log(`Returning ${eventsToReturn.length} personalized events${festivalId ? ' (festival-filtered)' : ''}`);
     console.log('Available genres:', Array.from(availableGenresSet));
     console.log('Available vibes:', Array.from(availableVibesSet));
 
     return {
-      events: personalizedEvents,
+      events: eventsToReturn,
       availableGenres: Array.from(availableGenresSet),
       availableVibes: Array.from(availableVibesSet),
+      hasMore,
     };
   }
 

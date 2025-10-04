@@ -56,9 +56,9 @@ export default function TabLayout() {
               marginBottom: 20,
               shadowColor: colors.accent.hard,
               shadowOffset: { width: 0, height: 4 },
-              shadowOpacity: 0.4,
-              shadowRadius: 8,
-              elevation: 8,
+              shadowOpacity: focused ? 0.8 : 0.4,
+              shadowRadius: focused ? 16 : 8,
+              elevation: focused ? 12 : 8,
             }}>
               <Ionicons
                 name="shuffle"

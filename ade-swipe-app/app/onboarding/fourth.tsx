@@ -148,7 +148,16 @@ export default function OnboardingThirdPage() {
             fontFamily: 'Inter_400Regular',
             textAlign: 'center'
           }}>
-            Select the styles and genres you enjoy
+            Select the styles and genres you enjoy.
+          </Text>
+          <Text style={{ 
+            color: 'rgba(255,255,255,0.5)', 
+            fontSize: 16, 
+            fontFamily: 'Inter_400Regular',
+            textAlign: 'center',
+            marginTop: 8
+          }}>
+            Or let our recommendation engine do the work for you later on.
           </Text>
         </View>
 
