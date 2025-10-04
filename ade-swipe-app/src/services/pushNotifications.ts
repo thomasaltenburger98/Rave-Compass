@@ -16,6 +16,17 @@ Notifications.setNotificationHandler({
 
 export async function registerForPushNotifications() {
   try {
+    // Set up notification channel for Android
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('default', {
+        name: 'Default',
+        importance: Notifications.AndroidImportance.HIGH,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#FF231F7C',
+        sound: 'default',
+      });
+    }
+
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
     let finalStatus = existingStatus;
 
@@ -29,34 +40,19 @@ export async function registerForPushNotifications() {
       return null;
     }
 
-    // Try to get device push token
-    try {
-      console.log('Getting device push token...');
-      const tokenData = await Notifications.getDevicePushTokenAsync();
-      const token = tokenData.data;
-      console.log('Device push token:', token);
+    // Get Expo push token
+    console.log('Getting Expo push token...');
+    const tokenData = await Notifications.getExpoPushTokenAsync({
+      projectId: 'dbf436a2-ffb8-4f6d-be71-7c20aec3594a',
+    });
+    const token = tokenData.data;
+    console.log('Expo push token:', token);
 
-      await api.post('/devices', { token, os: Platform.OS });
-      await AsyncStorage.setItem('pushToken', token);
+    await api.post('/devices', { token, os: Platform.OS });
+    await AsyncStorage.setItem('pushToken', token);
 
-      console.log('✅ Push notifications registered successfully!');
-      return token;
-    } catch (tokenError: any) {
-      // Check if it's the specific aps-environment error
-      if (tokenError.message?.includes('aps-environment')) {
-        console.warn('⚠️ APS-Environment entitlement missing - this is expected in Expo Go');
-        console.warn('📱 Push notifications will work once you build with Development Client');
-        console.warn('🧪 For now, you can test with: xcrun simctl push');
-
-        // Return a mock token for testing purposes
-        const mockToken = `test-token-${Platform.OS}`;
-        await AsyncStorage.setItem('pushToken', mockToken);
-
-        console.log('🔧 Using mock token for testing:', mockToken);
-        return mockToken;
-      }
-      throw tokenError;
-    }
+    console.log('✅ Push notifications registered successfully!');
+    return token;
   } catch (error) {
     console.error('Error registering for push notifications:', error);
     return null;

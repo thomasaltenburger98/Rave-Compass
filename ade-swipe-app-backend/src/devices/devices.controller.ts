@@ -16,6 +16,7 @@ import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from 'src/user/user.controller';
 import { FirebaseService } from 'src/firebase/firebase.service';
 import { EventsService } from 'src/events/events.service';
+import { ExpoNotificationsService } from 'src/expo-notifications/expo-notifications.service';
 
 @Controller('devices')
 export class DevicesController {
@@ -23,6 +24,7 @@ export class DevicesController {
     private readonly devicesService: DevicesService,
     private readonly firebaseService: FirebaseService,
     private readonly eventsService: EventsService,
+    private readonly expoNotificationsService: ExpoNotificationsService,
   ) {}
 
   @Post()
@@ -72,7 +74,7 @@ export class DevicesController {
     // Schedule notification to be sent after 1 minute
     const tokens = devices.map((d) => d.token);
     setTimeout(async () => {
-      await this.firebaseService.sendPushNotification(tokens, {
+      await this.expoNotificationsService.sendPushNotification(tokens, {
         title: 'Event Starting Soon!',
         body: `Your favorite event ${randomEvent.name} starts soon! Get ready and be there at ${timeString}.`,
         data: {

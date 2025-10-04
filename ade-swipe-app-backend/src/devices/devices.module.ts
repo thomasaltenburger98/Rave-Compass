@@ -4,9 +4,10 @@ import { DevicesService } from './devices.service';
 import { DevicesController } from './devices.controller';
 import { FirebaseModule } from '../firebase/firebase.module';
 import { EventsModule } from '../events/events.module';
+import { ExpoNotificationsModule } from '../expo-notifications/expo-notifications.module';
 
 @Module({
-  imports: [PrismaModule, FirebaseModule, EventsModule],
+  imports: [PrismaModule, FirebaseModule, EventsModule, ExpoNotificationsModule],
   controllers: [DevicesController],
   providers: [DevicesService],
 })
