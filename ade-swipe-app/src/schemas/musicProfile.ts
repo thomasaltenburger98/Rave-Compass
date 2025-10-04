@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const MusicProfileSchema = z.object({
-  selectedGenres: z.array(z.string()).min(1, "Mindestens ein Genre erforderlich").max(10, "Maximal 10 Genres"),
+  selectedGenres: z.array(z.string()).min(1, "At least one genre required").max(10, "Maximum 10 genres"),
   facets: z.record(z.string(), z.number().min(1).max(10)),
   timestamp: z.date().optional()
 });

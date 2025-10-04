@@ -144,21 +144,21 @@ export class LocationService {
   public setEtaProvider(provider: EtaProvider) { this.etaProvider = provider; }
 
   /** Initialization */
-  // Ersetzen Sie die Permission-Logic in initialize() mit:
+  // Replace the Permission-Logic in initialize() with:
 
 public async initialize(): Promise<boolean> {
     try {
       console.log(`[INIT] Starting LocationService initialization...`);
-      
-      // 1. Foreground Permission zuerst
+
+      // 1. Foreground Permission first
       const fg = await Location.requestForegroundPermissionsAsync();
-      if (fg.status !== 'granted') { 
-        console.warn('[INIT] Foreground permission denied'); 
-        return false; 
+      if (fg.status !== 'granted') {
+        console.warn('[INIT] Foreground permission denied');
+        return false;
       }
       console.log(`[INIT] Foreground permission granted`);
-  
-      // 2. Android: Spezielle Background-Permission Behandlung
+
+      // 2. Android: Special background permission handling
       if (Platform.OS === 'android') {
         await this.requestAndroidBackgroundPermission();
       } else {
@@ -203,32 +203,32 @@ public async initialize(): Promise<boolean> {
         return;
       }
   
-      // Android 10+: Background Permission nach Foreground Permission
+      // Android 10+: Background Permission after Foreground Permission
       if (Platform.Version as number >= 29) {
         console.log('[ANDROID-PERMISSION] Android 10+ detected - requesting background permission...');
-        
-        // Erkläre dem User warum Background-Location benötigt wird
+
+        // Explain to user why background location is needed
         await this.showBackgroundPermissionRationale();
-        
-        // Fordere Background Permission an
+
+        // Request Background Permission
         const bg = await Location.requestBackgroundPermissionsAsync();
         console.log('[ANDROID-PERMISSION] Background permission result:', bg.status);
-        
+
         if (bg.status !== 'granted') {
           console.warn('[ANDROID-PERMISSION] Background permission denied');
-          
-          // Biete an, zu den Einstellungen zu gehen
+
+          // Offer to go to settings
           if (bg.canAskAgain === false) {
             console.log('[ANDROID-PERMISSION] Cannot ask again - directing to settings');
             await this.promptSettingsForBackgroundLocation();
           }
-          
+
           this.config.enableBackgroundUpdates = false;
         } else {
           console.log('[ANDROID-PERMISSION] Android background permission granted!');
         }
       } else {
-        // Android < 10: Background ist mit Foreground Permission einbegriffen
+        // Android < 10: Background is included with Foreground Permission
         console.log('[ANDROID-PERMISSION] Android < 10 - background included with foreground');
       }
       
@@ -238,61 +238,61 @@ public async initialize(): Promise<boolean> {
     }
   }
   
-  /** Zeige Rationale für Background-Permission */
+  /** Show rationale for background permission */
   private async showBackgroundPermissionRationale(): Promise<void> {
     return new Promise((resolve) => {
-      // Hier könnten Sie einen Alert oder Modal zeigen
-      // Für jetzt nur Console-Log
+      // Here you could show an Alert or Modal
+      // For now just console log
       console.log(`
   [ANDROID-PERMISSION] ==========================================
-  Background-Standort benötigt für:
-  - ETA-Updates auch wenn App im Hintergrund ist  
-  - Automatische Benachrichtigungen bei Verspätungen
-  - Batterie-optimierte Standorterfassung
+  Background location needed for:
+  - ETA updates even when app is in background
+  - Automatic notifications for delays
+  - Battery-optimized location tracking
   ==========================================
       `);
-      
-      // In einer echten App würden Sie hier einen Dialog zeigen:
-      
+
+      // In a real app you would show a dialog here:
+
       Alert.alert(
-        "Hintergrund-Standort erlauben",
-        "Diese App benötigt Zugriff auf den Standort im Hintergrund für automatische ETA-Updates und Benachrichtigungen.",
+        "Allow Background Location",
+        "This app requires background location access for automatic ETA updates and notifications.",
         [
-          { text: "Abbrechen", onPress: () => resolve() },
-          { text: "Erlauben", onPress: () => resolve() }
+          { text: "Cancel", onPress: () => resolve() },
+          { text: "Allow", onPress: () => resolve() }
         ]
       );
-      
-      
-      setTimeout(resolve, 1000); // Simuliere User-Interaction
+
+
+      setTimeout(resolve, 1000); // Simulate user interaction
     });
   }
-  
-  /** Leite zu Einstellungen weiter für Background-Permission */
+
+  /** Redirect to settings for background permission */
   private async promptSettingsForBackgroundLocation(): Promise<void> {
     console.log(`
   [ANDROID-PERMISSION] ==========================================
-  Background-Standort in Einstellungen aktivieren:
-  1. App-Einstellungen öffnen
-  2. Berechtigungen → Standort  
-  3. "Jederzeit" oder "Immer erlauben" wählen
+  Enable background location in settings:
+  1. Open app settings
+  2. Permissions → Location
+  3. Select "Anytime" or "Always allow"
   ==========================================
     `);
-    
-    // In einer echten App:
-    
+
+    // In a real app:
+
     Alert.alert(
-      "Einstellungen öffnen",
-      "Bitte aktivieren Sie 'Immer erlauben' für den Standort in den App-Einstellungen.",
+      "Open Settings",
+      "Please enable 'Always Allow' for location in the app settings.",
       [
-        { text: "Abbrechen" },
-        { text: "Einstellungen", onPress: () => Linking.openSettings() }
+        { text: "Cancel" },
+        { text: "Settings", onPress: () => Linking.openSettings() }
       ]
     );
-    
+
   }
-  
-  /** Hilfsmethode: Prüfe ob Background-Permission verfügbar ist */
+
+  /** Helper method: Check if background permission is available */
   public async hasBackgroundLocationPermission(): Promise<boolean> {
     try {
       const bg = await Location.getBackgroundPermissionsAsync();
@@ -302,7 +302,7 @@ public async initialize(): Promise<boolean> {
     }
   }
   
-  /** Public API: Re-request Background Permission (für Settings-Rückkehr) */
+  /** Public API: Re-request Background Permission (for Settings return) */
   public async recheckBackgroundPermission(): Promise<boolean> {
     if (Platform.OS === 'android') {
       const hasPermission = await this.hasBackgroundLocationPermission();
@@ -338,8 +338,8 @@ public async initialize(): Promise<boolean> {
       showsBackgroundLocationIndicator: false,
       foregroundService: Platform.select({
         android: {
-          notificationTitle: 'Standort aktiv',
-          notificationBody: 'ETA-Updates im Hintergrund',
+          notificationTitle: 'Location active',
+          notificationBody: 'ETA updates in background',
         },
         default: undefined,
       }),

@@ -72,7 +72,7 @@ export default function EventDetailsScreen() {
   // Handle ticket purchase
   const handleTicketPress = async () => {
     if (!event?.ticketUrl) {
-      Alert.alert('Tickets', 'Ticket-Link nicht verfügbar');
+      Alert.alert('Tickets', 'Ticket link not available');
       return;
     }
     
@@ -82,11 +82,11 @@ export default function EventDetailsScreen() {
       if (supported) {
         await Linking.openURL(event.ticketUrl);
       } else {
-        Alert.alert('Fehler', 'Ticket-Link kann nicht geöffnet werden');
+        Alert.alert('Error', 'Cannot open ticket link');
       }
     } catch (error) {
       console.error('Error opening ticket URL:', error);
-      Alert.alert('Fehler', 'Ticket-Link kann nicht geöffnet werden');
+      Alert.alert('Error', 'Cannot open ticket link');
     }
   };
 
@@ -150,7 +150,7 @@ export default function EventDetailsScreen() {
       }
     } catch (error) {
       console.error('Error opening navigation:', error);
-      Alert.alert('Fehler', 'Navigation konnte nicht geöffnet werden');
+      Alert.alert('Error', 'Could not open navigation');
     }
   };
 
@@ -170,7 +170,7 @@ export default function EventDetailsScreen() {
             marginTop: 16, 
             fontFamily: 'Inter_400Regular' 
           }}>
-            Event laden...
+            Loading event...
           </Text>
         </View>
         <StatusBar style="light" />
@@ -196,7 +196,7 @@ export default function EventDetailsScreen() {
             marginTop: 16,
             fontSize: 16
           }}>
-            Event konnte nicht geladen werden
+            Could not load event
           </Text>
           <TouchableOpacity
             onPress={() => router.back()}
@@ -213,7 +213,7 @@ export default function EventDetailsScreen() {
               fontSize: 16,
               fontFamily: 'SpaceGrotesk_700Bold',
             }}>
-              Zurück
+              Back
             </Text>
           </TouchableOpacity>
         </View>

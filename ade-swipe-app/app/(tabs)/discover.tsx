@@ -352,7 +352,7 @@ export default function DiscoverScreen() {
                 fontSize: 16,
                 fontFamily: 'Inter_400Regular',
               }}
-              placeholder="Event suchen..."
+              placeholder="Search events..."
               placeholderTextColor="rgba(255,255,255,0.5)"
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -364,19 +364,19 @@ export default function DiscoverScreen() {
         <View style={{ paddingHorizontal: 24, marginBottom: 20 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
             <FilterButton
-              title="Nach Entfernung sortieren"
+              title="Sort by distance"
               active={sortBy === 'distance'}
               onPress={() => setSortBy('distance')}
               icon="walk"
             />
             <FilterButton
-              title="Nach Likes sortieren"
+              title="Sort by likes"
               active={sortBy === 'likes'}
               onPress={() => setSortBy('likes')}
               icon="heart"
             />
             <FilterButton
-              title="Nach Zeit sortieren"
+              title="Sort by time"
               active={sortBy === 'time'}
               onPress={() => setSortBy('time')}
               icon="time"
@@ -394,7 +394,7 @@ export default function DiscoverScreen() {
                 marginTop: 16,
                 fontFamily: 'Inter_400Regular'
               }}>
-                Events laden...
+                Loading events...
               </Text>
             </View>
           ) : error ? (
@@ -404,7 +404,7 @@ export default function DiscoverScreen() {
                 textAlign: 'center',
                 fontFamily: 'Inter_400Regular'
               }}>
-                Fehler beim Laden der Events. Bitte versuche es später erneut.
+                Error loading events. Please try again later.
               </Text>
             </View>
           ) : displayedEvents && displayedEvents.length > 0 ? (
@@ -428,7 +428,7 @@ export default function DiscoverScreen() {
                     marginTop: 12,
                     fontFamily: 'Inter_400Regular'
                   }}>
-                    Weitere Events laden...
+                    Loading more events...
                   </Text>
                 </View>
               )}
@@ -452,7 +452,7 @@ export default function DiscoverScreen() {
                       fontSize: 16,
                       fontFamily: 'SpaceGrotesk_600SemiBold',
                     }}>
-                      Mehr laden
+                      Load more
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -488,7 +488,7 @@ export default function DiscoverScreen() {
               : [...prev, genre]
           );
         }}
-        title="Genre auswählen"
+        title="Select genre"
       />
 
       <GenreVibeModal
@@ -506,7 +506,7 @@ export default function DiscoverScreen() {
               : [...prev, vibe]
           );
         }}
-        title="Vibe auswählen"
+        title="Select vibe"
       />
 
         <StatusBar style="light" />

@@ -35,8 +35,8 @@ export const NativeAppleMaps = forwardRef<NativeAppleMapsRef, NativeAppleMapsPro
 
   return (
     <View style={[styles.container, props.style]}>
-      <Text style={styles.title}>Map (iOS) deaktiviert</Text>
-      <Text style={styles.message}>Diese Kartenkomponente ist nur auf iOS verfügbar.</Text>
+      <Text style={styles.title}>Map (iOS) disabled</Text>
+      <Text style={styles.message}>This map component is only available on iOS.</Text>
     </View>
   );
 });

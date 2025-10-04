@@ -69,7 +69,7 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
             {event.venue}
           </Text>
         </View>
-        {/* Datum und Uhrzeit */}
+        {/* Date and Time */}
         <View style={{ marginBottom: 12, alignItems: 'flex-end', marginLeft: 'auto', minWidth: 120 }}>
           <Text style={{
             color: 'rgba(255,255,255,0.6)',
@@ -94,7 +94,7 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
               textAlign: 'right',
               lineHeight: 12,
             }}>
-              ⚠️ Überschneidet sich mit{'\n'}einem anderen Event
+              ⚠️ Overlaps with{'\n'}another event
             </Text>
           )}
         </View>

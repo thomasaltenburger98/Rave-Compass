@@ -77,7 +77,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
       }
 
       await saveProfile();
-      showSuccess('Musikprofil erfolgreich gespeichert!');
+      showSuccess('Music profile saved successfully!');
 
       if (onSave) {
         const summary = getProfileSummary();
@@ -88,7 +88,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
         });
       }
     } catch (error) {
-      showError('Fehler beim Speichern des Profils');
+      showError('Error saving profile');
       console.error('Save error:', error);
     }
   }, [selectedGenres, facets, validateProfile, saveProfile, showError, showSuccess, onSave, getProfileSummary]);
@@ -190,7 +190,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
               fontFamily: 'SpaceGrotesk_600SemiBold',
               marginBottom: 8
             }}>
-              Lade Musikprofil
+              Loading music profile
             </Text>
             <Text style={{
               color: 'rgba(255,255,255,0.6)',
@@ -198,7 +198,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
               fontFamily: 'Inter_400Regular',
               textAlign: 'center'
             }}>
-              Bitte warten...
+              Please wait...
             </Text>
           </View>
         </View>
@@ -244,7 +244,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
             textAlign: 'center',
             marginTop: 4
           }}>
-            {userProfile ? 'Dein gespeichertes Musikprofil' : 'Personalisiere deine Musikempfehlungen'}
+            {userProfile ? 'Your saved music profile' : 'Personalize your music recommendations'}
           </Text>
         </View>
 
@@ -276,7 +276,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
               fontSize: 14,
               fontFamily: 'Inter_500Medium'
             }}>
-              Lade dein Musikprofil...
+              Loading your music profile...
             </Text>
           </View>
         </View>
@@ -304,7 +304,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
             marginBottom: 20,
             lineHeight: 20
           }}>
-            Wähle mindestens ein Genre aus, das dir gefällt. Du kannst bis zu 10 Genres auswählen.
+            Select at least one genre you like. You can choose up to 10 genres.
           </Text>
 
           <View style={{
@@ -383,7 +383,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
               fontSize: 16,
               fontFamily: 'Inter_500Medium'
             }}>
-              Zurücksetzen
+              Reset
             </Text>
           </Pressable> */}
 
@@ -416,7 +416,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
                 fontSize: 16,
                 fontFamily: 'Inter_600SemiBold'
               }}>
-                {(isLoading || isLoadingUserProfile) ? 'Speichern...' : 'Speichern'}
+                {(isLoading || isLoadingUserProfile) ? 'Saving...' : 'Save'}
               </Text>
             </Pressable>
           </Animated.View>

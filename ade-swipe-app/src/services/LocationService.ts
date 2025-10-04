@@ -281,11 +281,11 @@ export class LocationService {
   private async showBackgroundPermissionRationale(): Promise<void> {
     return new Promise((resolve) => {
       Alert.alert(
-        "Hintergrund-Standort erlauben",
-        "Diese App benötigt Zugriff auf den Standort im Hintergrund für automatische ETA-Updates und Benachrichtigungen.",
+        "Allow Background Location",
+        "This app requires background location access for automatic ETA updates and notifications.",
         [
-          { text: "Abbrechen", onPress: () => resolve() },
-          { text: "Erlauben", onPress: () => resolve() }
+          { text: "Cancel", onPress: () => resolve() },
+          { text: "Allow", onPress: () => resolve() }
         ]
       );
     });
@@ -294,11 +294,11 @@ export class LocationService {
   /** Prompt user to go to settings */
   private async promptSettingsForBackgroundLocation(): Promise<void> {
     Alert.alert(
-      "Einstellungen öffnen",
-      "Bitte aktivieren Sie 'Immer erlauben' für den Standort in den App-Einstellungen.",
+      "Open Settings",
+      "Please enable 'Always Allow' for location in the app settings.",
       [
-        { text: "Abbrechen" },
-        { text: "Einstellungen", onPress: () => Linking.openSettings() }
+        { text: "Cancel" },
+        { text: "Settings", onPress: () => Linking.openSettings() }
       ]
     );
   }
@@ -349,8 +349,8 @@ export class LocationService {
       showsBackgroundLocationIndicator: false,
       foregroundService: Platform.select({
         android: {
-          notificationTitle: 'Standort aktiv',
-          notificationBody: 'ETA-Updates im Hintergrund',
+          notificationTitle: 'Location active',
+          notificationBody: 'ETA updates in background',
         },
         default: undefined,
       }),

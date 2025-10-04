@@ -88,7 +88,7 @@ export default function MapScreen() {
         />
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.accent.techno} />
-          <Text style={styles.loadingText}>Events werden geladen...</Text>
+          <Text style={styles.loadingText}>Loading events...</Text>
         </View>
         <StatusBar style="light" />
       </View>

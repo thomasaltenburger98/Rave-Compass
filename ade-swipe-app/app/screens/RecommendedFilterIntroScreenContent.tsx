@@ -135,7 +135,7 @@ export default function RecommendedFilterIntroScreenContent(params: RecommendedF
                             fontFamily: 'Inter_400Regular',
                             flex: 1
                         }}>
-                            Entdecke neue Künstler & Events
+                            Discover new artists & events
                         </Text>
                     </View>
 
@@ -218,7 +218,7 @@ export default function RecommendedFilterIntroScreenContent(params: RecommendedF
                             fontSize: 18,
                             fontFamily: 'SpaceGrotesk_700Bold'
                         }}>
-                            Jetzt mit Swipen starten
+                            Start swiping now
                         </Text>
                     </Pressable>
 
@@ -241,7 +241,7 @@ export default function RecommendedFilterIntroScreenContent(params: RecommendedF
                             fontSize: 18,
                             fontFamily: 'SpaceGrotesk_700Bold'
                         }}>
-                            Später - Events jetzt anzeigen
+                            Later - Show events now
                         </Text>
                     </Pressable>
                 </View>

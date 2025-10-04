@@ -27,7 +27,7 @@ export const EventCountBadge = forwardRef<EventCountBadgeRef, EventCountBadgePro
         <Text style={styles.eventCountText}>
           {eventCount > 0
             ? `${eventCount} Event${eventCount !== 1 ? 's' : ''}`
-            : 'Heute leider keine Events'}
+            : 'No events today'}
         </Text>
       </View>
     );

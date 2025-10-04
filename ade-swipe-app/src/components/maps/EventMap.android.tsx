@@ -10,10 +10,10 @@ export function EventMap({ style }: EventMapProps) {
 
   return (
     <View style={[styles.container, style]}>
-      <Text style={styles.title}>Karte nicht verfügbar</Text>
+      <Text style={styles.title}>Map not available</Text>
       <Text style={styles.message}>
-        Die Kartenansicht wird auf Android derzeit nicht unterstützt. Bitte nutze die Event-Liste,
-        um Veranstaltungen zu entdecken.
+        Map view is currently not supported on Android. Please use the event list
+        to discover events.
       </Text>
     </View>
   );

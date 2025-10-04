@@ -8,7 +8,7 @@ export const useToast = () => {
     if (Platform.OS === 'android') {
       ToastAndroid.show(message, ToastAndroid.LONG);
     } else {
-      Alert.alert("Fehler", message, [{ text: "OK" }]);
+      Alert.alert("Error", message, [{ text: "OK" }]);
     }
   };
 
@@ -18,7 +18,7 @@ export const useToast = () => {
     if (Platform.OS === 'android') {
       ToastAndroid.show(message, ToastAndroid.SHORT);
     } else {
-      Alert.alert("Erfolg", message, [{ text: "OK" }]);
+      Alert.alert("Success", message, [{ text: "OK" }]);
     }
   };
 

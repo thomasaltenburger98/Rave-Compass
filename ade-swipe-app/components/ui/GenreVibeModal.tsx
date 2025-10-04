@@ -92,7 +92,7 @@ export const GenreVibeModal = ({ visible, onClose, items, selectedItems, onToggl
             fontSize: 16,
             fontFamily: 'SpaceGrotesk_700Bold',
           }}>
-            Fertig
+            Done
           </Text>
         </TouchableOpacity>
       </TouchableOpacity>
