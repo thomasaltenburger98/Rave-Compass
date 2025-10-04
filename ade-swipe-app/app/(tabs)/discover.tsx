@@ -418,12 +418,25 @@ export default function DiscoverScreen() {
                 />
               ))}
 
+              {/* Loading Indicator während Load More */}
+              {isLoadingMore && (
+                <View style={{ marginTop: 20, padding: 20, alignItems: 'center' }}>
+                  <ActivityIndicator size="large" color={colors.accent.techno} />
+                  <Text style={{
+                    color: 'rgba(255,255,255,0.7)',
+                    marginTop: 12,
+                    fontFamily: 'Inter_400Regular'
+                  }}>
+                    Weitere Events laden...
+                  </Text>
+                </View>
+              )}
+
               {/* Load More Button */}
-              {events.length === 3 && (
+              {events.length === 3 && !isLoadingMore && (
                 <View style={{ marginTop: 20, alignItems: 'center' }}>
                   <TouchableOpacity
                     onPress={handleLoadMore}
-                    disabled={isLoadingMore}
                     style={{
                       backgroundColor: colors.accent.techno,
                       paddingHorizontal: 32,
@@ -431,29 +444,15 @@ export default function DiscoverScreen() {
                       borderRadius: 25,
                       flexDirection: 'row',
                       alignItems: 'center',
-                      opacity: isLoadingMore ? 0.7 : 1,
                     }}
                   >
-                    {isLoadingMore ? (
-                      <>
-                        <ActivityIndicator size="small" color="white" style={{ marginRight: 8 }} />
-                        <Text style={{
-                          color: 'white',
-                          fontSize: 16,
-                          fontFamily: 'SpaceGrotesk_600SemiBold',
-                        }}>
-                          Laden...
-                        </Text>
-                      </>
-                    ) : (
-                      <Text style={{
-                        color: 'white',
-                        fontSize: 16,
-                        fontFamily: 'SpaceGrotesk_600SemiBold',
-                      }}>
-                        Mehr laden
-                      </Text>
-                    )}
+                    <Text style={{
+                      color: 'white',
+                      fontSize: 16,
+                      fontFamily: 'SpaceGrotesk_600SemiBold',
+                    }}>
+                      Mehr laden
+                    </Text>
                   </TouchableOpacity>
                 </View>
               )}
