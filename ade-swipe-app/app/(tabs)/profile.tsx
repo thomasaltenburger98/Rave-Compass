@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ScrollView, Pressable, Linking } from 'react-native';
+import { View, Text, ScrollView, Pressable, Linking, Alert } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
@@ -57,16 +57,34 @@ export default function ProfileScreen() {
   };
 
   const handleSupportPress = async () => {
-    const email = 'abc@xyz.com';
+    const email = 'thomas.altenburger@hotmail.com';
     const subject = 'Support Request';
     const body = '';
     const url = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     
-    const canOpen = await Linking.canOpenURL(url);
-    if (canOpen) {
-      await Linking.openURL(url);
-    } else {
-      console.error('Cannot open email app');
+    try {
+      const canOpen = await Linking.canOpenURL(url);
+      if (canOpen) {
+        await Linking.openURL(url);
+      } else {
+        // Fallback: Show alert with email information
+        Alert.alert(
+          'Contact Support',
+          `Please send an email to:\n${email}`,
+          [
+            { text: 'OK', style: 'default' }
+          ]
+        );
+      }
+    } catch (error) {
+      // Fallback: Show alert with email information
+      Alert.alert(
+        'Contact Support',
+        `Please send an email to:\n\n${email}`,
+        [
+          { text: 'OK', style: 'default' }
+        ]
+      );
     }
   };
 
