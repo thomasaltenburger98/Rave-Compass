@@ -48,7 +48,7 @@ export interface OnboardingState {
   reset: () => void;
 }
 
-const STEP_ORDER: OnboardingStep[] = ['festivals', 'genres', 'days', 'location', 'notifications', 'completed'];
+const STEP_ORDER: OnboardingStep[] = ['festivals', 'days', 'location', 'completed'];
 
 export const useOnboardingStore = create<OnboardingState>((set, get) => ({
   // Initial state
@@ -255,7 +255,7 @@ export const useOnboardingStepInfo = () => {
   const { currentStep, stepProgress } = useOnboardingStore();
   
   const currentStepIndex = STEP_ORDER.indexOf(currentStep);
-  const totalSteps = STEP_ORDER.length - 1; // Don't count 'completed' as a step
+  const totalSteps = STEP_ORDER.length;
   
   const stepTitle = {
     welcome: 'Welcome to Rave Radar',
@@ -287,7 +287,7 @@ export const useOnboardingStepInfo = () => {
     stepTitle,
     stepDescription,
     isFirstStep: currentStepIndex === 0,
-    isLastStep: currentStep === 'notifications', // Last actionable step
-    isCompleted: currentStep === 'completed',
+    isLastStep: currentStep === 'completed', // Last actionable step
+    //isCompleted: currentStep === 'completed',
   };
 };

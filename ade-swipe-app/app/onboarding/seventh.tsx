@@ -16,7 +16,7 @@ export default function OnboardingSixthPage() {
   const { createGuest, isLoading } = useAuthStore();
 
   useEffect(() => {
-    setCurrentStep('notifications');
+    setCurrentStep('completed');
   }, [setCurrentStep]);
 
   const handleGetStarted = async () => {

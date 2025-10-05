@@ -12,7 +12,7 @@ export default function OnboardingThirdRoute() {
 
   const handleNext = () => {
     // Navigate to the next onboarding step (genres selection)
-    router.push('/onboarding/fourth');
+    router.push('/onboarding/fifth');
   };
 
   const handlePrevious = () => {
