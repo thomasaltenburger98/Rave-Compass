@@ -294,7 +294,7 @@ export default function DiscoverScreen() {
         <View style={{ paddingHorizontal: 24, marginBottom: 20 }}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
             <FilterButton
-              title="Personalisierte Events"
+              title="Personalized events"
               active={personalizedEvents}
               onPress={() => handlePersonalizedButtonPress(!personalizedEvents)}
               icon="person"
@@ -315,17 +315,17 @@ export default function DiscoverScreen() {
               icon="flash"
             />
             <FilterButton
-              title="In 15 Min erreichbar"
+              title="15 min"
               active={distanceFilter === '15'}
               onPress={() => setDistanceFilter(distanceFilter === '15' ? null : '15')}
-              icon="location"
+              icon="walk"
               disabled={!isLocationAvailable}
             />
             <FilterButton
-              title="In 30 Min erreichbar"
+              title="30 min"
               active={distanceFilter === '30'}
               onPress={() => setDistanceFilter(distanceFilter === '30' ? null : '30')}
-              icon="location"
+              icon="walk"
               disabled={!isLocationAvailable}
             />
           </ScrollView>

@@ -151,7 +151,7 @@ export default function OnboardingThirdPage() {
             Select the styles and genres you enjoy.
           </Text>
           <Text style={{ 
-            color: 'rgba(255,255,255,0.5)', 
+            color: 'rgba(255,255,255,0.6)', 
             fontSize: 16, 
             fontFamily: 'Inter_400Regular',
             textAlign: 'center',

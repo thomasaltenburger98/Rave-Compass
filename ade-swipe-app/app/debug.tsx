@@ -119,7 +119,7 @@ export default function DebugScreen() {
                     fontFamily: 'Inter_400Regular',
                     marginTop: 2
                   }}>
-                    Sends a random event reminder
+                    Sends a random event reminder 1 minutes later
                   </Text>
                 </View>
               </View>

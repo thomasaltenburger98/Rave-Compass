@@ -319,6 +319,19 @@ export class UserService {
     };
   }
 
+  async getFestival(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { festivalSelection: true },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user.festivalSelection;
+  }
+
   /**
    * Updates the user's genre profile with the provided genre, subgenre, and facet scores.
    * Overwrites the existing profile for the user.

@@ -76,7 +76,7 @@ export default function RecommendedFilterIntroScreenContent(params: RecommendedF
                     textAlign: 'center',
                     marginBottom: 16
                 }}>
-                    Personalisierte Events
+                    Personalized Events
                 </Text>
 
                 {/* Description */}
@@ -88,7 +88,7 @@ export default function RecommendedFilterIntroScreenContent(params: RecommendedF
                     lineHeight: 24,
                     marginBottom: 16
                 }}>
-                    Unser Algorithmus lernt deine Musikvorlieben und empfiehlt dir Events, die genau deinen Geschmack treffen.
+                    Our algorithm learns your music preferences and recommends events that match your taste perfectly.
                 </Text>
 
                 {/* Benefits List */}
@@ -112,7 +112,7 @@ export default function RecommendedFilterIntroScreenContent(params: RecommendedF
                             fontFamily: 'Inter_400Regular',
                             flex: 1
                         }}>
-                            Bessere Empfehlungen durch Swiping
+                            Better recommendations through swiping
                         </Text>
                     </View>
 
@@ -158,7 +158,7 @@ export default function RecommendedFilterIntroScreenContent(params: RecommendedF
                             fontFamily: 'Inter_400Regular',
                             flex: 1
                         }}>
-                            Einzigartige persönliche Erfahrung
+                            Unique personal experience
                         </Text>
                     </View>
 
@@ -178,7 +178,7 @@ export default function RecommendedFilterIntroScreenContent(params: RecommendedF
                                 fontSize: 14,
                                 fontFamily: 'Inter_500Medium'
                             }}>
-                                Keine Zeit zum Swipen?
+                                No time to swipe?
                             </Text>
                         </View>
                         <Text style={{
@@ -187,7 +187,7 @@ export default function RecommendedFilterIntroScreenContent(params: RecommendedF
                             fontFamily: 'Inter_400Regular',
                             lineHeight: 18
                         }}>
-                            Kein Problem! Wir verwenden deine bereits ausgewählten Genres und Vibes aus dem Onboarding für personalisierte Events.
+                            No problem! We'll use your selected genres and vibes from onboarding for personalized events.
                         </Text>
                     </View>
                 </View>

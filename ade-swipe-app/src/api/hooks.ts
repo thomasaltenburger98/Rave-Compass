@@ -19,7 +19,8 @@ import {
 import {
   getFestivals,
   getFestival,
-  getUserFestivalSelection
+  getUserFestivalSelection,
+  updateUserFestivalSelection
 } from './festivals';
 
 export function useFeedQuery(params?: { skip?: number; take?: number; limit?: number }) {
@@ -222,26 +223,28 @@ export function useUserFestivalSelectionQuery() {
   });
 }
 
-/* export function useSelectFestivalMutation() {
+export function useUpdateUserFestivalSelectionMutation() {
   const queryClient = useQueryClient();
-  
+
   return useMutation({
-    mutationFn: (payload: FestivalSelectionPayload) => selectFestival(payload),
-    onSuccess: (data, payload) => {
+    mutationFn: (festivalId: string) => updateUserFestivalSelection(festivalId),
+    onSuccess: (data) => {
       // Update the user's festival selection in cache
       queryClient.setQueryData(['festivals', 'user-selection'], data);
-      
+
       // Invalidate related queries
       queryClient.invalidateQueries({ queryKey: ['festivals', 'user-selection'] });
-      queryClient.invalidateQueries({ queryKey: ['festivals', 'detail', payload.festivalId] });
-      
-      console.log(`Successfully selected festival ${payload.festivalId}`);
+      queryClient.invalidateQueries({ queryKey: ['user'] });
+      queryClient.invalidateQueries({ queryKey: ['feed'] });
+      queryClient.invalidateQueries({ queryKey: ['events'] });
+
+      console.log(`Successfully updated festival selection to ${data.festivalId}`);
     },
-    onError: (error, payload) => {
-      console.error(`Failed to select festival ${payload.festivalId}:`, error);
+    onError: (error) => {
+      console.error('Failed to update festival selection:', error);
     }
   });
-} */
+}
 
 // User Genre Profile hook
 export function useUserGenreProfileQuery() {

@@ -115,7 +115,7 @@ export default function EventsScreen() {
             textAlign: 'center',
             marginTop: 8
           }}>
-            Start swiping to discover events you'll love!
+            Discover some events you'll love!
           </Text>
         </View>
       ) : (

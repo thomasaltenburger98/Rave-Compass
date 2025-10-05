@@ -60,3 +60,13 @@ export async function getUserFestivalSelection(): Promise<UserFestivalSelection 
     throw error;
   }
 }
+
+export async function updateUserFestivalSelection(festivalId: string): Promise<UserFestivalSelection> {
+  try {
+    const response = await api.put('/festivals/user/selection', { festivalId });
+    return response.data;
+  } catch (error) {
+    console.error('Failed to update user festival selection:', error);
+    throw error;
+  }
+}

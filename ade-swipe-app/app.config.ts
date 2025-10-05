@@ -39,8 +39,8 @@ const config: ExpoConfig = {
     [
       'expo-location',
       {
-        locationAlwaysAndWhenInUsePermission: 'Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and show live crowd maps.',
-        locationAlwaysPermission: 'Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and show live crowd maps.',
+        locationAlwaysAndWhenInUsePermission: 'Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and give location-based recommendations.',
+        locationAlwaysPermission: 'Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and give location-based recommendations.',
         locationWhenInUsePermission: 'Allow $(PRODUCT_NAME) to use your location to show nearby events.',
         isIosBackgroundLocationEnabled: true,
         isAndroidBackgroundLocationEnabled: true,
@@ -56,8 +56,8 @@ const config: ExpoConfig = {
       'react-native-google-mobile-ads',
       {
         // Google AdMob test app IDs - safe for development/testing
-        androidAppId: 'ca-app-pub-3940256099942544~3347511713',
-        iosAppId: 'ca-app-pub-3940256099942544~1458002511',
+        androidAppId: 'ca-app-pub-2231220382533374~1836657700',
+        iosAppId: 'ca-app-pub-2231220382533374~1938112949',
       },
     ],
   ],
@@ -86,7 +86,7 @@ const config: ExpoConfig = {
       NSLocationAlwaysUsageDescription: 'Rave Radar notifies you about events in your area, even when the app is closed.',
       NSLocationWhenInUseUsageDescription: 'Rave Radar shows you events near you on the map and calculates the distance to venues.',
       NSUserNotificationsUsageDescription: 'Rave Radar sends you notifications when to leave based on live travel times.',
-      GADApplicationIdentifier: 'ca-app-pub-3940256099942544~1458002511',
+      GADApplicationIdentifier: 'ca-app-pub-2231220382533374~1938112949',
     },
     supportsTablet: true,
   },

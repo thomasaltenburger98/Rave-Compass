@@ -235,7 +235,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
             fontFamily: 'SpaceGrotesk_700Bold',
             textAlign: 'center'
           }}>
-            Musikprofil
+            Music Profile
           </Text>
           <Text style={{
             color: 'rgba(255,255,255,0.6)',
@@ -295,7 +295,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
             fontFamily: 'SpaceGrotesk_600SemiBold',
             marginBottom: 12
           }}>
-            Deine Genres
+            Your Genres
           </Text>
           <Text style={{
             color: 'rgba(255,255,255,0.7)',
@@ -323,7 +323,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
               textAlign: 'center',
               marginTop: 16
             }}>
-              {selectedGenres.length}/10 Genres ausgewählt
+              {selectedGenres.length}/10 genres selected
             </Text>
           </View>
         </View>
@@ -336,7 +336,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
             fontFamily: 'SpaceGrotesk_600SemiBold',
             marginBottom: 12
           }}>
-            Musik-Präferenzen
+            Music Preferences
           </Text>
           <Text style={{
             color: 'rgba(255,255,255,0.7)',
@@ -345,7 +345,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
             marginBottom: 20,
             lineHeight: 20
           }}>
-            Stelle die Regler ein, um deine Musikvorlieben zu definieren.
+            Adjust the sliders to define your music preferences.
           </Text>
 
           <View style={{

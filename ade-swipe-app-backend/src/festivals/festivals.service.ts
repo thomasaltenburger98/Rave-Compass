@@ -324,6 +324,72 @@ export class FestivalsService {
     }
   }
 
+  async updateUserSelection(
+    userId: string,
+    selectionDto: FestivalSelectionDto,
+  ): Promise<UserFestivalSelectionDto> {
+    this.logger.log(
+      `User ${userId} updating festival selection to: ${selectionDto.festivalId}`,
+    );
+
+    try {
+      // Verify festival exists
+      const festival = await this.prisma.festival.findUnique({
+        where: { id: selectionDto.festivalId },
+      });
+
+      if (!festival) {
+        throw new NotFoundException(
+          `Festival with id ${selectionDto.festivalId} not found`,
+        );
+      }
+
+      // Update user festival selection
+      const selection = await this.prisma.userFestivalSelection.update({
+        where: { userId },
+        data: {
+          festivalId: selectionDto.festivalId,
+          updatedAt: new Date(),
+        },
+        include: {
+          festival: true,
+        },
+      });
+
+      const result = {
+        userId: selection.userId,
+        festivalId: selection.festivalId,
+        selectedAt: selection.selectedAt.toISOString(),
+        updatedAt: selection.updatedAt.toISOString(),
+        festival: {
+          id: selection.festival.id,
+          name: selection.festival.name,
+          description: selection.festival.description,
+          city: selection.festival.city,
+          country: selection.festival.country,
+          startDate: selection.festival.startDate.toISOString(),
+          endDate: selection.festival.endDate.toISOString(),
+          image: selection.festival.image,
+          website: selection.festival.website,
+          ticketUrl: selection.festival.ticketUrl,
+          createdAt: selection.festival.createdAt.toISOString(),
+          updatedAt: selection.festival.updatedAt.toISOString(),
+        },
+      };
+
+      this.logger.log(
+        `Successfully updated festival selection to ${festival.name} for user ${userId}`,
+      );
+      return result;
+    } catch (error) {
+      this.logger.error(
+        `Error updating festival selection for user ${userId}: ${error.message}`,
+        error.stack,
+      );
+      throw error;
+    }
+  }
+
   private async getTopGenresForFestival(festivalId: string): Promise<string[]> {
     try {
       const genreCounts = await this.prisma.genre.findMany({

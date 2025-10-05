@@ -10,6 +10,7 @@ import {
   Request,
   HttpCode,
   HttpStatus,
+  Put,
 } from '@nestjs/common';
 import { FestivalsService } from './festivals.service';
 import {
@@ -76,5 +77,12 @@ export class FestivalsController {
   async getUserSelection(@Request() req: AuthenticatedRequest) {
     const userId = req.user.userId;
     return this.festivalsService.getUserSelection(userId);
+  }
+
+  @Put('user/selection')
+  @UseGuards(JwtAuthGuard)
+  async updateUserSelection(@Request() req: AuthenticatedRequest, @Body() selectionDto: FestivalSelectionRequestDto) {
+    const userId = req.user.userId;
+    return this.festivalsService.updateUserSelection(userId, selectionDto);
   }
 }
