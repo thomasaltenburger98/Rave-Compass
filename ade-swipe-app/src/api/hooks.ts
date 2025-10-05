@@ -256,9 +256,16 @@ export function useUserGenreProfileQuery() {
   });
 }
 export function useGenerateUserGenreProfileQuery() {
+  const queryClient = useQueryClient();
+  
   return useQuery<UserGenreProfile>({
     queryKey: ['user', 'genre-profile'],
-    queryFn: () => getNewUserGenreProfile(),
+    queryFn: async () => {
+      const profile = await getNewUserGenreProfile();
+      // Invalidate events queries when profile is successfully generated
+      queryClient.invalidateQueries({ queryKey: ['events'] });
+      return profile;
+    },
     staleTime: 5 * 60 * 1000, // 2 minutes
     gcTime: 5 * 60 * 1000, // 2 minutes
   });
