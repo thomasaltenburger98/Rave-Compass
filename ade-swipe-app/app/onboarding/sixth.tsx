@@ -225,7 +225,7 @@ export default function OnboardingFifthPage() {
             </Text>
           </View>
 
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {/* <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <View style={{
               width: 32,
               height: 32,
@@ -245,7 +245,7 @@ export default function OnboardingFifthPage() {
             }}>
               Live Map: Check where the crowd is now
             </Text>
-          </View>
+          </View> */}
 
           {/* Background Permission Hint */}
           {foregroundGranted && !showContinue && (

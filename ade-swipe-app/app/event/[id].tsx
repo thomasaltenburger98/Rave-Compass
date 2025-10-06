@@ -26,7 +26,7 @@ export default function EventDetailsScreen() {
   const [showLikeAnimation, setShowLikeAnimation] = useState(false);
 
   // Get event data
-  const { data: event, isLoading, error } = useEventQuery(id);
+  const { data: event, isLoading, error, isFetching } = useEventQuery(id);
 
   // Get likes store state
   const { isLiked, toggleLike } = useLikesStore();
@@ -36,10 +36,13 @@ export default function EventDetailsScreen() {
   const likeEventMutation = useLikeEventMutation();
 
   // Handle like button press
-  const handleLikePress = async (event: Event) => {
+  const handleLikePress = async (eventToLike: Event) => {
     try {
+      // Store the current event reference to prevent issues during refetch
+      const eventSnapshot = eventToLike;
+      
       // Toggle the like state locally first
-      const isNowLiked = toggleLike(event);
+      const isNowLiked = toggleLike(eventSnapshot);
       
       // Provide haptic feedback
       if (isNowLiked) {
@@ -55,17 +58,22 @@ export default function EventDetailsScreen() {
         await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
       }
       
-      // Make API call and reload data on success
-      await likeEventMutation.mutateAsync({ 
-        eventId: event.id, 
+      // Make API call - don't await if you want instant UI feedback
+      likeEventMutation.mutate({ 
+        eventId: eventSnapshot.id, 
         like: isNowLiked 
+      }, {
+        onError: () => {
+          // Only revert on error
+          toggleLike(eventSnapshot);
+        }
       });
       
-      console.log(`Event ${event.name} ${isNowLiked ? 'liked' : 'unliked'} - data reloaded`);
+      console.log(`Event ${eventSnapshot.name} ${isNowLiked ? 'liked' : 'unliked'}`);
     } catch (error) {
       console.error('Error handling like press:', error);
       // Revert the local like state if API call failed
-      toggleLike(event);
+      toggleLike(eventToLike);
     }
   };
 
@@ -154,7 +162,7 @@ export default function EventDetailsScreen() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading && !event) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.bg[0] }}>
         <LinearGradient

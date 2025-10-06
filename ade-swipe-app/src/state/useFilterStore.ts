@@ -14,6 +14,9 @@ export interface FilterState {
   // Shared displayed events for Map
   displayedEvents: Event[];
 
+  // Event updates tracking (for like changes, etc.)
+  eventUpdates: Record<string, Partial<Event>>;
+
   // Actions
   setSearchQuery: (query: string) => void;
   setSelectedGenres: (genres: string[]) => void;
@@ -23,6 +26,8 @@ export interface FilterState {
   setSortBy: (sort: 'likes' | 'time' | 'distance') => void;
   setDateFilter: (filter: 'today' | 'all' | null) => void;
   setDisplayedEvents: (events: Event[]) => void;
+  updateEvent: (eventId: string, updates: Partial<Event>) => void;
+  clearEventUpdates: () => void;
 
   // Helper actions
   toggleGenre: (genre: string) => void;
@@ -40,6 +45,7 @@ export const useFilterStore = create<FilterState>((set, get) => ({
   sortBy: 'likes',
   dateFilter: null,
   displayedEvents: [],
+  eventUpdates: {},
   
   // Actions
   setSearchQuery: (query: string) => set({ searchQuery: query }),
@@ -57,6 +63,21 @@ export const useFilterStore = create<FilterState>((set, get) => ({
   setDateFilter: (filter: 'today' | 'all' | null) => set({ dateFilter: filter }),
 
   setDisplayedEvents: (events: Event[]) => set({ displayedEvents: events }),
+
+  updateEvent: (eventId: string, updates: Partial<Event>) => {
+    const { eventUpdates } = get();
+    set({
+      eventUpdates: {
+        ...eventUpdates,
+        [eventId]: {
+          ...eventUpdates[eventId],
+          ...updates,
+        },
+      },
+    });
+  },
+
+  clearEventUpdates: () => set({ eventUpdates: {} }),
   
   // Helper actions
   toggleGenre: (genre: string) => {

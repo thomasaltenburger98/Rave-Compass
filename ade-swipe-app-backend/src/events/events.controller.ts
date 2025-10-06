@@ -81,26 +81,56 @@ export class EventsController {
       sortBy: sortBy as 'likes' | 'time' | 'distance' | undefined,
       personalized: personalized === 'true',
     };
-    const result = await this.eventsService.search(dto, userId);
-    result.events = await this.mergeEventsWithETA(result.events, userId);
-
-
-    // Filter by ETA if 'eta' query param is provided
-    if (eta) {
-      const etaLimit = parseInt(eta);
-      result.events = result.events.filter((event) => {
-        // Only include events with eta <= etaLimit (and eta not null)
-        return event.eta !== null && event.eta <= etaLimit;
-      });
-    }
-
-    // Handle distance sorting after ETA data is merged
+    // For distance sorting, we need to fetch all events, merge ETA, sort, then paginate
+    let result: SearchEventResultDto;
+    
     if (dto.sortBy === 'distance') {
-      result.events = result.events.sort((a, b) => {
+      // Fetch all events without pagination for distance sorting
+      const allEventsDto = { ...dto, skip: 0, take: undefined };
+      const allEventsResult = await this.eventsService.search(allEventsDto, userId);
+      
+      // Merge with ETA data
+      let eventsWithETA = await this.mergeEventsWithETA(allEventsResult.events, userId);
+      
+      // Filter by ETA if provided
+      if (eta) {
+        const etaLimit = parseInt(eta);
+        eventsWithETA = eventsWithETA.filter((event) => {
+          return event.eta !== null && event.eta <= etaLimit;
+        });
+      }
+      
+      // Sort by distance
+      eventsWithETA.sort((a, b) => {
         const etaA = a.eta ?? Infinity;
         const etaB = b.eta ?? Infinity;
         return etaA - etaB;
       });
+      
+      // Apply pagination after sorting
+      const skip = dto.skip || 0;
+      const take = dto.take || 20;
+      const paginatedEvents = eventsWithETA.slice(skip, skip + take);
+      const hasMore = eventsWithETA.length > skip + take;
+      
+      result = {
+        events: paginatedEvents,
+        availableGenres: allEventsResult.availableGenres,
+        availableVibes: allEventsResult.availableVibes,
+        hasMore,
+      };
+    } else {
+      // For other sorting methods, use normal flow
+      result = await this.eventsService.search(dto, userId);
+      result.events = await this.mergeEventsWithETA(result.events, userId);
+      
+      // Filter by ETA if provided
+      if (eta) {
+        const etaLimit = parseInt(eta);
+        result.events = result.events.filter((event) => {
+          return event.eta !== null && event.eta <= etaLimit;
+        });
+      }
     }
 
     return result;

@@ -18,6 +18,7 @@ export default function MapScreen() {
   const [showHeatmap, setShowHeatmap] = useState(false);
   const [showEventCountBadge, setShowEventCountBadge] = useState(true);
   const [showMyEvents, setShowMyEvents] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(false);
   const isAndroid = Platform.OS === 'android';
   const eventCountBadgeRef = useRef<EventCountBadgeRef>(null);
 
@@ -77,23 +78,17 @@ export default function MapScreen() {
     setShowMyEvents(!showMyEvents);
   };
 
-  if (isLoading) {
-    return (
-      <View style={styles.container}>
-        <LinearGradient
-          colors={[colors.bg[0], colors.bg[1], colors.bg[2]]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={StyleSheet.absoluteFillObject}
-        />
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.accent.techno} />
-          <Text style={styles.loadingText}>Loading events...</Text>
-        </View>
-        <StatusBar style="light" />
-      </View>
-    );
-  }
+  // Handle loading overlay with delay to prevent flicker
+  useEffect(() => {
+    if (isLoading) {
+      setShowOverlay(true);
+    } else {
+      // Keep overlay visible slightly longer while markers update
+      // This prevents the visual flicker when markers are cleared
+      const timeout = setTimeout(() => setShowOverlay(false), 150);
+      return () => clearTimeout(timeout);
+    }
+  }, [isLoading]);
 
   return (
     <View style={styles.container}>
@@ -106,14 +101,14 @@ export default function MapScreen() {
       
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Karte</Text>
+        <Text style={styles.headerTitle}>Map</Text>
       </View>
 
       {/* Map Controls */}
       {!isAndroid && (
         <View style={styles.mapControls}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            <TouchableOpacity
+            {/* <TouchableOpacity
               style={[styles.controlButton, mapType !== 'normal' && styles.controlButtonActive]}
               onPress={toggleMapType}
             >
@@ -125,7 +120,7 @@ export default function MapScreen() {
               <Text style={[styles.controlButtonText, mapType !== 'normal' && styles.controlButtonTextActive]}>
                 {mapType === 'normal' ? 'Standard' : mapType === 'satellite' ? 'Satellit' : 'Hybrid'}
               </Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
 
             {/* <TouchableOpacity
               style={[styles.controlButton, showHeatmap && styles.controlButtonActive]}
@@ -151,7 +146,7 @@ export default function MapScreen() {
                 color={dateFilter === 'today' ? 'white' : 'rgba(255,255,255,0.7)'}
               />
               <Text style={[styles.controlButtonText, dateFilter === 'today' && styles.controlButtonTextActive]}>
-                Heute
+                Today
               </Text>
             </TouchableOpacity>
 
@@ -165,7 +160,7 @@ export default function MapScreen() {
                 color={showMyEvents ? 'white' : 'rgba(255,255,255,0.7)'}
               />
               <Text style={[styles.controlButtonText, showMyEvents && styles.controlButtonTextActive]}>
-                Meine Events
+                My Events
               </Text>
             </TouchableOpacity>
           </ScrollView>
@@ -183,6 +178,15 @@ export default function MapScreen() {
           showHeatmap={showHeatmap}
           eventCountBadgeRef={eventCountBadgeRef}
         />
+        
+        {/* Loading Overlay - appears over map during filter updates */}
+        {/* Delayed hide to prevent flicker when clearing markers */}
+        {showOverlay && (
+          <View style={styles.loadingOverlay}>
+            <ActivityIndicator size="large" color={colors.accent.techno} />
+            <Text style={styles.loadingText}>Updating events...</Text>
+          </View>
+        )}
       </View>
 
       {/* Event Count Badge */}
@@ -277,16 +281,21 @@ const styles = StyleSheet.create({
   map: {
     flex: 1,
   },
-  loadingContainer: {
-    flex: 1,
+  loadingOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'transparent',
+    borderRadius: 20,
   },
   loadingText: {
     marginTop: 16,
     fontSize: 16,
-    color: 'rgba(255,255,255,0.7)',
+    color: 'rgba(255,255,255,0.9)',
     fontFamily: 'Inter_400Regular',
   },
   filterSummary: {

@@ -161,7 +161,7 @@ export default function OnboardingSixthPage() {
               fontFamily: 'Inter_400Regular',
               flex: 1
             }}>
-              Build your personalized playlist
+              Build your personalized event list
             </Text>
           </View>
 
@@ -187,7 +187,7 @@ export default function OnboardingSixthPage() {
             </Text>
           </View>
 
-          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {/* <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <View style={{
               width: 24,
               height: 24,
@@ -207,7 +207,7 @@ export default function OnboardingSixthPage() {
             }}>
               Connect with your favorite artists
             </Text>
-          </View>
+          </View> */}
         </View>
 
         {/* Get Started Button */}

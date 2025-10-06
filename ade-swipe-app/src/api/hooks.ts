@@ -22,6 +22,7 @@ import {
   getUserFestivalSelection,
   updateUserFestivalSelection
 } from './festivals';
+import { useFilterStore } from '@/state/useFilterStore';
 
 export function useFeedQuery(params?: { skip?: number; take?: number; limit?: number }) {
   // TODO remove "track" from "feed": "track" is not needed anymore because feeds should only represent the artist itself, not the track
@@ -138,8 +139,18 @@ export function useLikeEventMutation() {
   return useMutation({
     mutationFn: ({ eventId, like }: { eventId: string; like: boolean }) => likeEvent(eventId, like),
     onSuccess: (updatedEvent, { eventId }) => {
-      // Update the specific event in cache with the new likes count
-      queryClient.setQueryData(['events', 'detail', eventId], updatedEvent);
+      // Update the specific event in cache by MERGING with existing data
+      queryClient.setQueryData(['events', 'detail', eventId], (oldEvent: Event | undefined) => {
+        if (!oldEvent) return updatedEvent;
+        // Merge to preserve all fields, only updating what changed
+        return {
+          ...oldEvent,
+          ...updatedEvent,
+          // Ensure we keep lineup and other nested data if not in response
+          lineup: updatedEvent.lineup || oldEvent.lineup,
+          facets: updatedEvent.facets || oldEvent.facets,
+        };
+      });
       
       // Update the event in any list queries (search, upcoming, all events)
       queryClient.setQueriesData({ queryKey: ['events'] }, (oldData: any) => {
@@ -173,6 +184,11 @@ export function useLikeEventMutation() {
         }
         
         return oldData;
+      });
+
+      // Notify filter store about the update for cross-screen sync
+      useFilterStore.getState().updateEvent(eventId, {
+        likes: updatedEvent.likes,
       });
     },
     onError: (error, { eventId }) => {

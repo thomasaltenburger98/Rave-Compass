@@ -17,8 +17,8 @@ import { useLocationStore } from '@/state/useLocationStore';
 import { LikesService } from '@/services/likesService';
 import { EventCard } from '../components/eventcard';
 import { usePersonalizedFilter } from '@/hooks/usePersonalizedFilter';
-import { hasIntroBeenShown } from '../screens/RecommendedFilterIntroScreen';
 import { GenreVibeModal } from 'components/ui/GenreVibeModal';
+import { useSwipeData } from '@/hooks/useSwipeData';
 
 type FilterItem = { id: string; label: string; disabled?: boolean };
 
@@ -34,6 +34,8 @@ export default function DiscoverScreen() {
   const [tempSelectedGenres, setTempSelectedGenres] = useState<string[]>([]);
   const [tempSelectedVibes, setTempSelectedVibes] = useState<string[]>([]);
 
+  const { hasSwipedBefore } = useSwipeData();
+
   const queryClient = useQueryClient();
 
   // Use shared filter store
@@ -42,8 +44,8 @@ export default function DiscoverScreen() {
     selectedGenres,
     selectedVibes,
     distanceFilter,
-    //personalizedEvents,
     sortBy,
+    eventUpdates,
     setSearchQuery,
     setSelectedGenres,
     setSelectedVibes,
@@ -100,8 +102,7 @@ export default function DiscoverScreen() {
   const handlePersonalizedButtonPress = async (enabled: boolean) => {
     if (enabled) {
       // Check if intro has been shown
-      const introShown = await hasIntroBeenShown();
-      if (!introShown) {
+      if (!hasSwipedBefore) {
         // Navigate to intro screen first
         router.push('/screens/RecommendedFilterIntroScreen');
         return;
@@ -138,6 +139,14 @@ export default function DiscoverScreen() {
 
   // Memoize events by their IDs to prevent unnecessary re-renders
   const memoizedEvents = useMemo(() => events, [events.map(e => e.id).join(',')]);
+
+  // Merge displayed events with store updates (for like changes from other screens)
+  const displayedEventsWithUpdates = useMemo(() => {
+    return displayedEvents.map(event => ({
+      ...event,
+      ...eventUpdates[event.id], // Apply any updates from store (e.g., likes)
+    }));
+  }, [displayedEvents, eventUpdates]);
 
   // Update displayed events when new data arrives
   useEffect(() => {
@@ -285,7 +294,7 @@ export default function DiscoverScreen() {
             textAlign: 'center',
             marginBottom: 8
           }}>
-            Entdecke
+            Discover
           </Text>
         </View>
 
@@ -407,9 +416,9 @@ export default function DiscoverScreen() {
                 Error loading events. Please try again later.
               </Text>
             </View>
-          ) : displayedEvents && displayedEvents.length > 0 ? (
+          ) : displayedEventsWithUpdates && displayedEventsWithUpdates.length > 0 ? (
             <>
-              {displayedEvents.map((event) => (
+              {displayedEventsWithUpdates.map((event) => (
                 <EventCard
                   key={`${event.id}-${event.startAt}`}
                   event={event}

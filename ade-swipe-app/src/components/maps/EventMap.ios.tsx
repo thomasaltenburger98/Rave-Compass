@@ -30,6 +30,10 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
   const [isMapReady, setIsMapReady] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
   const bottomPanelAnimation = useRef(new Animated.Value(0)).current;
+  const hasInitiallyPositionedMap = useRef(false);
+  
+  // Calculate initial region ONCE and memoize it - never recalculate
+  const initialRegion = useRef<Region | null>(null);
 
   // Initialize location service once on mount
   useEffect(() => {
@@ -60,9 +64,11 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
   }, [initializeLocation, isLocationInitialized]);
 
   // Calculate region that fits all event locations
-  const calculateEventRegion = useCallback((): Region => {
+  const calculateEventRegion = useCallback((): Region | null => {
+    console.log('[EventMap] Calculating event region for', events.length, 'events');
     if (events.length === 0) {
-      return AMSTERDAM_COORDINATES;
+      // Don't return a default region - let the map stay where it is
+      return null;
     }
 
     const validCoords = events
@@ -70,13 +76,14 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
         latitude: typeof event.latitude === 'string' ? Number.parseFloat(event.latitude) : event.latitude,
         longitude: typeof event.longitude === 'string' ? Number.parseFloat(event.longitude) : event.longitude,
       }))
-      .filter(coord =>
+      .filter((coord): coord is { latitude: number; longitude: number } =>
         typeof coord.latitude === 'number' && !Number.isNaN(coord.latitude) &&
         typeof coord.longitude === 'number' && !Number.isNaN(coord.longitude)
       );
 
     if (validCoords.length === 0) {
-      return AMSTERDAM_COORDINATES;
+      // No valid coordinates - don't change map position
+      return null;
     }
 
     const latitudes = validCoords.map(c => c.latitude);
@@ -100,10 +107,40 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
     };
   }, [events]);
 
-  // Get initial region based on user location or default to Amsterdam
+  // Get initial region based on user location or events
+  // This function is used ONLY to set the ref once, never called again
   const getInitialRegion = useCallback((): Region => {
-    return calculateEventRegion();
-  }, [calculateEventRegion]);
+    console.log('[EventMap] Determining initial region for map');
+    console.log(initialRegion.current);
+    // If already calculated, return the cached value
+    if (initialRegion.current) {
+      return initialRegion.current;
+    }
+
+    // Calculate only once
+    const eventRegion = calculateEventRegion();
+    console.log('[EventMap] Calculated event region:', eventRegion);
+    if (eventRegion) {
+      initialRegion.current = eventRegion;
+      return eventRegion;
+    }
+
+    // If no events, try to use user location
+    if (currentLocation) {
+      const region = {
+        latitude: currentLocation.latitude,
+        longitude: currentLocation.longitude,
+        latitudeDelta: 0.05,
+        longitudeDelta: 0.05,
+      };
+      initialRegion.current = region;
+      return region;
+    }
+
+    // Last resort: use Amsterdam as default
+    initialRegion.current = AMSTERDAM_COORDINATES;
+    return AMSTERDAM_COORDINATES;
+  }, [calculateEventRegion, currentLocation]);
 
   // Convert events to markers
   const createEventMarkers = useCallback((eventList: Event[]): MarkerData[] => {
@@ -190,23 +227,40 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
     };
   }, [events, isMapReady, createEventMarkers]);
 
-  // Center map on all events when ready and events change
+  // Center map on all events when ready - ONLY ONCE on initial load
   useEffect(() => {
-    if (isMapReady && events.length > 0 && mapRef.current) {
-      const region = calculateEventRegion();
-
-      // Convert latitudeDelta to meters (1 degree latitude ≈ 111km)
-      const latitudeMeters = region.latitudeDelta * 111000;
-
-      // animateToLocation uses: latitudinalMeters = 1000 / zoom
-      // We want: latitudinalMeters = latitudeMeters
-      // Therefore: zoom = 1000 / latitudeMeters
-      const zoom = Math.max(0.1, Math.min(20, 1000 / latitudeMeters));
-
-      console.log(`🗺️ Centering map on events: center=(${region.latitude}, ${region.longitude}), latDelta=${region.latitudeDelta}, latMeters=${latitudeMeters.toFixed(0)}m, zoom=${zoom.toFixed(2)}`);
-
-      void mapRef.current.animateToLocation(region.latitude, region.longitude, zoom);
+    // Skip if already positioned or map not ready
+    if (hasInitiallyPositionedMap.current || !isMapReady || !mapRef.current) {
+      return;
     }
+
+    // Only position if we have events
+    if (events.length === 0) {
+      return;
+    }
+
+    console.log('[EventMap] Centering map on all events');
+    const region = calculateEventRegion();
+
+    // Only animate if we have a valid region
+    if (!region) {
+      return;
+    }
+
+    // Convert latitudeDelta to meters (1 degree latitude ≈ 111km)
+    const latitudeMeters = region.latitudeDelta * 111000;
+
+    // animateToLocation uses: latitudinalMeters = 1000 / zoom
+    // We want: latitudinalMeters = latitudeMeters
+    // Therefore: zoom = 1000 / latitudeMeters
+    const zoom = Math.max(0.1, Math.min(20, 1000 / latitudeMeters));
+
+    console.log(`🗺️ Initial map positioning: center=(${region.latitude}, ${region.longitude}), latDelta=${region.latitudeDelta}, latMeters=${latitudeMeters.toFixed(0)}m, zoom=${zoom.toFixed(2)}`);
+
+    void mapRef.current.animateToLocation(region.latitude, region.longitude, zoom);
+    
+    // Mark as positioned so this only happens once
+    hasInitiallyPositionedMap.current = true;
   }, [events, isMapReady, calculateEventRegion]);
 
   // Handle heatmap display

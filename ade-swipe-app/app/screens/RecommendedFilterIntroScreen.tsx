@@ -15,32 +15,9 @@ import { useSwipeData } from '@/hooks/useSwipeData';
 const { width } = Dimensions.get('window');
 const INTRO_SHOWN_KEY = 'recommendedFilterIntroShown';
 
-// Helper function to check if intro has been shown
-export const hasIntroBeenShown = async (): Promise<boolean> => {
-    try {
-        const shown = await AsyncStorage.getItem(INTRO_SHOWN_KEY);
-        return shown === 'true';
-    } catch (error) {
-        console.warn('Failed to check intro status:', error);
-        return false;
-    }
-};
-
 export default function RecommendedFilterIntroScreen() {
     const { setPersonalizedEvents } = useFilterStore();
     const { hasSwipedBefore, incrementSwipeCount, isLoading: swipeDataLoading } = useSwipeData();
-
-    // Mark intro as shown when component mounts
-    useEffect(() => {
-        const markIntroAsShown = async () => {
-            try {
-                await AsyncStorage.setItem(INTRO_SHOWN_KEY, 'true');
-            } catch (error) {
-                console.warn('Failed to mark intro as shown:', error);
-            }
-        };
-        markIntroAsShown();
-    }, []);
 
     const handleStartSwiping = async () => {
         await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
