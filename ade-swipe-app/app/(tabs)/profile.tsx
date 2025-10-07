@@ -49,11 +49,11 @@ export default function ProfileScreen() {
   };
 
   const handlePrivacyPolicyPress = () => {
-    Linking.openURL('https://thomasaltenburger98.github.io/rave-radar/privacy.html');
+    Linking.openURL('https://thomasaltenburger98.github.io/rave-compass/privacy.html');
   };
 
   const handleTermsConditionsPress = () => {
-    Linking.openURL('https://thomasaltenburger98.github.io/rave-radar/terms-conditions.html');
+    Linking.openURL('https://thomasaltenburger98.github.io/rave-compass/terms-conditions.html');
   };
 
   const handleSupportPress = async () => {

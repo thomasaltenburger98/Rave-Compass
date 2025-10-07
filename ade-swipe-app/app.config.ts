@@ -5,10 +5,10 @@ const isProdBuild =
   process.env.NODE_ENV === 'production';
 
 const config: ExpoConfig = {
-  name: 'Rave Radar',
-  slug: 'rave-radar',
+  name: 'Rave Compass',
+  slug: 'rave-compass',
   platforms: ['ios', 'android'],
-  scheme: 'raveradar',
+  scheme: 'ravecompass',
   version: '1.2.1',
   // Top-level runtimeVersion ensures both iOS and Android builds receive only compatible OTA updates
   runtimeVersion: '1.2.1',
@@ -70,7 +70,7 @@ const config: ExpoConfig = {
     checkAutomatically: 'ON_LOAD',
   },
   ios: {
-    bundleIdentifier: 'com.tomaltenburger.raveradar',
+    bundleIdentifier: 'com.tomaltenburger.ravecompass',
     entitlements: {
       'aps-environment': isProdBuild ? 'production' : 'development',
     },
@@ -82,16 +82,16 @@ const config: ExpoConfig = {
         'fetch',
         'remote-notification',
       ],
-      NSLocationAlwaysAndWhenInUseUsageDescription: 'Rave Radar notifies you about events in your area, even when the app is closed. You can change this at any time in the system settings.',
-      NSLocationAlwaysUsageDescription: 'Rave Radar notifies you about events in your area, even when the app is closed.',
-      NSLocationWhenInUseUsageDescription: 'Rave Radar shows you events near you on the map and calculates the distance to venues.',
-      NSUserNotificationsUsageDescription: 'Rave Radar sends you notifications when to leave based on live travel times.',
+      NSLocationAlwaysAndWhenInUseUsageDescription: 'Rave Compass notifies you about events in your area, even when the app is closed. You can change this at any time in the system settings.',
+      NSLocationAlwaysUsageDescription: 'Rave Compass notifies you about events in your area, even when the app is closed.',
+      NSLocationWhenInUseUsageDescription: 'Rave Compass shows you events near you on the map and calculates the distance to venues.',
+      NSUserNotificationsUsageDescription: 'Rave Compass sends you notifications when to leave based on live travel times.',
       GADApplicationIdentifier: 'ca-app-pub-2231220382533374~1938112949',
     },
     supportsTablet: true,
   },
   android: {
-    package: 'com.anonymous.raveradar',
+    package: 'com.anonymous.ravecompass',
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       backgroundColor: '#ffffff',

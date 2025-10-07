@@ -1,5 +1,5 @@
 {
-  "Simulator Target Bundle": "com.tomaltenburger.raveradar",
+  "Simulator Target Bundle": "com.tomaltenburger.ravecompass",
   "aps": {
     "alert": {
       "title": "Test Notification 22:45:30",

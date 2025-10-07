@@ -39,7 +39,7 @@ Update `src/native/android/AndroidManifest.xml`:
 Add to your `MainApplication.java`:
 
 ```java
-import com.raveradar.native.GoogleMapsPackage;
+import com.ravecompass.native.GoogleMapsPackage;
 
 @Override
 protected List<ReactPackage> getPackages() {

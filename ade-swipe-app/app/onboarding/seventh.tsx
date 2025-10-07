@@ -98,7 +98,7 @@ export default function OnboardingSixthPage() {
           lineHeight: 24,
           marginBottom: 32
         }}>
-          Your Rave Radar experience is now personalized and ready to help you discover amazing music at festivals.
+          Your Rave Compass experience is now personalized and ready to help you discover amazing music at festivals.
         </Text>
 
         {/* Summary */}

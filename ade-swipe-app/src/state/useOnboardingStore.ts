@@ -258,7 +258,7 @@ export const useOnboardingStepInfo = () => {
   const totalSteps = STEP_ORDER.length;
   
   const stepTitle = {
-    welcome: 'Welcome to Rave Radar',
+    welcome: 'Welcome to Rave Compass',
     spotify: 'Connect Spotify',
     festivals: 'Select Your Festival',
     genres: 'Choose Your Music',
