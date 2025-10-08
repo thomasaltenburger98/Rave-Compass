@@ -12,7 +12,7 @@ export class ReminderService {
     private firebaseService: FirebaseService,
   ) {}
 
-  @Cron('* * * * *')
+  /* @Cron('* * * * *')
   async sendTestNotification() {
     try {
       // Get all users with device tokens for testing
@@ -54,7 +54,7 @@ export class ReminderService {
     } catch (error) {
       this.logger.error('Error sending test notification:', error);
     }
-  }
+  } */
 
   @Cron('*/5 * * * *')
   async scanEvents() {

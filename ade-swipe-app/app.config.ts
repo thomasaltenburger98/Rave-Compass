@@ -6,7 +6,7 @@ const isProdBuild =
 
 const config: ExpoConfig = {
   name: 'Rave Compass',
-  slug: 'rave-compass',
+  slug: 'rave-radar',
   platforms: ['ios', 'android'],
   scheme: 'ravecompass',
   version: '1.2.1',
@@ -16,8 +16,8 @@ const config: ExpoConfig = {
   icon: './icon.png',
   userInterfaceStyle: 'light',
   newArchEnabled: true,
+  owner: 'tomalt98',
   splash: {
-    image: './assets/splash-icon.png',
     resizeMode: 'contain',
     backgroundColor: '#ffffff',
   },
@@ -93,7 +93,7 @@ const config: ExpoConfig = {
   android: {
     package: 'com.anonymous.ravecompass',
     adaptiveIcon: {
-      foregroundImage: './assets/adaptive-icon.png',
+      //foregroundImage: './assets/adaptive-icon.png',
       backgroundColor: '#ffffff',
     },
     permissions: [

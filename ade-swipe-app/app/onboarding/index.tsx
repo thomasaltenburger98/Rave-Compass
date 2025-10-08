@@ -56,7 +56,7 @@ export default function OnboardingFirstPage() {
           textAlign: 'center',
           marginBottom: 16
         }}>
-          Welcome to Rave Compass
+          Welcome to Rave Compass!
         </Text>
 
         {/* Description */}
