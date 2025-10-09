@@ -21,7 +21,9 @@
       "ios": {
         "autoIncrement": true
       },
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      }
     }
   },
   "submit": {

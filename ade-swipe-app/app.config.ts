@@ -6,7 +6,7 @@ const isProdBuild =
 
 const config: ExpoConfig = {
   name: 'Rave Compass',
-  slug: 'rave-radar',
+  slug: 'ravecompass',
   platforms: ['ios', 'android'],
   scheme: 'ravecompass',
   version: '1.2.1',
@@ -25,7 +25,7 @@ const config: ExpoConfig = {
     API_BASE_URL: process.env.API_BASE_URL ?? 'https://ade-swipe-festival-app-production.up.railway.app/api',
     SOUNDCLOUD_OEMBED_URL: process.env.SOUNDCLOUD_OEMBED_URL ?? 'https://soundcloud.com/oembed',
     eas: {
-      projectId: 'dbf436a2-ffb8-4f6d-be71-7c20aec3594a',
+      projectId: 'c1756995-cacc-4c98-9156-6bbe26383c36',
     },
   },
   plugins: [
@@ -62,7 +62,7 @@ const config: ExpoConfig = {
     ],
   ],
   updates: {
-    url: "https://u.expo.dev/dbf436a2-ffb8-4f6d-be71-7c20aec3594a",
+    url: "https://u.expo.dev/c1756995-cacc-4c98-9156-6bbe26383c36",
     requestHeaders: {
       "expo-channel-name": "production"
     },
