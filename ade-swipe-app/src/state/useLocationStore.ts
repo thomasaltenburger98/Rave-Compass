@@ -27,6 +27,7 @@ interface LocationState {
   // Actions
   initialize: () => Promise<boolean>;
   requestLocationUpdate: () => Promise<LocationData | null>;
+  forceBackendUpdate: () => Promise<void>;
   updateConfig: (config: Partial<LocationServiceConfig>) => void;
   setLocation: (location: LocationData) => void;
   clearError: () => void;
@@ -81,7 +82,7 @@ export const useLocationStore = create<LocationState>((set, get) => {
       // Initialize the location service
       const success = await locationService.initialize();
       
-      if (success) {
+      if (success.foreground) {
         // Set up location change callback
         locationService.onLocationChange((location) => {
           get().setLocation(location);
@@ -98,7 +99,7 @@ export const useLocationStore = create<LocationState>((set, get) => {
           isInitialized: true,
           isLocationEnabled: true,
           hasLocationPermission: true,
-          hasBackgroundPermission: true, // Assume true for now, will be updated by service
+          hasBackgroundPermission: success.background,
           isLoading: false,
         });
         
@@ -160,6 +161,19 @@ export const useLocationStore = create<LocationState>((set, get) => {
       });
       console.error('Failed to request location update:', error);
       return null;
+    }
+  },
+
+  // Force backend update with current location
+  forceBackendUpdate: async () => {
+    try {
+      set({ isUpdating: true, error: null });
+      await locationService.forceBackendUpdate();
+      console.log('Backend location update forced successfully');
+    } catch (error) {
+      console.error('Failed to force backend update:', error);
+    } finally {
+      set({ isUpdating: false });
     }
   },
 

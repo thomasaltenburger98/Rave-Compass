@@ -166,27 +166,37 @@ export class LocationService {
   }
 
   /** Main initialization - early returns for cleaner flow */
-  public async initialize(): Promise<boolean> {
+  public async initialize(): Promise<{ background: boolean, foreground: boolean }> {
     try {
       console.log(`[INIT] Starting LocationService initialization...`);
-      
-      const hasForegroundPermission = await this.requestForegroundPermission();
-      console.log(`[INIT] Foreground permission granted: ${hasForegroundPermission}`);
-      if (!hasForegroundPermission) {
-        return false;
-      }
 
-      await this.requestBackgroundPermission();
-      await this.restoreState();
-      await this.registerBackgroundTasks();
-      await this.startBackgroundLocation();
-      await this.startForegroundCoarseWatch();
+      const hasForegroundPermission = await Location.getForegroundPermissionsAsync();
+      const hasBackgroundPermission = await Location.getBackgroundPermissionsAsync();
+      
+        //const hasForegroundPermission = await this.requestForegroundPermission();
+        console.log(`[INIT] Foreground permission granted: ${hasForegroundPermission}`);
+        if (!hasForegroundPermission.granted) {
+          return { background: false, foreground: false };
+        } else {
+          await this.restoreState();
+          await this.startForegroundCoarseWatch();
+        }
+
+        //await this.requestBackgroundPermission();
+      if (hasBackgroundPermission.granted) {
+        this.config.enableBackgroundUpdates = true;
+        await this.registerBackgroundTasks();
+        await this.startBackgroundLocation();
+      } else {
+        this.config.enableBackgroundUpdates = false;
+      }
+    
 
       console.log(`[INIT] LocationService initialization completed successfully`);
-      return true;
+      return { background: hasBackgroundPermission.granted, foreground: hasForegroundPermission.granted };
     } catch (e) {
       console.error('[INIT] LocationService initialization failed:', e);
-      return false;
+      return { background: false, foreground: false };
     }
   }
 
@@ -455,6 +465,17 @@ export class LocationService {
         await this.triggerGpsBurst();
       }
   }
+
+  public async forceBackendUpdate() {
+    if (this.current) {
+      await this.updateBackendWithGpsData(this.current);
+    } else {
+      const locationData = await this.requestLocationUpdate();
+      if (locationData) {
+        await this.updateBackendWithGpsData(locationData);
+      }
+    }
+  };
 
   /** Update ETA using high-accuracy GPS data */
   private async updateBackendWithGpsData(data: LocationData) {

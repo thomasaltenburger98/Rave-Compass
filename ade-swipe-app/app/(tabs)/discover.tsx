@@ -60,7 +60,7 @@ export default function DiscoverScreen() {
   const { toggleLike, hasClash } = useLikesStore();
 
   // Get location store state
-  const { isInitialized: isLocationInitialized, currentLocation } = useLocationStore();
+  const { isInitialized: isLocationInitialized, currentLocation, isUpdating } = useLocationStore();
 
   // Get like mutation
   const likeEventMutation = useLikeEventMutation();
@@ -395,7 +395,7 @@ export default function DiscoverScreen() {
 
         {/* Events List */}
         <View style={{ paddingHorizontal: 24 }}>
-          {isLoading && currentSkip === 0 ? (
+          {(isLoading || isUpdating) && currentSkip === 0 ? (
             <View style={{ padding: 40, alignItems: 'center' }}>
               <ActivityIndicator size="large" color={colors.accent.techno} />
               <Text style={{

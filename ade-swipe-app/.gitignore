@@ -86,3 +86,4 @@ ios/Podfile.lock
 # Backup files
 *.bak
 *.backup
+*.apk

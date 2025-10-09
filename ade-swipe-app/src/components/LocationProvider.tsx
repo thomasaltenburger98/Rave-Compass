@@ -1,26 +1,28 @@
-import React, { useEffect, ReactNode, useRef } from 'react';
+import React, { useEffect, ReactNode, useRef, use, useState } from 'react';
+import { View, Text, ActivityIndicator } from 'react-native';
 import { useLocationStore } from '@/state/useLocationStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { useOnboardingStore } from '@/state/useOnboardingStore';
+import { colors } from '@/theme/tokens';
 
 interface LocationProviderProps {
   children: ReactNode;
 }
 
 export const LocationProvider: React.FC<LocationProviderProps> = ({ children }) => {
-  const { initialize, cleanup, isInitialized, error, currentLocation } = useLocationStore();
-  const { locationPermissionGranted, isCompleted } = useOnboardingStore();
+  const { initialize, forceBackendUpdate, cleanup, isInitialized, error, currentLocation } = useLocationStore();
+  const { locationPermissionGranted, isCompleted, currentStep } = useOnboardingStore();
   const queryClient = useQueryClient();
   const initializingRef = useRef(false);
 
   useEffect(() => {
     const handleOnboarding = async () => {
-      console.log('handleOnboarding: ONBOARDING isCompleted: ', isCompleted);
+     // console.log('handleOnboarding: ONBOARDING isCompleted: ', isCompleted);
       console.log('handleOnboarding: ONBOARDING locationPermissionGranted: ', locationPermissionGranted);
       console.log('handleOnboarding: ONBOARDING isInitialized: ', isInitialized);
-      const onboardingCompleted = isCompleted; 
+      // const onboardingCompleted = isCompleted; 
       // Initialize location service when permissions are granted through onboarding
-      if (locationPermissionGranted && !isInitialized && !initializingRef.current && onboardingCompleted) {
+      if (locationPermissionGranted && !isInitialized && !initializingRef.current && currentStep === 'completed') {
         initializingRef.current = true;
 
         const initLocation = async () => {
@@ -44,6 +46,17 @@ export const LocationProvider: React.FC<LocationProviderProps> = ({ children }) 
     };
 
     handleOnboarding();
+  }, [locationPermissionGranted, isInitialized, currentStep]);
+
+  useEffect(() => {
+    const onboardingCompleted = isCompleted; 
+    console.log('LocationProvider: useEffect - locationPermissionGranted:', locationPermissionGranted, 'isInitialized:', isInitialized, 'onboardingCompleted:', onboardingCompleted);
+    if (locationPermissionGranted && isInitialized && onboardingCompleted) {
+      forceBackendUpdate().then(() => {
+      }).catch((error) => {
+        console.error('LocationProvider: Error forcing backend update:', error);
+      });
+    }
   }, [locationPermissionGranted, isInitialized, isCompleted]);
 
   // Separate cleanup effect that only runs on unmount

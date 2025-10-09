@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { Festival } from '@/utils/types';
 
-export type OnboardingStep = 'spotify' | 'festivals' | 'genres' | 'days' | 'location' | 'notifications' | 'completed';
+export type OnboardingStep = 'spotify' | 'festivals' | 'genres' | 'days' | 'location' | 'background-location' | 'notifications' | 'completed';
 
 export interface OnboardingState {
   // Current state
@@ -48,7 +48,7 @@ export interface OnboardingState {
   reset: () => void;
 }
 
-const STEP_ORDER: OnboardingStep[] = ['festivals', 'days', 'location', 'completed'];
+const STEP_ORDER: OnboardingStep[] = ['festivals', 'days', 'location', 'background-location', 'completed'];
 
 export const useOnboardingStore = create<OnboardingState>((set, get) => ({
   // Initial state
@@ -264,6 +264,7 @@ export const useOnboardingStepInfo = () => {
     genres: 'Choose Your Music',
     days: 'Select Festival Days',
     location: 'Enable Location',
+    'background-location': 'Allow background location for better experience',
     notifications: 'Stay Updated',
     completed: 'Setup Complete',
   }[currentStep];
@@ -275,6 +276,7 @@ export const useOnboardingStepInfo = () => {
     genres: 'Select your music genres and vibes',
     days: 'Choose which days you want to attend',
     location: 'Find events near you and get directions',
+    'background-location': 'Allow background location for better experience',
     notifications: 'Get notified about your favorite events',
     completed: 'You\'re all set to discover amazing events!',
   }[currentStep];

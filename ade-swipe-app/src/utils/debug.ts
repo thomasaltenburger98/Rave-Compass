@@ -65,6 +65,35 @@ export const debugUtils = {
     } catch (error) {
       console.error('❌ Error clearing storage:', error);
     }
+  },
+
+  /**
+   * Clear all app data - makes app behave like fresh install
+   * Clears AsyncStorage (including persisted Zustand stores), SecureStore tokens
+   */
+  clearAllAppData: async () => {
+    try {
+      // Clear all AsyncStorage data (includes all persisted Zustand stores):
+      // - likes-storage (useLikesStore)
+      // - music-profile-storage (useMusicProfileStore)
+      // - onboarding_completed, userSwipeCount, recommendedFilterIntroShown
+      // - pushToken (from push notifications)
+      await AsyncStorage.clear();
+
+      // Clear SecureStore authentication tokens
+      await SecureStore.deleteItemAsync('accessToken');
+      await SecureStore.deleteItemAsync('refreshToken');
+
+      console.log('🔥 All app data cleared:');
+      console.log('  ✓ AsyncStorage (all keys)');
+      console.log('  ✓ Liked events & music profile');
+      console.log('  ✓ Onboarding & swipe count');
+      console.log('  ✓ Push notification token');
+      console.log('  ✓ Auth tokens (access & refresh)');
+      console.log('🔄 Please restart the app to see fresh install behavior');
+    } catch (error) {
+      console.error('❌ Error clearing all app data:', error);
+    }
   }
 };
 
@@ -75,4 +104,6 @@ if (__DEV__) {
   // Auto-reset onboarding on every app start/hot-reload (development only)
   //debugUtils.resetOnboarding();
   //debugUtils.clearAllAuthData();
+  //debugUtils.clearAllAppData();
+  //debugUtils.clearAllStorage();
 }
