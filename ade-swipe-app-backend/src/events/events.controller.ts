@@ -90,6 +90,7 @@ export class EventsController {
       const allEventsResult = await this.eventsService.search(allEventsDto, userId);
       
       // Merge with ETA data
+      // TODO: Logic issue here! -> I think not enough events are in allEventsResult
       let eventsWithETA = await this.mergeEventsWithETA(allEventsResult.events, userId);
       
       // Filter by ETA if provided
@@ -237,6 +238,7 @@ export class EventsController {
   ) {
     console.log('[mergeEventsWithETA]', userId);
     const events = await eventsParam;
+    return events; // TODO: temporary solution till location stuff is E22E tested and working
 
     // Process events in parallel to get ETA data
     let etaData;

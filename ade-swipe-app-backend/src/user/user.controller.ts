@@ -36,7 +36,9 @@ export class UserController {
     return this.userService.create(createUserDto);
   }
 
-  @Post('location')
+  // TODO implement later and do E2E tests in real life scenario
+  
+  /* @Post('location')
   @UseGuards(JwtAuthGuard)
   @UsePipes(new ZodValidationPipe(locationDto.LocationDtoSchema))
   setLocation(
@@ -46,7 +48,7 @@ export class UserController {
     const userId = req.user.sub;
     console.log('setLocation', userId, location);
     return this.userService.setLocation(userId, location);
-  }
+  } */
 
   @Get('genre-profile')
   @UseGuards(JwtAuthGuard)

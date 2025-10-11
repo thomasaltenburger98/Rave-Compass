@@ -43,20 +43,6 @@ export class ETAController {
     return this.etaService.create(userId, createETADto);
   }
 
-  /* @Get('my-etas')
-  getMyETAs(
-    @Query('limit') limit?: string,
-    @Query('skip') skip?: string,
-   // @Request() req: AuthenticatedRequest,
-  ) {
-    const userId = '1';
-    return this.etaService.findAllByUser(
-      userId,
-      limit ? parseInt(limit) : 20,
-      skip ? parseInt(skip) : 0,
-    );
-  } */
-
   @Get('event/:eventId')
   getETAForEvent(
     @Param('eventId') eventId: string,
@@ -64,39 +50,6 @@ export class ETAController {
   ) {
     return this.etaService.findByUserAndEvent(req.user.userId, eventId);
   }
-
-  /*   @Get('event/:eventId/all')
-  getAllETAsForEvent(
-    @Param('eventId') eventId: string,
-    @Query('limit') limit?: string,
-    @Query('skip') skip?: string,
-  ) {
-    return this.etaService.findAllByEvent(
-      eventId,
-      limit ? parseInt(limit) : 20,
-      skip ? parseInt(skip) : 0,
-    );
-  } */
-
-  /* @Put('event/:eventId')
-  @UsePipes(new ZodValidationPipe(UpdateETADtoSchema))
-  updateETA(
-    @Param('eventId') eventId: string,
-    @Body() updateETADto: etaDto.UpdateETADto,
-   // @Request() req: AuthenticatedRequest,
-  ) {
-    const userId = '1';
-    return this.etaService.update(userId, eventId, updateETADto);
-  } */
-
-  /* @Delete('event/:eventId')
-  deleteETA(
-    @Param('eventId') eventId: string,
-   // @Request() req: AuthenticatedRequest,
-  ) {
-    const userId = '1';
-    return this.etaService.delete(userId, eventId);
-  } */
 
   @Post('calculate')
   calculateETAFromLocation(

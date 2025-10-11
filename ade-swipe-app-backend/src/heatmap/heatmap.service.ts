@@ -59,32 +59,4 @@ export class HeatmapService {
     });
   }
 
-  // Cron-Jobs für Cleanup
-
-  // Cleanup alte User Locations (älter als 5 Stunden)
-  @Cron('*/30 * * * *') // Alle 30 Minuten
-  async cleanupOldUserLocations() {
-    try {
-      const cutoffDate = new Date(Date.now() - 5 * 60 * 60 * 1000); // 5 Stunden
-
-      const updatedCount = await this.prisma.user.updateMany({
-        where: {
-          updatedAt: { lt: cutoffDate },
-          // Only update users who have location data
-          latitude: { not: null },
-          longitude: { not: null },
-        },
-        data: {
-          latitude: null,
-          longitude: null,
-        },
-      });
-
-      this.logger.log(
-        `Cleaned up location data for ${updatedCount.count} users`,
-      );
-    } catch (error) {
-      this.logger.error('Failed to cleanup old user locations', error);
-    }
-  }
 }

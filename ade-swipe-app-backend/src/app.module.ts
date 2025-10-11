@@ -12,7 +12,7 @@ import { IngestionModule } from './ingestion/ingestion.module';
 import { HealthModule } from './health/health.module';
 import { ETAModule } from './eta/eta.module';
 import { UserModule } from './user/user.module';
-import { HeatmapModule } from './heatmap/heatmap.module';
+//import { HeatmapModule } from './heatmap/heatmap.module';
 import { VibesModule } from './vibes/vibes.module';
 import { FestivalsModule } from './festivals/festivals.module';
 import { FacetsModule } from './facets/facets.module';
@@ -35,7 +35,7 @@ import { FirebaseModule } from './firebase/firebase.module';
     HealthModule,
     ETAModule,
     UserModule,
-    HeatmapModule,
+    //HeatmapModule,
     VibesModule,
     FestivalsModule,
     FacetsModule,
