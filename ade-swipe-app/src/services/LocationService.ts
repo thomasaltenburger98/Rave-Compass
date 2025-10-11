@@ -5,7 +5,7 @@ import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import * as BackgroundTask from 'expo-background-task';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert, Linking, Platform } from 'react-native';
+import { Alert, Linking, Platform, AppState, AppStateStatus } from 'react-native';
 import { updateUserLocation } from '@/api/endpoints';
 
 /** Task names */
@@ -16,6 +16,7 @@ export const BACKGROUND_FETCH_TASK = 'background-fetch-task';
 const KEY_LAST_FIX = '@loc:lastFix';
 const KEY_LAST_ETA = '@loc:lastEta';
 const KEY_LAST_BURST_AT = '@loc:lastBurstAt';
+const KEY_LAST_BACKEND_UPDATE = '@loc:lastBackendUpdate';
 
 /** Types */
 export type TravelMode = 'walk' | 'bike' | 'transit' | 'car';
@@ -131,10 +132,13 @@ export class LocationService {
   private maxRetries = 3;
   private retryDelayMs = 5000; // 5 seconds
   private fgWatchSub: Location.LocationSubscription | null = null;
+  private staticUserInterval: ReturnType<typeof setInterval> | null = null;
+  private lastBackendUpdateTimestamp = 0;
+  private appStateSubscription: ReturnType<typeof AppState.addEventListener> | null = null;
 
   public config: LocationServiceConfig = {
     enableBackgroundUpdates: true,
-    coarseDistanceInterval: 2000,
+    coarseDistanceInterval: 500,
     coarseTimeIntervalMs: 60_000,
     gpsBurstTimeoutMs: 30_000,
     cooldownMs: THRESHOLDS.walk.cooldownMs,
@@ -145,8 +149,13 @@ export class LocationService {
     significantChangesOnly: false,
   };
 
+  private readonly STATIC_USER_UPDATE_INTERVAL_MS = 15 * 60 * 1000; // 15 minutes
+
   private constructor() {
     _singleton = this;
+    // DISABLED: LocationService completely disabled - not setting up AppState listener
+    // this.setupAppStateListener();
+    console.log('[LocationService] DISABLED - Constructor called but service inactive');
   }
 
   /** Public API */
@@ -165,8 +174,78 @@ export class LocationService {
     this.etaProvider = provider; 
   }
 
+  /** Setup AppState listener for foreground/background transitions */
+  private setupAppStateListener() {
+    this.appStateSubscription = AppState.addEventListener('change', this.handleAppStateChange.bind(this));
+    console.log('[APPSTATE] AppState listener registered');
+  }
+
+  /** Handle AppState changes */
+  private handleAppStateChange(nextAppState: AppStateStatus) {
+    console.log(`[APPSTATE] App state changed to: ${nextAppState}`);
+    
+    if (nextAppState === 'active') {
+      // App came to foreground
+      this.handleAppForeground();
+    } else if (nextAppState === 'background' || nextAppState === 'inactive') {
+      // App went to background
+      this.handleAppBackground();
+    }
+  }
+
+  /** Handle app coming to foreground */
+  private async handleAppForeground() {
+    console.log('[APPSTATE] App came to foreground');
+    
+    // Check if we need to send an overdue backend update
+    const timeSinceLastBackendUpdate = Date.now() - this.lastBackendUpdateTimestamp;
+    const updateIsOverdue = timeSinceLastBackendUpdate >= this.STATIC_USER_UPDATE_INTERVAL_MS;
+    
+    if (updateIsOverdue && this.lastBackendUpdateTimestamp > 0) {
+      const overdueMinutes = Math.round(timeSinceLastBackendUpdate / 60000);
+      console.log(`[APPSTATE] Backend update is overdue by ${overdueMinutes} minutes, sending update now`);
+      
+      try {
+        // Get current position and send to backend
+        const location = await Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.Balanced
+        });
+        
+        const data = this.createLocationData(location);
+        await this.updateBackendWithGpsData(data);
+        
+        console.log(`[APPSTATE] Sent overdue backend update`);
+      } catch (error) {
+        console.error(`[APPSTATE] Failed to send overdue backend update:`, error);
+      }
+    }
+    
+    // Restart the static user interval if it was stopped
+    if (!this.staticUserInterval) {
+      console.log('[APPSTATE] Restarting static user interval');
+      this.startStaticUserInterval();
+    }
+  }
+
+  /** Handle app going to background */
+  private handleAppBackground() {
+    console.log('[APPSTATE] App went to background');
+    
+    // Pause the static user interval to save resources
+    // (JavaScript timers don't reliably run in background anyway)
+    this.stopStaticUserInterval();
+    
+    // Persist current state
+    this.persistState();
+  }
+
   /** Main initialization - early returns for cleaner flow */
   public async initialize(): Promise<{ background: boolean, foreground: boolean }> {
+    // DISABLED: LocationService completely disabled
+    console.log('[INIT] LocationService DISABLED - Skipping initialization');
+    return { background: false, foreground: false };
+    
+    /* ORIGINAL CODE - uncomment to re-enable LocationService
     try {
       console.log(`[INIT] Starting LocationService initialization...`);
 
@@ -193,11 +272,16 @@ export class LocationService {
     
 
       console.log(`[INIT] LocationService initialization completed successfully`);
+      
+      // Start static user interval timer
+      this.startStaticUserInterval();
+      
       return { background: hasBackgroundPermission.granted, foreground: hasForegroundPermission.granted };
     } catch (e) {
       console.error('[INIT] LocationService initialization failed:', e);
       return { background: false, foreground: false };
     }
+    */
   }
 
   /** Request foreground permission - extracted for clarity */
@@ -397,6 +481,63 @@ export class LocationService {
     console.log(`[FOREGROUND] Foreground location watch started`);
   }
 
+  /** Start interval for static user updates */
+  private startStaticUserInterval() {
+    // Clear any existing interval
+    if (this.staticUserInterval) {
+      clearInterval(this.staticUserInterval);
+    }
+    
+    console.log(`[STATIC-USER] Starting 15-minute backend update interval`);
+    
+    this.staticUserInterval = setInterval(async () => {
+      try {
+        console.log(`[STATIC-USER] 15-minute interval triggered`);
+        
+        // Check if we have a current location
+        if (!this.current) {
+          console.log(`[STATIC-USER] No current location, requesting new location`);
+          const location = await this.requestLocationUpdate();
+          if (location) {
+            await this.updateBackendWithGpsData(location);
+          }
+          return;
+        }
+        
+        // Check if we've already updated recently (due to movement)
+        const timeSinceLastBackendUpdate = Date.now() - this.lastBackendUpdateTimestamp;
+        const recentlyUpdated = timeSinceLastBackendUpdate < this.STATIC_USER_UPDATE_INTERVAL_MS;
+        
+        if (recentlyUpdated) {
+          console.log(`[STATIC-USER] Backend already updated ${Math.round(timeSinceLastBackendUpdate / 1000)}s ago, skipping`);
+          return;
+        }
+        
+        // Get current position and send to backend
+        console.log(`[STATIC-USER] Getting current position for backend update`);
+        const location = await Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.Balanced
+        });
+        
+        const data = this.createLocationData(location);
+        await this.updateBackendWithGpsData(data);
+        
+        console.log(`[STATIC-USER] Backend updated with static user location`);
+      } catch (error) {
+        console.error(`[STATIC-USER] Failed to update backend for static user:`, error);
+      }
+    }, this.STATIC_USER_UPDATE_INTERVAL_MS);
+  }
+
+  /** Stop static user interval */
+  private stopStaticUserInterval() {
+    if (this.staticUserInterval) {
+      clearInterval(this.staticUserInterval);
+      this.staticUserInterval = null;
+      console.log(`[STATIC-USER] Stopped 15-minute backend update interval`);
+    }
+  }
+
   /** Background task entry point */
   public async _handleBgLocation(loc: Location.LocationObject) {
     await this.handleIncomingLocation(loc, 'bg');
@@ -491,6 +632,11 @@ export class LocationService {
       });
       
       this.lastBackendUpdate = new Date();
+      this.lastBackendUpdateTimestamp = Date.now();
+      
+      // Persist the timestamp to AsyncStorage
+      await this.persistState();
+      
       console.log(`[LOCATION] Backend updated with GPS data for user ${userId}:`, {
         lat: data.latitude,
         lng: data.longitude,
@@ -728,11 +874,14 @@ export class LocationService {
       return;
     }
 
-    /* try {
-      await AsyncStorage.setItem(KEY_LAST_FIX, JSON.stringify(this.current));
+    try {
+      // Persist last backend update timestamp
+      if (this.lastBackendUpdateTimestamp > 0) {
+        await AsyncStorage.setItem(KEY_LAST_BACKEND_UPDATE, String(this.lastBackendUpdateTimestamp));
+      }
     } catch {
       // Silent fail for persistence
-    } */
+    }
   }
 
   /** Restore state from storage */
@@ -748,7 +897,11 @@ export class LocationService {
       const burstAt = await AsyncStorage.getItem(KEY_LAST_BURST_AT);
       if (burstAt) this.lastBurstAt = Number(burstAt) || 0;
 
+      const backendUpdate = await AsyncStorage.getItem(KEY_LAST_BACKEND_UPDATE);
+      if (backendUpdate) this.lastBackendUpdateTimestamp = Number(backendUpdate) || 0;
+
       console.log('[RESTORE] State restored without cached location data');
+      console.log('[RESTORE] Last backend update timestamp:', this.lastBackendUpdateTimestamp ? new Date(this.lastBackendUpdateTimestamp).toISOString() : 'never');
     } catch {
       // Silent fail for restore
     }
@@ -810,6 +963,16 @@ export class LocationService {
       if (hasForegroundWatch) { 
         this.fgWatchSub!.remove(); 
         this.fgWatchSub = null; 
+      }
+      
+      // Stop static user interval
+      this.stopStaticUserInterval();
+      
+      // Remove AppState listener
+      if (this.appStateSubscription) {
+        this.appStateSubscription.remove();
+        this.appStateSubscription = null;
+        console.log('[CLEANUP] AppState listener removed');
       }
       
       try { 

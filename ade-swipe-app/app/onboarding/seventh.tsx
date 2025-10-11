@@ -18,7 +18,7 @@ export default function OnboardingSeventhPage() {
   const fadeAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    setCurrentStep('background-location');
+    //setCurrentStep('background-location');
   }, [setCurrentStep]);
 
   useEffect(() => {

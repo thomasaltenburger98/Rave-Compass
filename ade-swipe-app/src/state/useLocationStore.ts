@@ -40,14 +40,14 @@ let appStateSubscription: ReturnType<typeof AppState.addEventListener> | null = 
 
 export const useLocationStore = create<LocationState>((set, get) => {
   // Set up AppState listener
-  if (!appStateSubscription) {
+  /* if (!appStateSubscription) {
     appStateSubscription = AppState.addEventListener('change', (nextAppState: AppStateStatus) => {
       if (nextAppState === 'active') {
         // Check permissions when app comes to foreground
         get().checkPermissions();
       }
     });
-  }
+  } */
 
   return {
     // Initial state
@@ -76,6 +76,18 @@ export const useLocationStore = create<LocationState>((set, get) => {
 
   // Initialize location service
   initialize: async () => {
+    // DISABLED: LocationService completely disabled
+    console.log('[LocationService] DISABLED - Skipping initialization');
+    set({ 
+      isInitialized: false,
+      isLocationEnabled: false,
+      hasLocationPermission: false,
+      hasBackgroundPermission: false,
+      isLoading: false,
+    });
+    return false;
+    
+    /* ORIGINAL CODE - uncomment to re-enable LocationService
     try {
       set({ isLoading: true, error: null });
       
@@ -133,6 +145,7 @@ export const useLocationStore = create<LocationState>((set, get) => {
       console.error('Failed to initialize location store:', error);
       return false;
     }
+    */
   },
 
   // Request a location update
@@ -231,6 +244,11 @@ export const useLocationStore = create<LocationState>((set, get) => {
 
   // Check permissions (for detecting revoked permissions)
   checkPermissions: async () => {
+    // DISABLED: LocationService completely disabled
+    console.log('[LocationService] DISABLED - Skipping permission check');
+    return;
+    
+    /* ORIGINAL CODE - uncomment to re-enable LocationService
     try {
       const { status } = await Location.getForegroundPermissionsAsync();
 
@@ -248,6 +266,7 @@ export const useLocationStore = create<LocationState>((set, get) => {
     } catch (error) {
       console.error('Failed to check location permissions:', error);
     }
+    */
   },
   };
 });

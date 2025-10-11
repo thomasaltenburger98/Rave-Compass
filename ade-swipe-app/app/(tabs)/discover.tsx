@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, TouchableOpacity, TextInput, FlatList, ActivityIndicator, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, FlatList, ActivityIndicator, Keyboard, TouchableWithoutFeedback, RefreshControl } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, useMemo, useEffect } from 'react';
@@ -30,6 +30,7 @@ export default function DiscoverScreen() {
   const [displayedEvents, setDisplayedEvents] = useState<Event[]>([]);
   const [currentSkip, setCurrentSkip] = useState(0);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const [tempSelectedGenres, setTempSelectedGenres] = useState<string[]>([]);
   const [tempSelectedVibes, setTempSelectedVibes] = useState<string[]>([]);
@@ -116,6 +117,31 @@ export default function DiscoverScreen() {
     if (!searchData?.hasMore) return;
     setIsLoadingMore(true);
     setCurrentSkip(currentSkip + 3);
+  };
+
+  // Handle refresh - invalidate all event queries and reload
+  const handleRefresh = async () => {
+    try {
+      // Haptic feedback
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      
+      setIsRefreshing(true);
+      
+      // Reset pagination
+      setCurrentSkip(0);
+      
+      // Invalidate all event-related queries
+      await queryClient.invalidateQueries({ queryKey: ['events'] });
+      
+      // Manually trigger refetch to ensure immediate reload
+      await refetch();
+      
+      console.log('✅ Events refreshed successfully');
+    } catch (error) {
+      console.error('❌ Error refreshing events:', error);
+    } finally {
+      setIsRefreshing(false);
+    }
   };
 
   // API queries
@@ -323,7 +349,7 @@ export default function DiscoverScreen() {
               disabled={personalizedEvents}
               icon="flash"
             />
-            <FilterButton
+            {/* <FilterButton
               title="15 min"
               active={distanceFilter === '15'}
               onPress={() => setDistanceFilter(distanceFilter === '15' ? null : '15')}
@@ -336,13 +362,14 @@ export default function DiscoverScreen() {
               onPress={() => setDistanceFilter(distanceFilter === '30' ? null : '30')}
               icon="walk"
               disabled={!isLocationAvailable}
-            />
+            /> */}
           </ScrollView>
         </View>
 
-        {/* Search */}
-        <View style={{ paddingHorizontal: 24, marginBottom: 20 }}>
+        {/* Search & Refresh */}
+        <View style={{ paddingHorizontal: 24, marginBottom: 20, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{
+            flex: 1,
             backgroundColor: 'rgba(255,255,255,0.1)',
             borderRadius: 25,
             flexDirection: 'row',
@@ -367,17 +394,39 @@ export default function DiscoverScreen() {
               onChangeText={setSearchQuery}
             />
           </View>
+          
+          <TouchableOpacity
+            onPress={handleRefresh}
+            disabled={isRefreshing}
+            style={{
+              backgroundColor: 'rgba(255,255,255,0.1)',
+              borderRadius: 25,
+              width: 48,
+              height: 48,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderWidth: 1,
+              borderColor: 'rgba(255,255,255,0.2)',
+              opacity: isRefreshing ? 0.5 : 1,
+            }}
+          >
+            <Ionicons 
+              name="refresh" 
+              size={20} 
+              color="rgba(255,255,255,0.7)" 
+            />
+          </TouchableOpacity>
         </View>
 
         {/* Sort */}
         <View style={{ paddingHorizontal: 24, marginBottom: 20 }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 16 }}>
-            <FilterButton
+            {/* <FilterButton
               title="Sort by distance"
               active={sortBy === 'distance'}
               onPress={() => setSortBy('distance')}
               icon="walk"
-            />
+            /> */}
             <FilterButton
               title="Sort by likes"
               active={sortBy === 'likes'}

@@ -57,11 +57,7 @@ export default function OnboardingSixthPage() {
   };
 
   const handleContinue = () => {
-    if (foregroundGranted) {
-      router.push('/onboarding/seventh');
-    } else {
-      router.push('/onboarding/eighth');
-    }
+    router.push('/onboarding/eighth');
   };
 
   const handleSkip = () => {

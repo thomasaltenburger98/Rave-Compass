@@ -36,7 +36,7 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
   const initialRegion = useRef<Region | null>(null);
 
   // Initialize location service once on mount
-  useEffect(() => {
+  /* useEffect(() => {
     if (isLocationInitialized) {
       return;
     }
@@ -61,7 +61,7 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
     return () => {
       cancelled = true;
     };
-  }, [initializeLocation, isLocationInitialized]);
+  }, [initializeLocation, isLocationInitialized]); */
 
   // Calculate region that fits all event locations
   const calculateEventRegion = useCallback((): Region | null => {
@@ -501,7 +501,7 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
       )}
 
       {/* Location Button - Top Right */}
-      <TouchableOpacity
+      {/* <TouchableOpacity
           style={[styles.locationButton]}
           onPress={handleCenterOnUserLocation}
         >
@@ -510,7 +510,7 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
             size={20}
             color={currentLocation ? 'white' : 'rgba(255,255,255,0.7)'}
           />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
 
       <Animated.View
         pointerEvents={selectedEvent ? 'auto' : 'none'}

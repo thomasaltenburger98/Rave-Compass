@@ -39,11 +39,11 @@ const config: ExpoConfig = {
     [
       'expo-location',
       {
-        locationAlwaysAndWhenInUsePermission: 'Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and give location-based recommendations.',
-        locationAlwaysPermission: 'Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and give location-based recommendations.',
+        //locationAlwaysAndWhenInUsePermission: 'Allow $(PRODUCT_NAME) to use your location to show nearby events and calculate distances to venues.',
+        //locationAlwaysPermission: 'Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and give location-based recommendations.',
         locationWhenInUsePermission: 'Allow $(PRODUCT_NAME) to use your location to show nearby events.',
-        isIosBackgroundLocationEnabled: true,
-        isAndroidBackgroundLocationEnabled: true,
+        isIosBackgroundLocationEnabled: false,
+        isAndroidBackgroundLocationEnabled: false,
       },
     ],
     [
@@ -78,14 +78,14 @@ const config: ExpoConfig = {
       // Allow canOpenURL/openURL checks for YouTube
       LSApplicationQueriesSchemes: ['youtube', 'comgooglemaps', 'mailto'],
       UIBackgroundModes: [
-        'location',
+        //'location',
         'fetch',
         'remote-notification',
       ],
-      NSLocationAlwaysAndWhenInUseUsageDescription: 'Rave Compass notifies you about events in your area, even when the app is closed. You can change this at any time in the system settings.',
-      NSLocationAlwaysUsageDescription: 'Rave Compass notifies you about events in your area, even when the app is closed.',
-      NSLocationWhenInUseUsageDescription: 'Rave Compass shows you events near you on the map and calculates the distance to venues.',
-      NSUserNotificationsUsageDescription: 'Rave Compass sends you notifications when to leave based on live travel times.',
+      //NSLocationAlwaysAndWhenInUseUsageDescription: 'Rave Compass shows you events near you on the map and calculates the distance to venues.',
+      //NSLocationAlwaysUsageDescription: 'Rave Compass notifies you about events in your area, even when the app is closed.',
+      NSLocationWhenInUseUsageDescription: 'Rave Compass helps you discover nearby events and see how far each venue is.',
+      NSUserNotificationsUsageDescription: 'Get notified before your favorite events are starting.',
       GADApplicationIdentifier: 'ca-app-pub-2231220382533374~1938112949',
     },
     supportsTablet: true,
@@ -99,7 +99,7 @@ const config: ExpoConfig = {
     permissions: [
       'ACCESS_FINE_LOCATION',
       'ACCESS_COARSE_LOCATION',
-      'ACCESS_BACKGROUND_LOCATION',
+      //'ACCESS_BACKGROUND_LOCATION',
       'WAKE_LOCK',
       'FOREGROUND_SERVICE',
     ],

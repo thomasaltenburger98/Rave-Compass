@@ -11,7 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 // Import debug utils to make them globally available and auto-run in development
 import '@/utils/debug';
-import { LocationProvider } from '@/components/LocationProvider';
+//import { LocationProvider } from '@/components/LocationProvider';
 import { NotificationProvider } from '@/components/NotificationProvider';
 import { useAuthStore } from './stores/authStore';
 import * as Updates from 'expo-updates';
@@ -209,11 +209,11 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <QueryClientProvider client={new QueryClient()}>
-          <LocationProvider>
+          {/* <LocationProvider> */}
             <NotificationProvider>
               <Stack screenOptions={{ headerShown: false }} />
             </NotificationProvider>
-          </LocationProvider>
+          {/* </LocationProvider> */}
         </QueryClientProvider>
       </GestureHandlerRootView>
     </SafeAreaProvider>
