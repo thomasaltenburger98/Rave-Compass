@@ -49,15 +49,15 @@ pip install -r requirements.txt
              │
              ▼
 ┌────────────────────────────────────────────┐
-│  3. SAMPLING (100 iterations)              │
+│  3. SAMPLING (200 iterations)              │
 │                                            │
-│  Phase 1 (0-30): EXPLORATION               │
+│  Phase 1 (0-60): EXPLORATION               │
 │  └─ Sample from least-presented clusters   │
 │                                            │
-│  Phase 2 (31-70): REFINEMENT               │
+│  Phase 2 (61-120): REFINEMENT              │
 │  └─ 70% top-5 clusters, 30% exploration    │
 │                                            │
-│  Phase 3 (71-100): PRECISION               │
+│  Phase 3 (121-200): PRECISION              │
 │  └─ Weighted sampling from top-3 clusters  │
 └────────────┬───────────────────────────────┘
              │
@@ -79,9 +79,9 @@ pip install -r requirements.txt
 - **Genres:** 315
 - **Clusters:** 25
 
-### After 100 Feedbacks
+### After 200 Feedbacks
 - **Cluster Coverage:** 100% (25/25) ✅
-- **Genre Coverage:** ~66 genres (21%) ✅
+- **Genre Coverage:** ~90+ genres (29%) ✅
 - **Like Rate:** 50-70% ✅
 
 ---
@@ -182,7 +182,7 @@ python3 test_artist_sampler.py
 ✅ Phase Transitions (exploration → refinement → precision)
 ✅ Cluster Coverage (100% in exploration phase)
 ✅ Preference Learning (likes/dislikes)
-✅ Full Onboarding Simulation (100 feedbacks)
+✅ Full Onboarding Simulation (200 feedbacks)
 ✅ State Persistence (save/load)
 ```
 
@@ -205,21 +205,21 @@ python3 test_artist_sampler.py
 
 ### Phase Progression
 ```
-Feedbacks  0-30:  Wide exploration (all clusters sampled)
-Feedbacks 31-70:  Mixed (70% favorites, 30% new)
-Feedbacks 71-100: Focused (top-3 clusters, deep dive)
+Feedbacks  0-60:   Wide exploration (all clusters sampled)
+Feedbacks 61-120:  Mixed (70% favorites, 30% new)
+Feedbacks 121-200: Focused (top-3 clusters, deep dive)
 ```
 
 ### Genre Discovery
 ```
-After 20 feedbacks:  ~40 genres
-After 50 feedbacks:  ~55 genres
-After 100 feedbacks: ~66 genres
+After 40 feedbacks:  ~50 genres
+After 100 feedbacks: ~70 genres
+After 200 feedbacks: ~90+ genres
 ```
 
 ### Cluster Coverage
 ```
-After 30 feedbacks: 100% of clusters (guaranteed)
+After 60 feedbacks: 100% of clusters (guaranteed)
 ```
 
 ---

@@ -66,7 +66,7 @@ def test_phase_transitions():
     sampler = ClusterBasedSampler(artists_genres_map, n_clusters=25, random_state=42)
     
     # Test phase at different feedback counts
-    test_points = [0, 15, 29, 30, 50, 69, 70, 90, 100]
+    test_points = [0, 30, 59, 60, 90, 119, 120, 150, 180]
     
     for target in test_points:
         while sampler.feedback_count < target:
@@ -76,7 +76,7 @@ def test_phase_transitions():
             sampler.update_feedback(artist, "LIKE")
         
         current_phase = sampler.get_phase()
-        expected_phase = "exploration" if target < 30 else ("refinement" if target < 70 else "precision")
+        expected_phase = "exploration" if target < 60 else ("refinement" if target < 120 else "precision")
         
         status = "✅" if current_phase == expected_phase else "❌"
         print(f"{status} Feedback {target:3d}: Phase = {current_phase:12s} (expected: {expected_phase})")
@@ -95,10 +95,10 @@ def test_cluster_coverage():
     
     sampler = ClusterBasedSampler(artists_genres_map, n_clusters=25, random_state=42)
     
-    # Sample 30 artists (exploration phase)
+    # Sample 60 artists (exploration phase)
     clusters_seen = set()
     
-    for i in range(30):
+    for i in range(60):
         artist, cluster_id, phase = sampler.sample_next_artist()
         if artist is None:
             break
@@ -169,9 +169,9 @@ def test_preference_learning():
 
 
 def test_full_onboarding_simulation():
-    """Simulate a full 100-feedback onboarding session."""
+    """Simulate a full 200-feedback onboarding session."""
     print("=" * 70)
-    print("TEST 5: Full Onboarding Simulation (100 feedbacks)")
+    print("TEST 5: Full Onboarding Simulation (200 feedbacks)")
     print("=" * 70)
     
     data_path = Path(__file__).parent.parent / "web-scraper" / "artists_genres.json"
@@ -184,7 +184,7 @@ def test_full_onboarding_simulation():
     # - Prefer certain clusters (simulate genre preferences)
     preferred_clusters = {0, 5, 10, 15, 20}
     
-    for i in range(100):
+    for i in range(200):
         artist, cluster_id, phase = sampler.sample_next_artist()
         
         if artist is None:
@@ -213,8 +213,8 @@ def test_full_onboarding_simulation():
     # Validate results
     checks = []
     
-    if stats['total_feedbacks'] == 100:
-        print("✅ Completed all 100 feedbacks")
+    if stats['total_feedbacks'] == 200:
+        print("✅ Completed all 200 feedbacks")
         checks.append(True)
     else:
         print(f"⚠️  Only {stats['total_feedbacks']} feedbacks completed")

@@ -184,7 +184,7 @@ def stratified_artist_sampling(artists_genres_map, target_count=100):
 **Phasen:**
 1. **Exploration (0-20 Feedbacks):** Breite Genre-Discovery
 2. **Balanced (21-60 Feedbacks):** Mix aus beliebten + neuen Genres
-3. **Exploitation (61-100 Feedbacks):** Focus auf präferierte Genres + Grenzfälle
+3. **Exploitation (121-200 Feedbacks):** Focus auf präferierte Genres + Grenzfälle
 
 ### Implementation
 
@@ -415,9 +415,9 @@ print(f"\n🎯 Final Coverage: {final_stats['unique_genres_seen']} genres ({fina
 **Pre-Clustering + Adaptive Sampling:**
 
 1. **Offline:** Cluster Artists in ~20-30 Genre-Gruppen via K-Means auf Genre-Vektoren
-2. **Phase 1 (0-30 Feedbacks):** Sample 1-2 Artists pro Cluster (breite Abdeckung)
-3. **Phase 2 (31-70 Feedbacks):** Focus auf Top-5 Cluster + Grenzfälle
-4. **Phase 3 (71-100 Feedbacks):** Refine Top-3 Cluster + Cross-Cluster-Artists
+2. **Phase 1 (0-60 Feedbacks):** Sample 1-2 Artists pro Cluster (breite Abdeckung)
+3. **Phase 2 (61-120 Feedbacks):** Focus auf Top-5 Cluster + Grenzfälle
+4. **Phase 3 (121-200 Feedbacks):** Refine Top-3 Cluster + Cross-Cluster-Artists
 
 ### Implementation
 
@@ -790,7 +790,7 @@ for i in range(100):
 
 ## EXPECTED GENRE COVERAGE RESULTS
 
-### After 100 Feedbacks:
+### After 200 Feedbacks:
 
 | Approach | Unique Genres | Popular Genres (>20 artists) | Long-Tail Genres (<5 artists) |
 |----------|---------------|------------------------------|-------------------------------|
@@ -818,7 +818,7 @@ Mit **60-70 Genres** aus Adaptive Approach:
 4. **Optional: Upgrade zu Thompson Sampling** falls Coverage <50 Genres
 
 **Monitoring Metrics:**
-- Unique Genres pro User nach 20/50/100 Feedbacks
-- User Completion Rate (% der User, die 100 Feedbacks geben)
+- Unique Genres pro User nach 40/100/200 Feedbacks
+- User Completion Rate (% der User, die 200 Feedbacks geben)
 - Average "Skip Rate" (% Artists, die User überspringt)
 - Time per Feedback (User Engagement)

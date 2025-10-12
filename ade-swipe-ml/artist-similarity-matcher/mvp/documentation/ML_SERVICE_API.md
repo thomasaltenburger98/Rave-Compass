@@ -367,11 +367,11 @@ curl -X POST "http://localhost:8000/api/v1/recommend" \
 The Artist Sampling API provides intelligent artist discovery for user onboarding. It uses a **Hybrid Clustering-Based Sampling** approach with 3 phases to balance genre diversity and personalization.
 
 **Strategy:** Artists are pre-clustered into 25 groups based on genre similarity. The sampling algorithm ensures:
-- **Phase 1 (0-30 feedbacks):** Exploration - all clusters are sampled
-- **Phase 2 (31-70 feedbacks):** Refinement - focus on top-5 liked clusters + exploration
-- **Phase 3 (71-100 feedbacks):** Precision - deep dive into top-3 clusters
+- **Phase 1 (0-60 feedbacks):** Exploration - all clusters are sampled
+- **Phase 2 (61-120 feedbacks):** Refinement - focus on top-5 liked clusters + exploration
+- **Phase 3 (121-200 feedbacks):** Precision - deep dive into top-3 clusters
 
-**Goal:** After 100 feedbacks, users will have discovered 60-120 unique genres across all clusters.
+**Goal:** After 200 feedbacks, users will have discovered 90-120 unique genres across all clusters.
 
 ---
 
@@ -487,14 +487,14 @@ Content-Type: application/json
 }
 ```
 
-**Completion Response (100 feedbacks collected):**
+**Completion Response (200 feedbacks collected):**
 ```json
 {
   "status": "completed",
-  "message": "Onboarding completed - 100 feedbacks collected",
+  "message": "Onboarding completed - 200 feedbacks collected",
   "stats": {
-    "total_feedbacks": 100,
-    "genres_covered": 66,
+    "total_feedbacks": 200,
+    "genres_covered": 90,
     "clusters_covered": 25,
     "like_rate": 62.5
   }
@@ -1696,13 +1696,13 @@ python3 main.py
 **Problem:** User stuck in exploration/refinement phase
 
 **Solution:**
-- Check feedback count: phase transitions at 30 and 70 feedbacks
+- Check feedback count: phase transitions at 60 and 120 feedbacks
 - Verify feedback submissions are being recorded
 - Check logs for errors in `update_feedback()`
 
 #### Low Genre Coverage
 
-**Problem:** User discovering < 40 genres after 100 feedbacks
+**Problem:** User discovering < 60 genres after 200 feedbacks
 
 **Possible Causes:**
 1. Too few clusters (try increasing `n_clusters` to 30-35)

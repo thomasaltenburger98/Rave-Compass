@@ -20,17 +20,17 @@ Der **Hybrid Clustering-Based Sampler** implementiert die in `ARTIST_SAMPLING_ST
 2. **3-Phasen-Sampling:**
 
 ```
-Phase 1: EXPLORATION (0-30 feedbacks)
+Phase 1: EXPLORATION (0-60 feedbacks)
 ├─ Goal: Wide cluster coverage
 ├─ Strategy: Sample from least-presented clusters
 └─ Result: All 25 clusters werden exploriert
 
-Phase 2: REFINEMENT (31-70 feedbacks)
+Phase 2: REFINEMENT (61-120 feedbacks)
 ├─ Goal: Focus on preferences + exploration
 ├─ Strategy: 70% top-5 clusters, 30% random
 └─ Result: User-Profil wird verfeinert
 
-Phase 3: PRECISION (71-100 feedbacks)
+Phase 3: PRECISION (121-200 feedbacks)
 ├─ Goal: Deep dive into preferred clusters
 ├─ Strategy: Weighted sampling from top-3 clusters
 └─ Result: Hochqualitative Präferenzdaten
@@ -213,7 +213,7 @@ sampler = ClusterBasedSampler.load_state("user_123_state.pkl")
 
 ## 📊 Expected Results
 
-### Genre Coverage (after 100 feedbacks)
+### Genre Coverage (after 200 feedbacks)
 
 | Metric | Expected Value | Goal |
 |--------|---------------|------|
@@ -224,9 +224,9 @@ sampler = ClusterBasedSampler.load_state("user_123_state.pkl")
 ### Phase Distribution
 
 ```
-Phase 1 (Exploration):     30 feedbacks (30%)
-Phase 2 (Refinement):      40 feedbacks (40%)
-Phase 3 (Precision):       30 feedbacks (30%)
+Phase 1 (Exploration):     60 feedbacks (30%)
+Phase 2 (Refinement):      60 feedbacks (30%)
+Phase 3 (Precision):       80 feedbacks (40%)
 ```
 
 ---
@@ -244,7 +244,7 @@ python test_artist_sampler.py
 2. ✅ Phase transitions (exploration → refinement → precision)
 3. ✅ Cluster coverage in exploration phase
 4. ✅ Preference learning
-5. ✅ Full 100-feedback onboarding simulation
+5. ✅ Full 200-feedback onboarding simulation
 6. ✅ State persistence (save/load)
 
 ### Expected Test Output
@@ -261,9 +261,9 @@ TEST 1: Basic Functionality
 
 TEST 2: Phase Transitions
 ✅ Feedback   0: Phase = exploration  (expected: exploration)
-✅ Feedback  15: Phase = exploration  (expected: exploration)
-✅ Feedback  29: Phase = exploration  (expected: exploration)
-✅ Feedback  30: Phase = refinement   (expected: refinement)
+✅ Feedback  30: Phase = exploration  (expected: exploration)
+✅ Feedback  59: Phase = exploration  (expected: exploration)
+✅ Feedback  60: Phase = refinement   (expected: refinement)
 ...
 ✅ TEST PASSED
 

@@ -1562,7 +1562,7 @@ Here are the essential files for MVP implementation:
 
 **2. Expected User Feedback Volume**
 - **Initial Phase:** 20-30 users
-- **Feedbacks per User:** 50-100 artist ratings during onboarding
+- **Feedbacks per User:** 100-200 artist ratings during onboarding
 - **Total Initial Volume:** 1,000-3,000 interactions
 - **Implication:** Start with Hybrid Artist-Genre Matching (Approach 2), prepare for embeddings training at ~5,000+ interactions (Month 2-3)
 

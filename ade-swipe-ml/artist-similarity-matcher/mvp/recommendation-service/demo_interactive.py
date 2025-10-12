@@ -24,13 +24,13 @@ def clear_screen():
 
 def print_header(feedback_count, phase):
     """Print the header with progress bar."""
-    progress = int((feedback_count / 100) * 50)
+    progress = int((feedback_count / 200) * 50)
     bar = "█" * progress + "░" * (50 - progress)
     
     print("\n" + "=" * 70)
     print(f"🎵  ADE Festival - Artist Discovery Onboarding  🎵")
     print("=" * 70)
-    print(f"\nProgress: [{bar}] {feedback_count}/100")
+    print(f"\nProgress: [{bar}] {feedback_count}/200")
     print(f"Phase: {phase.upper()}")
     print()
 
@@ -128,7 +128,7 @@ def run_interactive_demo():
     input("Press ENTER to start onboarding... ")
     
     # Main loop
-    while sampler.feedback_count < 100:
+    while sampler.feedback_count < 200:
         # Get next artist
         artist, cluster_id, phase = sampler.sample_next_artist()
         
@@ -162,7 +162,7 @@ def run_interactive_demo():
         sampler.update_feedback(artist, action)
         
         # Show milestone stats
-        if sampler.feedback_count % 20 == 0:
+        if sampler.feedback_count % 40 == 0:
             clear_screen()
             print_header(sampler.feedback_count, phase)
             print("\n🎉 Milestone reached!\n")

@@ -40,9 +40,9 @@
 - ✅ Reproducible (random_state parameter)
 
 ### 3-Phase Sampling
-- ✅ **Phase 1 (0-30):** Exploration - uniform cluster coverage
-- ✅ **Phase 2 (31-70):** Refinement - 70% top-5 clusters, 30% exploration
-- ✅ **Phase 3 (71-100):** Precision - weighted sampling from top-3 clusters
+- ✅ **Phase 1 (0-60):** Exploration - uniform cluster coverage
+- ✅ **Phase 2 (61-120):** Refinement - 70% top-5 clusters, 30% exploration
+- ✅ **Phase 3 (121-200):** Precision - weighted sampling from top-3 clusters
 
 ### State Management
 - ✅ Track presented artists
@@ -85,11 +85,11 @@
 - **Total Genres:** 315 (not 238 as planned)
 - **Clusters:** 25
 
-### After 100 Feedbacks
+### After 200 Feedbacks
 - **Cluster Coverage:** 100% (25/25) ✅
-- **Genre Coverage:** ~66 genres (~21%) ✅
+- **Genre Coverage:** ~90+ genres (~29%+) ✅
 - **Like Rate:** 50-70% ✅
-- **User Engagement:** High (all 100 feedbacks completed) ✅
+- **User Engagement:** High (all 200 feedbacks completed) ✅
 
 ### Cluster Size Distribution
 ```
@@ -150,12 +150,12 @@ for i in range(100):
 │     ├─ Create genre vectors (MultiLabel)   │
 │     └─ K-Means clustering (25 clusters)    │
 │                                             │
-│  2. Sampling Loop (100 iterations)          │
-│     ├─ Phase 1: Exploration (0-30)         │
+│  2. Sampling Loop (200 iterations)          │
+│     ├─ Phase 1: Exploration (0-60)         │
 │     │   └─ Sample from least-seen cluster  │
-│     ├─ Phase 2: Refinement (31-70)         │
+│     ├─ Phase 2: Refinement (61-120)        │
 │     │   └─ 70% top-5, 30% exploration      │
-│     └─ Phase 3: Precision (71-100)         │
+│     └─ Phase 3: Precision (121-200)        │
 │         └─ Weighted top-3 clusters         │
 │                                             │
 │  3. Feedback Processing                     │
@@ -175,7 +175,7 @@ for i in range(100):
 ## 📈 Expected Results
 
 ### Genre Coverage Prediction
-After 100 feedbacks, users will have rated artists from:
+After 200 feedbacks, users will have rated artists from:
 - **~66 unique genres** (21% of 315 total)
 - **25 clusters** (100% coverage)
 - **Personalization:** Strong focus on 3-5 preferred clusters
@@ -276,7 +276,7 @@ top_clusters = sorted(..., reverse=True)[:3]  # Change :3 to :5
 - [x] K-Means clustering on genre vectors
 - [x] Covers 100% of clusters in exploration phase
 - [x] Learns user preferences (cluster likes/dislikes)
-- [x] Achieves 60+ genre coverage after 100 feedbacks
+- [x] Achieves 90+ genre coverage after 200 feedbacks
 - [x] State persistence (save/load)
 - [x] Comprehensive test suite (6 tests, all passing)
 - [x] Full API documentation

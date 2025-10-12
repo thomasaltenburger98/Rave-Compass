@@ -3,9 +3,9 @@ Hybrid Clustering-Based Artist Sampling Strategy
 ================================================
 
 Implements a 3-phase adaptive sampling approach for artist discovery during user onboarding:
-- Phase 1 (0-30 feedbacks): Wide exploration across all clusters
-- Phase 2 (31-70 feedbacks): Focus on top-5 clusters + exploration
-- Phase 3 (71-100 feedbacks): Precision refinement on top-3 clusters
+- Phase 1 (0-60 feedbacks): Wide exploration across all clusters
+- Phase 2 (61-120 feedbacks): Focus on top-5 clusters + exploration
+- Phase 3 (121-200 feedbacks): Precision refinement on top-3 clusters
 
 This approach balances genre diversity (90-120 genres) with personalization.
 """
@@ -108,9 +108,9 @@ class ClusterBasedSampler:
         Returns:
             Phase name: "exploration", "refinement", or "precision"
         """
-        if self.feedback_count < 30:
+        if self.feedback_count < 60:
             return "exploration"
-        elif self.feedback_count < 70:
+        elif self.feedback_count < 120:
             return "refinement"
         else:
             return "precision"
@@ -490,7 +490,7 @@ def main():
     print()
     
     # Simulate onboarding process
-    for i in range(100):
+    for i in range(200):
         # Get next artist
         artist, cluster_id, phase = sampler.sample_next_artist()
         
@@ -500,7 +500,7 @@ def main():
         
         # Display artist info
         genres = artists_genres_map.get(artist, [])
-        print(f"[{i+1}/100] Phase: {phase:12s} | Cluster: {cluster_id:2d} | Artist: {artist}")
+        print(f"[{i+1}/200] Phase: {phase:12s} | Cluster: {cluster_id:2d} | Artist: {artist}")
         print(f"         Genres: {', '.join(genres[:3])}{'...' if len(genres) > 3 else ''}")
         
         # Simulate user feedback (replace with actual user input in production)
@@ -513,8 +513,8 @@ def main():
         # Update sampler
         sampler.update_feedback(artist, action)
         
-        # Show stats every 20 feedbacks
-        if (i + 1) % 20 == 0:
+        # Show stats every 40 feedbacks
+        if (i + 1) % 40 == 0:
             stats = sampler.get_stats()
             print()
             print(f"📊 Stats after {stats['total_feedbacks']} feedbacks:")

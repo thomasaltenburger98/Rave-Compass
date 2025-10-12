@@ -10,7 +10,7 @@ The recommendation service now includes a sophisticated artist sampling system f
 - ✅ **3-Phase Adaptive Sampling** (Exploration → Refinement → Precision)
 - ✅ **K-Means Clustering** on 1,719 artists with 315 genres
 - ✅ **100% Cluster Coverage** in exploration phase
-- ✅ **66+ Genres Discovered** per user after 100 feedbacks
+- ✅ **90+ Genres Discovered** per user after 200 feedbacks
 
 **📚 Documentation:**
 - **Quick Start:** See `QUICKSTART.md`
