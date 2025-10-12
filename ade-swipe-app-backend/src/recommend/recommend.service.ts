@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { FeedbackService } from '../feedback/feedback.service';
+import { MlService } from '../ml/ml.service';
 import {
   RecommendArtistsDto,
   RecommendEventsDto,
@@ -31,6 +32,7 @@ export class RecommendService {
   constructor(
     private prisma: PrismaService,
     private feedbackService: FeedbackService,
+    private mlService: MlService,
   ) {}
 
   async recommendArtists(
@@ -735,8 +737,224 @@ export class RecommendService {
     };
   }
 
-  // TODO
+  // Artist Feed with ML Service Integration
   async getFeed(params: { userId?: string; limit?: number; skip?: number; take?: number }) {
+    const { userId, limit, skip, take } = params;
+
+    // Use take parameter first, then limit, then default
+    const takeParam = take || limit || 10;
+
+    // Require userId for personalized feed
+    if (!userId) {
+      this.logger.warn('[getFeed] No userId provided, cannot generate personalized feed');
+      return [];
+    }
+
+    // Get user and festival context
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { festivalSelection: true },
+    });
+    const festivalId = user?.festivalSelection?.festivalId;
+
+    this.logger.log(`[getFeed] user: ${userId}, festivalId: ${festivalId}, take: ${takeParam}`);
+
+    // Check if ML Service is available
+    const mlServiceAvailable = await this.mlService.isServiceAvailable();
+    
+    if (!mlServiceAvailable) {
+      this.logger.warn('[getFeed] ML Service unavailable, falling back to legacy feed');
+      return this.getFeedFallback(params);
+    }
+
+    // Check user feedback count
+    const feedbackCount = await this.prisma.userArtistFeedback.count({
+      where: { userId },
+    });
+
+    this.logger.log(`[getFeed] User has ${feedbackCount} feedbacks`);
+
+    // Initialize onboarding if not exists (for both cold and warm users)
+    const hasOnboarding = await this.mlService.checkOnboardingStatus(userId);
+    if (!hasOnboarding) {
+      this.logger.log('[getFeed] Initializing ML onboarding session');
+      try {
+        await this.mlService.startOnboarding(userId, 25);
+      } catch (error) {
+        this.logger.error('[getFeed] Failed to start onboarding, using fallback', error);
+        return this.getFeedFallback(params);
+      }
+    }
+
+    // Get artist recommendations from ML Service onboarding (exploration for cold start, personalized for warm users)
+    let mlBatch;
+    try {
+      mlBatch = await this.mlService.getNextArtistBatch(userId, takeParam, festivalId);
+      this.logger.log(`[getFeed] ML Service returned ${mlBatch.artists.length} artists in ${mlBatch.artists[0].phase || 'unknown'} phase`);
+    } catch (error) {
+      this.logger.error('[getFeed] Failed to get ML batch, using fallback', error);
+      return this.getFeedFallback(params);
+    }
+
+    // If ML Service returns no artists or session is completed, use fallback
+    if (mlBatch.status === 'completed' || mlBatch.artists.length === 0) {
+      this.logger.log('[getFeed] ML onboarding completed or no artists returned, using fallback');
+      return this.getFeedFallback(params);
+    }
+
+    this.logger.log(`[getFeed] Received ${mlBatch.artists.length} artists from ML Service`);
+
+    // DEBUG: Log raw ML response
+    this.logger.debug(`[getFeed] Raw ML artists: ${JSON.stringify(mlBatch.artists.map(a => ({name: a.artist, id: a.artist_id})))}`);
+
+    // Gather already swiped artist IDs
+    const swipedArtistIds: string[] = (
+      await this.prisma.userArtistFeedback.findMany({
+        where: { userId },
+        select: { artistId: true },
+      })
+    ).map((f) => f.artistId);
+
+    // Enrich ML recommendations with database info
+    const feedItems: any[] = [];
+    for (const mlArtist of mlBatch.artists) {
+      // Skip if artist_id is null (ML Service error)
+      if (!mlArtist.artist_id) {
+        this.logger.warn(`[getFeed] Skipping artist with null ID: ${mlArtist.artist}`);
+        continue;
+      }
+
+      // Skip if already swiped
+      if (swipedArtistIds.includes(mlArtist.artist_id)) {
+        this.logger.debug(`[getFeed] Skipping already swiped artist: ${mlArtist.artist}`);
+        continue;
+      }
+
+      // Find best lineup entry for this artist
+      const lineup = await this.prisma.lineup.findFirst({
+        where: {
+          artistId: mlArtist.artist_id,
+          ...(festivalId ? { event: { festivalId } } : {}),
+          artist: {
+            OR: [
+              { spotifyId: { not: null } },
+              { soundcloudUrl: { not: null } },
+            ],
+          },
+        },
+        include: {
+          artist: {
+            include: {
+              genre: true,
+              subgenres: { include: { subgenre: true } },
+              facets: { include: { facet: true } },
+            },
+          },
+          event: true,
+        },
+        orderBy: { event: { startAt: 'asc' } }, // Prefer upcoming events
+      });
+
+      if (!lineup) {
+        this.logger.debug(`[getFeed] No lineup found for artist: ${mlArtist.artist}`);
+        continue;
+      }
+
+      const artist = lineup.artist;
+      const event = lineup.event;
+
+      // Calculate score based on ML phase + user profile
+      let score = this.calculateMLPhaseScore(mlArtist.phase, mlBatch.progress.percentage);
+      
+      // Optionally refine with local scoring
+      const profile = await this.feedbackService.getUserProfile(userId);
+      if (profile && artist) {
+        const scoreDetails = this.calculateArtistScore(artist, profile);
+        // Blend ML phase score with local score (70% ML, 30% local)
+        score = score * 0.7 + Math.max(0, Math.min(1, scoreDetails.totalScore)) * 0.3;
+      }
+
+      const track = {
+        id: `track_${artist.id}`,
+        artistId: artist.id,
+        title: `Live Set at ${event.name}`,
+        source: artist.soundcloudUrl ? 'soundcloud' : 'spotify',
+        previewUrl: artist.soundcloudUrl,
+        embedHtml: artist.soundcloudUrl
+          ? `<iframe width="100%" height="450" scrolling="no" frameborder="no" allow="autoplay" src="https://w.soundcloud.com/player/?url=${encodeURIComponent(artist.soundcloudUrl)}&color=%23ff5500&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"></iframe>`
+          : null,
+      };
+
+      feedItems.push({
+        lastPaginationReached: false, // ML Service manages pagination
+        track,
+        artist: {
+          id: artist.id,
+          name: artist.name,
+          soundcloudUrl: artist.soundcloudUrl,
+          spotifyId: artist.spotifyId,
+          genre_str: artist.genre?.label,
+          facets: artist.facets?.map((af) => ({
+            artistId: artist.id,
+            facetId: af.facetId,
+            weight: af.weight,
+            facet: {
+              id: af.facet.id,
+              label: af.facet.label,
+            },
+          })),
+        },
+        event: {
+          id: event.id,
+          name: event.name,
+          city: event.city,
+          startAt: event.startAt.toISOString(),
+          venue: event.venue,
+        },
+        score,
+        mlPhase: mlArtist.phase,
+        mlCluster: mlArtist.cluster_id,
+      });
+    }
+
+    // If no valid feed items were created, fall back to legacy feed
+    if (feedItems.length === 0) {
+      this.logger.warn('[getFeed] ML Service returned no valid artists, using fallback');
+      return this.getFeedFallback(params);
+    }
+
+    this.logger.log(`[getFeed] Returning ${feedItems.length} feed items`);
+    return feedItems;
+  }
+
+  /**
+   * Calculate score based on ML Service phase and progress
+   */
+  private calculateMLPhaseScore(phase: string, progressPercentage: number): number {
+    const baseScore = 0.5;
+    
+    switch (phase) {
+      case 'exploration':
+        // High variance during exploration (0.4 - 0.8)
+        return baseScore + (Math.random() * 0.4 - 0.2);
+      
+      case 'refinement':
+        // Medium-high scores during refinement (0.6 - 0.9)
+        return 0.6 + (progressPercentage / 100) * 0.3;
+      
+      case 'precision':
+        // High scores during precision (0.7 - 0.95)
+        return 0.7 + (progressPercentage / 100) * 0.25;
+      
+      default:
+        return baseScore;
+    }
+  }
+
+  /**
+   * Fallback: Legacy feed implementation (database-only)
+   */
+  private async getFeedFallback(params: { userId?: string; limit?: number; skip?: number; take?: number }) {
     const { userId, limit, skip, take } = params;
 
     const user = await this.prisma.user.findUnique({
@@ -745,7 +963,7 @@ export class RecommendService {
     });
     const festivalId = user?.festivalSelection?.festivalId;
 
-    console.log('[getFeed] user:', userId, 'festivalId:', festivalId);
+    this.logger.log('[getFeedFallback] user:', userId, 'festivalId:', festivalId);
     
     // Use take parameter first, then limit, then default
     const takeParam = take || limit || 10;
@@ -797,8 +1015,8 @@ export class RecommendService {
       },
     });
 
-    console.log(`[getFeed] Retrieved ${lineups.length} lineup entries for user ${userId}`);
-    console.log(`[getFeed] total lineup entries for this filter: ${totalForFestival}`);
+    this.logger.log(`[getFeedFallback] Retrieved ${lineups.length} lineup entries for user ${userId}`);
+    this.logger.log(`[getFeedFallback] total lineup entries for this filter: ${totalForFestival}`);
 
     // Get user profile for scoring if userId is provided
     let profile: UserProfile | null = null;
@@ -807,10 +1025,11 @@ export class RecommendService {
     }
 
     // Build feed items from lineups directly
-  const isLastPage = (skip || 0) + lineups.length >= totalForFestival;
-  const feedItems = lineups.map((l, index) => {
+    const isLastPage = (skip || 0) + lineups.length >= totalForFestival;
+    const feedItems = lineups.map((l, index) => {
       const mainArtist = l.artist;
       const event = l.event;
+      
       // Calculate score based on user profile or use default (descending bias by index)
       let score = 0.95 - index * 0.01; // smaller decrement since list is already flattened
       if (profile && mainArtist) {
@@ -829,9 +1048,8 @@ export class RecommendService {
           : null,
       };
 
-      let lastPaginationReached = isLastPage;
       return {
-        lastPaginationReached,
+        lastPaginationReached: isLastPage,
         track,
         artist: mainArtist
           ? {

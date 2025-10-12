@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { MlService } from '../ml/ml.service';
 import {
   CreateFeedbackDto,
   BatchFeedbackDto,
@@ -40,6 +41,7 @@ export class FeedbackService {
   constructor(
     private prisma: PrismaService,
     private artistsService: ArtistsService,
+    private mlService: MlService,
   ) {}
 
   async create(dto: CreateFeedbackDto) {
@@ -61,6 +63,10 @@ export class FeedbackService {
           data: { action: dto.action },
         });
         await this.updateUserProfileIncremental(dto.userId);
+        
+        // Sync with ML Service
+        await this.syncFeedbackWithMLService(dto.userId, dto.artistId, dto.action);
+        
         return updated;
       }
       throw new ConflictException('Feedback already exists for this artist');
@@ -90,7 +96,107 @@ export class FeedbackService {
     // Update user profile after every feedback
     await this.updateUserProfileIncremental(dto.userId);
 
+    // Sync with ML Service (non-blocking)
+    await this.syncFeedbackWithMLService(dto.userId, dto.artistId, dto.action);
+
     return feedback;
+  }
+
+  /**
+   * Sync feedback with ML Service for onboarding
+   */
+  private async syncFeedbackWithMLService(
+    userId: string,
+    artistId: string,
+    action: FeedbackAction,
+  ): Promise<void> {
+    try {
+      // Check if ML Service is available
+      const isAvailable = await this.mlService.isServiceAvailable();
+      if (!isAvailable) {
+        this.logger.debug('[syncFeedback] ML Service unavailable, skipping sync');
+        return;
+      }
+
+      // Get artist name for ML Service (it uses name, not ID)
+      const artist = await this.prisma.artist.findUnique({
+        where: { id: artistId },
+        select: { name: true },
+      });
+
+      if (!artist) {
+        this.logger.warn(`[syncFeedback] Artist not found: ${artistId}`);
+        return;
+      }
+
+      // Submit to ML Service
+      await this.mlService.submitOnboardingFeedback(
+        userId,
+        artist.name,
+        artistId,
+        action,
+      );
+
+      this.logger.log(
+        `[syncFeedback] Successfully synced feedback to ML Service: ${artist.name} (${action})`,
+      );
+    } catch (error) {
+      // Non-blocking: log error but don't fail the request
+      this.logger.error(
+        `[syncFeedback] Failed to sync feedback to ML Service:`,
+        error.message,
+      );
+    }
+  }
+
+  /**
+   * Sync UserArtistFeedback with ML Service for onboarding
+   */
+  private async syncUserArtistFeedbackWithMLService(
+    userId: string,
+    artistId: string,
+    action: SongFeedbackAction,
+  ): Promise<void> {
+    try {
+      // Check if ML Service is available
+      const isAvailable = await this.mlService.isServiceAvailable();
+      if (!isAvailable) {
+        this.logger.debug('[syncUserArtistFeedback] ML Service unavailable, skipping sync');
+        return;
+      }
+
+      // Get artist name for ML Service (it uses name, not ID)
+      const artist = await this.prisma.artist.findUnique({
+        where: { id: artistId },
+        select: { name: true },
+      });
+
+      if (!artist) {
+        this.logger.warn(`[syncUserArtistFeedback] Artist not found: ${artistId}`);
+        return;
+      }
+
+      // Convert SongFeedbackAction to FeedbackAction for ML Service
+      const mlAction: 'LIKE' | 'DISLIKE' = action === SongFeedbackAction.LIKE ? 'LIKE' : 'DISLIKE';
+
+      // Submit to ML Service
+      await this.mlService.submitOnboardingFeedback(
+        userId,
+        artist.name,
+        artistId,
+        mlAction,
+      );
+
+      this.logger.log(
+        `[syncUserArtistFeedback] Successfully synced feedback to ML Service: ${artist.name} (${mlAction})`,
+      );
+    } catch (error) {
+      // Non-blocking: log error but don't fail the request
+      this.logger.error(
+        `[syncUserArtistFeedback] Failed to sync feedback to ML Service:`,
+        error.message,
+      );
+    }
   }
 
   async createBatch(dto: BatchFeedbackDto) {
@@ -468,7 +574,7 @@ export class FeedbackService {
     if (existing) {
       // Update existing feedback if action changed
       if (existing.action !== dto.action) {
-        return this.prisma.userArtistFeedback.update({
+        const updated = await this.prisma.userArtistFeedback.update({
           where: {
             userId_artistId: {
               userId: dto.userId,
@@ -483,12 +589,21 @@ export class FeedbackService {
             artist: true,
           },
         });
+
+        // Send updated feedback to ML Service for onboarding
+        await this.syncUserArtistFeedbackWithMLService(
+          dto.userId,
+          dto.artistId,
+          dto.action,
+        );
+
+        return updated;
       }
       throw new ConflictException('User artist feedback already exists – new value updated');
     }
 
     // Create new feedback
-    return this.prisma.userArtistFeedback.create({
+    const feedback = await this.prisma.userArtistFeedback.create({
       data: {
         ...dto,
         userId: dto.userId,
@@ -497,6 +612,15 @@ export class FeedbackService {
         artist: true,
       },
     });
+
+    // Send feedback to ML Service for onboarding
+    await this.syncUserArtistFeedbackWithMLService(
+      dto.userId,
+      dto.artistId,
+      dto.action,
+    );
+
+    return feedback; 
   }
 
   async createBatchUserArtistFeedback(dto: BatchUserArtistFeedbackDto) {

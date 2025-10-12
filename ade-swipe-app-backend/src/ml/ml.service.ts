@@ -25,6 +25,78 @@ export interface MLGenreProfileResponse {
   facetScores: Record<string, number>;
 }
 
+// Onboarding / Artist Sampling interfaces
+export interface OnboardingStartRequest {
+  user_id: string;
+  n_clusters?: number;
+}
+
+export interface OnboardingStartResponse {
+  status: string;
+  user_id: string;
+  total_artists: number;
+  total_genres: number;
+  n_clusters: number;
+  message: string;
+}
+
+export interface OnboardingNextRequest {
+  user_id: string;
+  festival_id?: string;
+}
+
+export interface OnboardingNextResponse {
+  status: 'success' | 'completed';
+  artist?: string;
+  artist_id?: string;
+  genres?: string[];
+  cluster_id?: number;
+  phase?: 'exploration' | 'refinement' | 'precision';
+  progress?: {
+    current: number;
+    total: number;
+    percentage: number;
+  };
+  stats?: any;
+}
+
+export interface OnboardingNextBatchRequest {
+  user_id: string;
+  batch_size: number;
+  festival_id?: string;
+}
+
+export interface OnboardingNextBatchResponse {
+  status: string;
+  artists: Array<{
+    artist: string;
+    artist_id: string;
+    genres: string[];
+    cluster_id: number;
+    phase: string;
+  }>;
+  progress: {
+    current: number;
+    total: number;
+    percentage: number;
+  };
+  message?: string;
+}
+
+export interface OnboardingFeedbackRequest {
+  user_id: string;
+  artist: string;
+  artist_id?: string;
+  action: 'LIKE' | 'DISLIKE';
+}
+
+export interface OnboardingFeedbackResponse {
+  status: string;
+  feedback_count: number;
+  phase: string;
+  message: string;
+}
+
 @Injectable()
 export class MlService {
   private readonly logger = new Logger(MlService.name);
@@ -270,13 +342,259 @@ export class MlService {
   async isServiceAvailable(): Promise<boolean> {
     try {
       await firstValueFrom(
-        this.httpService.get(`${this.mlServiceUrl}/health`, {
+        this.httpService.get(`${this.mlServiceUrl}/api/v1/health`, {
           timeout: 5000,
         }),
       );
       return true;
     } catch (error) {
       this.logger.warn('ML service is not available:', error.message);
+      return false;
+    }
+  }
+
+  // ===== Artist Sampling / Onboarding Methods =====
+
+  /**
+   * Initialize onboarding session for a user
+   */
+  async startOnboarding(
+    userId: string,
+    nClusters: number = 25,
+  ): Promise<OnboardingStartResponse> {
+    try {
+      this.logger.log(
+        `Starting onboarding for user ${userId} with ${nClusters} clusters`,
+      );
+
+      const response = await firstValueFrom(
+        this.httpService.post<OnboardingStartResponse>(
+          `${this.mlServiceUrl}/api/v1/onboarding/start`,
+          {
+            user_id: userId,
+            n_clusters: nClusters,
+          },
+          {
+            timeout: 10000,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      );
+
+      this.logger.log(`Onboarding started for user ${userId}`);
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        `Failed to start onboarding for user ${userId}:`,
+        error.message,
+      );
+      throw error;
+    }
+  }
+
+  /**
+   * Get next artist for user to rate (single)
+   */
+  async getNextArtist(
+    userId: string,
+    festivalId?: string,
+  ): Promise<OnboardingNextResponse> {
+    try {
+      const request: OnboardingNextRequest = {
+        user_id: userId,
+      };
+
+      if (festivalId) {
+        request.festival_id = festivalId;
+      }
+
+      const response = await firstValueFrom(
+        this.httpService.post<OnboardingNextResponse>(
+          `${this.mlServiceUrl}/api/v1/onboarding/next`,
+          request,
+          {
+            timeout: 5000,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        `Failed to get next artist for user ${userId}:`,
+        error.message,
+      );
+      throw error;
+    }
+  }
+
+  /**
+   * Get batch of artists for user to rate (multiple)
+   * NOTE: This endpoint needs to be implemented in ML Service
+   */
+  async getNextArtistBatch(
+    userId: string,
+    batchSize: number = 10,
+    festivalId?: string,
+  ): Promise<OnboardingNextBatchResponse> {
+    try {
+      const request: OnboardingNextBatchRequest = {
+        user_id: userId,
+        batch_size: batchSize,
+      };
+
+      if (festivalId) {
+        request.festival_id = festivalId;
+      }
+
+      const response = await firstValueFrom(
+        this.httpService.post<OnboardingNextBatchResponse>(
+          `${this.mlServiceUrl}/api/v1/onboarding/next-batch`,
+          request,
+          {
+            timeout: 10000,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        `Failed to get artist batch for user ${userId}:`,
+        error.message,
+      );
+      
+      // Fallback: call single endpoint multiple times
+      this.logger.warn('Falling back to sequential single-artist calls');
+      return this.getNextArtistBatchFallback(userId, batchSize, festivalId);
+    }
+  }
+
+  /**
+   * Fallback: Get batch by calling single endpoint multiple times
+   */
+  private async getNextArtistBatchFallback(
+    userId: string,
+    batchSize: number,
+    festivalId?: string,
+  ): Promise<OnboardingNextBatchResponse> {
+    const artists: Array<{
+      artist: string;
+      artist_id: string;
+      genres: string[];
+      cluster_id: number;
+      phase: string;
+    }> = [];
+
+    let lastProgress = {
+      current: 0,
+      total: 100,
+      percentage: 0,
+    };
+
+    for (let i = 0; i < batchSize; i++) {
+      try {
+        const response = await this.getNextArtist(userId, festivalId);
+
+        if (response.status === 'completed') {
+          break;
+        }
+
+        if (response.artist && response.artist_id) {
+          artists.push({
+            artist: response.artist,
+            artist_id: response.artist_id,
+            genres: response.genres || [],
+            cluster_id: response.cluster_id || 0,
+            phase: response.phase || 'exploration',
+          });
+        }
+
+        if (response.progress) {
+          lastProgress = response.progress;
+        }
+      } catch (error) {
+        this.logger.error(`Failed to fetch artist ${i + 1}:`, error.message);
+        break;
+      }
+    }
+
+    return {
+      status: artists.length > 0 ? 'success' : 'completed',
+      artists,
+      progress: lastProgress,
+    };
+  }
+
+  /**
+   * Submit user feedback for an artist
+   */
+  async submitOnboardingFeedback(
+    userId: string,
+    artistName: string,
+    artistId: string,
+    action: 'LIKE' | 'DISLIKE',
+  ): Promise<OnboardingFeedbackResponse> {
+    try {
+      const request: OnboardingFeedbackRequest = {
+        user_id: userId,
+        artist: artistName,
+        action: action,
+      };
+
+      // Include artist_id if available (ML Service needs to support this)
+      if (artistId) {
+        request.artist_id = artistId;
+      }
+
+      const response = await firstValueFrom(
+        this.httpService.post<OnboardingFeedbackResponse>(
+          `${this.mlServiceUrl}/api/v1/onboarding/feedback`,
+          request,
+          {
+            timeout: 5000,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        `Failed to submit feedback for user ${userId}:`,
+        error.message,
+      );
+      throw error;
+    }
+  }
+
+  /**
+   * Check if user has active onboarding session
+   */
+  async checkOnboardingStatus(userId: string): Promise<boolean> {
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(
+          `${this.mlServiceUrl}/api/v1/onboarding/stats?user_id=${userId}`,
+          {
+            timeout: 5000,
+          },
+        ),
+      );
+
+      return response.status === 200;
+    } catch (error) {
+      // 404 means no session exists
+      if (error.response?.status === 404) {
+        return false;
+      }
+      
+      this.logger.error(
+        `Failed to check onboarding status for user ${userId}:`,
+        error.message,
+      );
       return false;
     }
   }

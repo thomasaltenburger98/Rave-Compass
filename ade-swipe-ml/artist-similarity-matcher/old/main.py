@@ -3,6 +3,7 @@ import song_embedding
 import artist_embedding
 import get_similar_artist
 import user_embedding
+import event_embedding
 
 # Run the following scripts in order:
 
@@ -17,3 +18,7 @@ song_embedding.main()
 
 # 4. user_embedding.py
 user_embedding.main()
+
+# 5. event_embedding.py
+#event_embedding.main()
+

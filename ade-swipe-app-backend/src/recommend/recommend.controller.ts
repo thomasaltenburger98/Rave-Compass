@@ -58,6 +58,22 @@ export class RecommendController {
     });
   }
 
+  // Temporary test endpoint without auth - MUST be before @Get('feed') to match first
+  @Get('feed/test')
+  getFeedTest(
+    @Query('userId') userId: string,
+    @Query('limit') limit?: string,
+    @Query('skip') skip?: string,
+    @Query('take') take?: string,
+  ) {
+    return this.recommendService.getFeed({
+      userId,
+      limit: limit ? parseInt(limit) : undefined,
+      skip: skip ? parseInt(skip) : undefined,
+      take: take ? parseInt(take) : undefined,
+    });
+  }
+
   @Get('feed')
   @UseGuards(JwtAuthGuard)
   getFeed(
@@ -71,7 +87,7 @@ export class RecommendController {
       userId,
       limit: limit ? parseInt(limit) : undefined,
       skip: skip ? parseInt(skip) : undefined,
-      take: take ? parseInt(take) : undefined,
+      take: take ? parseInt(take) : undefined, 
     });
   }
 

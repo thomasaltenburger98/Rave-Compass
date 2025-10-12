@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  recommendation-api:
+    build: .
+    ports:
+      - "8001:8000"
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - REDIS_URL=redis://redis:6379
+      - ARTIST_GENRES_PATH=/app/data/artists_genres.json
+      - EVENT_ARTISTS_PATH=/app/data/event_artists.json
+      - ALPHA=0.7
+      - DISLIKE_PENALTY=-0.5
+    volumes:
+      - ../web-scraper/artists_genres.json:/app/data/artists_genres.json:ro
+      - ../web-scraper/event_artists.json:/app/data/event_artists.json:ro
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
