@@ -20,6 +20,8 @@ DATABASE_URL = "${{ Postgres.DATABASE_URL }}"
 # Optional: uncomment if you add Redis service below
 # REDIS_URL = "${{ Redis.REDIS_URL }}"
 
+ML_SERVICE_URL = "${{ ml.SERVICE_URL }}"
+
 [[services]]
 name = "Postgres"
 type = "postgresql"
