@@ -3,7 +3,7 @@ builder = "nixpacks"
 
 [deploy]
 # FastAPI with uvicorn; ensure PORT env var expands
-startCommand = "sh -c \"export PYTHONPATH=/app:. && uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}\""
+startCommand = "sh -c \"uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}\""
 healthcheckPath = "/api/v1/health"
 healthcheckTimeout = 300
 restartPolicyType = "on_failure"
@@ -18,7 +18,6 @@ rootDirectory = "ade-swipe-ml/artist-similarity-matcher/mvp/recommendation-servi
 [services.variables]
 # Python environment
 PYTHONUNBUFFERED = "1"
-PYTHONPATH = "."
 DATABASE_URL = "${{ Postgres.DATABASE_URL }}"
 REDIS_URL = "${{ Redis.REDIS_URL }}"
 # ML service specific
