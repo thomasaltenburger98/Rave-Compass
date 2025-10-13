@@ -131,6 +131,17 @@ class StatsResponse(BaseModel):
     avg_feedbacks_per_user: float
 
 
+# Genre Profile Request/Response Models
+class GenreProfileRequest(BaseModel):
+    user_id: str = Field(..., description="User identifier")
+
+
+class GenreProfileResponse(BaseModel):
+    genreScores: Dict[str, float] = Field(default_factory=dict, description="Genre scores")
+    subgenreScores: Dict[str, float] = Field(default_factory=dict, description="Subgenre scores")
+    facetScores: Dict[str, float] = Field(default_factory=dict, description="Facet scores")
+
+
 # Onboarding Request/Response Models
 class OnboardingStartRequest(BaseModel):
     user_id: str = Field(..., description="User identifier")
@@ -283,6 +294,175 @@ async def get_stats():
         )
     except Exception as e:
         logger.error(f"Error fetching stats: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# ==================== GENRE PROFILE CALCULATION ====================
+
+@app.post("/api/v1/calculate-genre-profile", response_model=GenreProfileResponse)
+async def calculate_genre_profile(request: GenreProfileRequest):
+    """
+    Calculate user's genre/subgenre/facet preference profile based on artist feedbacks.
+
+    Uses Hierarchy-Aware algorithm:
+    - LIKE weight: +1.0 (full contribution)
+    - DISLIKE weight: -0.3 (light penalty)
+    - No multi-genre normalization (full weight for each genre)
+    - Normalize by number of LIKES only
+    - Clip negative scores to 0
+    - Minimum 3 feedbacks required
+
+    Returns all genres/subgenres/facets sorted by score (descending).
+    """
+    try:
+        if not data_loader:
+            raise HTTPException(status_code=503, detail="Service not initialized")
+
+        logger.info(f"[GenreProfile] Calculating profile for user {request.user_id}")
+
+        # Step 1: Get user feedbacks from database
+        feedbacks = data_loader.get_user_feedbacks(request.user_id)
+
+        # Step 2: Cold start check (minimum 3 feedbacks)
+        if len(feedbacks) < 3:
+            logger.info(f"[GenreProfile] Cold start for user {request.user_id}: {len(feedbacks)} feedbacks")
+            return GenreProfileResponse(
+                genreScores={},
+                subgenreScores={},
+                facetScores={}
+            )
+
+        # Step 3: Separate likes and dislikes
+        likes = [f for f in feedbacks if f['action'] == 'LIKE']
+        dislikes = [f for f in feedbacks if f['action'] == 'DISLIKE']
+
+        logger.info(f"[GenreProfile] User {request.user_id}: {len(likes)} likes, {len(dislikes)} dislikes")
+
+        # Step 4: Initialize score accumulators
+        from collections import defaultdict
+        genre_scores = defaultdict(float)
+        subgenre_scores = defaultdict(float)
+        facet_scores = defaultdict(float)
+
+        # Step 5: Process LIKES (full weight +1.0)
+        for feedback in likes:
+            artist_id = feedback['artist_id']
+
+            # Get artist details from database
+            try:
+                data_loader.ensure_connection()
+                with data_loader.conn.cursor() as cur:
+                    # Get genre
+                    cur.execute('''
+                        SELECT g.id
+                        FROM "Artist" a
+                        LEFT JOIN "Genre" g ON a."genreId" = g.id
+                        WHERE a.id = %s
+                    ''', (artist_id,))
+                    genre_result = cur.fetchone()
+                    if genre_result and genre_result[0]:
+                        genre_scores[genre_result[0]] += 1.0
+
+                    # Get subgenres with weights
+                    cur.execute('''
+                        SELECT s.id
+                        FROM "ArtistSubgenre" asg
+                        JOIN "SubGenre" s ON asg."subgenreId" = s.id
+                        WHERE asg."artistId" = %s
+                    ''', (artist_id,))
+                    subgenres = cur.fetchall()
+                    for (subgenre_id,) in subgenres:
+                        subgenre_scores[subgenre_id] += 1.0
+
+                    # Get facets with weights
+                    cur.execute('''
+                        SELECT f.id
+                        FROM "ArtistFacet" af
+                        JOIN "Facet" f ON af."facetId" = f.id
+                        WHERE af."artistId" = %s
+                    ''', (artist_id,))
+                    facets = cur.fetchall()
+                    for (facet_id,) in facets:
+                        facet_scores[facet_id] += 1.0
+
+            except Exception as e:
+                logger.warning(f"[GenreProfile] Error fetching artist {artist_id}: {e}")
+                continue
+
+        # Step 6: Process DISLIKES (light penalty -0.3)
+        for feedback in dislikes:
+            artist_id = feedback['artist_id']
+
+            try:
+                data_loader.ensure_connection()
+                with data_loader.conn.cursor() as cur:
+                    # Get genre
+                    cur.execute('''
+                        SELECT g.id
+                        FROM "Artist" a
+                        LEFT JOIN "Genre" g ON a."genreId" = g.id
+                        WHERE a.id = %s
+                    ''', (artist_id,))
+                    genre_result = cur.fetchone()
+                    if genre_result and genre_result[0]:
+                        genre_scores[genre_result[0]] -= 0.3
+
+                    # Get subgenres
+                    cur.execute('''
+                        SELECT s.id
+                        FROM "ArtistSubgenre" asg
+                        JOIN "SubGenre" s ON asg."subgenreId" = s.id
+                        WHERE asg."artistId" = %s
+                    ''', (artist_id,))
+                    subgenres = cur.fetchall()
+                    for (subgenre_id,) in subgenres:
+                        subgenre_scores[subgenre_id] -= 0.3
+
+                    # Get facets
+                    cur.execute('''
+                        SELECT f.id
+                        FROM "ArtistFacet" af
+                        JOIN "Facet" f ON af."facetId" = f.id
+                        WHERE af."artistId" = %s
+                    ''', (artist_id,))
+                    facets = cur.fetchall()
+                    for (facet_id,) in facets:
+                        facet_scores[facet_id] -= 0.3
+
+            except Exception as e:
+                logger.warning(f"[GenreProfile] Error fetching artist {artist_id}: {e}")
+                continue
+
+        # Step 7: Normalize by number of LIKES
+        normalizer = len(likes) if len(likes) > 0 else 1
+
+        genre_scores_normalized = {g: s / normalizer for g, s in genre_scores.items()}
+        subgenre_scores_normalized = {s: score / normalizer for s, score in subgenre_scores.items()}
+        facet_scores_normalized = {f: score / normalizer for f, score in facet_scores.items()}
+
+        # Step 8: Clip negative scores to 0
+        genre_scores_normalized = {g: max(0.0, s) for g, s in genre_scores_normalized.items()}
+        subgenre_scores_normalized = {s: max(0.0, score) for s, score in subgenre_scores_normalized.items()}
+        facet_scores_normalized = {f: max(0.0, score) for f, score in facet_scores_normalized.items()}
+
+        # Step 9: Sort by value (descending) and return
+        genre_scores_sorted = dict(sorted(genre_scores_normalized.items(), key=lambda x: x[1], reverse=True))
+        subgenre_scores_sorted = dict(sorted(subgenre_scores_normalized.items(), key=lambda x: x[1], reverse=True))
+        facet_scores_sorted = dict(sorted(facet_scores_normalized.items(), key=lambda x: x[1], reverse=True))
+
+        logger.info(f"[GenreProfile] Profile calculated: {len(genre_scores_sorted)} genres, "
+                   f"{len(subgenre_scores_sorted)} subgenres, {len(facet_scores_sorted)} facets")
+
+        return GenreProfileResponse(
+            genreScores=genre_scores_sorted,
+            subgenreScores=subgenre_scores_sorted,
+            facetScores=facet_scores_sorted
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"[GenreProfile] Error calculating profile: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
 

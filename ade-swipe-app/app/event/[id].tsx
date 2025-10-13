@@ -362,17 +362,17 @@ export default function EventDetailsScreen() {
                 }}>
                 <Ionicons
                   name={eventIsLiked ? "heart" : "heart-outline"}
-                  size={20}
+                  size={24}
                   color={eventIsLiked ? 'white' : colors.accent.techno}
                 />
-                <Text style={{
+                {/* <Text style={{
                   color: 'white',
                   fontSize: 16,
                   fontFamily: 'SpaceGrotesk_700Bold',
                   marginLeft: 8,
                 }}>
                   {event.likes || 0}
-                </Text>
+                </Text> */}
               </TouchableOpacity>
 
               {/* Like burst animation */}
@@ -577,14 +577,14 @@ export default function EventDetailsScreen() {
               }}
               disabled={!event.ticketUrl}
             >
-              <Ionicons name="ticket" size={20} color="white" />
+              <Ionicons name="globe" size={20} color="white" />
               <Text style={{
                 color: 'white',
                 fontSize: 16,
                 fontFamily: 'SpaceGrotesk_700Bold',
                 marginLeft: 8,
               }}>
-                Tickets
+                Further Event Infos
               </Text>
             </TouchableOpacity>
           </View>

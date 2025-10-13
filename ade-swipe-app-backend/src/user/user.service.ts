@@ -203,11 +203,14 @@ export class UserService {
       feedback: feedbackData,
     }); */
 
-    // Set mlResponse to empty
-    const mlResponse = {} as UserGenreProfileResponse;
-    mlResponse.genreScores = {};
-    mlResponse.subgenreScores = {};
-    mlResponse.facetScores = {};
+    const mlResponse = await this.mlService.calculateGenreProfile({
+      userId
+    });
+    
+    //const mlResponse = {} as UserGenreProfileResponse;
+    //mlResponse.genreScores = {};
+    //mlResponse.subgenreScores = {};
+    //mlResponse.facetScores = {};
 
     // Save/update UserGenreProfile in database
     const updatedProfile = await this.prisma.userGenreProfile.upsert({

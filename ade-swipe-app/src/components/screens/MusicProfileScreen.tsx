@@ -101,9 +101,8 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
   const renderGenreButton = useCallback((item: { id: string; label: string }) => {
     const isSelected = selectedGenres.includes(item.id);
     return (
-      <Pressable
+      <View
         key={item.id}
-        onPress={() => toggleGenre(item.id)}
         style={{
           backgroundColor: isSelected ? colors.accent.techno : 'rgba(255,255,255,0.1)',
           paddingHorizontal: 20,
@@ -113,6 +112,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
           marginBottom: 12,
           borderWidth: 1,
           borderColor: isSelected ? colors.accent.techno : 'rgba(255,255,255,0.2)',
+          opacity: 0.5,
         }}
       >
         <Text style={{
@@ -122,9 +122,9 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
         }}>
           {item.label}
         </Text>
-      </Pressable>
+      </View>
     );
-  }, [selectedGenres, toggleGenre]);
+  }, [selectedGenres]);
 
   const renderFacetSlider = useCallback((facet: { id: string; label: string; description?: string }) => {
     return (
@@ -137,7 +137,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
         description={facet.description}
         accentColor={colors.accent.techno}
         iconName="musical-notes"
-        disabled={(facets[facet.id] == -1 || facets[facet.id] === undefined) ? true : false}
+        disabled={true}
       />
     );
   }, [facets, setFacet]);
@@ -287,8 +287,29 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
         contentContainerStyle={{ paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
       >
+        {/* Disabled Message */}
+        <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
+          <View style={{
+            backgroundColor: 'rgba(255,255,255,0.08)',
+            borderRadius: 12,
+            padding: 16,
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.1)'
+          }}>
+            <Text style={{
+              color: 'rgba(255,255,255,0.9)',
+              fontSize: 15,
+              fontFamily: 'Inter_500Medium',
+              textAlign: 'center',
+              lineHeight: 22
+            }}>
+              In the future it will be possible to adjust your music preferences.
+            </Text>
+          </View>
+        </View>
+
         {/* Genre Selection */}
-        <View style={{ paddingHorizontal: 24, marginBottom: 32 }}>
+        <View style={{ paddingHorizontal: 24, marginBottom: 32, opacity: 0.5 }}>
           <Text style={{
             color: 'white',
             fontSize: 20,
@@ -329,7 +350,7 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
         </View>
 
         {/* Facet Sliders */}
-        <View style={{ paddingHorizontal: 24, marginBottom: 32 }}>
+        <View style={{ paddingHorizontal: 24, marginBottom: 32, opacity: 0.5 }}>
           <Text style={{
             color: 'white',
             fontSize: 20,
@@ -361,37 +382,12 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
         <View style={{
           paddingHorizontal: 24,
           flexDirection: 'row',
-          gap: 12
+          gap: 12,
+          opacity: 0.5
         }}>
-          {/* Reset Button TODO !! */}
-          {/* <Pressable
-            onPress={handleReset}
-            disabled={isLoading || isLoadingUserProfile}
-            style={{
-              flex: 1,
-              paddingVertical: 16,
-              borderRadius: radii.xl,
-              backgroundColor: 'rgba(255,255,255,0.1)',
-              borderWidth: 1,
-              borderColor: 'rgba(255,255,255,0.2)',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <Text style={{
-              color: 'rgba(255,255,255,0.8)',
-              fontSize: 16,
-              fontFamily: 'Inter_500Medium'
-            }}>
-              Reset
-            </Text>
-          </Pressable> */}
-
           {/* Save Button */}
           <Animated.View style={[{ flex: 2 }, saveButtonStyle]}>
-            <Pressable
-              onPress={handleSave}
-              disabled={selectedGenres.length === 0 || !hasChanges || isLoading || isLoadingUserProfile}
+            <View
               style={{
                 paddingVertical: 16,
                 borderRadius: radii.xl,
@@ -401,24 +397,20 @@ export function MusicProfileScreen({ onSave, onBack }: MusicProfileScreenProps) 
                 flexDirection: 'row'
               }}
             >
-              {(isLoading || isLoadingUserProfile) ? (
-                <ActivityIndicator color="white" size="small" style={{ marginRight: 8 }} />
-              ) : (
-                <Ionicons
-                  name="checkmark-circle"
-                  size={20}
-                  color="white"
-                  style={{ marginRight: 8 }}
-                />
-              )}
+              <Ionicons
+                name="checkmark-circle"
+                size={20}
+                color="white"
+                style={{ marginRight: 8 }}
+              />
               <Text style={{
                 color: 'white',
                 fontSize: 16,
                 fontFamily: 'Inter_600SemiBold'
               }}>
-                {(isLoading || isLoadingUserProfile) ? 'Saving...' : 'Save'}
+                Save
               </Text>
-            </Pressable>
+            </View>
           </Animated.View>
         </View>
       </ScrollView>

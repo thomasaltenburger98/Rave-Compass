@@ -16,7 +16,7 @@ export interface ArtistFeedbackData {
 
 export interface MLGenreProfileRequest {
   userId: string;
-  feedback: ArtistFeedbackData[];
+  //feedback: ArtistFeedbackData[];
 }
 
 export interface MLGenreProfileResponse {
@@ -138,15 +138,15 @@ export class MlService {
   ): Promise<MLGenreProfileResponse> {
     try {
       this.logger.log(
-        `Calculating genre profile for user ${data.userId} with ${data.feedback.length} feedback items`,
+        `Calculating genre profile for user ${data.userId}`,
       );
 
       const response = await firstValueFrom(
         this.httpService.post(
-          `${this.mlServiceUrl}/calculate-genre-profile`,
-          data,
+          `${this.mlServiceUrl}/api/v1/calculate-genre-profile`,
+          { user_id: data.userId },
           {
-            timeout: 30000, // 30 second timeout for ML processing
+            timeout: 10000, // 10 second timeout
             headers: {
               'Content-Type': 'application/json',
             },
@@ -173,7 +173,7 @@ export class MlService {
     }
   }
 
-  async calculateGenreProfile_GPT(
+  /* async calculateGenreProfile_GPT(
     data: MLGenreProfileRequest,
   ): Promise<MLGenreProfileResponse> {
     try {
@@ -223,7 +223,7 @@ export class MlService {
         facetScores: {},
       };
     }
-  }
+  } */
 
   private async queryGPTForGenreProfile(
     likedArtists: string[],

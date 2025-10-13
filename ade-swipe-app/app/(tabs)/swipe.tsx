@@ -23,9 +23,9 @@ const { width, height } = Dimensions.get('window');
 export default function SwipeScreen() {
   console.log('🔄 SwipeScreen RENDERED at:', new Date().toISOString());
 
-  const [swipeThreshold, setSwipeThreshold] = useState(10);
+  const [swipeThreshold, setSwipeThreshold] = useState(60);
   const [swipeCount, setSwipeCount] = useState(0);
-  const { data, isLoading, error, isFetching, refetch } = useFeedQuery({ take: swipeThreshold, skip: 0 });
+  const { data, isLoading, error, isFetching, refetch } = useFeedQuery({ take: 10, skip: 0 });
   const [allItems, setAllItems] = useState<(FeedItem & { key: string })[]>([]);
   const { mutate: submitArtistFeedback } = useArtistFeedbackMutation();
   
@@ -33,12 +33,16 @@ export default function SwipeScreen() {
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const glowAnim = useRef(new Animated.Value(0.8)).current;
 
-  const { hasSwipedBefore, incrementSwipeCount, isLoading: swipeDataLoading } = useSwipeData();
+  const { hasSwipedBefore, totalSwipeCount, incrementSwipeCount, isLoading: swipeDataLoading } = useSwipeData();
   const { setPersonalizedEvents } = useFilterStore();
   const swipeDeckRef = useRef<SwipeDeckRef>(null);
 
   const [showThresholdInfo, setShowThresholdInfo] = useState(false);
   const [isFeedExhausted, setIsFeedExhausted] = useState(false);
+
+  useEffect(() => {
+    setSwipeCount(totalSwipeCount);
+  }, [totalSwipeCount]);
 
   useEffect(() => {
     if (isFeedExhausted && !showThresholdInfo) {
@@ -58,10 +62,10 @@ export default function SwipeScreen() {
     console.log('UPDATED swipe.tsx');
     if (data && !isFetching) {
       const newItems = data.map((f: FeedItem, i: number) => ({ ...f, key: `${f.track.id}-${Date.now()}-${i}` }));
-      if (newItems.length < swipeThreshold && newItems.length > 0) {
+      /* if (newItems.length < swipeThreshold && newItems.length > 0) {
         console.log(`Feed returned only ${newItems.length} items, adjusting swipe threshold accordingly`);
         setSwipeThreshold(newItems.length);
-      }
+      } */
       setAllItems(newItems); 
     }
   }, [data, isFetching]);

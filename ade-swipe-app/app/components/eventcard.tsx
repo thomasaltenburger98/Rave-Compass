@@ -231,46 +231,46 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
             </View>
           )}
 
-          { /* Add to wishlist button */ }
-          <View style={{
-            position: 'absolute',
-            bottom: 0,
-            right: 0,
-            overflow: 'visible', // Allow animation to extend outside container
-          }}>
-            <TouchableOpacity
-              onPress={() => handleLocalLikePress(event)}
-              style={{
-                backgroundColor: hasClash ? 'rgba(255,255,255,0.1)' : (eventIsLiked ? colors.accent.techno : 'rgba(255,255,255,0.1)'),
-                paddingVertical: 8,
-                paddingHorizontal: 12,
-                borderRadius: 16,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                borderWidth: 1,
-                borderColor: hasClash ? '#FF3B30' : (eventIsLiked ? colors.accent.techno : 'rgba(255,255,255,0.2)'),
-                minWidth: 80,
-              }}>
-              {/* Likes count on the left */}
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 8 }}>
-                <Text style={{
-                  color: 'white',
-                  fontSize: 14,
-                  fontFamily: 'Inter_400Regular',
-                  marginLeft: 4,
+            { /* Add to wishlist button */}
+            <View style={{
+              position: 'absolute',
+              bottom: 0,
+              right: 0,
+              overflow: 'visible', // Allow animation to extend outside container
+            }}>
+              <TouchableOpacity
+                onPress={() => handleLocalLikePress(event)}
+                style={{
+                  backgroundColor: hasClash ? 'rgba(255,255,255,0.1)' : (eventIsLiked ? colors.accent.techno : 'rgba(255,255,255,0.1)'),
+                  paddingVertical: 8,
+                  paddingHorizontal: 12,
+                  borderRadius: 16,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderWidth: 1,
+                  borderColor: hasClash ? '#FF3B30' : (eventIsLiked ? colors.accent.techno : 'rgba(255,255,255,0.2)'),
+                  minWidth: 70,
                 }}>
-                  {optimisticLikes}
-                </Text>
-              </View>
-              {/* Like button on the right */}
-              <Ionicons
-                name={eventIsLiked ? "heart" : "heart-outline"}
-                size={24}
-                color={hasClash ? 'white' : (eventIsLiked ? 'white' : colors.accent.techno)}
-              />
-            </TouchableOpacity>
-            
+                {/* Likes count on the left */}
+                {/* <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: 8 }}>
+                  <Text style={{
+                    color: 'white',
+                    fontSize: 14,
+                    fontFamily: 'Inter_400Regular',
+                    marginLeft: 4,
+                  }}>
+                    {optimisticLikes}
+                  </Text>
+                  </View> */}
+                {/* Like button on the right */}
+                <Ionicons
+                  name={eventIsLiked ? "heart" : "heart-outline"}
+                  size={24}
+                  color={hasClash ? 'white' : (eventIsLiked ? 'white' : colors.accent.techno)}
+                />
+              </TouchableOpacity>
+
             {/* Like burst animation */}
             {/* <View style={{
               position: 'absolute',
