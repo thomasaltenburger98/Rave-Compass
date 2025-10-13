@@ -156,6 +156,8 @@ tensorboard_logs/
 
 # Data directories (if they contain large datasets)
 data/
+# Exception: recommendation-service needs its data module for imports
+!artist-similarity-matcher/mvp/recommendation-service/data/
 datasets/
 raw_data/
 processed_data/
