@@ -1,6 +1,234 @@
 import { PrismaClient } from '@prisma/client';
+import * as fs from 'fs';
+import * as path from 'path';
 
 const prisma = new PrismaClient();
+
+// Load JSON data
+interface EventArtistData {
+  [eventId: string]: {
+    event_title: string;
+    event_url: string;
+    artists: Array<{
+      artist_id: string;
+      artist_name: string;
+      artist_url: string;
+    }>;
+  };
+}
+
+interface ArtistGenresData {
+  [artistName: string]: string[];
+}
+
+interface SpotifyArtistData {
+  ade_id: string;
+  ade_name: string;
+  ade_url: string;
+  country_hint: string | null;
+  spotify_id: string;
+  spotify_name: string;
+  spotify_url: string;
+  popularity: number;
+  followers: number;
+  genres: string[];
+  images: Array<{ url: string; height: number; width: number }>;
+}
+
+function loadEventArtists(): EventArtistData {
+  const filePath = path.join(__dirname, 'seed-data/event_artists.json');
+  const data = fs.readFileSync(filePath, 'utf-8');
+  return JSON.parse(data);
+}
+
+function loadArtistGenres(): ArtistGenresData {
+  const filePath = path.join(__dirname, 'seed-data/artists_genres.json');
+  const data = fs.readFileSync(filePath, 'utf-8');
+  return JSON.parse(data);
+}
+
+function loadSpotifyArtists(): SpotifyArtistData[] {
+  const filePath = path.join(__dirname, 'seed-data/artists_with_spotify_all.json');
+  const data = fs.readFileSync(filePath, 'utf-8');
+  return JSON.parse(data);
+}
+
+// Genre mapping from scraped data to our DB structure
+const genreMapping: Record<string, { mainGenre: string; subGenre?: string; facets: string[] }> = {
+  // Techno variants
+  'techno': { mainGenre: 'techno', facets: ['driving', 'dark'] },
+  'minimal techno': { mainGenre: 'techno', subGenre: 'techno.hypnotic', facets: ['minimal', 'hypnotic'] },
+  'dub techno': { mainGenre: 'techno', subGenre: 'techno.hypnotic', facets: ['atmospheric', 'hypnotic'] },
+  'hard techno': { mainGenre: 'techno', subGenre: 'techno.hard', facets: ['dark', 'energetic'] },
+  'melodic techno': { mainGenre: 'techno', subGenre: 'techno.melodic', facets: ['melodic', 'atmospheric'] },
+  'acid techno': { mainGenre: 'acid-techno', subGenre: 'acid-techno.classic', facets: ['energetic', 'classic'] },
+  'industrial techno': { mainGenre: 'techno', subGenre: 'techno.hard', facets: ['dark', 'experimental'] },
+  'tekno': { mainGenre: 'techno', subGenre: 'techno.hard', facets: ['energetic', 'driving'] },
+  'hardcore techno': { mainGenre: 'hard', subGenre: 'hard.hardcore', facets: ['energetic', 'dark'] },
+  'hypertechno': { mainGenre: 'techno', subGenre: 'techno.hard', facets: ['energetic', 'driving'] },
+  'minimalism': { mainGenre: 'techno', subGenre: 'techno.hypnotic', facets: ['minimal', 'hypnotic'] },
+
+  // House variants
+  'house': { mainGenre: 'house', facets: ['groovy'] },
+  'tech house': { mainGenre: 'tech-house', subGenre: 'tech-house.raw', facets: ['groovy', 'driving'] },
+  'deep house': { mainGenre: 'deep-house', subGenre: 'deep-house.soulful', facets: ['melodic', 'groovy'] },
+  'progressive house': { mainGenre: 'progressive-house', subGenre: 'progressive-house.melodic', facets: ['melodic', 'progressive'] },
+  'melodic house': { mainGenre: 'house', subGenre: 'house.deep', facets: ['melodic', 'atmospheric'] },
+  'afro house': { mainGenre: 'house', subGenre: 'house.afro', facets: ['groovy', 'energetic'] },
+  'afro tech': { mainGenre: 'house', subGenre: 'house.afro', facets: ['groovy', 'driving'] },
+  'organic house': { mainGenre: 'deep-house', subGenre: 'deep-house.afro', facets: ['atmospheric', 'groovy'] },
+  'funky house': { mainGenre: 'house', facets: ['groovy', 'energetic'] },
+  'disco house': { mainGenre: 'house', facets: ['groovy', 'classic'] },
+  'hard house': { mainGenre: 'house', facets: ['energetic', 'driving'] },
+  'bass house': { mainGenre: 'house', facets: ['energetic', 'dark'] },
+  'chicago house': { mainGenre: 'house', facets: ['classic', 'groovy'] },
+  'french house': { mainGenre: 'house', facets: ['groovy', 'melodic'] },
+  'future house': { mainGenre: 'house', facets: ['melodic', 'energetic'] },
+  'g-house': { mainGenre: 'house', facets: ['groovy', 'dark'] },
+  'latin house': { mainGenre: 'house', subGenre: 'house.afro', facets: ['groovy', 'energetic'] },
+  'lo-fi house': { mainGenre: 'house', facets: ['atmospheric', 'minimal'] },
+  'slap house': { mainGenre: 'house', facets: ['energetic', 'driving'] },
+  'stutter house': { mainGenre: 'house', facets: ['experimental', 'groovy'] },
+  'tribal house': { mainGenre: 'house', subGenre: 'house.afro', facets: ['groovy', 'energetic'] },
+  'tropical house': { mainGenre: 'house', facets: ['melodic', 'atmospheric'] },
+  'electro house': { mainGenre: 'house', facets: ['energetic', 'anthemic'] },
+  'big room': { mainGenre: 'house', facets: ['anthemic', 'energetic'] },
+  'hip house': { mainGenre: 'house', facets: ['groovy', 'classic'] },
+  'acid house': { mainGenre: 'house', facets: ['classic', 'energetic'] },
+
+  // Drum & Bass
+  'drum and bass': { mainGenre: 'dnb', facets: ['energetic', 'rolling'] },
+  'liquid funk': { mainGenre: 'dnb', subGenre: 'dnb.liquid', facets: ['melodic', 'rolling'] },
+  'neurofunk': { mainGenre: 'dnb', subGenre: 'dnb.neuro', facets: ['dark', 'driving'] },
+  'jungle': { mainGenre: 'breakbeat', subGenre: 'breakbeat.jungle', facets: ['energetic', 'classic'] },
+  'bassline': { mainGenre: 'dnb', facets: ['energetic', 'groovy'] },
+  'drumstep': { mainGenre: 'dnb', facets: ['energetic', 'driving'] },
+
+  // Trance
+  'trance': { mainGenre: 'trance', facets: ['uplifting', 'melodic'] },
+  'progressive trance': { mainGenre: 'trance', subGenre: 'trance.progressive', facets: ['melodic', 'progressive'] },
+  'uplifting trance': { mainGenre: 'trance', subGenre: 'trance.uplifting', facets: ['uplifting', 'anthemic'] },
+  'psytrance': { mainGenre: 'trance', subGenre: 'trance.psy', facets: ['energetic', 'hypnotic'] },
+
+  // Hard Dance
+  'hardstyle': { mainGenre: 'hard', subGenre: 'hard.euphoric', facets: ['energetic', 'anthemic'] },
+  'hardcore': { mainGenre: 'hard', subGenre: 'hard.hardcore', facets: ['energetic', 'dark'] },
+  'frenchcore': { mainGenre: 'hard', subGenre: 'hard.hardcore', facets: ['energetic', 'driving'] },
+  'gabber': { mainGenre: 'hard', subGenre: 'hard.hardcore', facets: ['energetic', 'dark'] },
+  'happy hardcore': { mainGenre: 'hard', subGenre: 'hard.euphoric', facets: ['uplifting', 'energetic'] },
+  'speedcore': { mainGenre: 'hard', subGenre: 'hard.hardcore', facets: ['energetic', 'dark'] },
+
+  // Bass Music
+  'dubstep': { mainGenre: 'dnb', facets: ['dark', 'energetic'] },
+  'riddim': { mainGenre: 'dnb', facets: ['dark', 'minimal'] },
+  'deathstep': { mainGenre: 'dnb', facets: ['dark', 'energetic'] },
+  'bass music': { mainGenre: 'dnb', facets: ['dark', 'energetic'] },
+  'melodic bass': { mainGenre: 'dnb', facets: ['melodic', 'energetic'] },
+  'future bass': { mainGenre: 'dnb', facets: ['melodic', 'energetic'] },
+
+  // Electro
+  'electro': { mainGenre: 'electro', subGenre: 'electro.classic', facets: ['classic', 'groovy'] },
+  'electroclash': { mainGenre: 'electro', facets: ['energetic', 'classic'] },
+  'ebm': { mainGenre: 'electro', facets: ['dark', 'energetic'] },
+  'industrial': { mainGenre: 'electro', facets: ['dark', 'experimental'] },
+
+  // Ambient & Experimental
+  'ambient': { mainGenre: 'ambient', subGenre: 'ambient.organic', facets: ['atmospheric', 'experimental'] },
+  'idm': { mainGenre: 'ambient', facets: ['experimental', 'atmospheric'] },
+  'experimental': { mainGenre: 'ambient', facets: ['experimental', 'atmospheric'] },
+  'avant-garde': { mainGenre: 'ambient', facets: ['experimental', 'atmospheric'] },
+  'downtempo': { mainGenre: 'ambient', facets: ['atmospheric', 'groovy'] },
+  'glitch': { mainGenre: 'ambient', facets: ['experimental', 'minimal'] },
+  'lo-fi beats': { mainGenre: 'ambient', facets: ['atmospheric', 'minimal'] },
+  'dub': { mainGenre: 'ambient', facets: ['atmospheric', 'groovy'] },
+
+  // Breakbeat & UK styles
+  'breakbeat': { mainGenre: 'breakbeat', facets: ['energetic', 'groovy'] },
+  'uk garage': { mainGenre: 'breakbeat', facets: ['groovy', 'classic'] },
+  'uk funky': { mainGenre: 'breakbeat', facets: ['groovy', 'energetic'] },
+  'grime': { mainGenre: 'breakbeat', facets: ['dark', 'energetic'] },
+  'uk grime': { mainGenre: 'breakbeat', facets: ['dark', 'energetic'] },
+  'footwork': { mainGenre: 'breakbeat', facets: ['energetic', 'experimental'] },
+  '3 step': { mainGenre: 'breakbeat', facets: ['groovy', 'energetic'] },
+
+  // Club styles
+  'jersey club': { mainGenre: 'breakbeat', facets: ['energetic', 'groovy'] },
+  'baltimore club': { mainGenre: 'breakbeat', facets: ['energetic', 'groovy'] },
+  'philly club': { mainGenre: 'breakbeat', facets: ['energetic', 'groovy'] },
+  'ballroom vogue': { mainGenre: 'house', facets: ['groovy', 'energetic'] },
+
+  // Disco & Funk
+  'disco': { mainGenre: 'house', facets: ['groovy', 'classic'] },
+  'nu disco': { mainGenre: 'house', facets: ['groovy', 'classic'] },
+  'italo disco': { mainGenre: 'house', facets: ['melodic', 'classic'] },
+  'italo dance': { mainGenre: 'house', facets: ['energetic', 'classic'] },
+  'funk melody': { mainGenre: 'house', facets: ['groovy', 'melodic'] },
+
+  // Synthwave & Retro
+  'synthwave': { mainGenre: 'electro', facets: ['melodic', 'atmospheric'] },
+  'synthpop': { mainGenre: 'electro', facets: ['melodic', 'uplifting'] },
+  'darkwave': { mainGenre: 'electro', facets: ['dark', 'atmospheric'] },
+  'cold wave': { mainGenre: 'electro', facets: ['dark', 'atmospheric'] },
+  'post-punk': { mainGenre: 'electro', facets: ['dark', 'experimental'] },
+  'witch house': { mainGenre: 'ambient', facets: ['dark', 'atmospheric'] },
+
+  // Latin & Global
+  'moombahton': { mainGenre: 'house', facets: ['groovy', 'energetic'] },
+  'brazilian bass': { mainGenre: 'house', facets: ['energetic', 'groovy'] },
+  'brazilian trap': { mainGenre: 'house', facets: ['dark', 'energetic'] },
+  'dembow belico': { mainGenre: 'house', facets: ['energetic', 'groovy'] },
+  'neoperreo': { mainGenre: 'house', facets: ['experimental', 'groovy'] },
+  'techengue': { mainGenre: 'house', facets: ['groovy', 'energetic'] },
+  'amapiano': { mainGenre: 'house', subGenre: 'house.afro', facets: ['groovy', 'melodic'] },
+  'gqom': { mainGenre: 'house', subGenre: 'house.afro', facets: ['dark', 'minimal'] },
+  'afro soul': { mainGenre: 'house', subGenre: 'house.afro', facets: ['melodic', 'groovy'] },
+
+  // Bass & Urban
+  'dancehall': { mainGenre: 'breakbeat', facets: ['groovy', 'energetic'] },
+  'phonk': { mainGenre: 'breakbeat', facets: ['dark', 'groovy'] },
+  'drift phonk': { mainGenre: 'breakbeat', facets: ['dark', 'energetic'] },
+  'miami bass': { mainGenre: 'house', facets: ['energetic', 'groovy'] },
+
+  // Indie & Alternative
+  'indie dance': { mainGenre: 'house', facets: ['melodic', 'groovy'] },
+  'indie soul': { mainGenre: 'house', facets: ['melodic', 'atmospheric'] },
+  'chinese indie': { mainGenre: 'ambient', facets: ['experimental', 'atmospheric'] },
+  'neo-psychedelic': { mainGenre: 'ambient', facets: ['experimental', 'atmospheric'] },
+
+  // EDM & Pop
+  'edm': { mainGenre: 'house', facets: ['anthemic', 'energetic'] },
+  'electronic': { mainGenre: 'house', facets: ['melodic', 'groovy'] },
+  'electronica': { mainGenre: 'ambient', facets: ['atmospheric', 'experimental'] },
+  'eurodance': { mainGenre: 'house', facets: ['anthemic', 'energetic'] },
+  'europop': { mainGenre: 'house', facets: ['uplifting', 'melodic'] },
+  'hi-nrg': { mainGenre: 'house', facets: ['energetic', 'uplifting'] },
+  'hyperpop': { mainGenre: 'house', facets: ['experimental', 'energetic'] },
+  'nightcore': { mainGenre: 'house', facets: ['energetic', 'uplifting'] },
+
+  // Other
+  'bounce': { mainGenre: 'house', facets: ['energetic', 'groovy'] },
+  'melbourne bounce': { mainGenre: 'house', facets: ['energetic', 'driving'] },
+  'freestyle': { mainGenre: 'house', facets: ['groovy', 'classic'] },
+  'chillstep': { mainGenre: 'ambient', facets: ['atmospheric', 'melodic'] },
+  'electro corridos': { mainGenre: 'house', facets: ['experimental', 'groovy'] },
+  'epadunk': { mainGenre: 'house', facets: ['groovy', 'energetic'] },
+  'private school piano': { mainGenre: 'ambient', facets: ['melodic', 'atmospheric'] },
+};
+
+// Helper function to normalize artist names for better matching
+function normalizeArtistName(name: string): string {
+  return name
+    // Remove leading dots
+    .replace(/^\.+/, '')
+    // Remove country codes like (DE), (NL), etc.
+    .replace(/\s*\([A-Z]{2}\)\s*$/i, '')
+    // Remove role descriptions like (Artist, DE), (DJ / Producer, DE), etc.
+    .replace(/\s*\((Artist|DJ|Producer|Live|DJ \/ Producer)[^)]*\)\s*$/i, '')
+    // Remove extra whitespace
+    .trim()
+    // Convert to lowercase for case-insensitive matching
+    .toLowerCase();
+}
 
 async function importAllData() {
   console.log('🎵 Starting complete data import/update for production...');
@@ -36,812 +264,191 @@ async function importAllData() {
   const subgenreMap = Object.fromEntries(subgenres.map(sg => [sg.id, sg]));
   const facetMap = Object.fromEntries(facets.map(f => [f.id, f]));
 
-  // ALL artists from seed.ts (complete data)
-  const artistData = [
-    // Techno Artists
-    {
-      name: 'Charlotte de Witte',
-      genreId: 'techno',
-      image: 'https://example.com/charlotte.jpg',
-      soundcloudUrl: 'https://soundcloud.com/charlottedewittemusic',
-      spotifyId: '1lJhME1ZpzsEa5M0wW6Mso',
-      subgenres: [
-        { subgenreId: 'techno.peak', weight: 1.0 },
-        { subgenreId: 'techno.hard', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'dark', weight: 1.0 },
-        { facetId: 'driving', weight: 0.5 },
-        { facetId: 'no-vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Amelie Lens',
-      genreId: 'techno',
-      soundcloudUrl: 'https://soundcloud.com/AMELIELENS',
-      spotifyId: '5Ho1vKl1Uz8bJlk4vbmvmf',
-      subgenres: [
-        { subgenreId: 'techno.peak', weight: 1.0 },
-        { subgenreId: 'techno.hard', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'energetic', weight: 1.0 },
-        { facetId: 'driving', weight: 0.5 },
-        { facetId: 'no-vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Adam Beyer',
-      genreId: 'techno',
-      spotifyId: '1btv9qmIpbp7q1ixCYNdHu',
-      subgenres: [
-        { subgenreId: 'techno.peak', weight: 1.0 },
-        { subgenreId: 'techno.hard', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'driving', weight: 1.0 },
-        { facetId: 'dark', weight: 0.5 },
-        { facetId: 'energetic', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Black Coffee',
-      genreId: 'house',
-      spotifyId: '6wMr4zKPrrR0UVz08WtUWc',
-      subgenres: [
-        { subgenreId: 'house.afro', weight: 1.0 },
-        { subgenreId: 'house.deep', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'groovy', weight: 1.0 },
-        { facetId: 'vocals', weight: 0.5 },
-        { facetId: 'melodic', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Carl Craig',
-      genreId: 'techno',
-      spotifyId: '17dbJyUCrxh4I7iyUrjaHU',
-      subgenres: [
-        { subgenreId: 'techno.melodic', weight: 1.0 },
-        { subgenreId: 'techno.hypnotic', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'experimental', weight: 1.0 },
-        { facetId: 'classic', weight: 0.5 },
-        { facetId: 'melodic', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Chris Liebing',
-      genreId: 'techno',
-      spotifyId: '21444lX8gpmOX36icLmbFI',
-      subgenres: [
-        { subgenreId: 'techno.hard', weight: 1.0 },
-        { subgenreId: 'techno.hypnotic', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'dark', weight: 1.0 },
-        { facetId: 'driving', weight: 0.5 },
-        { facetId: 'minimal', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Dave Clarke',
-      genreId: 'techno',
-      spotifyId: '6Fr9aJBxyMOkTFF0b9JZrQ',
-      subgenres: [
-        { subgenreId: 'techno.hard', weight: 1.0 },
-        { subgenreId: 'techno.peak', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'dark', weight: 1.0 },
-        { facetId: 'driving', weight: 0.5 },
-        { facetId: 'classic', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Don Diablo',
-      genreId: 'house',
-      spotifyId: '1l2ekx5skC4gJH8djERwh1',
-      subgenres: [
-        { subgenreId: 'house.progressive', weight: 1.0 },
-        { subgenreId: 'progressive-house.melodic', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'uplifting', weight: 1.0 },
-        { facetId: 'anthemic', weight: 0.5 },
-        { facetId: 'vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Dubfire',
-      genreId: 'techno',
-      spotifyId: '3bVYqr2NfmwmL4YJisWhJI',
-      subgenres: [
-        { subgenreId: 'techno.hypnotic', weight: 1.0 },
-        { subgenreId: 'minimal-techno.hypnotic', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'dark', weight: 1.0 },
-        { facetId: 'minimal', weight: 0.5 },
-        { facetId: 'hypnotic', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'DVS1',
-      genreId: 'techno',
-      spotifyId: '2xrOogbM0l6NzOSp4zZ3IP',
-      subgenres: [
-        { subgenreId: 'techno.hypnotic', weight: 1.0 },
-        { subgenreId: 'techno.hard', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'dark', weight: 1.0 },
-        { facetId: 'hypnotic', weight: 0.5 },
-        { facetId: 'minimal', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Enrico Sangiuliano',
-      genreId: 'techno',
-      spotifyId: '1u7DsNFbakULvxnDGtMm90',
-      subgenres: [
-        { subgenreId: 'techno.peak', weight: 1.0 },
-        { subgenreId: 'techno.melodic', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'melodic', weight: 1.0 },
-        { facetId: 'driving', weight: 0.5 },
-        { facetId: 'energetic', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'I Hate Models',
-      genreId: 'techno',
-      spotifyId: '0KqSULB80ft2H3aFg6kJmN',
-      subgenres: [
-        { subgenreId: 'techno.hard', weight: 1.0 },
-        { subgenreId: 'techno.melodic', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'dark', weight: 1.0 },
-        { facetId: 'energetic', weight: 0.5 },
-        { facetId: 'emotional', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Ilario Alicante',
-      genreId: 'techno',
-      spotifyId: '4dCGOzY3HL7dZnQ8XU7DDD',
-      subgenres: [
-        { subgenreId: 'techno.peak', weight: 1.0 },
-        { subgenreId: 'techno.melodic', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'groovy', weight: 1.0 },
-        { facetId: 'driving', weight: 0.5 },
-        { facetId: 'melodic', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Jamie Jones',
-      genreId: 'house',
-      spotifyId: '4admDxmnri5Zco0xYrJ0ji',
-      subgenres: [
-        { subgenreId: 'house.tech', weight: 1.0 },
-        { subgenreId: 'tech-house.raw', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'groovy', weight: 1.0 },
-        { facetId: 'vocals', weight: 0.5 },
-        { facetId: 'minimal', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Jan Blomqvist',
-      genreId: 'techno',
-      spotifyId: '5wMlMjOLeJfS5DfxqGfm83',
-      subgenres: [
-        { subgenreId: 'techno.melodic', weight: 1.0 },
-        { subgenreId: 'progressive-house.melodic', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'melodic', weight: 1.0 },
-        { facetId: 'vocals', weight: 0.5 },
-        { facetId: 'emotional', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Ben Klock',
-      genreId: 'techno',
-      spotifyId: '1vJHfCreWAS46V8RZ67ojo',
-      subgenres: [
-        { subgenreId: 'techno.hypnotic', weight: 1.0 },
-        { subgenreId: 'techno.hard', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'dark', weight: 1.0 },
-        { facetId: 'minimal', weight: 0.5 },
-        { facetId: 'driving', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Andrea Oliva',
-      genreId: 'house',
-      spotifyId: '6oqv4rbOMlOZNOUoDFgBSp',
-      subgenres: [
-        { subgenreId: 'house.progressive', weight: 1.0 },
-        { subgenreId: 'house.deep', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'groovy', weight: 1.0 },
-        { facetId: 'melodic', weight: 0.5 },
-        { facetId: 'driving', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Agents of Time',
-      genreId: 'techno',
-      spotifyId: '6Jbyd4qzEtbFtswZP1o6Ht',
-      subgenres: [
-        { subgenreId: 'techno.melodic', weight: 1.0 },
-        { subgenreId: 'progressive-house.melodic', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'melodic', weight: 1.0 },
-        { facetId: 'atmospheric', weight: 0.5 },
-        { facetId: 'hypnotic', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Camelphat',
-      genreId: 'house',
-      spotifyId: '240wlM8vDrf6S4zCyzGj2W',
-      subgenres: [
-        { subgenreId: 'house.progressive', weight: 1.0 },
-        { subgenreId: 'house.tech', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'melodic', weight: 1.0 },
-        { facetId: 'vocals', weight: 0.5 },
-        { facetId: 'anthemic', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'East End Dubs',
-      genreId: 'tech-house',
-      spotifyId: '5nw8Cj9x9XXKDuuNhl5mF7',
-      subgenres: [
-        { subgenreId: 'tech-house.minimal', weight: 1.0 },
-        { subgenreId: 'house.tech', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'minimal', weight: 1.0 },
-        { facetId: 'groovy', weight: 0.5 },
-        { facetId: 'rolling', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Tale of Us',
-      genreId: 'techno',
-      soundcloudUrl: 'https://soundcloud.com/taleofus',
-      spotifyId: '1UL813H5aj3e8ekE5RqWqc',
-      subgenres: [
-        { subgenreId: 'techno.melodic', weight: 1.0 },
-        { subgenreId: 'house.progressive', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'melodic', weight: 1.0 },
-        { facetId: 'atmospheric', weight: 0.5 },
-        { facetId: 'no-vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Stephan Bodzin',
-      genreId: 'techno',
-      soundcloudUrl: 'https://soundcloud.com/stephanbodzin',
-      spotifyId: '2nq2BeSbzExGAv3Y4HgUf7',
-      subgenres: [
-        { subgenreId: 'techno.melodic', weight: 1.0 },
-        { subgenreId: 'techno.hypnotic', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'melodic', weight: 1.0 },
-        { facetId: 'atmospheric', weight: 0.5 },
-        { facetId: 'minimal', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Fisher',
-      genreId: 'house',
-      soundcloudUrl: 'https://soundcloud.com/fish-tales',
-      spotifyId: '1VJ0briNOlXRtJUAzoUJdt',
-      subgenres: [
-        { subgenreId: 'house.tech', weight: 1.0 },
-      ],
-      facets: [
-        { facetId: 'groovy', weight: 1.0 },
-        { facetId: 'energetic', weight: 0.5 },
-        { facetId: 'vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Chris Lake',
-      genreId: 'house',
-      soundcloudUrl: 'https://soundcloud.com/chrislake',
-      spotifyId: '5Igpc9iLZ3YGtKeYfSrrOE',
-      subgenres: [
-        { subgenreId: 'house.tech', weight: 1.0 },
-        { subgenreId: 'house.progressive', weight: 0.25 },
-      ],
-      facets: [
-        { facetId: 'groovy', weight: 1.0 },
-        { facetId: 'vocals', weight: 0.5 },
-        { facetId: 'anthemic', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Eric Prydz',
-      genreId: 'house',
-      subgenres: [
-        { subgenreId: 'house.progressive', weight: 1.0 },
-        { subgenreId: 'techno.melodic', weight: 0.5 },
-      ],
-      spotifyId: '5sm0jQ1mq0dusiLtDJ2b4R',
-      facets: [
-        { facetId: 'melodic', weight: 1.0 },
-        { facetId: 'atmospheric', weight: 0.5 },
-        { facetId: 'no-vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Solomun',
-      genreId: 'house',
-      spotifyId: '5wJK4kQAkVGjqM9x46KQOC',
-      subgenres: [
-        { subgenreId: 'house.deep', weight: 1.0 },
-        { subgenreId: 'techno.melodic', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'melodic', weight: 1.0 },
-        { facetId: 'groovy', weight: 0.5 },
-        { facetId: 'vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Sub Focus',
-      genreId: 'dnb',
-      subgenres: [
-        { subgenreId: 'dnb.neuro', weight: 1.0 },
-        { subgenreId: 'dnb.dancefloor', weight: 0.5 },
-      ],
-      spotifyId: '0QaSiI5TLA4N7mcsdxShDO',
-      facets: [
-        { facetId: 'dark', weight: 1.0 },
-        { facetId: 'energetic', weight: 0.5 },
-        { facetId: 'no-vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Netsky',
-      genreId: 'dnb',
-      subgenres: [
-        { subgenreId: 'dnb.liquid', weight: 1.0 },
-      ],
-      spotifyId: '5TgQ66WuWkoQ2xYxaSTnVP',
-      facets: [
-        { facetId: 'melodic', weight: 1.0 },
-        { facetId: 'vocals', weight: 0.5 },
-        { facetId: 'anthemic', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Noisia',
-      genreId: 'dnb',
-      subgenres: [
-        { subgenreId: 'dnb.neuro', weight: 1.0 },
-      ],
-      facets: [
-        { facetId: 'dark', weight: 1.0 },
-        { facetId: 'minimal', weight: 0.5 },
-        { facetId: 'no-vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'LTJ Bukem',
-      genreId: 'dnb',
-      subgenres: [
-        { subgenreId: 'dnb.liquid', weight: 1.0 },
-      ],
-      facets: [
-        { facetId: 'melodic', weight: 1.0 },
-        { facetId: 'atmospheric', weight: 0.5 },
-        { facetId: 'no-vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Armin van Buuren',
-      genreId: 'trance',
-      soundcloudUrl: 'https://soundcloud.com/arminvanbuuren/sets/a-state-of-trance-ibiza-2025',
-      spotifyId: '0SfsnGyD8FpIN4U4WCkBZ5',
-      subgenres: [
-        { subgenreId: 'trance.uplifting', weight: 1.0 },
-        { subgenreId: 'trance.progressive', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'uplifting', weight: 1.0 },
-        { facetId: 'anthemic', weight: 0.5 },
-        { facetId: 'vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Above & Beyond',
-      genreId: 'trance',
-      subgenres: [
-        { subgenreId: 'trance.progressive', weight: 1.0 },
-        { subgenreId: 'trance.uplifting', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'melodic', weight: 1.0 },
-        { facetId: 'uplifting', weight: 0.5 },
-        { facetId: 'vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Vini Vici',
-      genreId: 'trance',
-      subgenres: [
-        { subgenreId: 'trance.psy', weight: 1.0 },
-      ],
-      facets: [
-        { facetId: 'energetic', weight: 1.0 },
-        { facetId: 'driving', weight: 0.5 },
-        { facetId: 'no-vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Headhunterz',
-      genreId: 'hard',
-      subgenres: [
-        { subgenreId: 'hard.euphoric', weight: 1.0 },
-      ],
-      spotifyId: '6C0KWmCdqrLU2LzzWBPbOy',
-      facets: [
-        { facetId: 'uplifting', weight: 1.0 },
-        { facetId: 'anthemic', weight: 0.5 },
-        { facetId: 'vocals', weight: 0.25 },
-      ],
-    },
-    {
-      name: 'Radical Redemption',
-      genreId: 'hard',
-      subgenres: [
-        { subgenreId: 'hard.raw', weight: 1.0 },
-        { subgenreId: 'hard.hardcore', weight: 0.5 },
-      ],
-      facets: [
-        { facetId: 'dark', weight: 1.0 },
-        { facetId: 'energetic', weight: 0.5 },
-        { facetId: 'no-vocals', weight: 0.25 },
-      ],
-    },
-  ];
+  // Load JSON data
+  console.log('📥 Loading data from JSON files...');
+  const eventArtistsData = loadEventArtists();
+  const artistGenresData = loadArtistGenres();
+  const spotifyArtists = loadSpotifyArtists();
+  console.log(`✅ Loaded ${Object.keys(eventArtistsData).length} events, ${Object.keys(artistGenresData).length} artists, ${spotifyArtists.length} Spotify records`);
 
-  // ALL events from seed.ts
-  const eventData = [
-    {
-      name: 'Awakenings ADE 2025 - Techno Night',
-      city: 'Amsterdam',
-      venue: 'Gashouder',
-      startAt: new Date('2025-10-23T22:00:00Z'),
-      endAt: new Date('2025-10-24T07:00:00Z'),
-      ticketUrl: 'https://awakenings.com/ade',
-      lineup: ['Charlotte de Witte', 'Amelie Lens', 'Tale of Us'],
-      likes: 10,
-      latitude: 52.3861,
-      longitude: 4.8776,
-    },
-    {
-      name: 'ADE Techno Icons Night',
-      city: 'Amsterdam',
-      venue: 'Warehouse Elementenstraat',
-      startAt: new Date('2025-10-23T20:00:00Z'),
-      endAt: new Date('2025-10-24T05:00:00Z'),
-      ticketUrl: 'https://ade.nl/techno-icons',
-      lineup: ['Adam Beyer', 'Ben Klock', 'Chris Liebing', 'DVS1'],
-      likes: 48,
-      latitude: 52.3865,
-      longitude: 4.8422,
-    },
-    {
-      name: 'ADE Melodic & Progressive Showcase',
-      city: 'Amsterdam',
-      venue: 'Paradiso',
-      startAt: new Date('2025-10-24T19:00:00Z'),
-      endAt: new Date('2025-10-25T04:30:00Z'),
-      ticketUrl: 'https://ade.nl/melodic-progressive',
-      lineup: ['Agents of Time', 'Enrico Sangiuliano'],
-      likes: 52,
-      latitude: 52.3638,
-      longitude: 4.8835,
-    },
-    {
-      name: 'ADE House & Groove Session',
-      city: 'Amsterdam',
-      venue: 'Shelter',
-      startAt: new Date('2025-10-25T18:00:00Z'),
-      endAt: new Date('2025-10-26T02:00:00Z'),
-      ticketUrl: 'https://ade.nl/house-groove',
-      lineup: ['Black Coffee', 'Jamie Jones', 'Camelphat'],
-      likes: 44,
-      latitude: 52.3840,
-      longitude: 4.9003,
-    },
-    {
-      name: 'ADE Underground Assault',
-      city: 'Amsterdam',
-      venue: 'Underground Bunker',
-      startAt: new Date('2025-10-26T22:00:00Z'),
-      endAt: new Date('2025-10-27T07:00:00Z'),
-      ticketUrl: 'https://ade.nl/underground-assault',
-      lineup: ['I Hate Models', 'Dubfire'],
-      likes: 41,
-      latitude: 52.3598,
-      longitude: 4.8856,
-    },
-    {
-      name: 'ADE Legends & Classics',
-      city: 'Amsterdam',
-      venue: 'Melkweg',
-      startAt: new Date('2025-10-24T21:00:00Z'),
-      endAt: new Date('2025-10-25T05:30:00Z'),
-      ticketUrl: 'https://ade.nl/legends-classics',
-      lineup: ['Carl Craig', 'Dave Clarke', 'Andrea Oliva'],
-      likes: 46,
-      latitude: 52.3635,
-      longitude: 4.8811,
-    },
-    {
-      name: 'ADE Fusion Marathon',
-      city: 'Amsterdam',
-      venue: 'Gashouder',
-      startAt: new Date('2025-10-25T14:00:00Z'),
-      endAt: new Date('2025-10-25T23:00:00Z'),
-      ticketUrl: 'https://ade.nl/fusion-marathon',
-      lineup: ['Don Diablo', 'Jan Blomqvist', 'East End Dubs', 'Ilario Alicante'],
-      likes: 50,
-      latitude: 52.3861,
-      longitude: 4.8776,
-    },
-    {
-      name: 'Liquid DnB Sessions',
-      city: 'Amsterdam',
-      venue: 'Melkweg',
-      startAt: new Date('2025-10-24T20:00:00Z'),
-      endAt: new Date('2025-10-25T03:00:00Z'),
-      ticketUrl: 'https://liquid-sessions.com',
-      lineup: ['Netsky', 'LTJ Bukem'],
-      likes: 20,
-      latitude: 52.3635,
-      longitude: 4.8811,
-    },
-    {
-      name: 'Neuro DnB Underground',
-      city: 'Amsterdam',
-      venue: 'Shelter',
-      startAt: new Date('2025-10-25T23:00:00Z'),
-      endAt: new Date('2025-10-26T06:00:00Z'),
-      ticketUrl: 'https://neuro-underground.com',
-      lineup: ['Sub Focus', 'Noisia'],
-      likes: 30,
-      latitude: 52.3840,
-      longitude: 4.9003,
-    },
-    {
-      name: 'Progressive House Journey',
-      city: 'Amsterdam',
-      venue: 'Paradiso',
-      startAt: new Date('2025-10-24T21:00:00Z'),
-      endAt: new Date('2025-10-25T05:00:00Z'),
-      ticketUrl: 'https://progressive-journey.com',
-      lineup: ['Eric Prydz', 'Solomun'],
-      likes: 45,
-      latitude: 52.3638,
-      longitude: 4.8835,
-    },
-    {
-      name: 'Trance Classics',
-      city: 'Amsterdam',
-      venue: 'AFAS Live',
-      startAt: new Date('2025-10-26T20:00:00Z'),
-      endAt: new Date('2025-10-27T04:00:00Z'),
-      ticketUrl: 'https://trance-classics.com',
-      lineup: ['Armin van Buuren', 'Above & Beyond'],
-      likes: 55,
-      latitude: 52.3122,
-      longitude: 4.9371,
-    },
-    {
-      name: 'Hard Dance Madness',
-      city: 'Amsterdam',
-      venue: 'Ziggo Dome',
-      startAt: new Date('2025-10-27T19:00:00Z'),
-      endAt: new Date('2025-10-28T03:00:00Z'),
-      ticketUrl: 'https://hard-dance.com',
-      lineup: ['Headhunterz', 'Radical Redemption'],
-      likes: 60,
-      latitude: 52.3134,
-      longitude: 4.9370,
-    },
-    {
-      name: 'Spring Festival Opening - Electronic Awakening',
-      city: 'Graz',
-      venue: 'Stadthalle Graz',
-      startAt: new Date('2025-09-21T22:00:00Z'),
-      endAt: new Date('2025-09-22T05:00:00Z'),
-      ticketUrl: 'https://springfestival-graz.at/opening',
-      lineup: ['Eric Prydz', 'Solomun', 'Tale of Us'],
-      likes: 42,
-      latitude: 47.0707,
-      longitude: 15.4395,
-    },
-    {
-      name: 'Spring Techno Night',
-      city: 'Graz',
-      venue: 'Dom im Berg',
-      startAt: new Date('2025-09-21T22:00:00Z'),
-      endAt: new Date('2025-09-22T06:00:00Z'),
-      ticketUrl: 'https://springfestival-graz.at/techno',
-      lineup: ['Charlotte de Witte', 'Amelie Lens', 'Stephan Bodzin'],
-      likes: 38,
-      latitude: 47.0738,
-      longitude: 15.4357,
-    },
-    {
-      name: 'Liquid Spring - DnB Sessions',
-      city: 'Graz',
-      venue: 'Orpheum',
-      startAt: new Date('2025-09-22T14:00:00Z'),
-      endAt: new Date('2025-09-22T21:00:00Z'),
-      ticketUrl: 'https://springfestival-graz.at/dnb',
-      lineup: ['Netsky', 'LTJ Bukem'],
-      likes: 28,
-      latitude: 47.0707,
-      longitude: 15.4395,
-    },
-    {
-      name: 'Spring House Garden',
-      city: 'Graz',
-      venue: 'Stadtpark Open Air',
-      startAt: new Date('2025-09-22T10:00:00Z'),
-      endAt: new Date('2025-09-22T17:00:00Z'),
-      ticketUrl: 'https://springfestival-graz.at/house',
-      lineup: ['Fisher', 'Chris Lake'],
-      likes: 33,
-      latitude: 47.0655,
-      longitude: 15.4490,
-    },
-    {
-      name: 'Trance Spring Euphoria',
-      city: 'Graz',
-      venue: 'Helmut List Halle',
-      startAt: new Date('2025-09-22T18:00:00Z'),
-      endAt: new Date('2025-09-23T02:00:00Z'),
-      ticketUrl: 'https://springfestival-graz.at/trance',
-      lineup: ['Armin van Buuren', 'Above & Beyond', 'Vini Vici'],
-      likes: 45,
-      latitude: 47.0590,
-      longitude: 15.4541,
-    },
-    {
-      name: 'Spring Festival Finale - Hard Energy',
-      city: 'Graz',
-      venue: 'Merkur Arena',
-      startAt: new Date('2025-09-22T20:00:00Z'),
-      endAt: new Date('2025-09-23T03:00:00Z'),
-      ticketUrl: 'https://springfestival-graz.at/finale',
-      lineup: ['Headhunterz', 'Radical Redemption'],
-      likes: 37,
-      latitude: 47.0583,
-      longitude: 15.4608,
-    },
-    {
-      name: 'Underground Spring - Neuro DnB',
-      city: 'Graz',
-      venue: 'Postgarage',
-      startAt: new Date('2025-09-22T16:00:00Z'),
-      endAt: new Date('2025-09-22T23:00:00Z'),
-      ticketUrl: 'https://springfestival-graz.at/underground',
-      lineup: ['Sub Focus', 'Noisia'],
-      likes: 31,
-      latitude: 47.0709,
-      longitude: 15.4381,
-    },
-  ];
+  // Import artists from JSON data
+  const importedArtists = await createArtistsFromJson(artistGenresData, spotifyArtists, genreMap, subgenreMap, facetMap);
+  console.log(`✅ Created ${importedArtists.length} artists from JSON`);
 
-  // Import all artists (fresh insert)
-  const importedArtists: any[] = [];
+  // Import events from JSON data
+  const importedEvents = await createEventsFromJson(eventArtistsData, importedArtists, festivals);
+  console.log(`✅ Created ${importedEvents.length} events from JSON`);
 
-  for (const artistInfo of artistData) {
-    try {
-      // Validate that genre exists
-      if (!genreMap[artistInfo.genreId]) {
-        console.warn(`⚠️  Genre ${artistInfo.genreId} not found for ${artistInfo.name} - skipping`);
-        continue;
+  console.log(`\n🎉 Import completed!`);
+  console.log(`👤 Artists: ${importedArtists.length} created`);
+  console.log(`🎪 Events: ${importedEvents.length} created`);
+
+  await prisma.$disconnect();
+}
+
+async function createArtistsFromJson(
+  artistGenresData: ArtistGenresData,
+  spotifyArtists: SpotifyArtistData[],
+  genreMap: any,
+  subgenreMap: any,
+  facetMap: any
+) {
+  const artists: any[] = [];
+
+  // Build Spotify lookup map by normalized name
+  const spotifyMap = new Map<string, SpotifyArtistData>();
+  spotifyArtists.forEach(spotifyArtist => {
+    const normalized = normalizeArtistName(spotifyArtist.ade_name);
+    spotifyMap.set(normalized, spotifyArtist);
+    // Also map by spotify_name in case it differs
+    const normalizedSpotify = normalizeArtistName(spotifyArtist.spotify_name);
+    if (normalizedSpotify !== normalized) {
+      spotifyMap.set(normalizedSpotify, spotifyArtist);
+    }
+  });
+
+  for (const [artistName, genreList] of Object.entries(artistGenresData)) {
+    // Determine primary genre and collect subgenres/facets
+    const genreTags = new Set<string>();
+    const subgenreTags: Array<{ subgenreId: string; weight: number }> = [];
+    const facetTags = new Map<string, number>();
+
+    for (const genreStr of genreList) {
+      const genreLower = genreStr.toLowerCase();
+      const mapping = genreMapping[genreLower];
+
+      if (mapping) {
+        genreTags.add(mapping.mainGenre);
+
+        if (mapping.subGenre && subgenreMap[mapping.subGenre]) {
+          const existing = subgenreTags.find(sg => sg.subgenreId === mapping.subGenre);
+          if (!existing) {
+            subgenreTags.push({ subgenreId: mapping.subGenre, weight: 1.0 });
+          }
+        }
+
+        for (const facetId of mapping.facets) {
+          if (facetMap[facetId]) {
+            facetTags.set(facetId, (facetTags.get(facetId) || 0) + 0.5);
+          }
+        }
       }
+    }
 
-      // Filter valid subgenres and facets
-      const validSubgenres = artistInfo.subgenres.filter(sg => subgenreMap[sg.subgenreId]);
-      const validFacets = artistInfo.facets.filter(f => facetMap[f.facetId]);
+    // Pick the first genre as primary (or default to 'techno' if none found)
+    const primaryGenreId = Array.from(genreTags)[0] || 'techno';
 
-      const { subgenres, facets, ...artistDataWithoutTags } = artistInfo;
+    // Validate that primary genre exists
+    if (!genreMap[primaryGenreId]) {
+      console.warn(`⚠️  Genre ${primaryGenreId} not found for ${artistName} - skipping`);
+      continue;
+    }
 
-      // Create new artist
+    // Convert facet map to array
+    const facetArray = Array.from(facetTags.entries()).map(([facetId, weight]) => ({
+      facetId,
+      weight: Math.min(weight, 1.0),
+    }));
+
+    // Look up Spotify data for this artist
+    const normalizedName = normalizeArtistName(artistName);
+    const spotifyData = spotifyMap.get(normalizedName);
+
+    try {
       const artist = await prisma.artist.create({
         data: {
-          ...artistDataWithoutTags,
-          subgenres: {
-            create: validSubgenres,
-          },
-          facets: {
-            create: validFacets,
-          },
+          name: artistName,
+          genreId: primaryGenreId,
+          spotifyId: spotifyData?.spotify_id || null,
+          subgenres: subgenreTags.length > 0 ? { create: subgenreTags } : undefined,
+          facets: facetArray.length > 0 ? { create: facetArray } : undefined,
         },
         include: {
           subgenres: {
-            include: {
-              subgenre: true,
-            },
+            include: { subgenre: true },
           },
           facets: {
-            include: {
-              facet: true,
-            },
+            include: { facet: true },
           },
         },
       });
 
-      importedArtists.push(artist);
+      artists.push(artist);
       console.log(`✅ Created ${artist.name}`);
-
     } catch (error) {
-      console.error(`❌ Failed to import ${artistInfo.name}:`, error);
+      console.error(`❌ Failed to import ${artistName}:`, error);
     }
   }
 
-  // Import all events (fresh insert)
-  const importedEvents: any[] = [];
+  const withSpotify = artists.filter(a => a.spotifyId).length;
+  console.log(`   📊 ${withSpotify}/${artists.length} artists have Spotify IDs (${(withSpotify/artists.length*100).toFixed(1)}%)`);
 
-  for (const eventInfo of eventData) {
+  return artists;
+}
+
+async function createEventsFromJson(
+  eventArtistsData: EventArtistData,
+  artists: any[],
+  festivals: any[]
+) {
+  const adeFestival = festivals.find(f => f.name.includes('ADE'));
+  if (!adeFestival) {
+    console.error('❌ ADE Festival not found!');
+    return [];
+  }
+
+  const events: any[] = [];
+  const artistMap = new Map<string, any>();
+
+  // Build artist map with multiple name variations for better matching
+  artists.forEach(artist => {
+    const normalizedName = normalizeArtistName(artist.name);
+    artistMap.set(normalizedName, artist);
+    artistMap.set(artist.name, artist); // Also keep original
+  });
+
+  // Default location for Amsterdam events
+  const defaultLatitude = 52.3702;
+  const defaultLongitude = 4.8952;
+
+  for (const [eventId, eventData] of Object.entries(eventArtistsData)) {
+    const lineupData: any[] = [];
+
+    // Build lineup from artists in the event
+    for (const eventArtist of eventData.artists) {
+      // Clean and normalize artist name
+      const cleanName = normalizeArtistName(eventArtist.artist_name);
+
+      const artist = artistMap.get(cleanName);
+      if (artist) {
+        lineupData.push({
+          artistId: artist.id,
+          slotTime: adeFestival.startDate, // Default to festival start
+        });
+      } else {
+        console.warn(`⚠️  Artist not found for event ${eventData.event_title}: ${eventArtist.artist_name} (normalized: ${cleanName})`);
+      }
+    }
+
+    // Skip events without any matched artists
+    if (lineupData.length === 0) {
+      console.warn(`⚠️  Skipping event ${eventData.event_title} - no artists matched`);
+      continue;
+    }
+
     try {
-      const { lineup, ...eventDataWithoutLineup } = eventInfo;
-
-      // Find artist IDs for lineup
-      const lineupData: any[] = [];
-      for (const artistName of lineup) {
-        const artist = importedArtists.find(a => a.name === artistName);
-        if (artist) {
-          lineupData.push({
-            artistId: artist.id,
-            slotTime: eventDataWithoutLineup.startAt,
-          });
-        }
-      }
-
-      // Determine festival
-      const adeFestival = festivals.find(f => f.name.includes('ADE'));
-      const springFestival = festivals.find(f => f.name.includes('Spring Festival'));
-      let festivalId = adeFestival?.id;
-      if (eventDataWithoutLineup.city === 'Graz') {
-        festivalId = springFestival?.id;
-      }
-
-      // Create new event
       const event = await prisma.event.create({
         data: {
-          ...eventDataWithoutLineup,
-          festivalId: festivalId,
+          name: eventData.event_title,
+          city: 'Amsterdam',
+          venue: 'TBA', // Venue info not in JSON
+          startAt: adeFestival.startDate,
+          endAt: new Date(adeFestival.startDate.getTime() + 6 * 60 * 60 * 1000), // +6 hours
+          ticketUrl: eventData.event_url,
+          latitude: defaultLatitude,
+          longitude: defaultLongitude,
+          likes: 0,
+          festivalId: adeFestival.id,
           lineup: {
             create: lineupData,
           },
@@ -849,26 +456,29 @@ async function importAllData() {
         include: {
           lineup: {
             include: {
-              artist: true,
+              artist: {
+                include: {
+                  subgenres: {
+                    include: { subgenre: true },
+                  },
+                  facets: {
+                    include: { facet: true },
+                  },
+                },
+              },
             },
           },
         },
       });
 
-      importedEvents.push(event);
+      events.push(event);
       console.log(`✅ Created event ${event.name}`);
-
     } catch (error) {
-      console.error(`❌ Failed to import event ${eventInfo.name}:`, error);
+      console.error(`❌ Failed to import event ${eventData.event_title}:`, error);
     }
   }
 
-  console.log(`\n🎉 Import completed!`);
-  console.log(`👤 Artists: ${importedArtists.length} created`);
-  console.log(`🎪 Events: ${importedEvents.length} created`);
-  console.log(`📊 Total processed: ${artistData.length} artists, ${eventData.length} events`);
-
-  await prisma.$disconnect();
+  return events;
 }
 
 // Run the import
