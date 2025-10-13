@@ -18,6 +18,7 @@ rootDirectory = "ade-swipe-ml/artist-similarity-matcher/mvp/recommendation-servi
 [services.variables]
 # Python environment
 PYTHONUNBUFFERED = "1"
+PYTHONPATH = "/app"
 DATABASE_URL = "${{ Postgres.DATABASE_URL }}"
 REDIS_URL = "${{ Redis.REDIS_URL }}"
 # ML service specific
