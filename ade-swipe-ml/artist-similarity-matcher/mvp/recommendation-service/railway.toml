@@ -1,0 +1,35 @@
+[build]
+builder = "nixpacks"
+
+[deploy]
+# FastAPI with uvicorn
+startCommand = "uvicorn main:app --host 0.0.0.0 --port $PORT"
+healthcheckPath = "/api/v1/health"
+healthcheckTimeout = 300
+restartPolicyType = "on_failure"
+
+[[services]]
+name = "ml"
+
+[services.source]
+repo = "."
+rootDirectory = "ade-swipe-ml/artist-similarity-matcher/mvp/recommendation-service"
+
+[services.variables]
+# Python environment
+PYTHONUNBUFFERED = "1"
+DATABASE_URL = "${{ Postgres.DATABASE_URL }}"
+REDIS_URL = "${{ Redis.REDIS_URL }}"
+# ML service specific
+ALPHA = "0.7"
+DISLIKE_PENALTY = "-0.5"
+ARTIST_GENRES_PATH = "../web-scraper/artists_genres.json"
+EVENT_ARTISTS_PATH = "../web-scraper/event_artists.json"
+
+[[services]]
+name = "Postgres"
+type = "postgresql"
+
+[[services]]
+name = "Redis"
+type = "redis"
