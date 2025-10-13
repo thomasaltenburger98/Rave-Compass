@@ -23,8 +23,8 @@ REDIS_URL = "${{ Redis.REDIS_URL }}"
 # ML service specific
 ALPHA = "0.7"
 DISLIKE_PENALTY = "-0.5"
-ARTIST_GENRES_PATH = "../web-scraper/artists_genres.json"
-EVENT_ARTISTS_PATH = "../web-scraper/event_artists.json"
+ARTIST_GENRES_PATH = "data/artists_genres.json"
+EVENT_ARTISTS_PATH = "data/event_artists.json"
 
 [[services]]
 name = "Postgres"
