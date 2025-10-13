@@ -361,14 +361,27 @@ export class MlService {
 
   async isServiceAvailable(): Promise<boolean> {
     try {
-      await firstValueFrom(
+      this.logger.log(`[isServiceAvailable] Checking ML service at: ${this.mlServiceUrl}/api/v1/health`);
+
+      const response = await firstValueFrom(
         this.httpService.get(`${this.mlServiceUrl}/api/v1/health`, {
-          timeout: 5000,
+          timeout: 10000, // Increased timeout
         }),
       );
+
+      this.logger.log(`[isServiceAvailable] ML service responded with status: ${response.status}`);
       return true;
     } catch (error) {
-      this.logger.warn('ML service is not available:', error.message);
+      this.logger.error(
+        `[isServiceAvailable] ML service check failed:`,
+        {
+          url: `${this.mlServiceUrl}/api/v1/health`,
+          error: error.message,
+          code: error.code,
+          response: error.response?.status,
+          responseData: error.response?.data,
+        }
+      );
       return false;
     }
   }
