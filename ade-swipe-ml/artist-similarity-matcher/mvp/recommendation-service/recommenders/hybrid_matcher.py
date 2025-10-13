@@ -1,4 +1,5 @@
 from typing import List, Dict
+import math
 from .base import BaseRecommender
 from utils.similarity import cosine_similarity
 from utils.explanation import generate_explanation
@@ -14,7 +15,8 @@ class HybridArtistGenreRecommender(BaseRecommender):
         self,
         get_artist_genres_func,
         alpha: float = 0.7,
-        dislike_penalty: float = -0.5
+        dislike_penalty: float = -0.5,
+        dislike_penalty_factor: float = 0.5
     ):
         """
         Initialize hybrid recommender.
@@ -23,10 +25,28 @@ class HybridArtistGenreRecommender(BaseRecommender):
             get_artist_genres_func: Function to retrieve genres for an artist ID
             alpha: Weight for artist matching vs genre matching (0-1)
             dislike_penalty: Penalty score for events with disliked artists
+            dislike_penalty_factor: Asymmetric factor for dislikes (0-1, lower = softer penalty)
         """
         self.get_artist_genres = get_artist_genres_func
         self.alpha = alpha
         self.dislike_penalty = dislike_penalty
+        self.dislike_penalty_factor = dislike_penalty_factor
+
+    @staticmethod
+    def normalize_score(raw_score: float, steepness: float = 2.0, midpoint: float = 0.0) -> float:
+        """
+        Normalize score using sigmoid function.
+        Maps unbounded scores to [0, 1] range with smooth curve.
+
+        Args:
+            raw_score: Unbounded score value
+            steepness: Controls curve steepness (default 2.0)
+            midpoint: Score value that maps to 0.5 (default 0.0)
+
+        Returns:
+            Normalized score in [0, 1] range
+        """
+        return 1.0 / (1.0 + math.exp(-steepness * (raw_score - midpoint)))
 
     def recommend(
         self,
@@ -72,9 +92,10 @@ class HybridArtistGenreRecommender(BaseRecommender):
             liked_count = len(liked_artists & lineup_set)
             disliked_count = len(disliked_artists & lineup_set)
 
-            # Penalize events with disliked artists
+            # Asymmetric penalty for disliked artists
             if disliked_count > 0:
-                artist_score = self.dislike_penalty
+                # Apply penalty factor to reduce impact
+                artist_score = self.dislike_penalty * self.dislike_penalty_factor
             elif liked_count > 0:
                 # Normalize by lineup size
                 artist_score = liked_count / max(len(lineup_set), 1)
@@ -92,8 +113,11 @@ class HybridArtistGenreRecommender(BaseRecommender):
             else:
                 genre_score = 0.0
 
-            # Combined score
-            final_score = self.alpha * artist_score + (1 - self.alpha) * genre_score
+            # Combined score (unbounded)
+            raw_score = self.alpha * artist_score + (1 - self.alpha) * genre_score
+
+            # Normalize to [0, 1] range using sigmoid
+            final_score = self.normalize_score(raw_score)
 
             # Get top genres for explanation
             if event_genre_profile:

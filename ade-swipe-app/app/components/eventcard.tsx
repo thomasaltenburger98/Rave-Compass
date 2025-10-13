@@ -214,17 +214,18 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={{
-                  paddingHorizontal: 10,
-                  paddingVertical: 4,
-                  borderRadius: 12,
+                  paddingHorizontal: 14,
+                  paddingVertical: 6,
+                  borderRadius: 16,
                 }}
               >
                 <Text style={{
                   color: 'white',
-                  fontSize: 12,
+                  fontSize: 14,
                   fontFamily: 'Inter_600SemiBold',
                 }}>
                   {event.matchScore}% Match
+                  {/* Match */}
                 </Text>
               </LinearGradient>
             </View>

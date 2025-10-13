@@ -198,16 +198,16 @@ export class UserService {
     }));
 
     // Call GPT-based ML service to calculate genre scores
-    const mlResponse = await this.mlService.calculateGenreProfile_GPT({
+    /* const mlResponse = await this.mlService.calculateGenreProfile_GPT({
       userId,
       feedback: feedbackData,
-    });
+    }); */
 
     // Set mlResponse to empty
-    /* const mlResponse = {} as UserGenreProfileResponse;
+    const mlResponse = {} as UserGenreProfileResponse;
     mlResponse.genreScores = {};
     mlResponse.subgenreScores = {};
-    mlResponse.facetScores = {}; */
+    mlResponse.facetScores = {};
 
     // Save/update UserGenreProfile in database
     const updatedProfile = await this.prisma.userGenreProfile.upsert({
@@ -226,92 +226,110 @@ export class UserService {
       },
     });
 
-    // BEGIN: replace someday this logic
-    // Create random Recommendation entries for this user with random events and random score/rank
-    // Also: add RecommendationEvidence
-    const NUM_RECOMMENDATIONS = 5;
-    // Get all events, shuffle them, and take NUM_RECOMMENDATIONS
-    const allEvents = await this.prisma.event.findMany();
-    const shuffledEvents = allEvents.sort(() => Math.random() - 0.5);
-    const events = shuffledEvents.slice(0, NUM_RECOMMENDATIONS);
+    // BEGIN: Get ML-powered recommendations
+    try {
+      await this.mlService.saveOnboardingSession(userId);
+      // Clear existing recommendations for user
+      await this.prisma.recommendation.deleteMany({ where: { userId } });
 
+      
+      // Get recommendations from ML service (default top_k: 20)
+      const mlRecommendations = await this.mlService.getRecommendations({
+        user_id: userId,
+        top_k: 100,
+      });
 
-    for (let i = 0; i < events.length; i++) {
-      const event = events[i];
-      // Generate random score and rank
-      const score = Math.random() * 2 + 8;
-      const rank = i + 1;
-      // Create Recommendation
-      const recommendation = await this.prisma.recommendation.upsert({
-        where: {
-          userId_eventId: {
-            userId,
-            eventId: event.id,
+      this.logger.log(
+        `Retrieved ${mlRecommendations.length} recommendations from ML service for user ${userId}`,
+      );
+
+      // Store recommendations in database
+      for (let i = 0; i < mlRecommendations.length; i++) {
+        const mlRec = mlRecommendations[i];
+        if (mlRec.score <= 0.5) {
+          continue; // Skip low-score recommendations
+        }
+
+        // Create/update Recommendation entry
+        const recommendation = await this.prisma.recommendation.upsert({
+          where: {
+            userId_eventId: {
+              userId,
+              eventId: mlRec.event_id,
+            },
           },
-        },
-        update: {
-          score,
-          rank,
-          rationale: 'Randomly generated for testing',
-        },
-        create: {
-          userId,
-          eventId: event.id,
-          score,
-          rank,
-          rationale: 'Randomly generated for testing',
-        },
-      });
+          update: {
+            score: mlRec.score,
+            rank: i + 1,
+            rationale: mlRec.explanation,
+          },
+          create: {
+            userId,
+            eventId: mlRec.event_id,
+            score: mlRec.score,
+            rank: i + 1,
+            rationale: mlRec.explanation,
+          },
+        });
 
-      // Add RecommendationEvidence
-      // Pick a random artist from the event lineup (if any)
-      const lineup = await this.prisma.lineup.findMany({
-        where: { eventId: event.id },
-        take: 1,
-      });
-      let artistId: string | undefined = undefined;
-      if (lineup.length > 0) {
-        artistId = lineup[0].artistId;
-      }
-      // Pick a random genre from the event genres (if any)
-      const eventGenres = await this.prisma.eventGenre.findMany({
-        where: { eventId: event.id },
-        take: 1,
-      });
-      let genreId: string | undefined = undefined;
-      if (eventGenres.length > 0) {
-        genreId = eventGenres[0].genreId;
-      }
-      // Pick a random facet from the event facets (if any)
-      const eventFacets = await this.prisma.eventFacet.findMany({
-        where: { eventId: event.id },
-        take: 1,
-      });
-      let facetId: string | undefined = undefined;
-      if (eventFacets.length > 0) {
-        facetId = eventFacets[0].facetId;
+        // Delete existing evidence for this recommendation
+        await this.prisma.recommendationEvidence.deleteMany({
+          where: { recommendationId: recommendation.id },
+        });
+
+        // Add RecommendationEvidence for matched artists
+        if (mlRec.matched_artists && mlRec.matched_artists.length > 0) {
+          const artistEvidence = mlRec.matched_artists.map((artistId) => ({
+            recommendationId: recommendation.id,
+            type: 'ARTIST' as const,
+            artistId: artistId,
+            weight: mlRec.artist_score ?? 0,
+            contribution: mlRec.artist_score ?? 0,
+            note: `Artist match (score: ${mlRec.artist_score?.toFixed(2)})`,
+          }));
+
+          await this.prisma.recommendationEvidence.createMany({
+            data: artistEvidence,
+          });
+        }
+
+        // Add RecommendationEvidence for top genres
+        if (mlRec.top_genres && mlRec.top_genres.length > 0) {
+          // Fetch genre IDs from genre names
+          const genres = await this.prisma.genre.findMany({
+            where: {
+              id: { in: mlRec.top_genres },
+            },
+          });
+
+          const genreEvidence = genres.map((genre) => ({
+            recommendationId: recommendation.id,
+            type: 'GENRE' as const,
+            genreId: genre.id,
+            weight: mlRec.genre_score ?? 0,
+            contribution: mlRec.genre_score ?? 0,
+            note: `Genre match (score: ${mlRec.genre_score?.toFixed(2)})`,
+          }));
+
+          if (genreEvidence.length > 0) {
+            await this.prisma.recommendationEvidence.createMany({
+              data: genreEvidence,
+            });
+          }
+        }
       }
 
-      // Randomly choose evidence type
-      const evidenceTypes = ['ARTIST', 'GENRE', 'FACET'] as const;
-      const evidenceType =
-        evidenceTypes[Math.floor(Math.random() * evidenceTypes.length)];
-
-      await this.prisma.recommendationEvidence.create({
-        data: {
-          recommendationId: recommendation.id,
-          type: evidenceType,
-          artistId: evidenceType === 'ARTIST' ? artistId : undefined,
-          genreId: evidenceType === 'GENRE' ? genreId : undefined,
-          facetId: evidenceType === 'FACET' ? facetId : undefined,
-          weight: Math.random(),
-          contribution: Math.random(),
-          note: 'Random evidence for testing',
-        },
-      });
+      this.logger.log(
+        `Stored ${mlRecommendations.length} recommendations in database for user ${userId}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Failed to get/store ML recommendations for user ${userId}:`,
+        error.message,
+      );
+      // Continue without failing the whole operation
     }
-
-    // END: replace someday this logic
+    // END: Get ML-powered recommendations
 
     this.logger.log(`Genre profile updated for user ${userId}`);
 

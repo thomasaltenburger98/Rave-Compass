@@ -780,9 +780,31 @@ export class RecommendService {
       this.logger.log('[getFeed] Initializing ML onboarding session');
       try {
         await this.mlService.startOnboarding(userId, 25);
+        // Save session to disk immediately so it can be loaded on subsequent requests
+        await this.mlService.saveOnboardingSession(userId);
+        this.logger.log('[getFeed] ML onboarding session saved to disk');
       } catch (error) {
         this.logger.error('[getFeed] Failed to start onboarding, using fallback', error);
         return this.getFeedFallback(params);
+      }
+    } else {
+      // Session exists, ensure it's loaded in ML Service memory
+      // (Important: ML Service may have restarted, losing in-memory sessions)
+      try {
+        await this.mlService.ensureOnboardingLoaded(userId);
+        this.logger.log('[getFeed] ML onboarding session loaded/verified');
+      } catch (error) {
+        this.logger.warn('[getFeed] Failed to load ML session, reinitializing', error);
+        // Session file might be corrupted or missing, create new one
+        try {
+          await this.mlService.startOnboarding(userId, 25);
+          // Save session to disk immediately
+          await this.mlService.saveOnboardingSession(userId);
+          this.logger.log('[getFeed] ML onboarding session reinitialized and saved');
+        } catch (startError) {
+          this.logger.error('[getFeed] Failed to reinitialize onboarding, using fallback', startError);
+          return this.getFeedFallback(params);
+        }
       }
     }
 
@@ -817,6 +839,11 @@ export class RecommendService {
 
     // Enrich ML recommendations with database info
     const feedItems: any[] = [];
+    if (mlBatch.artists.length === 0 ) {
+      this.logger.warn('[getFeed] ML Service returned empty artist list, using fallback');
+      return this.getFeedFallback(params);
+    }
+
     for (const mlArtist of mlBatch.artists) {
       // Skip if artist_id is null (ML Service error)
       if (!mlArtist.artist_id) {
@@ -955,6 +982,7 @@ export class RecommendService {
    * Fallback: Legacy feed implementation (database-only)
    */
   private async getFeedFallback(params: { userId?: string; limit?: number; skip?: number; take?: number }) {
+
     const { userId, limit, skip, take } = params;
 
     const user = await this.prisma.user.findUnique({

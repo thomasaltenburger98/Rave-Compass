@@ -331,6 +331,54 @@ async def start_onboarding(request: OnboardingStartRequest):
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@app.post("/api/v1/onboarding/ensure-loaded")
+async def ensure_onboarding_loaded(request: OnboardingNextRequest):
+    """
+    Ensure user session is loaded in memory.
+    If not in memory, try to load from disk.
+    If not on disk, session doesn't exist (return not_found status).
+    
+    This endpoint provides automatic lazy loading for robustness against ML Service restarts.
+    """
+    try:
+        # Check if session is already in memory
+        if request.user_id in user_samplers:
+            logger.info(f"[Onboarding] Session already in memory for user {request.user_id}")
+            return {
+                "status": "loaded",
+                "message": "Session already in memory"
+            }
+        
+        # Try to load from disk
+        states_dir = Path("states")
+        filepath = states_dir / f"user_{request.user_id}.pkl"
+        
+        if not filepath.exists():
+            logger.warning(f"[Onboarding] No saved state found for user {request.user_id}")
+            return {
+                "status": "not_found",
+                "message": "No session found on disk"
+            }
+        
+        # Load state from disk
+        logger.info(f"[Onboarding] Loading session from disk for user {request.user_id}")
+        sampler = ClusterBasedSampler.load_state(str(filepath))
+        user_samplers[request.user_id] = sampler
+        
+        logger.info(f"[Onboarding] Successfully loaded session for user {request.user_id} (feedbacks: {sampler.feedback_count})")
+        
+        return {
+            "status": "loaded",
+            "message": "Session loaded from disk",
+            "feedback_count": sampler.feedback_count,
+            "phase": sampler.get_phase()
+        }
+        
+    except Exception as e:
+        logger.error(f"[Onboarding] Error ensuring session loaded: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 def _get_artist_id_from_name(artist_name: str) -> Optional[str]:
     """Get artist ID from database by name."""
     if not data_loader:
@@ -395,14 +443,7 @@ async def get_next_artist(request: OnboardingNextRequest):
 
         sampler = user_samplers[request.user_id]
 
-        # Check if onboarding completed
-        if sampler.feedback_count >= 100:
-            stats = sampler.get_stats()
-            return OnboardingNextResponse(
-                status="completed",
-                message="Onboarding completed - 100 feedbacks collected",
-                stats=stats
-            )
+        # Remove feedback limit: allow unlimited feedbacks
 
         # Sample next artist
         max_attempts = 100  # Prevent infinite loop
@@ -438,8 +479,8 @@ async def get_next_artist(request: OnboardingNextRequest):
                 phase=phase,
                 progress={
                     "current": sampler.feedback_count,
-                    "total": 100,
-                    "percentage": (sampler.feedback_count / 100) * 100
+                    "total": sampler.feedback_count + 1,
+                    "percentage": 100.0 if sampler.feedback_count == 0 else (sampler.feedback_count / (sampler.feedback_count + 1)) * 100
                 }
             )
 
@@ -475,27 +516,13 @@ async def get_next_artist_batch(request: OnboardingNextBatchRequest):
 
         sampler = user_samplers[request.user_id]
 
-        # Check if onboarding completed
-        if sampler.feedback_count >= 100:
-            return OnboardingNextBatchResponse(
-                status="completed",
-                artists=[],
-                progress={
-                    "current": 100,
-                    "total": 100,
-                    "percentage": 100.0
-                },
-                message="Onboarding completed - 100 feedbacks collected"
-            )
+        # Remove feedback limit: allow unlimited feedbacks
 
         artists_batch = []
         max_attempts = request.batch_size * 10  # Allow some filtering attempts
 
         for _ in range(max_attempts):
             if len(artists_batch) >= request.batch_size:
-                break
-
-            if sampler.feedback_count >= 100:
                 break
 
             # Sample next artist
@@ -532,8 +559,8 @@ async def get_next_artist_batch(request: OnboardingNextBatchRequest):
             artists=artists_batch,
             progress={
                 "current": sampler.feedback_count,
-                "total": 100,
-                "percentage": (sampler.feedback_count / 100) * 100
+                "total": sampler.feedback_count + 1,
+                "percentage": 100.0 if sampler.feedback_count == 0 else (sampler.feedback_count / (sampler.feedback_count + 1)) * 100
             }
         )
 
@@ -549,6 +576,7 @@ async def submit_onboarding_feedback(request: OnboardingFeedbackRequest):
     """
     Submit user feedback for an artist.
     Updates cluster preferences and tracking state.
+    Automatically saves state to disk every 10 feedbacks for persistence.
     """
     try:
         # Validate action
@@ -571,6 +599,18 @@ async def submit_onboarding_feedback(request: OnboardingFeedbackRequest):
         sampler.update_feedback(request.artist, request.action)
 
         logger.info(f"[Onboarding] User {request.user_id} {request.action}d {request.artist} (feedback #{sampler.feedback_count})")
+
+        # Auto-save state every 10 feedbacks for persistence
+        if sampler.feedback_count % 10 == 0:
+            try:
+                states_dir = Path("states")
+                states_dir.mkdir(exist_ok=True)
+                filepath = states_dir / f"user_{request.user_id}.pkl"
+                sampler.save_state(str(filepath))
+                logger.info(f"[Onboarding] Auto-saved state for user {request.user_id} at {sampler.feedback_count} feedbacks")
+            except Exception as save_error:
+                logger.error(f"[Onboarding] Failed to auto-save state: {save_error}")
+                # Don't fail the request if save fails
 
         return OnboardingFeedbackResponse(
             status="success",

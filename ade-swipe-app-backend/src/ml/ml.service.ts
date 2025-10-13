@@ -97,6 +97,26 @@ export interface OnboardingFeedbackResponse {
   message: string;
 }
 
+// Recommendation interfaces
+export interface RecommendationRequest {
+  user_id: string;
+  top_k?: number;
+  festival_id?: string;
+  min_score?: number;
+  exclude_event_ids?: string[];
+}
+
+export interface RecommendationResponse {
+  event_id: string;
+  score: number;
+  artist_score: number | null;
+  genre_score: number | null;
+  matched_artists: string[];
+  matched_artists_count: number | null;
+  top_genres: string[];
+  explanation: string;
+}
+
 @Injectable()
 export class MlService {
   private readonly logger = new Logger(MlService.name);
@@ -538,6 +558,8 @@ export class MlService {
     action: 'LIKE' | 'DISLIKE',
   ): Promise<OnboardingFeedbackResponse> {
     try {
+      this.logger.log(`[submitOnboardingFeedback] Submitting feedback for user ${userId}: ${artistName} (${action})`);
+
       const request: OnboardingFeedbackRequest = {
         user_id: userId,
         artist: artistName,
@@ -560,11 +582,13 @@ export class MlService {
         ),
       );
 
+      this.logger.log(`[submitOnboardingFeedback] Feedback accepted. Total feedbacks: ${response.data.feedback_count}, Phase: ${response.data.phase}`);
       return response.data;
     } catch (error) {
       this.logger.error(
-        `Failed to submit feedback for user ${userId}:`,
+        `[submitOnboardingFeedback] Failed to submit feedback for user ${userId}:`,
         error.message,
+        error.response?.data || '',
       );
       throw error;
     }
@@ -590,7 +614,7 @@ export class MlService {
       if (error.response?.status === 404) {
         return false;
       }
-      
+
       this.logger.error(
         `Failed to check onboarding status for user ${userId}:`,
         error.message,
@@ -598,4 +622,107 @@ export class MlService {
       return false;
     }
   }
+
+  /**
+   * Ensure onboarding session is loaded in ML Service memory
+   * If session exists on disk but not in memory (e.g., after ML Service restart), load it
+   * If session doesn't exist at all, throw error
+   */
+  async ensureOnboardingLoaded(userId: string): Promise<void> {
+    try {
+      this.logger.log(`[ensureOnboardingLoaded] Ensuring onboarding session is loaded for user ${userId}`);
+
+      const response = await firstValueFrom(
+        this.httpService.post(
+          `${this.mlServiceUrl}/api/v1/onboarding/ensure-loaded`,
+          { user_id: userId },
+          {
+            timeout: 5000,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      );
+
+      this.logger.log(`[ensureOnboardingLoaded] ML Service response:`, JSON.stringify(response.data));
+
+      if (response.data.status === 'not_found') {
+        this.logger.error(`[ensureOnboardingLoaded] Session not found for user ${userId}`);
+        throw new Error('No saved onboarding session found');
+      }
+
+      this.logger.log(
+        `[ensureOnboardingLoaded] Onboarding session verified/loaded for user ${userId}: ${response.data.message}`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `[ensureOnboardingLoaded] Failed to ensure onboarding session for user ${userId}:`,
+        error.message,
+        error.response?.data || '',
+      );
+      throw error;
+    }
+  }
+
+  // ===== Recommendation Methods =====
+
+  /**
+   * Get personalized event recommendations for a user
+   */
+  async getRecommendations(
+    request: RecommendationRequest,
+  ): Promise<RecommendationResponse[]> {
+    try {
+      this.logger.log(
+        `Getting recommendations for user ${request.user_id} (top_k: ${request.top_k || 20})`,
+      );
+
+      const response = await firstValueFrom(
+        this.httpService.post<RecommendationResponse[]>(
+          `${this.mlServiceUrl}/api/v1/recommend`,
+          request,
+          {
+            timeout: 10000,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      );
+
+      this.logger.log(
+        `Retrieved ${response.data.length} recommendations for user ${request.user_id}`,
+      );
+      return response.data;
+    } catch (error) {
+      this.logger.error(
+        `Failed to get recommendations for user ${request.user_id}:`,
+        error.message,
+      );
+      throw error;
+    }
+  }
+
+  async saveOnboardingSession(userId: string): Promise<void> {
+    try {
+      this.logger.log(`Saving onboarding session for user ${userId}`);
+
+      await firstValueFrom(
+        this.httpService.post(
+          `${this.mlServiceUrl}/api/v1/onboarding/save`,
+          { user_id: userId },
+          {
+            timeout: 5000,
+            headers: { 'Content-Type': 'application/json' },
+          },
+        ),
+      );
+
+      this.logger.log(`Onboarding session saved for user ${userId}`);
+    } catch (error) {
+      this.logger.error(
+        `Failed to save onboarding session for user ${userId}:`,
+        error.message,
+      );
+      throw error;
+    }
+  }
+
 }

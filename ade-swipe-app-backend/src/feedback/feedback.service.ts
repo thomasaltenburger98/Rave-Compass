@@ -157,11 +157,13 @@ export class FeedbackService {
     artistId: string,
     action: SongFeedbackAction,
   ): Promise<void> {
+    this.logger.log(`[syncUserArtistFeedback] Starting sync for user ${userId}, artist ${artistId}, action ${action}`);
     try {
       // Check if ML Service is available
       const isAvailable = await this.mlService.isServiceAvailable();
+      this.logger.log(`[syncUserArtistFeedback] ML Service available: ${isAvailable}`);
       if (!isAvailable) {
-        this.logger.debug('[syncUserArtistFeedback] ML Service unavailable, skipping sync');
+        this.logger.warn('[syncUserArtistFeedback] ML Service unavailable, skipping sync');
         return;
       }
 
