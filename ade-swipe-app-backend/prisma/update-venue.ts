@@ -44,11 +44,25 @@ async function geocodeAddress(venue: string, city: string): Promise<Coordinates 
         longitude: location.lng,
       };
     } else {
-      console.warn(`Geocoding failed for "${address}": ${data.status}`);
+      // Detailed error logging
+      if (data.status === 'REQUEST_DENIED') {
+        console.error(`❌ REQUEST_DENIED for "${address}"`);
+        console.error(`   Error message: ${data.error_message || 'No error message provided'}`);
+        console.error(`   API Key (first 10 chars): ${GOOGLE_MAPS_API_KEY?.substring(0, 10)}...`);
+        console.error(`   Please check:`);
+        console.error(`   1. API key is valid and active`);
+        console.error(`   2. Geocoding API is enabled in Google Cloud Console`);
+        console.error(`   3. API key has proper restrictions/permissions`);
+      } else {
+        console.warn(`⚠️  Geocoding failed for "${address}": ${data.status}`);
+        if (data.error_message) {
+          console.warn(`   Error message: ${data.error_message}`);
+        }
+      }
       return null;
     }
   } catch (error) {
-    console.error(`Geocoding error for "${address}":`, error);
+    console.error(`❌ Network/Fetch error for "${address}":`, error);
     return null;
   }
 }
@@ -82,19 +96,53 @@ async function updateVenues() {
 
     console.log(`Found ${Object.keys(eventsData).length} events in JSON file`);
 
-    let updated = 0;
-    let notFound = 0;
+    // Step 1: Collect all unique locations
+    const uniqueLocations = new Set<string>();
+    for (const eventData of Object.values(eventsData)) {
+      uniqueLocations.add(eventData.location);
+    }
+
+    console.log(`\nFound ${uniqueLocations.size} unique locations`);
+    console.log('Starting geocoding...\n');
+
+    // Step 2: Geocode all unique locations in batches
+    const venueCache = new Map<string, Coordinates | null>();
+    const locationArray = Array.from(uniqueLocations);
     let geocoded = 0;
     let geocodeFailed = 0;
+
+    let processedCount = 0;
+    await processBatch(locationArray, BATCH_SIZE, async (location) => {
+      // Get city from any event with this location
+      const eventWithLocation = Object.values(eventsData).find(e => e.location === location);
+      const city = 'Amsterdam'; // Default to Amsterdam since all ADE events are there
+
+      const coordinates = await geocodeAddress(location, city);
+      venueCache.set(location, coordinates);
+
+      processedCount++;
+      if (coordinates) {
+        geocoded++;
+        console.log(`[${processedCount}/${locationArray.length}] ✓ Geocoded: "${location}" -> (${coordinates.latitude.toFixed(6)}, ${coordinates.longitude.toFixed(6)})`);
+      } else {
+        geocodeFailed++;
+        console.log(`[${processedCount}/${locationArray.length}] ✗ Geocoding failed: "${location}"`);
+      }
+    });
+
+    console.log(`\n✅ Geocoding API requests complete!`);
+    console.log(`--- Geocoding Summary ---`);
+    console.log(`Total locations processed: ${processedCount}`);
+    console.log(`Successful: ${geocoded}`);
+    console.log(`Failed: ${geocodeFailed}`);
+    console.log('\nStarting database updates...\n');
+
+    // Step 3: Update events in database
+    let updated = 0;
+    let notFound = 0;
     let errors = 0;
 
-    // Create cache for venue coordinates to avoid duplicate API calls
-    const venueCache = new Map<string, Coordinates | null>();
-
-    const entries = Object.entries(eventsData);
-
-    // Process in batches
-    await processBatch(entries, BATCH_SIZE, async ([eventId, eventData]) => {
+    for (const [eventId, eventData] of Object.entries(eventsData)) {
       try {
         // Find event by title (name in DB)
         const event = await prisma.event.findFirst({
@@ -104,21 +152,8 @@ async function updateVenues() {
         });
 
         if (event) {
-          // Get or fetch coordinates
-          let coordinates: Coordinates | null = null;
-
-          if (venueCache.has(eventData.location)) {
-            coordinates = venueCache.get(eventData.location)!;
-          } else {
-            coordinates = await geocodeAddress(eventData.location, event.city);
-            venueCache.set(eventData.location, coordinates);
-
-            if (coordinates) {
-              geocoded++;
-            } else {
-              geocodeFailed++;
-            }
-          }
+          // Get cached coordinates
+          const coordinates = venueCache.get(eventData.location);
 
           // Update venue and coordinates
           await prisma.event.update({
@@ -143,16 +178,16 @@ async function updateVenues() {
         errors++;
         console.error(`✗ Error processing "${eventData.title}":`, error);
       }
-    });
+    }
 
-    console.log('\n--- Summary ---');
-    console.log(`Total events in JSON: ${entries.length}`);
-    console.log(`Updated: ${updated}`);
-    console.log(`Geocoded: ${geocoded}`);
-    console.log(`Geocode failed: ${geocodeFailed}`);
-    console.log(`Not found: ${notFound}`);
-    console.log(`Errors: ${errors}`);
+    console.log('\n--- Final Summary ---');
+    console.log(`Total events in JSON: ${Object.keys(eventsData).length}`);
     console.log(`Unique venues: ${venueCache.size}`);
+    console.log(`Geocoded successfully: ${geocoded}`);
+    console.log(`Geocode failed: ${geocodeFailed}`);
+    console.log(`Events updated in DB: ${updated}`);
+    console.log(`Events not found in DB: ${notFound}`);
+    console.log(`Errors: ${errors}`);
   } catch (error) {
     console.error('Fatal error:', error);
   } finally {
