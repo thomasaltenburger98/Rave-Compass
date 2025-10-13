@@ -128,9 +128,15 @@ export class MlService {
     private genreService: GenresService,
     private facetsService: FacetsService,
   ) {
-    this.mlServiceUrl =
-      this.configService.get<string>('ML_SERVICE_URL') ||
-      'http://localhost:8000';
+    let mlUrl = this.configService.get<string>('ML_SERVICE_URL') || 'http://localhost:8000';
+
+    // Add protocol if missing
+    if (mlUrl && !mlUrl.startsWith('http://') && !mlUrl.startsWith('https://')) {
+      mlUrl = `http://${mlUrl}`;
+    }
+
+    this.mlServiceUrl = mlUrl;
+    this.logger.log(`[MlService] Initialized with ML_SERVICE_URL: ${this.mlServiceUrl}`);
   }
 
   async calculateGenreProfile(
