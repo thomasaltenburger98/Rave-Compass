@@ -7,7 +7,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-EXPOSE 8000
+EXPOSE 8002
 
 # Bind to :: for IPv6 support (Railway private networking)
-CMD ["sh", "-c", "uvicorn main:app --host :: --port ${PORT:-8000} --workers 1"]
+CMD ["sh", "-c", "uvicorn main:app --host :: --port ${PORT:-8002} --workers 1"]
