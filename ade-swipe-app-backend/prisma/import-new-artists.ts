@@ -436,21 +436,32 @@ async function createEventsFromJson(
       continue;
     }
 
+    // Remove duplicate artist name from lineupData
+    const seenArtistIds = new Set<string>();
+    const uniqueLineupData = lineupData.filter(entry => {
+      if (seenArtistIds.has(entry.artistId)) {
+        return false;
+      } else {
+        seenArtistIds.add(entry.artistId);
+        return true;
+      }
+    });
+
     try {
       const event = await prisma.event.create({
         data: {
           name: eventData.event_title,
           city: 'Amsterdam',
           venue: 'TBA', // Venue info not in JSON
-          startAt: adeFestival.startDate,
-          endAt: new Date(adeFestival.startDate.getTime() + 6 * 60 * 60 * 1000), // +6 hours
+          startAt: adeFestival.startDate, // TODO korrigiere!!!
+          endAt: new Date(adeFestival.startDate.getTime() + 6 * 60 * 60 * 1000), // TODO korrigiere!!!
           ticketUrl: eventData.event_url,
-          latitude: defaultLatitude,
-          longitude: defaultLongitude,
+          //latitude: defaultLatitude,
+          //longitude: defaultLongitude,
           likes: 0,
           festivalId: adeFestival.id,
           lineup: {
-            create: lineupData,
+            create: uniqueLineupData,
           },
         },
         include: {

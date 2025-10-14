@@ -8,10 +8,12 @@ Steps:
 3. For each artist, visit their page and extract associated events
 4. Save event-artist associations to event_artists.json
 5. Save event URLs to event_urls.json
+6. (Optional) Scrape event details (dateEnd, timeEnd) from individual event pages
 """
 
 import json
 import time
+from datetime import datetime, timedelta
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -22,17 +24,19 @@ import os
 
 
 class ADEWebScraper:
-    def __init__(self, headless=True, delay=2, filter_by_spotify=True):
+    def __init__(self, headless=True, delay=2, filter_by_spotify=True, scrape_event_details=False):
         """
         Initialize the ADE Web Scraper.
-        
+
         Args:
             headless (bool): Run browser in headless mode
             delay (float): Delay between requests in seconds
             filter_by_spotify (bool): Only scrape artists that exist in artists_with_spotify_all.json
+            scrape_event_details (bool): Also scrape dateEnd and timeEnd from individual event pages
         """
         self.delay = delay
         self.filter_by_spotify = filter_by_spotify
+        self.scrape_event_details = scrape_event_details
         self.base_url = "https://www.amsterdam-dance-event.nl"
         self.artists_url = f"{self.base_url}/en/program/filter/?section=persons&type=8262%2C8263&from=2025-10-22&to=2025-10-26"
         
@@ -371,38 +375,196 @@ class ADEWebScraper:
         print(f"  Total events found: {len(self.event_urls)}")
         print(f"  Total event-artist associations: {sum(len(e['artists']) for e in self.event_artists.values())}")
     
+    def parse_date_string(self, date_str):
+        """
+        Parse date string from format "Sat, Oct 25, 2025" to datetime object.
+
+        Args:
+            date_str (str): Date string from the page
+
+        Returns:
+            datetime: Parsed datetime object or None if parsing fails
+        """
+        try:
+            # Remove day of week prefix (e.g., "Sat, ")
+            date_parts = date_str.split(", ", 1)
+            if len(date_parts) == 2:
+                date_str = date_parts[1]
+
+            # Parse date
+            return datetime.strptime(date_str, "%b %d, %Y")
+        except Exception as e:
+            print(f"    ⚠ Error parsing date '{date_str}': {e}")
+            return None
+
+    def calculate_end_date(self, start_date, start_time, end_time):
+        """
+        Calculate end date based on start date and time logic.
+        If end_time < start_time, the event goes into the next day.
+
+        Args:
+            start_date (datetime): Start date of the event
+            start_time (str): Start time in HH:MM format
+            end_time (str): End time in HH:MM format
+
+        Returns:
+            str: End date in ISO format (YYYY-MM-DD) or None
+        """
+        try:
+            # Parse times
+            start_hour, start_min = map(int, start_time.split(':'))
+            end_hour, end_min = map(int, end_time.split(':'))
+
+            # If end time is smaller than start time, event goes to next day
+            if end_hour < start_hour or (end_hour == start_hour and end_min < start_min):
+                end_date = start_date + timedelta(days=1)
+            else:
+                end_date = start_date
+
+            return end_date.strftime("%Y-%m-%d")
+        except Exception as e:
+            print(f"    ⚠ Error calculating end date: {e}")
+            return None
+
+    def scrape_event_details(self, event_id, event_data):
+        """
+        Scrape additional details for a specific event (dateEnd, timeEnd).
+
+        Args:
+            event_id (str): Event ID
+            event_data (dict): Event data with URL and date/time
+
+        Returns:
+            dict: Dictionary with dateEnd and timeEnd or None if extraction fails
+        """
+        event_url = event_data.get('url')
+        if not event_url:
+            return None
+
+        try:
+            self.driver.get(event_url)
+            time.sleep(self.delay)
+
+            # Find the date info bar item
+            info_bar_items = self.driver.find_elements(By.CSS_SELECTOR, "div.ade-info-bar__item")
+
+            for item in info_bar_items:
+                try:
+                    # Check if this is the date section
+                    heading = item.find_element(By.CSS_SELECTOR, "h2.ade-info-bar__heading")
+                    if heading.text.strip().lower() == "date":
+                        # Extract date
+                        date_element = item.find_element(By.CSS_SELECTOR, "span.ade-info-bar__data-date")
+                        date_str = date_element.text.strip()
+
+                        # Extract time range (format: "23:30 - 07:00")
+                        data_div = item.find_element(By.CSS_SELECTOR, "div.ade-info-bar__data")
+                        data_text = data_div.text.strip()
+
+                        # Split by <br> - get the line after the date
+                        lines = data_text.split('\n')
+                        if len(lines) < 2:
+                            return None
+
+                        time_range = lines[1].strip()
+
+                        # Parse time range (format: "23:30 - 07:00")
+                        if ' - ' not in time_range:
+                            return None
+
+                        start_time, end_time = time_range.split(' - ')
+                        start_time = start_time.strip()
+                        end_time = end_time.strip()
+
+                        # Validate time format (HH:MM)
+                        if ':' not in start_time or ':' not in end_time:
+                            return None
+
+                        # Parse start date
+                        start_date = self.parse_date_string(date_str)
+                        if not start_date:
+                            return None
+
+                        # Calculate end date
+                        date_end = self.calculate_end_date(start_date, start_time, end_time)
+                        if not date_end:
+                            return None
+
+                        return {
+                            "dateEnd": date_end,
+                            "timeEnd": end_time
+                        }
+
+                except NoSuchElementException:
+                    continue
+
+            return None
+
+        except Exception as e:
+            print(f"    ✗ Error scraping event details: {e}")
+            return None
+
+    def scrape_all_event_details(self):
+        """
+        Scrape dateEnd and timeEnd for all events in event_urls.
+        """
+        print(f"\n{'='*60}")
+        print("STEP 3: Scraping Event Details (dateEnd, timeEnd)")
+        print(f"{'='*60}\n")
+
+        total_events = len(self.event_urls)
+        updated_count = 0
+        skipped_count = 0
+
+        for idx, (event_id, event_data) in enumerate(self.event_urls.items(), 1):
+            event_title = event_data.get('title', 'Unknown')
+            print(f"[{idx}/{total_events}] {event_title}")
+
+            details = self.scrape_event_details(event_id, event_data)
+
+            if details:
+                # Update event data with new fields
+                self.event_urls[event_id]['dateEnd'] = details['dateEnd']
+                self.event_urls[event_id]['timeEnd'] = details['timeEnd']
+                updated_count += 1
+                print(f"    ✓ Added: dateEnd={details['dateEnd']}, timeEnd={details['timeEnd']}")
+            else:
+                skipped_count += 1
+                print(f"    ℹ No end date/time found - skipping update")
+
+            # Save progress every 10 events
+            if idx % 10 == 0:
+                print(f"\n  Progress: {idx}/{total_events} events processed")
+                print(f"  Updated: {updated_count}, Skipped: {skipped_count}")
+                print(f"  💾 Saving intermediate results...")
+                self.save_data()
+                print()
+
+        print(f"\n✓ Completed scraping event details for {total_events} events")
+        print(f"  Updated: {updated_count}")
+        print(f"  Skipped: {skipped_count}")
+
     def save_data(self):
         """
         Save scraped data to JSON files.
         """
-        print(f"\n{'='*60}")
-        print("STEP 3: Saving Data")
-        print(f"{'='*60}\n")
-        
         # Get the script directory
         script_dir = os.path.dirname(os.path.abspath(__file__))
-        
+
         # Save event_artists.json
         event_artists_path = os.path.join(script_dir, "event_artists.json")
         with open(event_artists_path, 'w', encoding='utf-8') as f:
             json.dump(self.event_artists, f, indent=2, ensure_ascii=False)
-        print(f"✓ Saved event_artists.json ({len(self.event_artists)} events)")
-        
+
         # Save event_urls.json
         event_urls_path = os.path.join(script_dir, "event_urls.json")
         with open(event_urls_path, 'w', encoding='utf-8') as f:
             json.dump(self.event_urls, f, indent=2, ensure_ascii=False)
-        print(f"✓ Saved event_urls.json ({len(self.event_urls)} events)")
-        
+
         # Save artists.json (bonus)
         artists_path = os.path.join(script_dir, "artists.json")
         with open(artists_path, 'w', encoding='utf-8') as f:
             json.dump(self.artists, f, indent=2, ensure_ascii=False)
-        print(f"✓ Saved artists.json ({len(self.artists)} artists)")
-        
-        print(f"\n{'='*60}")
-        print("✓ Scraping Complete!")
-        print(f"{'='*60}\n")
     
     def run(self):
         """
@@ -415,33 +577,35 @@ class ADEWebScraper:
                 print(f"Mode: SPOTIFY-FILTERED (only artists with Spotify match)")
             else:
                 print(f"Mode: ALL ARTISTS")
+            if self.scrape_event_details:
+                print(f"Event Details: ENABLED (will scrape dateEnd, timeEnd)")
             print(f"{'#'*60}\n")
-            
+
             # Check if artists.json already exists and has data
             script_dir = os.path.dirname(os.path.abspath(__file__))
             artists_path = os.path.join(script_dir, "artists.json")
-            
+
             if os.path.exists(artists_path):
                 try:
                     with open(artists_path, 'r', encoding='utf-8') as f:
                         existing_artists = json.load(f)
-                    
+
                     if existing_artists and len(existing_artists) > 0:
                         print(f"{'='*60}")
                         print(f"ℹ Found existing artists.json with {len(existing_artists)} artists")
-                        
+
                         # Filter artists if Spotify filtering is enabled
                         if self.filter_by_spotify:
                             original_count = len(existing_artists)
                             self.artists = [
-                                artist for artist in existing_artists 
+                                artist for artist in existing_artists
                                 if artist.get('id') in self.spotify_artist_ids
                             ]
                             filtered_count = len(self.artists)
                             print(f"Filtered to {filtered_count} Spotify-matched artists (skipped {original_count - filtered_count})")
                         else:
                             self.artists = existing_artists
-                        
+
                         print(f"Skipping Step 1 and loading from file...")
                         print(f"{'='*60}\n")
                     else:
@@ -454,22 +618,36 @@ class ADEWebScraper:
             else:
                 # File doesn't exist, scrape artists
                 self.scrape_artists_list()
-            
+
             # Step 2: Scrape events for each artist
             if self.artists:
                 self.scrape_all_artists()
             else:
                 print("✗ No artists found, skipping event scraping")
                 return
-            
-            # Step 3: Save data
+
+            # Step 3: Scrape event details if enabled
+            if self.scrape_event_details and self.event_urls:
+                self.scrape_all_event_details()
+
+            # Step 4: Save data
+            print(f"\n{'='*60}")
+            print("Saving Final Data")
+            print(f"{'='*60}\n")
             self.save_data()
-            
+            print(f"✓ Saved event_artists.json ({len(self.event_artists)} events)")
+            print(f"✓ Saved event_urls.json ({len(self.event_urls)} events)")
+            print(f"✓ Saved artists.json ({len(self.artists)} artists)")
+
+            print(f"\n{'='*60}")
+            print("✓ Scraping Complete!")
+            print(f"{'='*60}\n")
+
         except Exception as e:
             print(f"\n✗ Critical error: {e}")
             import traceback
             traceback.print_exc()
-            
+
         finally:
             # Close the browser
             self.driver.quit()
@@ -482,7 +660,13 @@ def main():
     """
     # Run with headless=False to see the browser in action
     # Set filter_by_spotify=False to scrape all artists (not just Spotify-matched ones)
-    scraper = ADEWebScraper(headless=False, delay=1.5, filter_by_spotify=True)
+    # Set scrape_event_details=True to also scrape dateEnd and timeEnd from event pages
+    scraper = ADEWebScraper(
+        headless=False,
+        delay=1.5,
+        filter_by_spotify=True,
+        scrape_event_details=False  # Set to True to enable event details scraping
+    )
     scraper.run()
 
 

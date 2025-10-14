@@ -10,6 +10,8 @@ interface EventData {
   date: string;
   time: string;
   location: string;
+  dateEnd?: string;
+  timeEnd?: string;
 }
 
 interface EventUrlsData {
@@ -69,6 +71,41 @@ async function geocodeAddress(venue: string, city: string): Promise<Coordinates 
 
 async function sleep(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function parseEventDateTime(date: string, time: string): Date | null {
+  try {
+    // Parse date format "Wednesday, October 22"
+    const dateMatch = date.match(/(\w+),\s+(\w+)\s+(\d+)/);
+    if (!dateMatch) return null;
+
+    const [, , monthStr, dayStr] = dateMatch;
+    const year = 2025; // ADE 2025
+
+    // Parse month
+    const monthMap: { [key: string]: number } = {
+      january: 0, february: 1, march: 2, april: 3, may: 4, june: 5,
+      july: 6, august: 7, september: 8, october: 9, november: 10, december: 11
+    };
+    const month = monthMap[monthStr.toLowerCase()];
+    if (month === undefined) return null;
+
+    const day = parseInt(dayStr);
+
+    // Parse time format "23:59" or "16:00"
+    const timeMatch = time.match(/(\d+):(\d+)/);
+    if (!timeMatch) return null;
+
+    const [, hourStr, minuteStr] = timeMatch;
+    const hour = parseInt(hourStr);
+    const minute = parseInt(minuteStr);
+
+    // Create date in UTC
+    return new Date(Date.UTC(year, month, day, hour, minute));
+  } catch (error) {
+    console.error(`Error parsing date/time: ${date} ${time}`, error);
+    return null;
+  }
 }
 
 async function processBatch<T>(items: T[], batchSize: number, processor: (item: T) => Promise<void>): Promise<void> {
@@ -155,13 +192,26 @@ async function updateVenues() {
           // Get cached coordinates
           const coordinates = venueCache.get(eventData.location);
 
-          // Update venue and coordinates
+          // Parse start and end dates if available
+          const startAt = parseEventDateTime(eventData.date, eventData.time);
+          let endAt: Date | null = null;
+
+          if (eventData.dateEnd && eventData.timeEnd) {
+            endAt = new Date(`${eventData.dateEnd}T${eventData.timeEnd}:00.000Z`);
+          } else if (startAt) {
+            // Fallback: estimate 6 hours if no end date/time
+            endAt = new Date(startAt.getTime() + 6 * 60 * 60 * 1000);
+          }
+
+          // Update venue, coordinates, and dates
           await prisma.event.update({
             where: { id: event.id },
             data: {
               venue: eventData.location,
               latitude: coordinates?.latitude,
               longitude: coordinates?.longitude,
+              ...(startAt && { startAt }),
+              ...(endAt && { endAt }),
             },
           });
 
@@ -169,7 +219,10 @@ async function updateVenues() {
           const coordsStr = coordinates
             ? `(${coordinates.latitude.toFixed(6)}, ${coordinates.longitude.toFixed(6)})`
             : '(no coords)';
-          console.log(`✓ Updated: "${eventData.title}" -> venue: "${eventData.location}" ${coordsStr}`);
+          const datesStr = eventData.dateEnd && eventData.timeEnd
+            ? `[${eventData.date} ${eventData.time} - ${eventData.dateEnd} ${eventData.timeEnd}]`
+            : `[${eventData.date} ${eventData.time} - estimated]`;
+          console.log(`✓ Updated: "${eventData.title}" -> venue: "${eventData.location}" ${coordsStr} ${datesStr}`);
         } else {
           notFound++;
           console.log(`✗ Not found in DB: "${eventData.title}"`);
