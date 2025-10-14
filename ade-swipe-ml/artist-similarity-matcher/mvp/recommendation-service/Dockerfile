@@ -9,5 +9,5 @@ COPY . .
 
 EXPOSE 8002
 
-# Bind to :: for IPv6 support (Railway private networking)
-CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --host :: --port ${PORT:-8002} --workers 1"]
+# Bind to 0.0.0.0 for IPv4/IPv6 dual stack
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8002} --workers 1"]
