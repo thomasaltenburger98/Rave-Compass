@@ -220,10 +220,8 @@ function normalizeArtistName(name: string): string {
   return name
     // Remove leading dots
     .replace(/^\.+/, '')
-    // Remove country codes like (DE), (NL), etc.
-    .replace(/\s*\([A-Z]{2}\)\s*$/i, '')
-    // Remove role descriptions like (Artist, DE), (DJ / Producer, DE), etc.
-    .replace(/\s*\((Artist|DJ|Producer|Live|DJ \/ Producer)[^)]*\)\s*$/i, '')
+    // Remove all parentheses and their contents (labels, roles, descriptions, country codes, etc.)
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
     // Remove extra whitespace
     .trim()
     // Convert to lowercase for case-insensitive matching

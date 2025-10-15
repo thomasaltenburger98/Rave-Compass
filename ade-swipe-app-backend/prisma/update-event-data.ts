@@ -154,7 +154,11 @@ async function updateVenues() {
       const eventWithLocation = Object.values(eventsData).find(e => e.location === location);
       const city = 'Amsterdam'; // Default to Amsterdam since all ADE events are there
 
-      const coordinates = await geocodeAddress(location, city);
+      let coordinates = await geocodeAddress(location, city);
+      if (location === 'Eivissa Event Ship') {
+        const location2 = '55, Danzigerkade, Minervahaven, Westpoort';
+        coordinates = await geocodeAddress(location2, city);
+      }
       venueCache.set(location, coordinates);
 
       processedCount++;

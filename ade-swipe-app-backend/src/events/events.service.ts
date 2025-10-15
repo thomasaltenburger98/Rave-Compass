@@ -445,6 +445,7 @@ export class EventsService {
         OR: [
           { name: { contains: dto.q, mode: 'insensitive' } },
           { venue: { contains: dto.q, mode: 'insensitive' } },
+          { lineup: { some: { artist: { name: { contains: dto.q, mode: 'insensitive' } } } } },
         ],
       });
     }
