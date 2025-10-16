@@ -252,15 +252,21 @@ async function importAllData() {
 
   console.log('✅ Cleared existing data');
 
-  // Get existing reference data from production
-  const genres = await prisma.genre.findMany();
-  const subgenres = await prisma.subGenre.findMany();
-  const facets = await prisma.facet.findMany();
+  // Recreate taxonomy from genreMapping
+  console.log('🗑️  Clearing existing genres, subgenres, and facets...');
+  await prisma.facet.deleteMany();
+  await prisma.subGenre.deleteMany();
+  await prisma.genre.deleteMany();
+
+  console.log('🏗️  Extracting taxonomy from genreMapping...');
+  const { genres, subgenres, facets } = await createTaxonomyFromMapping();
+  console.log(`✅ Created ${Object.keys(genres).length} genres, ${Object.keys(subgenres).length} subgenres, ${Object.keys(facets).length} facets`);
+
   const festivals = await prisma.festival.findMany();
 
-  const genreMap = Object.fromEntries(genres.map(g => [g.id, g]));
-  const subgenreMap = Object.fromEntries(subgenres.map(sg => [sg.id, sg]));
-  const facetMap = Object.fromEntries(facets.map(f => [f.id, f]));
+  const genreMap = genres;
+  const subgenreMap = subgenres;
+  const facetMap = facets;
 
   // Load JSON data
   console.log('📥 Loading data from JSON files...');
@@ -382,6 +388,118 @@ async function createArtistsFromJson(
   console.log(`   📊 ${withSpotify}/${artists.length} artists have Spotify IDs (${(withSpotify/artists.length*100).toFixed(1)}%)`);
 
   return artists;
+}
+
+async function createTaxonomyFromMapping() {
+  // Extract unique genres, subgenres, and facets from genreMapping
+  const genreSet = new Set<string>();
+  const subgenreMap = new Map<string, string>(); // subgenreId -> genreId
+  const facetSet = new Set<string>();
+
+  for (const mapping of Object.values(genreMapping)) {
+    genreSet.add(mapping.mainGenre);
+    if (mapping.subGenre) {
+      const genreId = mapping.subGenre.split('.')[0];
+      subgenreMap.set(mapping.subGenre, genreId);
+    }
+    for (const facet of mapping.facets) {
+      facetSet.add(facet);
+    }
+  }
+
+  // Create genre labels
+  const genreLabels: Record<string, string> = {
+    'techno': 'Techno',
+    'house': 'House',
+    'trance': 'Trance',
+    'hard': 'Hard Dance',
+    'dnb': 'Drum & Bass',
+    'progressive-house': 'Progressive House',
+    'deep-house': 'Deep House',
+    'tech-house': 'Tech House',
+    'acid-techno': 'Acid Techno',
+    'electro': 'Electro',
+    'ambient': 'Ambient',
+    'breakbeat': 'Breakbeat',
+  };
+
+  // Create subgenre labels
+  const subgenreLabels: Record<string, string> = {
+    'techno.hypnotic': 'Hypnotic Techno',
+    'techno.hard': 'Hard Techno',
+    'techno.melodic': 'Melodic Techno',
+    'house.deep': 'Deep House',
+    'house.afro': 'Afro House',
+    'tech-house.raw': 'Raw Tech House',
+    'deep-house.soulful': 'Soulful Deep House',
+    'deep-house.afro': 'Afro Deep House',
+    'progressive-house.melodic': 'Melodic Progressive',
+    'acid-techno.classic': 'Classic Acid',
+    'hard.euphoric': 'Euphoric Hardstyle',
+    'hard.hardcore': 'Hardcore',
+    'dnb.liquid': 'Liquid Drum & Bass',
+    'dnb.neuro': 'Neurofunk',
+    'trance.progressive': 'Progressive Trance',
+    'trance.uplifting': 'Uplifting Trance',
+    'trance.psy': 'Psychedelic Trance',
+    'electro.classic': 'Classic Electro',
+    'ambient.organic': 'Organic Ambient',
+    'breakbeat.jungle': 'Jungle',
+  };
+
+  // Create facet labels
+  const facetLabels: Record<string, string> = {
+    'driving': 'Driving',
+    'dark': 'Dark',
+    'minimal': 'Minimal',
+    'hypnotic': 'Hypnotic',
+    'atmospheric': 'Atmospheric',
+    'energetic': 'Energetic',
+    'melodic': 'Melodic',
+    'classic': 'Classic',
+    'groovy': 'Groovy',
+    'experimental': 'Experimental',
+    'uplifting': 'Uplifting',
+    'anthemic': 'Anthemic',
+    'rolling': 'Rolling',
+    'progressive': 'Progressive',
+  };
+
+  // Create genres
+  const genres: Record<string, any> = {};
+  for (const genreId of Array.from(genreSet)) {
+    genres[genreId] = await prisma.genre.create({
+      data: {
+        id: genreId,
+        label: genreLabels[genreId] || genreId,
+      },
+    });
+  }
+
+  // Create subgenres
+  const subgenres: Record<string, any> = {};
+  for (const [subgenreId, genreId] of subgenreMap.entries()) {
+    subgenres[subgenreId] = await prisma.subGenre.create({
+      data: {
+        id: subgenreId,
+        genreId: genreId,
+        label: subgenreLabels[subgenreId] || subgenreId,
+      },
+    });
+  }
+
+  // Create facets
+  const facets: Record<string, any> = {};
+  for (const facetId of Array.from(facetSet)) {
+    facets[facetId] = await prisma.facet.create({
+      data: {
+        id: facetId,
+        label: facetLabels[facetId] || facetId,
+      },
+    });
+  }
+
+  return { genres, subgenres, facets };
 }
 
 async function createEventsFromJson(
