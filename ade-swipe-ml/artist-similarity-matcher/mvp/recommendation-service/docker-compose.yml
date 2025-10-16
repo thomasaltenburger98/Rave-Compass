@@ -15,6 +15,7 @@ services:
     volumes:
       - ../web-scraper/artists_genres.json:/app/data/artists_genres.json:ro
       - ../web-scraper/event_artists.json:/app/data/event_artists.json:ro
+      - ./states:/app/states
     depends_on:
       - redis
     restart: unless-stopped
