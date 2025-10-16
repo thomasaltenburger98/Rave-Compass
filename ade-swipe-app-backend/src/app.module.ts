@@ -19,6 +19,7 @@ import { FacetsModule } from './facets/facets.module';
 import { DevicesModule } from './devices/devices.module';
 import { ReminderModule } from './reminder/reminder.module';
 import { FirebaseModule } from './firebase/firebase.module';
+import { ApiAccessLogModule } from './api-access-log/api-access-log.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { FirebaseModule } from './firebase/firebase.module';
     DevicesModule,
     ReminderModule,
     FirebaseModule,
+    ApiAccessLogModule,
   ],
 })
 export class AppModule {}

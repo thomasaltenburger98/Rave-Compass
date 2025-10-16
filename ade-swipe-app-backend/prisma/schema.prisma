@@ -377,3 +377,19 @@ model ReminderJob {
   @@index([userId])
   @@index([eventId])
 }
+
+model ApiAccessLog {
+  id         String   @id @default(cuid())
+  userId     String?  // Nullable - not all requests are authenticated
+  ipAddress  String   // Anonymized (last octet removed)
+  endpoint   String   // e.g., "/api/events"
+  method     String   // GET, POST, PUT, DELETE, etc.
+  statusCode Int      // HTTP status code
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([endpoint])
+  @@index([createdAt])
+  @@index([ipAddress])
+}

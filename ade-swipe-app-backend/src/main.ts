@@ -1,6 +1,9 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { Logger } from '@nestjs/common';
+import { ApiAccessLoggingInterceptor } from './common/interceptors/api-access-logging.interceptor';
+import { ApiAccessLogService } from './api-access-log/api-access-log.service';
+import { ConfigService } from '@nestjs/config';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -10,6 +13,13 @@ async function bootstrap() {
     origin: true,
     credentials: true,
   });
+
+  // Global API access logging interceptor
+  const apiAccessLogService = app.get(ApiAccessLogService);
+  const configService = app.get(ConfigService);
+  app.useGlobalInterceptors(
+    new ApiAccessLoggingInterceptor(apiAccessLogService, configService),
+  );
 
   // Global prefix
   app.setGlobalPrefix('api', {
