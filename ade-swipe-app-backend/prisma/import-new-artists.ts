@@ -231,26 +231,9 @@ function normalizeArtistName(name: string): string {
 async function importAllData() {
   console.log('🎵 Starting complete data import/update for production...');
 
-  // Clear existing artists, events, and lineups (preserving other data)
-  console.log('🗑️  Clearing existing artists, events, and lineups...');
-
-  // Delete in correct order to respect foreign key constraints
-  await prisma.recommendationEvidence.deleteMany();
-  await prisma.recommendation.deleteMany();
-  await prisma.userArtistFeedback.deleteMany();
-  await prisma.eventFacet.deleteMany();
-  await prisma.eventGenre.deleteMany();
-  await prisma.feedback.deleteMany();
-  //await prisma.eventRating.deleteMany();
-  //await prisma.eventComment.deleteMany();
-  await prisma.eTA.deleteMany();
-  await prisma.lineup.deleteMany();
-  await prisma.event.deleteMany();
-  await prisma.artistFacet.deleteMany();
-  await prisma.artistSubgenre.deleteMany();
-  await prisma.artist.deleteMany();
-
-  console.log('✅ Cleared existing data');
+  // Note: We no longer delete user data (feedback, recommendations, ETAs)
+  // Artists and Events will be upserted to preserve user interactions
+  console.log('🔄 Starting upsert mode (preserving user data)...');
 
   // Recreate taxonomy from genreMapping
   console.log('🗑️  Clearing existing genres, subgenres, and facets...');
@@ -298,6 +281,8 @@ async function createArtistsFromJson(
   facetMap: any
 ) {
   const artists: any[] = [];
+  let createdCount = 0;
+  let updatedCount = 0;
 
   // Build Spotify lookup map by normalized name
   const spotifyMap = new Map<string, SpotifyArtistData>();
@@ -359,33 +344,81 @@ async function createArtistsFromJson(
     const spotifyData = spotifyMap.get(normalizedName);
 
     try {
-      const artist = await prisma.artist.create({
-        data: {
-          name: artistName,
-          genreId: primaryGenreId,
-          spotifyId: spotifyData?.spotify_id || null,
-          subgenres: subgenreTags.length > 0 ? { create: subgenreTags } : undefined,
-          facets: facetArray.length > 0 ? { create: facetArray } : undefined,
-        },
-        include: {
-          subgenres: {
-            include: { subgenre: true },
-          },
-          facets: {
-            include: { facet: true },
+      // Try to find existing artist by name (case-insensitive)
+      const existingArtist = await prisma.artist.findFirst({
+        where: {
+          name: {
+            equals: artistName,
+            mode: 'insensitive',
           },
         },
       });
 
+      let artist;
+
+      if (existingArtist) {
+        // Update existing artist - delete old subgenres/facets first
+        await prisma.artistSubgenre.deleteMany({
+          where: { artistId: existingArtist.id },
+        });
+        await prisma.artistFacet.deleteMany({
+          where: { artistId: existingArtist.id },
+        });
+
+        artist = await prisma.artist.update({
+          where: { id: existingArtist.id },
+          data: {
+            name: artistName, // Update in case of case differences
+            genreId: primaryGenreId,
+            spotifyId: spotifyData?.spotify_id || null,
+            subgenres: subgenreTags.length > 0 ? { create: subgenreTags } : undefined,
+            facets: facetArray.length > 0 ? { create: facetArray } : undefined,
+          },
+          include: {
+            subgenres: {
+              include: { subgenre: true },
+            },
+            facets: {
+              include: { facet: true },
+            },
+          },
+        });
+
+        updatedCount++;
+        console.log(`🔄 Updated ${artist.name}`);
+      } else {
+        // Create new artist
+        artist = await prisma.artist.create({
+          data: {
+            name: artistName,
+            genreId: primaryGenreId,
+            spotifyId: spotifyData?.spotify_id || null,
+            subgenres: subgenreTags.length > 0 ? { create: subgenreTags } : undefined,
+            facets: facetArray.length > 0 ? { create: facetArray } : undefined,
+          },
+          include: {
+            subgenres: {
+              include: { subgenre: true },
+            },
+            facets: {
+              include: { facet: true },
+            },
+          },
+        });
+
+        createdCount++;
+        console.log(`✅ Created ${artist.name}`);
+      }
+
       artists.push(artist);
-      console.log(`✅ Created ${artist.name}`);
     } catch (error) {
-      console.error(`❌ Failed to import ${artistName}:`, error);
+      console.error(`❌ Failed to upsert ${artistName}:`, error);
     }
   }
 
   const withSpotify = artists.filter(a => a.spotifyId).length;
   console.log(`   📊 ${withSpotify}/${artists.length} artists have Spotify IDs (${(withSpotify/artists.length*100).toFixed(1)}%)`);
+  console.log(`   ✨ Created: ${createdCount}, Updated: ${updatedCount}`);
 
   return artists;
 }
@@ -515,6 +548,8 @@ async function createEventsFromJson(
 
   const events: any[] = [];
   const artistMap = new Map<string, any>();
+  let createdCount = 0;
+  let updatedCount = 0;
 
   // Build artist map with multiple name variations for better matching
   artists.forEach(artist => {
@@ -564,46 +599,111 @@ async function createEventsFromJson(
     });
 
     try {
-      const event = await prisma.event.create({
-        data: {
-          name: eventData.event_title,
-          city: 'Amsterdam',
-          venue: 'TBA', // Venue info not in JSON
-          startAt: adeFestival.startDate, // TODO korrigiere!!!
-          endAt: new Date(adeFestival.startDate.getTime() + 6 * 60 * 60 * 1000), // TODO korrigiere!!!
-          ticketUrl: eventData.event_url,
-          //latitude: defaultLatitude,
-          //longitude: defaultLongitude,
-          likes: 0,
-          festivalId: adeFestival.id,
-          lineup: {
-            create: uniqueLineupData,
+      // Try to find existing event by name and festival
+      const existingEvent = await prisma.event.findFirst({
+        where: {
+          name: {
+            equals: eventData.event_title,
+            mode: 'insensitive',
           },
+          festivalId: adeFestival.id,
         },
-        include: {
-          lineup: {
-            include: {
-              artist: {
-                include: {
-                  subgenres: {
-                    include: { subgenre: true },
-                  },
-                  facets: {
-                    include: { facet: true },
+      });
+
+      let event;
+
+      if (existingEvent) {
+        // Update existing event - delete old lineup first
+        await prisma.lineup.deleteMany({
+          where: { eventId: existingEvent.id },
+        });
+        await prisma.eventFacet.deleteMany({
+          where: { eventId: existingEvent.id },
+        });
+        await prisma.eventGenre.deleteMany({
+          where: { eventId: existingEvent.id },
+        });
+
+        event = await prisma.event.update({
+          where: { id: existingEvent.id },
+          data: {
+            name: eventData.event_title,
+            city: 'Amsterdam',
+            venue: 'TBA', // Venue info not in JSON
+            startAt: adeFestival.startDate, // TODO korrigiere!!!
+            endAt: new Date(adeFestival.startDate.getTime() + 6 * 60 * 60 * 1000), // TODO korrigiere!!!
+            ticketUrl: eventData.event_url,
+            lineup: {
+              create: uniqueLineupData,
+            },
+          },
+          include: {
+            lineup: {
+              include: {
+                artist: {
+                  include: {
+                    subgenres: {
+                      include: { subgenre: true },
+                    },
+                    facets: {
+                      include: { facet: true },
+                    },
                   },
                 },
               },
             },
           },
-        },
-      });
+        });
+
+        updatedCount++;
+        console.log(`🔄 Updated event ${event.name}`);
+      } else {
+        // Create new event
+        event = await prisma.event.create({
+          data: {
+            name: eventData.event_title,
+            city: 'Amsterdam',
+            venue: 'TBA', // Venue info not in JSON
+            startAt: adeFestival.startDate, // TODO korrigiere!!!
+            endAt: new Date(adeFestival.startDate.getTime() + 6 * 60 * 60 * 1000), // TODO korrigiere!!!
+            ticketUrl: eventData.event_url,
+            //latitude: defaultLatitude,
+            //longitude: defaultLongitude,
+            likes: 0,
+            festivalId: adeFestival.id,
+            lineup: {
+              create: uniqueLineupData,
+            },
+          },
+          include: {
+            lineup: {
+              include: {
+                artist: {
+                  include: {
+                    subgenres: {
+                      include: { subgenre: true },
+                    },
+                    facets: {
+                      include: { facet: true },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        });
+
+        createdCount++;
+        console.log(`✅ Created event ${event.name}`);
+      }
 
       events.push(event);
-      console.log(`✅ Created event ${event.name}`);
     } catch (error) {
-      console.error(`❌ Failed to import event ${eventData.event_title}:`, error);
+      console.error(`❌ Failed to upsert event ${eventData.event_title}:`, error);
     }
   }
+
+  console.log(`   ✨ Events - Created: ${createdCount}, Updated: ${updatedCount}`);
 
   return events;
 }
