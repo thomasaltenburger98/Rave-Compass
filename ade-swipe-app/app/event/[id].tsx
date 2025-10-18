@@ -8,6 +8,7 @@ import {
   Linking,
   Alert,
   Platform,
+  Image,
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -159,6 +160,18 @@ export default function EventDetailsScreen() {
     } catch (error) {
       console.error('Error opening navigation:', error);
       Alert.alert('Error', 'Could not open navigation');
+    }
+  };
+
+  // Handle Spotify artist link
+  const handleSpotifyPress = async (spotifyId: string) => {
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      const spotifyUrl = `https://open.spotify.com/artist/${spotifyId}`;
+      await Linking.openURL(spotifyUrl);
+    } catch (error) {
+      console.error('Error opening Spotify URL:', error);
+      Alert.alert('Error', 'Cannot open Spotify link');
     }
   };
 
@@ -433,6 +446,7 @@ export default function EventDetailsScreen() {
                 <View
                   key={index}
                   style={{
+                    position: 'relative',
                     backgroundColor: 'rgba(255,255,255,0.05)',
                     borderRadius: 16,
                     padding: 16,
@@ -444,7 +458,7 @@ export default function EventDetailsScreen() {
                     <View style={{ flex: 1 }}>
                       <LinearGradient
                         colors={
-                          lineup.artist.personalized 
+                          lineup.artist.personalized
                             ? ['#6FCFFF', '#FF92FB']
                             : ['rgba(255,255,255,0.08)', 'rgba(255,255,255,0.12)']
                         }
@@ -467,7 +481,7 @@ export default function EventDetailsScreen() {
                           {lineup.artist.name}
                         </Text>
                       </LinearGradient>
-                      
+
                       {lineup.artist.genre && (
                         <Text style={{
                           color: 'rgba(255,255,255,0.6)',
@@ -478,7 +492,7 @@ export default function EventDetailsScreen() {
                         </Text>
                       )}
                     </View>
-                    
+
                     {lineup.artist.personalized && (
                       <View style={{
                         backgroundColor: 'rgba(111, 207, 255, 0.2)',
@@ -498,6 +512,32 @@ export default function EventDetailsScreen() {
                       </View>
                     )}
                   </View>
+
+                  {/* Spotify Link */}
+                  {lineup.artist.spotifyId && (
+                    <TouchableOpacity
+                      onPress={() => handleSpotifyPress(lineup.artist.spotifyId!)}
+                      style={{
+                        position: 'absolute',
+                        top: 12,
+                        right: 12,
+                        backgroundColor: 'rgba(30, 215, 96, 0.05)',
+                        borderRadius: 20,
+                        paddingHorizontal: 8,
+                        paddingVertical: 6,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        borderWidth: 1,
+                        borderColor: 'rgba(30, 215, 96, 0.3)',
+                      }}
+                    >
+                      <Image
+                        source={require('../../assets/images/logos/Spotify_Full_Logo_RGB_White.png')}
+                        style={{ width: 75, height: 20 }}
+                        resizeMode="contain"
+                      />
+                    </TouchableOpacity>
+                  )}
                 </View>
               ))}
             </View>
