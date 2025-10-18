@@ -615,6 +615,13 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
                 <Text style={styles.actionButtonText}>Details</Text>
               </TouchableOpacity>
             </View>
+
+            {/** Hint */}
+            <View style={{ marginTop: 10, alignItems: 'center' }}>
+            <Text style={[styles.moreText, { marginTop: 12, opacity: 0.7 }]}>
+                Note: No guarantee of accurate venue location
+            </Text>
+            </View>
           </>
         )}
       </Animated.View>

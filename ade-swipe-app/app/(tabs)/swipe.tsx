@@ -25,15 +25,14 @@ export default function SwipeScreen() {
 
   const [swipeThreshold, setSwipeThreshold] = useState(60);
   const [swipeCount, setSwipeCount] = useState(0);
-  const { data, isLoading, error, isFetching, refetch } = useFeedQuery({ take: 10, skip: 0 });
-  const [allItems, setAllItems] = useState<(FeedItem & { key: string })[]>([]);
-  const { mutate: submitArtistFeedback } = useArtistFeedbackMutation();
-  
+
   // Animation values for pulsating effect
   const pulseAnim = useRef(new Animated.Value(1)).current;
   const glowAnim = useRef(new Animated.Value(0.8)).current;
 
   const { hasSwipedBefore, totalSwipeCount, incrementSwipeCount, isLoading: swipeDataLoading } = useSwipeData();
+  const { data, isLoading, error, isFetching, refetch } = useFeedQuery({ take: 10, skip: 0, enabled: !!hasSwipedBefore });
+  const { mutate: submitArtistFeedback } = useArtistFeedbackMutation();
   const { setPersonalizedEvents } = useFilterStore();
   const swipeDeckRef = useRef<SwipeDeckRef>(null);
 
@@ -56,19 +55,6 @@ export default function SwipeScreen() {
       setShowThresholdInfo(true);
     }
   }, [swipeCount, swipeThreshold]);
-
-  // Update allItems when new data arrives
-  useEffect(() => {
-    console.log('UPDATED swipe.tsx');
-    if (data && !isFetching) {
-      const newItems = data.map((f: FeedItem, i: number) => ({ ...f, key: `${f.track.id}-${Date.now()}-${i}` }));
-      /* if (newItems.length < swipeThreshold && newItems.length > 0) {
-        console.log(`Feed returned only ${newItems.length} items, adjusting swipe threshold accordingly`);
-        setSwipeThreshold(newItems.length);
-      } */
-      setAllItems(newItems); 
-    }
-  }, [data, isFetching]);
 
   // Pulsating animation effect
   useEffect(() => {
@@ -113,7 +99,10 @@ export default function SwipeScreen() {
     }
   }, [swipeCount, pulseAnim, glowAnim]);
 
-  const items = allItems;
+  const items = useMemo(() => {
+    if (!data || data.length === 0) return [];
+    return data.map((f: FeedItem, i: number) => ({ ...f, key: `${f.track.id}-${Date.now()}-${i}` }));
+  }, [data]);
   
   console.log('########################################################');
   console.log('items', items);
@@ -411,7 +400,7 @@ export default function SwipeScreen() {
       </View>
 
             {/* Progress bar */}
-            {allItems.length > 0 && (
+            {items.length > 0 && (
               <View style={{ width: '100%', paddingHorizontal: 24, marginBottom: 16 }}>
                 <View style={{ height: 8, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 8, overflow: 'hidden' }}>
                   <View
@@ -423,7 +412,7 @@ export default function SwipeScreen() {
                     }}
                   />
                 </View>
-                {swipeCount > swipeThreshold && allItems.length > 0 && (
+                {swipeCount > swipeThreshold && items.length > 0 && (
                   <Text style={{
                     color: 'rgba(255,255,255,0.7)',
                     fontSize: 13,

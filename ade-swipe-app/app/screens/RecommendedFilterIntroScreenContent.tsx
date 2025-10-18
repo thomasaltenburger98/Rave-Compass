@@ -88,7 +88,7 @@ export default function RecommendedFilterIntroScreenContent(params: RecommendedF
                     lineHeight: 24,
                     marginBottom: 16
                 }}>
-                    Our algorithm learns your music preferences and recommends events that match your taste perfectly.
+                    Our algorithm learns your music preferences and recommends events that match your taste.
                 </Text>
 
                 {/* Benefits List */}
@@ -178,7 +178,7 @@ export default function RecommendedFilterIntroScreenContent(params: RecommendedF
                                 fontSize: 14,
                                 fontFamily: 'Inter_500Medium'
                             }}>
-                                No time to swipe?
+                                Note: 
                             </Text>
                         </View>
                         <Text style={{
@@ -187,7 +187,7 @@ export default function RecommendedFilterIntroScreenContent(params: RecommendedF
                             fontFamily: 'Inter_400Regular',
                             lineHeight: 18
                         }}>
-                            No problem! We'll use your selected genres and vibes from onboarding for personalized events.
+                            Recommendations may not always reflect your full taste.
                         </Text>
                     </View>
                 </View>

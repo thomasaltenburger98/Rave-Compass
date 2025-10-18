@@ -24,10 +24,11 @@ import {
 } from './festivals';
 import { useFilterStore } from '@/state/useFilterStore';
 
-export function useFeedQuery(params?: { skip?: number; take?: number; limit?: number }) {
+export function useFeedQuery(params?: { skip?: number; take?: number; limit?: number; enabled?: boolean }) {
   // TODO remove "track" from "feed": "track" is not needed anymore because feeds should only represent the artist itself, not the track
   const rawSkip = params?.skip ?? 0;
   const take = params?.take ?? params?.limit ?? 10;
+  const enabled = params?.enabled ?? true;
   // Normalize skip to page boundary (multiples of take)
   const normalizedSkip = Math.floor(rawSkip / take) * take;
   const keyIndex = Math.floor(normalizedSkip / take);
@@ -36,6 +37,7 @@ export function useFeedQuery(params?: { skip?: number; take?: number; limit?: nu
     // Use normalized values so React Query caches a single request per page
     queryKey: ['feed', 'page', keyIndex, take],
     queryFn: () => getFeedNext({ ...params, skip: normalizedSkip, take }),
+    enabled,
   });
 }
 

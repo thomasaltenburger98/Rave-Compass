@@ -4,7 +4,8 @@ import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { EventMap } from '@/components/maps/EventMap';
+const isAndroid = Platform.OS === 'android';
+const EventMap = !isAndroid ? require('@/components/maps/EventMap').EventMap : null;
 import { Event } from '@/utils/types';
 import { colors } from '@/theme/tokens';
 import { useEventsSearchQuery } from '@/api/hooks';
@@ -19,7 +20,6 @@ export default function MapScreen() {
   const [showEventCountBadge, setShowEventCountBadge] = useState(true);
   const [showMyEvents, setShowMyEvents] = useState(false);
   const [showOverlay, setShowOverlay] = useState(false);
-  const isAndroid = Platform.OS === 'android';
   const eventCountBadgeRef = useRef<EventCountBadgeRef>(null);
 
   // Use filter store and fetch events with date filtering
@@ -39,7 +39,7 @@ export default function MapScreen() {
     personalized: personalizedEvents,
     from: dateFilter === 'today' ? today : undefined,
     to: dateFilter === 'today' ? today : undefined,
-    take: 100 // Get more events for map display
+    take: 1000 // Get more events for map display
   });
 
   // Show liked events or search results based on toggle
@@ -90,6 +90,28 @@ export default function MapScreen() {
     }
   }, [isLoading]);
 
+  if (isAndroid) {
+    return (
+      <View style={styles.container}>
+        <LinearGradient
+          colors={[colors.bg[0], colors.bg[1], colors.bg[2]]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFillObject}
+        />
+        
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>Map</Text>
+        </View>
+
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <Text style={{ textAlign: 'center' }}>The map will be released soon for Android</Text>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <LinearGradient
@@ -105,7 +127,6 @@ export default function MapScreen() {
       </View>
 
       {/* Map Controls */}
-      {!isAndroid && (
         <View style={styles.mapControls}>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {/* <TouchableOpacity
@@ -165,7 +186,6 @@ export default function MapScreen() {
             </TouchableOpacity>
           </ScrollView>
         </View>
-      )}
 
       {/* Map */}
       <View style={styles.mapContainer}>

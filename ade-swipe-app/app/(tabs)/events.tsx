@@ -8,10 +8,11 @@ import { Event } from '@/utils/types';
 import { formatTime as fmtTime } from '@/utils/format';
 
 const AMSTERDAM_TZ = 'Europe/Amsterdam';
+const UTC = 'UTC';
 const formatDate = (dateString: string) => {
   const d = new Date(dateString);
   return new Intl.DateTimeFormat('en-GB', {
-    timeZone: AMSTERDAM_TZ,
+    timeZone: UTC,
     weekday: 'long',
     month: 'long',
     day: 'numeric',

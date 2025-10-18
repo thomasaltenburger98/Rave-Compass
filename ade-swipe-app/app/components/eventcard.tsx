@@ -66,7 +66,7 @@ export const EventCard = ({ event, showLikeAnimation = false, onLikePress, hasCl
             fontSize: 14,
             fontFamily: 'Inter_400Regular',
           }}>
-            {event.venue}
+            {event.venue ? (event.venue.length > 17 ? event.venue.slice(0, 17) + '...' : event.venue) : ''}
           </Text>
         </View>
         {/* Date and Time */}

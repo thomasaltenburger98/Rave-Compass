@@ -11,7 +11,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
-    <string>Rave Radar</string>
+    <string>Rave Compass</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
@@ -23,7 +23,7 @@
     <key>CFBundlePackageType</key>
     <string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.2.0</string>
+    <string>1.2.1</string>
     <key>CFBundleSignature</key>
     <string>????</string>
     <key>CFBundleURLTypes</key>
@@ -31,26 +31,28 @@
       <dict>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>raveradar</string>
-          <string>com.tomaltenburger.raveradar</string>
+          <string>ravecompass</string>
+          <string>com.tomaltenburger.ravecompass</string>
         </array>
       </dict>
       <dict>
         <key>CFBundleURLSchemes</key>
         <array>
-          <string>exp+rave-radar</string>
+          <string>exp+ravecompass</string>
         </array>
       </dict>
     </array>
     <key>CFBundleVersion</key>
     <string>1</string>
     <key>GADApplicationIdentifier</key>
-    <string>ca-app-pub-3940256099942544~1458002511</string>
+    <string>ca-app-pub-2231220382533374~1938112949</string>
     <key>GADDelayAppMeasurementInit</key>
     <false/>
     <key>LSApplicationQueriesSchemes</key>
     <array>
       <string>youtube</string>
+      <string>comgooglemaps</string>
+      <string>mailto</string>
     </array>
     <key>LSMinimumSystemVersion</key>
     <string>12.0</string>
@@ -66,9 +68,9 @@
     <key>NSFaceIDUsageDescription</key>
     <string>Allow $(PRODUCT_NAME) to access your Face ID biometric data.</string>
     <key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and show live crowd maps.</string>
+    <string>Allow $(PRODUCT_NAME) to access your location</string>
     <key>NSLocationAlwaysUsageDescription</key>
-    <string>Allow $(PRODUCT_NAME) to use your location in the background to notify you when to leave for events and show live crowd maps.</string>
+    <string>Allow $(PRODUCT_NAME) to access your location</string>
     <key>NSLocationWhenInUseUsageDescription</key>
     <string>Allow $(PRODUCT_NAME) to use your location to show nearby events.</string>
     <key>NSMicrophoneUsageDescription</key>
@@ -78,12 +80,11 @@
       <string>$(PRODUCT_BUNDLE_IDENTIFIER).expo.index_route</string>
     </array>
     <key>NSUserNotificationsUsageDescription</key>
-    <string>ADE Swipe App sends notifications to remind you about upcoming events.</string>
+    <string>Get notified before your favorite events are starting.</string>
     <key>RCTNewArchEnabled</key>
     <true/>
     <key>UIBackgroundModes</key>
     <array>
-      <string>location</string>
       <string>fetch</string>
       <string>remote-notification</string>
       <string>processing</string>

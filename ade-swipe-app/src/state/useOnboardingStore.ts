@@ -48,7 +48,7 @@ export interface OnboardingState {
   reset: () => void;
 }
 
-const STEP_ORDER: OnboardingStep[] = ['festivals', 'days', 'location', 'completed'];
+const STEP_ORDER: OnboardingStep[] = ['festivals', 'location', 'completed'];
 
 export const useOnboardingStore = create<OnboardingState>((set, get) => ({
   // Initial state

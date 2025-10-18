@@ -90,15 +90,28 @@ export default function OnboardingSixthPage() {
         </Text>
 
         {/* Description */}
-        <Text style={{ 
-          color: 'rgba(255,255,255,0.7)', 
-          fontSize: 18, 
+        <Text style={{
+          color: 'rgba(255,255,255,0.7)',
+          fontSize: 18,
           fontFamily: 'Inter_400Regular',
           textAlign: 'center',
           lineHeight: 24,
-          marginBottom: 32
+          marginBottom: 16
         }}>
           Your Rave Compass experience is now personalized and ready to help you discover amazing music at festivals.
+        </Text>
+
+        {/* Disclaimer */}
+        <Text style={{
+          color: 'rgba(255,255,255,0.5)',
+          fontSize: 14,
+          fontFamily: 'Inter_400Regular',
+          textAlign: 'center',
+          lineHeight: 20,
+          marginBottom: 32,
+          paddingHorizontal: 16
+        }}>
+          Note: Event and artist details are provided without guarantee of completeness or accuracy.
         </Text>
 
         {/* Summary */}
@@ -139,7 +152,7 @@ export default function OnboardingSixthPage() {
               fontFamily: 'Inter_400Regular',
               flex: 1
             }}>
-              Start swiping to discover tracks
+              Start swiping to discover artists
             </Text>
           </View>
 

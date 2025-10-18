@@ -37,8 +37,6 @@ export default function DiscoverScreen() {
 
   const { hasSwipedBefore } = useSwipeData();
 
-  const queryClient = useQueryClient();
-
   // Use shared filter store
   const {
     searchQuery,
@@ -53,6 +51,21 @@ export default function DiscoverScreen() {
     setDistanceFilter,
     setSortBy,
   } = useFilterStore();
+
+  // Sync temp states with filter store when modals open
+  useEffect(() => {
+    if (showGenreModal) {
+      setTempSelectedGenres(selectedGenres);
+    }
+  }, [showGenreModal, selectedGenres]);
+
+  useEffect(() => {
+    if (showVibeModal) {
+      setTempSelectedVibes(selectedVibes);
+    }
+  }, [showVibeModal, selectedVibes]);
+
+  const queryClient = useQueryClient();
 
   const { personalizedEvents, setPersonalizedEvents, setDisplayedEvents: setSharedDisplayedEvents } = useFilterStore();
 
@@ -124,18 +137,24 @@ export default function DiscoverScreen() {
     try {
       // Haptic feedback
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      
+
       setIsRefreshing(true);
-      
+
+      /* // Reset all filters to default
+      setSearchQuery('');
+      setSelectedGenres([]);
+      setSelectedVibes([]);
+      setDistanceFilter(null);
+      setSortBy('likes');
+      setPersonalizedEvents(false);
+
       // Reset pagination
-      setCurrentSkip(0);
-      
+      setCurrentSkip(0); */
+
       // Invalidate all event-related queries
+      // React Query will automatically refetch with the new queryParams after re-render
       await queryClient.invalidateQueries({ queryKey: ['events'] });
-      
-      // Manually trigger refetch to ensure immediate reload
-      await refetch();
-      
+
       console.log('✅ Events refreshed successfully');
     } catch (error) {
       console.error('❌ Error refreshing events:', error);
@@ -515,6 +534,19 @@ export default function DiscoverScreen() {
                   </TouchableOpacity>
                 </View>
               )}
+
+              {/** TODO hint */}
+              <View style={{ marginTop: 30, paddingHorizontal: 24 }}>
+                <Text style={{
+                  color: 'rgba(255,255,255,0.3)',
+                  fontSize: 12,
+                  fontFamily: 'Inter_400Regular',
+                  textAlign: 'center',
+                }}>
+                  Note: No guarantee of completeness and accuracy.
+                </Text>
+              </View>
+
             </>
           ) : (
             <View style={{ padding: 40, alignItems: 'center' }}>

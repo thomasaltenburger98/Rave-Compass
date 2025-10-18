@@ -18,6 +18,7 @@ const config: ExpoConfig = {
   newArchEnabled: true,
   owner: 'tomalt98',
   splash: {
+    image: './icon.png', // Verwende das vorhandene Icon als Splash
     resizeMode: 'contain',
     backgroundColor: '#ffffff',
   },
@@ -103,6 +104,11 @@ const config: ExpoConfig = {
       'WAKE_LOCK',
       'FOREGROUND_SERVICE',
     ],
+    config: {
+      googleMaps: {
+        apiKey: process.env.GOOGLE_MAPS_API_KEY ?? 'YOUR_GOOGLE_MAPS_API_KEY_HERE',
+      },
+    },
   },
   experiments: {
     typedRoutes: true,

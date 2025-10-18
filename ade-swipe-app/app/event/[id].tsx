@@ -318,7 +318,7 @@ export default function EventDetailsScreen() {
                 marginLeft: 8,
               }}>
                 {new Intl.DateTimeFormat('en-GB', {
-                  timeZone: 'Europe/Amsterdam',
+                  timeZone: 'UTC',
                   weekday: 'long',
                   day: '2-digit',
                   month: '2-digit',
@@ -556,6 +556,17 @@ export default function EventDetailsScreen() {
               </View>
             )}
           </View>
+        </View>
+
+        <View style={{ paddingHorizontal: 24, marginBottom: 24 }}>
+          <Text style={{
+            color: 'rgba(255,255,255,0.5)',
+            fontSize: 14,
+            fontFamily: 'Inter_400Regular',
+            textAlign: 'left',
+          }}>
+            Note: Event information may not be fully accurate or up to date. Verify details via official sources.
+          </Text>
         </View>
 
         {/* Action Buttons */}

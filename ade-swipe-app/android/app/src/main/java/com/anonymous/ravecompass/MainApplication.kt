@@ -1,4 +1,4 @@
-package com.anonymous.raveradar
+package com.anonymous.ravecompass
 
 import android.app.Application
 import android.content.res.Configuration

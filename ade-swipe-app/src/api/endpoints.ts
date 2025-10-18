@@ -22,7 +22,7 @@ export async function getFeedNext(params?: { skip?: number; take?: number; limit
     if (skip > 0) urlParams.append('skip', skip.toString());
     urlParams.append('take', take.toString());
 
-    const response = await api.get(`/recommend/feed?${urlParams.toString()}`);
+    const response = await api.get(`/recommend/feed?${urlParams.toString()}`, { timeout: 15000 });
     return response.data;
   } catch (error) {
     console.error('Failed to fetch feed from backend:', error);
