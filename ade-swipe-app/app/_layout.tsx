@@ -16,6 +16,7 @@ import { NotificationProvider } from '@/components/NotificationProvider';
 import { useAuthStore } from './stores/authStore';
 import * as Updates from 'expo-updates';
 import { colors } from '@/theme/tokens';
+import { ApiHealthGuard } from './components/ApiHealthGuard';
 
 export default function RootLayout() {
   const [interLoaded] = useInter({ Inter_400Regular, Inter_500Medium });
@@ -209,11 +210,13 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <QueryClientProvider client={new QueryClient()}>
-          {/* <LocationProvider> */}
-            <NotificationProvider>
-              <Stack screenOptions={{ headerShown: false }} />
-            </NotificationProvider>
-          {/* </LocationProvider> */}
+          <ApiHealthGuard>
+            {/* <LocationProvider> */}
+              <NotificationProvider>
+                <Stack screenOptions={{ headerShown: false }} />
+              </NotificationProvider>
+            {/* </LocationProvider> */}
+          </ApiHealthGuard>
         </QueryClientProvider>
       </GestureHandlerRootView>
     </SafeAreaProvider>

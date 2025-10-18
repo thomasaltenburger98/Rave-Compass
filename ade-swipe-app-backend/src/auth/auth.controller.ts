@@ -15,12 +15,14 @@ import type {
   SignupDto,
   UpgradeDto,
   CreateGuestDto,
+  RecoverGuestDto,
 } from './dto/auth.dto';
 import {
   LoginDtoSchema,
   SignupDtoSchema,
   UpgradeDtoSchema,
   CreateGuestDtoSchema,
+  RecoverGuestDtoSchema,
 } from './dto/auth.dto';
 import { ZodValidationPipe } from '../common/pipes/zod-validation.pipe';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
@@ -34,6 +36,12 @@ export class AuthController {
   @UsePipes(new ZodValidationPipe(CreateGuestDtoSchema))
   async guest(@Body() dto: CreateGuestDto) {
     return this.authService.createGuest(dto.onboardingData);
+  }
+
+  @Post('guest-recover')
+  @UsePipes(new ZodValidationPipe(RecoverGuestDtoSchema))
+  async guestRecover(@Body() dto: RecoverGuestDto) {
+    return this.authService.recoverGuest(dto.previousUserId);
   }
 
   @Post('signup')

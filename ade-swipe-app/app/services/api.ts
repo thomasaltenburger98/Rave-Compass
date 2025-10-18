@@ -50,6 +50,13 @@ apiClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
+    // Check if it's a network error (no response)
+    if (!error.response) {
+      console.log('🌐 Network error detected in interceptor:', error.message);
+      return Promise.reject(error);
+    }
+
+    // Only handle 401 errors for token refresh
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
         // If already refreshing, queue this request
@@ -67,9 +74,9 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        const success = await useAuthStore.getState().refreshTokens();
-        
-        if (success) {
+        const refreshResult = await useAuthStore.getState().refreshTokens();
+
+        if (refreshResult.success) {
           const newToken = useAuthStore.getState().accessToken;
           processQueue(null, newToken);
           originalRequest.headers.Authorization = `Bearer ${newToken}`;

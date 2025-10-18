@@ -14,7 +14,8 @@ import {
   getVibes,
   getUserGenreProfile,
   submitOnboardingData,
-  getNewUserGenreProfile
+  getNewUserGenreProfile,
+  getAuthMe
 } from './endpoints';
 import {
   getFestivals,
@@ -75,19 +76,22 @@ export function useAllEventsQuery(params?: { skip?: number; take?: number }) {
   });
 }
 
-export function useEventsSearchQuery(params: {
-  q?: string;
-  city?: string;
-  from?: string;
-  to?: string;
-  genres?: string[];
-  vibes?: string[];
-  skip?: number;
-  take?: number;
-  sortBy?: 'likes' | 'time' | 'distance';
-  personalized?: boolean;
-  eta?: string;
-}) {
+export function useEventsSearchQuery(
+  params: {
+    q?: string;
+    city?: string;
+    from?: string;
+    to?: string;
+    genres?: string[];
+    vibes?: string[];
+    skip?: number;
+    take?: number;
+    sortBy?: 'likes' | 'time' | 'distance';
+    personalized?: boolean;
+    eta?: string;
+  },
+  options?: { enabled?: boolean }
+) {
   return useQuery<{ events: Event[]; availableGenres: string[]; availableVibes: string[]; hasMore: boolean }>({
     queryKey: [
       'events',
@@ -107,6 +111,7 @@ export function useEventsSearchQuery(params: {
     queryFn: () => searchEvents(params),
     staleTime: params.personalized ? 0 : 2 * 60 * 1000, // No caching for personalized events, 2 mins for regular
     gcTime: 5 * 60 * 1000,
+    enabled: options?.enabled ?? true,
   });
 }
 
@@ -306,12 +311,23 @@ export function useOnboardingSubmissionMutation() {
       // Invalidate user-related queries to refresh data
       queryClient.invalidateQueries({ queryKey: ['user'] });
       queryClient.invalidateQueries({ queryKey: ['user', 'genre-profile'] });
-      
+
       console.log('✅ Onboarding data submitted successfully:', data.message);
     },
     onError: (error) => {
       console.error('❌ Failed to submit onboarding data:', error);
     }
+  });
+}
+
+// Auth me query
+export function useAuthMeQuery(options?: { enabled?: boolean }) {
+  return useQuery({
+    queryKey: ['auth', 'me'],
+    queryFn: () => getAuthMe(),
+    retry: false, // Don't retry on 401
+    staleTime: 0, // Always fresh for health check
+    enabled: options?.enabled ?? true,
   });
 }
 

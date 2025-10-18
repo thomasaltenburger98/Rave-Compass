@@ -34,6 +34,12 @@ export const CreateGuestDtoSchema = z.object({
 
 export type CreateGuestDto = z.infer<typeof CreateGuestDtoSchema>;
 
+export const RecoverGuestDtoSchema = z.object({
+  previousUserId: z.string().optional(), // For analytics
+});
+
+export type RecoverGuestDto = z.infer<typeof RecoverGuestDtoSchema>;
+
 export interface JwtPayload {
   sub: string; // userId
   email?: string;

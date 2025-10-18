@@ -26,7 +26,7 @@ export const envSchema = z.object({
 
   // JWT (secret required, expiration has default)
   JWT_SECRET: z.string().min(32),
-  JWT_EXPIRATION: z.string().default('7d'),
+  JWT_EXPIRATION: z.string().default('10d'),
 
   // API
   PORT: z.coerce.number().positive().default(3000),

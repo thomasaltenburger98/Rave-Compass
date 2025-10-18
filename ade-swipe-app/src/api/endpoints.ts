@@ -1,6 +1,11 @@
 import { FeedItem, FeedbackAction, Event, Genre, EventFacet, UserGenreProfile, MusicFacet, MusicGenre } from '@/utils/types';
 import { api, API_BASE_URL } from './client';
 
+export async function getAuthMe(): Promise<{ id: string; email?: string; isGuest: boolean; createdAt: string }> {
+  const response = await api.get('/auth/me');
+  return response.data;
+}
+
 export interface HeatmapPoint {
   latitude: number;
   longitude: number;

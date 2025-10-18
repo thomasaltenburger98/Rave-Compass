@@ -1,13 +1,22 @@
 import { create } from 'zustand';
 import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import apiClient from 'app/services/api';
 import { API_BASE_URL } from '@/api/client';
+
+const TOKEN_BACKUP_KEY = 'auth_token_backup';
+const BACKUP_EXPIRY_DAYS = 10;
 
 interface User {
   id: string;
   email?: string;
   isGuest: boolean;
 }
+
+type RefreshResult =
+  | { success: true }
+  | { success: false; reason: 'auth-error' | 'network-error' | 'unknown' };
 
 interface AuthState {
   user: User | null;
@@ -25,7 +34,8 @@ interface AuthState {
   createGuest: (onboardingData?: any) => Promise<void>;
   upgradeAccount: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
-  refreshTokens: () => Promise<boolean>;
+  refreshTokens: () => Promise<RefreshResult>;
+  recoverSession: () => Promise<boolean>;
   initialize: () => Promise<void>;
 }
 
@@ -40,6 +50,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   setTokens: async (accessToken: string, refreshToken: string) => {
     await SecureStore.setItemAsync('accessToken', accessToken);
     await SecureStore.setItemAsync('refreshToken', refreshToken);
+
+    // Backup tokens in AsyncStorage for recovery
+    try {
+      const backup = {
+        accessToken,
+        refreshToken,
+        userId: get().user?.id,
+        timestamp: Date.now(),
+      };
+      await AsyncStorage.setItem(TOKEN_BACKUP_KEY, JSON.stringify(backup));
+    } catch (error) {
+      console.warn('Failed to backup tokens:', error);
+    }
+
     set({ accessToken, refreshToken });
   },
 
@@ -147,21 +171,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ user: null, accessToken: null, refreshToken: null });
   },
 
-  refreshTokens: async (): Promise<boolean> => {
+  refreshTokens: async (): Promise<RefreshResult> => {
     const { refreshToken } = get();
     console.log('🔄 Starting token refresh, hasRefreshToken:', !!refreshToken);
     if (!refreshToken) {
       console.log('❌ No refresh token available');
-      return false;
+      return { success: false, reason: 'unknown' };
     }
 
     try {
       console.log('📡 Making refresh request to /auth/refresh...');
-      
+
       // Use fetch instead of apiClient to avoid interceptor loops during initialization
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000);
-      
+
       const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
         method: 'POST',
         headers: {
@@ -170,35 +194,150 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         },
         signal: controller.signal
       });
-      
+
       clearTimeout(timeoutId);
-      
+
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
-      
+
       const data = await response.json();
       console.log('✅ Refresh successful, setting new tokens and user');
-      
+
       await get().setTokens(data.accessToken, data.refreshToken);
       set({ user: data.user });
-      return true;
+      return { success: true };
     } catch (error: any) {
       console.error('❌ Token refresh error:', error.message);
-      if (error.name === 'AbortError') {
-        console.log('⏱️ Refresh request timed out');
-      } else if (error.message.includes('401')) {
-        console.log('🔒 401 error - refresh token expired or invalid, clearing tokens...');
+
+      // Differentiate between network errors and auth errors
+      const isNetworkError = error.name === 'AbortError' ||
+                             error.message.includes('Network') ||
+                             error.message.includes('Failed to fetch') ||
+                             error.message.includes('timeout') ||
+                             error.message.includes('500') ||
+                             error.message.includes('502') ||
+                             error.message.includes('503') ||
+                             error.message.includes('504');
+
+      const isAuthError = error.message.includes('401') || error.message.includes('403');
+
+      if (isNetworkError) {
+        console.log('🌐 Network error detected - keeping tokens for retry');
+        return { success: false, reason: 'network-error' };
       }
-      console.log('🔄 Clearing tokens due to refresh failure...');
-      // Clear tokens from secure storage but don't call logout (to avoid circular calls)
+
+      if (isAuthError) {
+        console.log('🔒 Auth error - tokens invalid, clearing...');
+        // Only clear tokens for real auth errors
+        try {
+          await SecureStore.deleteItemAsync('accessToken');
+          await SecureStore.deleteItemAsync('refreshToken');
+        } catch (secureStoreError) {
+          console.error('Error clearing secure storage:', secureStoreError);
+        }
+        set({ user: null, accessToken: null, refreshToken: null });
+        return { success: false, reason: 'auth-error' };
+      }
+
+      // Unknown error - don't clear tokens, but don't proceed either
+      console.log('⚠️ Unknown error - keeping tokens');
+      return { success: false, reason: 'unknown' };
+    }
+  },
+
+  recoverSession: async (): Promise<boolean> => {
+    console.log('🔄 Attempting session recovery...');
+
+    try {
+      // Try to get backup from AsyncStorage
+      const backupStr = await AsyncStorage.getItem(TOKEN_BACKUP_KEY);
+
+      let previousUserId: string | undefined = undefined;
+
+      if (backupStr) {
+        const backup = JSON.parse(backupStr);
+        const backupAge = Date.now() - backup.timestamp;
+        const maxAge = BACKUP_EXPIRY_DAYS * 24 * 60 * 60 * 1000;
+
+        if (backupAge <= maxAge) {
+          console.log('✅ Found valid token backup, attempting refresh...');
+          set({ accessToken: backup.accessToken, refreshToken: backup.refreshToken });
+
+          const refreshResult = await get().refreshTokens();
+
+          if (refreshResult.success) {
+            console.log('✅ Session recovered successfully via backup tokens');
+            return true;
+          }
+
+          // Only create new account for auth errors, not network errors
+          if (!refreshResult.success) {
+            const reason = (refreshResult as { success: false; reason: string }).reason;
+            if (reason === 'auth-error') {
+              console.log('❌ Backup tokens invalid, will create new guest account...');
+              previousUserId = backup.userId;
+            } else {
+              console.log(`⚠️ Backup token refresh failed (${reason}), aborting recovery`);
+              return false;
+            }
+          }
+        } else {
+          console.log('⏱️ Token backup expired');
+          await AsyncStorage.removeItem(TOKEN_BACKUP_KEY);
+        }
+      } else {
+        console.log('❌ No token backup found');
+      }
+
+      // Create new guest account (either no backup, or backup refresh failed)
+      console.log('🆕 Creating new guest account via recovery endpoint...');
+
+      // Reset swipe count from AsyncStorage
       try {
-        await SecureStore.deleteItemAsync('accessToken');
-        await SecureStore.deleteItemAsync('refreshToken');
-      } catch (secureStoreError) {
-        console.error('Error clearing secure storage:', secureStoreError);
+        await AsyncStorage.removeItem('userSwipeCount');
+        console.log('🔄 Swipe count reset');
+      } catch (error) {
+        console.warn('Failed to reset swipe count:', error);
       }
-      set({ user: null, accessToken: null, refreshToken: null });
+
+      // Call recovery endpoint to create new guest account
+      const response = await fetch(`${API_BASE_URL}/auth/guest-recover`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ previousUserId }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Guest recovery failed');
+      }
+
+      const data = await response.json();
+      await get().setTokens(data.accessToken, data.refreshToken);
+      set({ user: data.user });
+
+      console.log('✅ New guest account created, session recovered');
+
+      // Transfer push token if user had previously granted permission
+      try {
+        const pushToken = await AsyncStorage.getItem('pushToken');
+        if (pushToken) {
+          console.log('📱 Found existing push token, transferring to new account...');
+          await apiClient.post('/devices', {
+            token: pushToken,
+            os: Platform.OS,
+          });
+          console.log('✅ Push token transferred successfully');
+        } else {
+          console.log('📱 No push token found, skipping transfer');
+        }
+      } catch (pushError) {
+        console.warn('⚠️ Failed to transfer push token (non-critical):', pushError);
+      }
+
+      return true;
+    } catch (error) {
+      console.error('❌ Session recovery failed:', error);
       return false;
     }
   },
@@ -226,28 +365,32 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         set({ accessToken, refreshToken });
         console.log('🔄 Attempting to refresh tokens...');
 
-        try {
-          // Try to refresh tokens to get current user
-          const success = await get().refreshTokens();
-          if (!success) {
-            console.log('❌ Token refresh returned false, clearing tokens...');
-            // Clear the invalid tokens
-            await SecureStore.deleteItemAsync('accessToken');
-            await SecureStore.deleteItemAsync('refreshToken');
-            set({ accessToken: null, refreshToken: null, user: null });
+        const refreshResult = await get().refreshTokens();
+
+        if (refreshResult.success) {
+          console.log('✅ Token refresh successful');
+        } else {
+          const reason = (refreshResult as { success: false; reason: string }).reason;
+          if (reason === 'auth-error') {
+            console.log('❌ Token refresh failed (auth error), attempting recovery...');
+            const recovered = await get().recoverSession();
+            if (!recovered) {
+              console.log('❌ Recovery failed, clearing tokens...');
+              await SecureStore.deleteItemAsync('accessToken');
+              await SecureStore.deleteItemAsync('refreshToken');
+              set({ accessToken: null, refreshToken: null, user: null });
+            }
           } else {
-            console.log('✅ Token refresh successful');
+            console.log(`⚠️ Token refresh failed (${reason}), keeping tokens for retry`);
+            // Keep tokens for later retry on network/unknown errors
           }
-        } catch (refreshError) {
-          console.error('❌ Token refresh threw error:', refreshError);
-          console.log('🔄 Clearing invalid tokens...');
-          // Clear the invalid tokens
-          await SecureStore.deleteItemAsync('accessToken');
-          await SecureStore.deleteItemAsync('refreshToken');
-          set({ accessToken: null, refreshToken: null, user: null });
         }
       } else {
-        console.log('🔑 No tokens found, initialization without guest creation');
+        console.log('🔑 No tokens in SecureStore, attempting recovery...');
+        const recovered = await get().recoverSession();
+        if (!recovered) {
+          console.log('🔑 No recovery possible, user needs to go through onboarding');
+        }
       }
     } catch (error) {
       console.error('❌ Auth initialization error:', error);

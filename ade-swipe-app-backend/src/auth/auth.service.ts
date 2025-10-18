@@ -30,10 +30,10 @@ export class AuthService {
   ): Promise<AuthResponse> {
     const payload: JwtPayload = { sub: userId, email, isGuest };
     const accessToken = await this.jwtService.signAsync(payload, {
-      expiresIn: '15m',
+      expiresIn: '24h',
     });
     const refreshToken = await this.jwtService.signAsync(payload, {
-      expiresIn: '7d',
+      expiresIn: '10d',
     });
 
     const refreshTokenHash = await bcrypt.hash(refreshToken, 10);
@@ -62,6 +62,50 @@ export class AuthService {
     // Process onboarding data if provided
     if (onboardingData) {
       await this.saveOnboardingData(user.id, onboardingData);
+    }
+
+    return this.generateTokens(user.id, true);
+  }
+
+  async recoverGuest(previousUserId?: string): Promise<AuthResponse> {
+    console.log('Recovering guest account. Previous user ID:', previousUserId);
+
+    // Create new guest user
+    const user = await this.prisma.user.create({
+      data: {
+        isGuest: true,
+      },
+    });
+
+    // Get the first festival (ADE 2025) and set it as default
+    const defaultFestival = await this.prisma.festival.findFirst({
+      orderBy: { startDate: 'asc' },
+    });
+
+    if (defaultFestival) {
+      try {
+        await this.prisma.userFestivalSelection.create({
+          data: {
+            userId: user.id,
+            festivalId: defaultFestival.id,
+          },
+        });
+        console.log('Default festival set:', defaultFestival.name);
+      } catch (error) {
+        console.error('Failed to set default festival:', error);
+      }
+    }
+
+    // Log recovery for analytics
+    if (previousUserId) {
+      await this.prisma.userAuditLog.create({
+        data: {
+          userId: user.id,
+          action: 'ACCOUNT_RECOVERED',
+          ipAddress: null,
+          userAgent: `Recovery from user ${previousUserId}`,
+        },
+      }).catch(err => console.error('Failed to log recovery:', err));
     }
 
     return this.generateTokens(user.id, true);
