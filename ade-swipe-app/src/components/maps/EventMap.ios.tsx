@@ -614,7 +614,7 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
                     <Ionicons name="time-outline" size={14} color="rgba(255,255,255,0.5)" />
                     <Text style={styles.eventListItemTime}>
                       {formatTime(event.startAt)}
-                      {event.endAt ? ` - ${formatTime(event.endAt)}` : ''}
+                      {event.endAt ? ` - ${formatTime(event.endAt)}` : ''} | {formatDate(event.startAt, 'en-GB')}
                     </Text>
                   </View>
                   {index < selectedEvents.length - 1 && <View style={styles.eventListItemDivider} />}
