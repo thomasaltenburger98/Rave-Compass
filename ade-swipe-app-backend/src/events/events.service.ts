@@ -432,10 +432,14 @@ export class EventsService {
     if (dto.from || dto.to) {
       const startAt: Prisma.DateTimeFilter = {};
       if (dto.from) {
-        startAt.gte = new Date(dto.from);
+        const fromDate = new Date(dto.from);
+        fromDate.setHours(0, 0, 0, 0); // Start of day
+        startAt.gte = fromDate;
       }
       if (dto.to) {
-        startAt.lte = new Date(dto.to);
+        const toDate = new Date(dto.to);
+        toDate.setHours(23, 59, 59, 999); // End of day
+        startAt.lte = toDate;
       }
       AND.push({ startAt });
     }

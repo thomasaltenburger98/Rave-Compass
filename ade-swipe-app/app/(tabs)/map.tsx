@@ -42,10 +42,19 @@ export default function MapScreen() {
     take: 1000 // Get more events for map display
   });
 
+  // Explicitly refetch when date filter changes
+  /*useEffect(() => {
+    refetch();
+  }, [dateFilter, refetch]);*/
+
   // Show liked events or search results based on toggle
+  // When both filters active (e.g., "Today" + "My Events"), use AND logic
   const apiEvents = searchData?.events || [];
   const likedEvents = getLikedEvents();
-  const events = showMyEvents ? likedEvents : apiEvents;
+  const events = showMyEvents
+    ? likedEvents.filter(event => apiEvents.some(e => e.id === event.id))
+    : apiEvents;
+  //const events = showMyEvents ? likedEvents : apiEvents;
 
 
   const handleEventSelected = (event: Event | null) => {

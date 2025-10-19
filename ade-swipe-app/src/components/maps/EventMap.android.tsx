@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
-import { View, StyleSheet, Linking, Platform, Text, TouchableOpacity, Animated, Easing } from 'react-native';
+import { View, StyleSheet, Linking, Platform, Text, TouchableOpacity, Animated, Easing, ScrollView } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -28,6 +28,7 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
   const isLocationInitialized = useLocationStore(state => state.isInitialized);
   const [isMapReady, setIsMapReady] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<Event | null>(null);
+  const [selectedEvents, setSelectedEvents] = useState<Event[]>([]);
   const bottomPanelAnimation = useRef(new Animated.Value(0)).current;
   const hasInitiallyPositionedMap = useRef(false);
 
@@ -113,9 +114,12 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
     return AMSTERDAM_COORDINATES;
   }, [calculateEventRegion, currentLocation]);
 
-  // Convert events to markers
+  // Convert events to markers, grouping by exact coordinates
   const createEventMarkers = useCallback((eventList: Event[]): MarkerData[] => {
-    return eventList.reduce<MarkerData[]>((accumulator, event) => {
+    // Group events by location
+    const locationGroups = new Map<string, Event[]>();
+
+    eventList.forEach(event => {
       const latitudeValue =
         typeof event.latitude === 'string' ? Number.parseFloat(event.latitude) : event.latitude;
       const longitudeValue =
@@ -127,22 +131,47 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
         typeof longitudeValue !== 'number' ||
         Number.isNaN(longitudeValue)
       ) {
-        return accumulator;
+        return;
       }
 
-      const marker: MarkerData = {
-        id: `${event.id}-${event.startAt}`,
-        latitude: latitudeValue,
-        longitude: longitudeValue,
-        title: event.name,
-        snippet: [event.venue?.trim(), formatDate(event.startAt, 'en-GB')]
-          .filter(Boolean)
-          .join(' • '),
-      };
+      const locationKey = `${latitudeValue.toFixed(6)},${longitudeValue.toFixed(6)}`;
+      const existing = locationGroups.get(locationKey) || [];
+      locationGroups.set(locationKey, [...existing, event]);
+    });
 
-      accumulator.push(marker);
-      return accumulator;
-    }, []);
+    // Create markers from grouped events
+    const markers: MarkerData[] = [];
+    locationGroups.forEach((eventsAtLocation) => {
+      if (eventsAtLocation.length === 0) return;
+
+      const firstEvent = eventsAtLocation[0];
+      const latitudeValue =
+        typeof firstEvent.latitude === 'string' ? Number.parseFloat(firstEvent.latitude) : firstEvent.latitude;
+      const longitudeValue =
+        typeof firstEvent.longitude === 'string' ? Number.parseFloat(firstEvent.longitude) : firstEvent.longitude;
+
+      const eventIds = eventsAtLocation.map(e => `${e.id}-${e.startAt}`).join('|');
+      const title = eventsAtLocation.length > 1
+        ? `${eventsAtLocation.length} Events`
+        : firstEvent.name;
+      const snippet = eventsAtLocation.length > 1
+        ? firstEvent.venue?.trim() || ''
+        : [firstEvent.venue?.trim(), formatDate(firstEvent.startAt, 'en-GB')]
+            .filter(Boolean)
+            .join(' • ');
+
+      if (typeof latitudeValue === 'number' && typeof longitudeValue === 'number') {
+        markers.push({
+          id: eventIds,
+          latitude: latitudeValue,
+          longitude: longitudeValue,
+          title,
+          snippet,
+        });
+      }
+    });
+
+    return markers;
   }, []);
 
   // Update markers when events change
@@ -176,10 +205,13 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
           return;
         }
 
-        // Use batch addMarkers for better performance with many markers
-        if (newMarkers.length > 0) {
-          console.log(`📍 Adding ${newMarkers.length} markers in batch`);
-          await map.addMarkers(newMarkers);
+        for (const marker of newMarkers) {
+          if (cancelled) {
+            break;
+          }
+
+          console.log(`📍 Adding marker: ${marker.id} - ${marker.title}`);
+          await map.addMarker(marker);
         }
       } catch (error) {
         if (!cancelled) {
@@ -260,27 +292,34 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
   }, []);
 
   const handleMarkerPressed = useCallback((marker: MarkerData) => {
-    const event = events.find(e => `${e.id}-${e.startAt}` === marker.id);
-    if (event) {
-      setSelectedEvent(event);
+    // Check if marker contains multiple event IDs (separated by '|')
+    const markerEventIds = marker.id.split('|');
+    const markerEvents = events.filter(e => markerEventIds.includes(`${e.id}-${e.startAt}`));
 
-      // Hide badge when event is selected
-      eventCountBadgeRef?.current?.setVisibility(false);
+    if (markerEvents.length === 0) return;
 
-      const latitudeValue =
-        typeof event.latitude === 'string' ? Number.parseFloat(event.latitude) : event.latitude;
-      const longitudeValue =
-        typeof event.longitude === 'string' ? Number.parseFloat(event.longitude) : event.longitude;
+    // Hide badge when event(s) selected
+    eventCountBadgeRef?.current?.setVisibility(false);
 
-      if (typeof latitudeValue === 'number' && typeof longitudeValue === 'number') {
-        void mapRef.current?.animateToLocation(latitudeValue, longitudeValue, 15);
-      }
+    if (markerEvents.length === 1) {
+      // Single event - show detailed view
+      setSelectedEvent(markerEvents[0]);
+      setSelectedEvents([]);
+    } else {
+      // Multiple events - show list view
+      setSelectedEvent(null);
+      setSelectedEvents(markerEvents);
     }
+
+    // Animate to location
+    void mapRef.current?.animateToLocation(marker.latitude, marker.longitude, 15);
   }, [events, eventCountBadgeRef]);
 
-  // Ensure selected event stays in sync with incoming data
+  // Ensure selected event(s) stay in sync with incoming data
   useEffect(() => {
-    if (!selectedEvent) {
+    const hasSelection = selectedEvent || selectedEvents.length > 0;
+
+    if (!hasSelection) {
       Animated.timing(bottomPanelAnimation, {
         toValue: 0,
         duration: 200,
@@ -290,18 +329,38 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
       return;
     }
 
-    const latestEvent = events.find(
-      event => event.id === selectedEvent.id && event.startAt === selectedEvent.startAt,
-    );
+    // Handle single event
+    if (selectedEvent) {
+      const latestEvent = events.find(
+        event => event.id === selectedEvent.id && event.startAt === selectedEvent.startAt,
+      );
 
-    if (!latestEvent) {
-      setSelectedEvent(null);
-      return;
+      if (!latestEvent) {
+        setSelectedEvent(null);
+        return;
+      }
+
+      if (latestEvent !== selectedEvent) {
+        setSelectedEvent(latestEvent);
+        return;
+      }
     }
 
-    if (latestEvent !== selectedEvent) {
-      setSelectedEvent(latestEvent);
-      return;
+    // Handle multiple events
+    if (selectedEvents.length > 0) {
+      const latestEvents = selectedEvents
+        .map(sel => events.find(e => e.id === sel.id && e.startAt === sel.startAt))
+        .filter((e): e is Event => e !== undefined);
+
+      if (latestEvents.length === 0) {
+        setSelectedEvents([]);
+        return;
+      }
+
+      if (latestEvents.length !== selectedEvents.length) {
+        setSelectedEvents(latestEvents);
+        return;
+      }
     }
 
     Animated.timing(bottomPanelAnimation, {
@@ -310,7 +369,7 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
       easing: Easing.out(Easing.ease),
       useNativeDriver: true,
     }).start();
-  }, [events, selectedEvent]);
+  }, [events, selectedEvent, selectedEvents]);
 
   const handleCameraChanged = useCallback((region: Region) => {
     // Optional: Handle camera changes for analytics or other purposes
@@ -363,6 +422,7 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
       useNativeDriver: true,
     }).start(() => {
       setSelectedEvent(null);
+      setSelectedEvents([]);
 
       // Show badge again when details are closed
       eventCountBadgeRef?.current?.setVisibility(true);
@@ -396,7 +456,7 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
       />
 
       <Animated.View
-        pointerEvents={selectedEvent ? 'auto' : 'none'}
+        pointerEvents={selectedEvent || selectedEvents.length > 0 ? 'auto' : 'none'}
         style={[
           styles.bottomPanel,
           {
@@ -405,7 +465,56 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
           },
         ]}
       >
-        {selectedEvent && (
+        {selectedEvents.length > 1 ? (
+          // Multiple events view
+          <>
+            <View style={styles.panelHandleContainer}>
+              <View style={styles.panelHandle} />
+              <TouchableOpacity onPress={handleCloseDetails} accessibilityRole="button">
+                <Ionicons name="close" size={20} color="rgba(255,255,255,0.6)" />
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.multiEventTitle}>{selectedEvents.length} Events at this location</Text>
+
+            <ScrollView style={styles.eventList} showsVerticalScrollIndicator={false}>
+              {selectedEvents.map((event, index) => (
+                <TouchableOpacity
+                  key={`${event.id}-${event.startAt}`}
+                  style={styles.eventListItem}
+                  onPress={() => {
+                    setSelectedEvent(event);
+                    setSelectedEvents([]);
+                  }}
+                >
+                  <View style={styles.eventListItemHeader}>
+                    <Text style={styles.eventListItemTitle} numberOfLines={2}>{event.name}</Text>
+                    {event.matchScore && (
+                      <LinearGradient
+                        colors={colors.accent.gradient}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={styles.eventListItemBadge}
+                      >
+                        <Text style={styles.eventListItemBadgeText}>{event.matchScore}%</Text>
+                      </LinearGradient>
+                    )}
+                  </View>
+                  <View style={styles.eventListItemInfo}>
+                    <Ionicons name="time-outline" size={14} color="rgba(255,255,255,0.5)" />
+                    <Text style={styles.eventListItemTime}>
+                      {formatTime(event.startAt)}
+                      {event.endAt ? ` - ${formatTime(event.endAt)}` : ''}
+                    </Text>
+                  </View>
+                  {index < selectedEvents.length - 1 && <View style={styles.eventListItemDivider} />}
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </>
+        ) : selectedEvent ? (
+          // Single event detail view
+          <>{selectedEvent && (
           <>
             <View style={styles.panelHandleContainer}>
               <View style={styles.panelHandle} />
@@ -507,7 +616,8 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
             </View>
 
           </>
-        )}
+        )}</>
+        ) : null}
       </Animated.View>
     </GestureHandlerRootView>
   );
@@ -703,5 +813,56 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: 'Inter_400Regular',
     textAlign: 'center',
+  },
+  multiEventTitle: {
+    fontSize: 18,
+    fontFamily: 'SpaceGrotesk_700Bold',
+    color: 'white',
+    marginBottom: 16,
+    marginTop: 8,
+  },
+  eventList: {
+    maxHeight: 280,
+  },
+  eventListItem: {
+    paddingVertical: 12,
+  },
+  eventListItemHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 8,
+    marginBottom: 6,
+  },
+  eventListItemTitle: {
+    fontSize: 16,
+    fontFamily: 'Inter_600SemiBold',
+    color: 'white',
+    flex: 1,
+  },
+  eventListItemBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 10,
+  },
+  eventListItemBadgeText: {
+    fontSize: 11,
+    fontFamily: 'Inter_600SemiBold',
+    color: 'white',
+  },
+  eventListItemInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  eventListItemTime: {
+    fontSize: 13,
+    fontFamily: 'Inter_400Regular',
+    color: 'rgba(255,255,255,0.6)',
+  },
+  eventListItemDivider: {
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    marginTop: 12,
   },
 });
