@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Event } from '@/utils/types';
 import { formatDayKey } from '@/utils/format';
+import { getEventById } from '@/api/endpoints';
 
 // Helper function to check if two events overlap in time
 const eventsOverlap = (eventA: Event, eventB: Event): boolean => {
@@ -43,8 +44,9 @@ const eventsOverlap = (eventA: Event, eventB: Event): boolean => {
 };
 
 type LikesState = {
-  likedEvents: Record<string, Event>; // compositeKey ("id|startAt") -> Event
-  likedEventIds: Set<string>; // For quick lookup
+  likedEvents: Record<string, Event>; // Runtime cache: eventId -> Event (not persisted)
+  likedEventIds: Set<string>; // Persisted: Set of liked event IDs
+  isLoading: boolean; // Loading state for data fetching
   isLiked: (eventId: string) => boolean;
   likeEvent: (event: Event) => void;
   unlikeEvent: (eventId: string) => void;
@@ -53,6 +55,8 @@ type LikesState = {
   getLikedEventsCount: () => number;
   getLikedEventsByDay: () => Record<string, Event[]>;
   hasClash: (event: Event) => boolean;
+  refreshLikedEvents: () => Promise<void>; // Manually refresh all liked events data
+  refreshLikedEvent: (eventId: string) => Promise<void>; // Refresh single event
 };
 
 // Helper function to ensure Set is properly initialized
@@ -62,12 +66,30 @@ const ensureSet = (value: any): Set<string> => {
   return new Set();
 };
 
+// Helper function to fetch event data by ID
+const fetchEventData = async (eventId: string): Promise<Event | null> => {
+  try {
+    const event = await getEventById(eventId);
+    return event;
+  } catch (error: any) {
+    // If event doesn't exist (404), return null to trigger cleanup
+    if (error?.response?.status === 404) {
+      console.log(`[fetchEventData] Event ${eventId} not found (404), will be removed from likes`);
+      return null;
+    }
+    // For other errors, log and return null but don't remove from liked IDs
+    console.error(`[fetchEventData] Failed to fetch event ${eventId}:`, error);
+    throw error; // Re-throw to signal that fetch failed for reasons other than 404
+  }
+};
+
 export const useLikesStore = create<LikesState>()(
   persist(
     (set, get) => ({
       likedEvents: {},
       likedEventIds: new Set(),
-      
+      isLoading: false,
+
       isLiked: (eventId: string) => {
         const state = get();
         const likedEventIds = ensureSet(state.likedEventIds);
@@ -119,17 +141,36 @@ export const useLikesStore = create<LikesState>()(
       },
       
       getLikedEvents: () => {
-        return Object.values(get().likedEvents);
+        const state = get();
+        const likedEventIds = ensureSet(state.likedEventIds);
+        const cachedEvents = state.likedEvents;
+
+        // Return cached events that are still in the liked IDs set
+        const validEvents = Object.values(cachedEvents).filter(event =>
+          likedEventIds.has(event.id)
+        );
+
+        // Trigger lazy loading for missing events (async, non-blocking)
+        const missingIds = Array.from(likedEventIds).filter(id => !cachedEvents[id]);
+        if (missingIds.length > 0 && !state.isLoading) {
+          // Fetch missing events in background
+          Promise.all(missingIds.map(id => get().refreshLikedEvent(id))).catch(err => {
+            console.error('[getLikedEvents] Failed to fetch missing events:', err);
+          });
+        }
+
+        return validEvents;
       },
       
       getLikedEventsCount: () => {
-        // Count actual liked event instances, not just unique IDs
-        return Object.values(get().likedEvents).length;
+        // Count based on liked IDs (source of truth)
+        const likedEventIds = ensureSet(get().likedEventIds);
+        return likedEventIds.size;
       },
 
       getLikedEventsByDay: () => {
-        console.log('likedEvents: ', get().likedEvents);
-        const events = Object.values(get().likedEvents);
+        // Use getLikedEvents() which handles lazy loading
+        const events = get().getLikedEvents();
         const groupedByDay: Record<string, Event[]> = {};
 
         events.forEach(event => {
@@ -147,7 +188,8 @@ export const useLikesStore = create<LikesState>()(
       },
 
       hasClash: (event: Event) => {
-        const likedEvents = Object.values(get().likedEvents);
+        // Use getLikedEvents() to get cached events
+        const likedEvents = get().getLikedEvents();
 
         // Don't check clash against itself if it's already liked
         const likedEventIds = ensureSet(get().likedEventIds);
@@ -158,18 +200,125 @@ export const useLikesStore = create<LikesState>()(
         // Check if event overlaps with any liked event
         return likedEvents.some(likedEvent => eventsOverlap(event, likedEvent));
       },
+
+      refreshLikedEvents: async () => {
+        const state = get();
+        const likedEventIds = ensureSet(state.likedEventIds);
+
+        if (likedEventIds.size === 0) return;
+
+        set({ isLoading: true });
+
+        try {
+          const eventIds = Array.from(likedEventIds);
+          const fetchResults = await Promise.allSettled(
+            eventIds.map(id => fetchEventData(id))
+          );
+
+          const newLikedEvents: Record<string, Event> = {};
+          const idsToRemove: string[] = [];
+
+          fetchResults.forEach((result, index) => {
+            const eventId = eventIds[index];
+
+            if (result.status === 'fulfilled') {
+              if (result.value === null) {
+                // Event not found (404), mark for removal
+                idsToRemove.push(eventId);
+              } else {
+                // Event fetched successfully
+                newLikedEvents[eventId] = result.value;
+              }
+            } else {
+              // Other errors: keep the ID but log the error
+              console.warn(`[refreshLikedEvents] Failed to fetch event ${eventId}, keeping ID for retry`);
+            }
+          });
+
+          set(state => {
+            const updatedEventIds = ensureSet(state.likedEventIds);
+            idsToRemove.forEach(id => updatedEventIds.delete(id));
+
+            return {
+              likedEvents: newLikedEvents,
+              likedEventIds: updatedEventIds,
+              isLoading: false,
+            };
+          });
+
+          if (idsToRemove.length > 0) {
+            console.log(`[refreshLikedEvents] Removed ${idsToRemove.length} non-existent events:`, idsToRemove);
+          }
+        } catch (error) {
+          console.error('[refreshLikedEvents] Unexpected error:', error);
+          set({ isLoading: false });
+        }
+      },
+
+      refreshLikedEvent: async (eventId: string) => {
+        try {
+          const event = await fetchEventData(eventId);
+
+          if (event === null) {
+            // Event not found (404), remove from likes
+            set(state => {
+              const newLikedEvents = { ...state.likedEvents };
+              delete newLikedEvents[eventId];
+
+              const updatedEventIds = ensureSet(state.likedEventIds);
+              updatedEventIds.delete(eventId);
+
+              return {
+                likedEvents: newLikedEvents,
+                likedEventIds: updatedEventIds,
+              };
+            });
+            console.log(`[refreshLikedEvent] Removed non-existent event ${eventId}`);
+          } else {
+            // Event fetched successfully, update cache
+            set(state => ({
+              likedEvents: {
+                ...state.likedEvents,
+                [eventId]: event,
+              },
+            }));
+          }
+        } catch (error) {
+          // Other errors: keep the event ID, log error
+          console.warn(`[refreshLikedEvent] Failed to fetch event ${eventId}:`, error);
+        }
+      },
     }),
     {
       name: 'likes-storage', // Key for AsyncStorage
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
-        likedEvents: state.likedEvents,
+        // Only persist event IDs, not the full event objects
         likedEventIds: Array.from(state.likedEventIds), // Convert Set to Array for storage
       }),
       onRehydrateStorage: () => (state) => {
-        if (state && Array.isArray(state.likedEventIds)) {
+        if (state) {
           // Convert Array back to Set after rehydration
-          state.likedEventIds = new Set(state.likedEventIds);
+          if (Array.isArray(state.likedEventIds)) {
+            state.likedEventIds = new Set(state.likedEventIds);
+          } else {
+            state.likedEventIds = new Set();
+          }
+
+          // Initialize empty runtime cache (will be populated on-demand)
+          state.likedEvents = {};
+          state.isLoading = false;
+
+          // Fetch event data for all liked IDs in the background
+          const eventIds = Array.from(state.likedEventIds as Set<string>);
+          if (eventIds.length > 0) {
+            console.log(`[useLikesStore] Rehydrated ${eventIds.length} liked event IDs, fetching data...`);
+
+            // Use setTimeout to avoid blocking the rehydration process
+            setTimeout(() => {
+              useLikesStore.getState().refreshLikedEvents();
+            }, 100);
+          }
         }
       },
     }
