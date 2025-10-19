@@ -467,20 +467,22 @@ export class EventsService {
           }
         : undefined;
 
-    const vibeCondition =
-      dto.vibes && dto.vibes.length > 0
-        ? {
-            lineup: {
-              some: {
-                artist: {
-                  facets: {
-                    some: { facetId: { in: dto.vibes } },
-                  },
-                },
-              },
-            },
-          }
-        : undefined;
+    // Optimize vibe filtering: use raw SQL with GROUP BY to check all vibes in one query
+    let vibeCondition: Prisma.EventWhereInput | undefined;
+    if (dto.vibes && dto.vibes.length > 0) {
+      const eventIdsWithAllVibes = await this.prisma.$queryRaw<{ id: string }[]>`
+        SELECT DISTINCT e.id
+        FROM "Event" e
+        INNER JOIN "Lineup" l ON l."eventId" = e.id
+        INNER JOIN "ArtistFacet" af ON af."artistId" = l."artistId"
+        WHERE af."facetId" IN (${Prisma.join(dto.vibes)})
+        GROUP BY e.id
+        HAVING COUNT(DISTINCT af."facetId") = ${dto.vibes.length}
+      `;
+
+      const eventIds = eventIdsWithAllVibes.map(row => row.id);
+      vibeCondition = eventIds.length > 0 ? { id: { in: eventIds } } : { id: 'no-matches' };
+    }
 
     if (genreCondition) AND.push(genreCondition);
     if (vibeCondition) AND.push(vibeCondition);
