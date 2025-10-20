@@ -458,23 +458,37 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
     console.log('📷 Camera moved to:', region);
   }, []);
 
-  const openDirections = useCallback((event: Event) => {
-    if (!event.latitude || !event.longitude) {
-      //Alert.alert('Error', 'Venue location not available');
-      return;
-    }
+  const openDirections = useCallback(async (event: Event) => {
+    if (!event) return;
 
-    const url = Platform.select({
-      ios: `maps://?daddr=${event.latitude},${event.longitude}`,
-      android: `google.navigation:q=${event.latitude},${event.longitude}`,
-    });
+    try {
+      const rawAddress = `${event.venue}, ${event.venueAddress}`;
+      const encoded = encodeURIComponent(rawAddress);
 
-    if (url) {
-      Linking.openURL(url).catch(() => {
-        // Fallback to web maps
-        const webUrl = `https://www.google.com/maps/dir/?api=1&destination=${event.latitude},${event.longitude}`;
-        Linking.openURL(webUrl);
-      });
+      // 1. Try Apple Maps (always present, but maps:// scheme gives native app)
+      const appleMapsUrl = `maps://?daddr=${encoded}`; // use maps:// instead of http to prefer native
+      const canOpenApple = await Linking.canOpenURL(appleMapsUrl);
+      if (canOpenApple) {
+        await Linking.openURL(appleMapsUrl);
+        console.log(`Apple Maps opened for ${rawAddress}`);
+        return;
+      }
+
+      // 2. Try Google Maps native app via URL scheme (needs LSApplicationQueriesSchemes entry)
+      const googleMapsAppUrl = `comgooglemaps://?daddr=${encoded}&directionsmode=walking`;
+      const canOpenGoogleApp = await Linking.canOpenURL(googleMapsAppUrl);
+      if (canOpenGoogleApp) {
+        await Linking.openURL(googleMapsAppUrl);
+        console.log(`Google Maps app opened for ${rawAddress}`);
+        return;
+      }
+
+      // 3. Fallback to web Google Maps
+      const googleMapsWebUrl = `https://www.google.com/maps/dir/?api=1&destination=${encoded}`;
+      await Linking.openURL(googleMapsWebUrl);
+      console.log(`Google Maps web fallback opened for ${rawAddress}`);
+    } catch (error) {
+      console.error('Error opening navigation:', error);
     }
   }, []);
 

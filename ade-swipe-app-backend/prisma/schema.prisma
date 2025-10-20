@@ -121,6 +121,7 @@ model Event {
   name         String
   city         String
   venue        String?
+  venueAddress String?
   startAt      DateTime
   endAt        DateTime?
   image        String?

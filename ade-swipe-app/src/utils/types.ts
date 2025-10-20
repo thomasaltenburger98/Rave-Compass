@@ -192,6 +192,7 @@ export type Event = {
   id: string;
   name: string;
   venue?: string;
+  venueAddress?: string;
   startAt: string;
   endAt?: string;
   city: string;

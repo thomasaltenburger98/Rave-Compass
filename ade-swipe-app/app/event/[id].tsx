@@ -106,7 +106,7 @@ export default function EventDetailsScreen() {
     try {
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
 
-      const rawAddress = `${event.venue}, ${event.city}`;
+      const rawAddress = `${event.venue}, ${event.venueAddress}`;
       const encoded = encodeURIComponent(rawAddress);
 
       if (Platform.OS === 'ios') {

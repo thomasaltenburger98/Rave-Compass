@@ -376,22 +376,37 @@ export function EventMap({ events = [], onEventSelected, style, mapType = 'norma
     console.log('📷 Camera moved to:', region);
   }, []);
 
-  const openDirections = useCallback((event: Event) => {
-    if (!event.latitude || !event.longitude) {
-      return;
-    }
+  const openDirections = useCallback(async (event: Event) => {
+    if (!event) return;
 
-    const url = Platform.select({
-      ios: `maps://?daddr=${event.latitude},${event.longitude}`,
-      android: `google.navigation:q=${event.latitude},${event.longitude}`,
-    });
+    try {
+      const rawAddress = `${event.venue}, ${event.venueAddress}`;
+      const encoded = encodeURIComponent(rawAddress);
 
-    if (url) {
-      Linking.openURL(url).catch(() => {
-        // Fallback to web maps
-        const webUrl = `https://www.google.com/maps/dir/?api=1&destination=${event.latitude},${event.longitude}`;
-        Linking.openURL(webUrl);
-      });
+      // 1. Try geo: intent (opens native map app - usually Google Maps)
+      const geoIntent = `geo:0,0?q=${encoded}`;
+      const canOpenGeo = await Linking.canOpenURL(geoIntent);
+      if (canOpenGeo) {
+        await Linking.openURL(geoIntent);
+        console.log(`Geo intent opened for ${rawAddress}`);
+        return;
+      }
+
+      // 2. Try Google Maps app scheme (some Android devices may register this as well)
+      const googleMapsAppUrl = `comgooglemaps://?daddr=${encoded}&directionsmode=walking`;
+      const canOpenGoogleApp = await Linking.canOpenURL(googleMapsAppUrl);
+      if (canOpenGoogleApp) {
+        await Linking.openURL(googleMapsAppUrl);
+        console.log(`Google Maps app opened for ${rawAddress}`);
+        return;
+      }
+
+      // 3. Web fallback
+      const googleMapsWebUrl = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+      await Linking.openURL(googleMapsWebUrl);
+      console.log(`Google Maps web fallback opened for ${rawAddress}`);
+    } catch (error) {
+      console.error('Error opening navigation:', error);
     }
   }, []);
 
