@@ -1,0 +1,28 @@
+{
+  "total_events": 20,
+  "verified": 19,
+  "errors": 1,
+  "discrepancies": [
+    {
+      "event_id": "2764699",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/teletech-x-fym-at-free-your-mind-club/2764699/",
+      "title": "Teletech x FYM at Free Your Mind Club",
+      "discrepancies": {
+        "location": {
+          "stored": "Escape Club",
+          "extracted": "Escape Club (Free Your Mind Club)"
+        }
+      }
+    }
+  ],
+  "error_types": {
+    "title": 0,
+    "date": 0,
+    "time": 0,
+    "location": 1,
+    "dateEnd": 0,
+    "timeEnd": 0,
+    "page_not_found": 0,
+    "extraction_failed": 0
+  }
+}

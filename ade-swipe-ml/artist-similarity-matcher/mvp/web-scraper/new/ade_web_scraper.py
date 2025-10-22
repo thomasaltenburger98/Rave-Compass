@@ -13,7 +13,9 @@ Steps:
 
 import json
 import time
+import re
 from datetime import datetime, timedelta
+from urllib.parse import unquote
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -24,7 +26,7 @@ import os
 
 
 class ADEWebScraper:
-    def __init__(self, headless=True, delay=2, filter_by_spotify=True, scrape_event_details=False):
+    def __init__(self, headless=True, delay=2, filter_by_spotify=True, scrape_event_details=True):
         """
         Initialize the ADE Web Scraper.
 
@@ -32,13 +34,13 @@ class ADEWebScraper:
             headless (bool): Run browser in headless mode
             delay (float): Delay between requests in seconds
             filter_by_spotify (bool): Only scrape artists that exist in artists_with_spotify_all.json
-            scrape_event_details (bool): Also scrape dateEnd and timeEnd from individual event pages
+            scrape_event_details (bool): Also scrape dateEnd, timeEnd, venue, and address from individual event pages
         """
         self.delay = delay
         self.filter_by_spotify = filter_by_spotify
         self.scrape_event_details = scrape_event_details
         self.base_url = "https://www.amsterdam-dance-event.nl"
-        self.artists_url = f"{self.base_url}/en/program/filter/?section=persons&type=8262%2C8263&from=2025-10-22&to=2025-10-26"
+        self.artists_url = f"{self.base_url}/en/program/filter/?section=persons&type=8262%2C8263&from=2025-10-22&to=2025-10-26&category=1485951"
         
         # Load Spotify-matched artists for filtering
         self.spotify_artist_ids = set()
@@ -114,7 +116,7 @@ class ADEWebScraper:
             
         print(f"✓ Finished scrolling, page fully loaded")
     
-    def wait_for_loading_complete(self, timeout=10):
+    def wait_for_loading_complete(self, timeout=50):
         """
         Wait for the lazy loading indicator to disappear.
         Checks if the element with id 'results-loading' has style='display: none;'
@@ -129,6 +131,7 @@ class ADEWebScraper:
             # Wait until the display style is 'none'
             start_time = time.time()
             while time.time() - start_time < timeout:
+                print("check ...")
                 display_style = loading_element.value_of_css_property("display")
                 
                 if display_style == "none":
@@ -141,7 +144,7 @@ class ADEWebScraper:
             
         except NoSuchElementException:
             # If loading element doesn't exist, assume loading is complete
-            return True
+            return False
     
     def scrape_artists_list(self):
         """
@@ -189,7 +192,8 @@ class ADEWebScraper:
                     artist_data = {
                         "id": artist_id,
                         "name": artist_name,
-                        "url": artist_url
+                        "url": artist_url,
+                        "spotifyURL": None
                     }
                     
                     self.artists.append(artist_data)
@@ -224,23 +228,36 @@ class ADEWebScraper:
     def scrape_artist_events(self, artist):
         """
         Scrape events for a specific artist.
-        
+
         Args:
             artist (dict): Artist data with 'name', 'url', 'id'
-            
+
         Returns:
-            list: List of events the artist is performing at
+            tuple: (list of events, spotify_url or None)
         """
         artist_name = artist['name']
         artist_url = artist['url']
         artist_id = artist['id']
-        
+
         print(f"  → {artist_name}")
-        
+
         try:
             self.driver.get(artist_url)
             time.sleep(self.delay)
-            
+
+            # Extract Spotify URL from social buttons
+            spotify_url = None
+            try:
+                social_buttons = self.driver.find_element(By.CSS_SELECTOR, "div.social-buttons")
+                links = social_buttons.find_elements(By.TAG_NAME, "a")
+                for link in links:
+                    href = link.get_attribute("href")
+                    if href and "spotify.com" in href:
+                        spotify_url = href
+                        break
+            except NoSuchElementException:
+                pass
+
             events = []
             
             # Find the events container
@@ -339,16 +356,19 @@ class ADEWebScraper:
                     print(f"    ✓ Found {len(events)} event(s)")
                 else:
                     print(f"    ℹ No events found")
-                    
-                return events
-                
+
+                if spotify_url:
+                    print(f"    ✓ Found Spotify URL")
+
+                return events, spotify_url
+
             except NoSuchElementException:
                 print(f"    ℹ No events container found")
-                return []
-                
+                return [], spotify_url
+
         except Exception as e:
             print(f"    ✗ Error scraping events: {e}")
-            return []
+            return [], None
     
     def scrape_all_artists(self):
         """
@@ -357,20 +377,23 @@ class ADEWebScraper:
         print(f"\n{'='*60}")
         print("STEP 2: Scraping Events for Each Artist")
         print(f"{'='*60}\n")
-        
+
         total_artists = len(self.artists)
-        
+
         for idx, artist in enumerate(self.artists, 1):
             print(f"[{idx}/{total_artists}]", end=" ")
-            self.scrape_artist_events(artist)
-            
+            events, spotify_url = self.scrape_artist_events(artist)
+
+            # Update artist with Spotify URL
+            self.artists[idx - 1]['spotifyURL'] = spotify_url
+
             # Progress update and save every 10 artists
             if idx % 10 == 0:
                 print(f"\n  Progress: {idx}/{total_artists} artists processed")
                 print(f"  💾 Saving intermediate results...")
                 self.save_data()
                 print()
-        
+
         print(f"\n✓ Completed scraping all {total_artists} artists")
         print(f"  Total events found: {len(self.event_urls)}")
         print(f"  Total event-artist associations: {sum(len(e['artists']) for e in self.event_artists.values())}")
@@ -426,16 +449,34 @@ class ADEWebScraper:
             print(f"    ⚠ Error calculating end date: {e}")
             return None
 
+    def extract_address_from_maps_url(self, maps_url):
+        """
+        Extract address from Google Maps URL.
+        Example: https://www.google.com/maps/search/?api=1&query=Johan Huizingalaan 763a, Amsterdam
+        Returns: "Johan Huizingalaan 763a, Amsterdam"
+        """
+        try:
+            # Extract query parameter
+            match = re.search(r'query=([^&]+)', maps_url)
+            if match:
+                # URL decode
+                address = unquote(match.group(1))
+                return address
+            return None
+        except Exception as e:
+            print(f"    ⚠ Error parsing maps URL: {e}")
+            return None
+
     def scrape_event_details(self, event_id, event_data):
         """
-        Scrape additional details for a specific event (dateEnd, timeEnd).
+        Scrape additional details for a specific event (dateEnd, timeEnd, venue, address).
 
         Args:
             event_id (str): Event ID
             event_data (dict): Event data with URL and date/time
 
         Returns:
-            dict: Dictionary with dateEnd and timeEnd or None if extraction fails
+            dict: Dictionary with dateEnd, timeEnd, venue, address or None if extraction fails
         """
         event_url = event_data.get('url')
         if not event_url:
@@ -448,11 +489,17 @@ class ADEWebScraper:
             # Find the date info bar item
             info_bar_items = self.driver.find_elements(By.CSS_SELECTOR, "div.ade-info-bar__item")
 
+            result = {}
+            venue_name = None
+            address = None
+
             for item in info_bar_items:
                 try:
                     # Check if this is the date section
                     heading = item.find_element(By.CSS_SELECTOR, "h2.ade-info-bar__heading")
-                    if heading.text.strip().lower() == "date":
+                    heading_text = heading.text.strip().lower()
+
+                    if heading_text == "date":
                         # Extract date
                         date_element = item.find_element(By.CSS_SELECTOR, "span.ade-info-bar__data-date")
                         date_str = date_element.text.strip()
@@ -463,42 +510,74 @@ class ADEWebScraper:
 
                         # Split by <br> - get the line after the date
                         lines = data_text.split('\n')
-                        if len(lines) < 2:
-                            return None
+                        if len(lines) >= 2:
+                            time_range = lines[1].strip()
 
-                        time_range = lines[1].strip()
+                            # Parse time range (format: "23:30 - 07:00")
+                            if ' - ' in time_range:
+                                start_time, end_time = time_range.split(' - ')
+                                start_time = start_time.strip()
+                                end_time = end_time.strip()
 
-                        # Parse time range (format: "23:30 - 07:00")
-                        if ' - ' not in time_range:
-                            return None
+                                # Validate time format (HH:MM)
+                                if ':' in start_time and ':' in end_time:
+                                    # Parse start date
+                                    start_date = self.parse_date_string(date_str)
+                                    if start_date:
+                                        # Calculate end date
+                                        date_end = self.calculate_end_date(start_date, start_time, end_time)
+                                        if date_end:
+                                            result["dateEnd"] = date_end
+                                            result["timeEnd"] = end_time
 
-                        start_time, end_time = time_range.split(' - ')
-                        start_time = start_time.strip()
-                        end_time = end_time.strip()
+                    elif heading_text == "location":
+                        # Extract venue and address (METHOD 1: ade-info-bar structure)
+                        data_div = item.find_element(By.CSS_SELECTOR, "div.ade-info-bar__data")
+                        links = data_div.find_elements(By.CSS_SELECTOR, "a.ade-info-bar__data-link")
 
-                        # Validate time format (HH:MM)
-                        if ':' not in start_time or ':' not in end_time:
-                            return None
+                        if len(links) >= 1:
+                            venue_name = links[0].text.strip()
 
-                        # Parse start date
-                        start_date = self.parse_date_string(date_str)
-                        if not start_date:
-                            return None
-
-                        # Calculate end date
-                        date_end = self.calculate_end_date(start_date, start_time, end_time)
-                        if not date_end:
-                            return None
-
-                        return {
-                            "dateEnd": date_end,
-                            "timeEnd": end_time
-                        }
+                        if len(links) >= 2:
+                            maps_url = links[1].get_attribute('href')
+                            if maps_url and 'google.com/maps' in maps_url:
+                                address = self.extract_address_from_maps_url(maps_url)
 
                 except NoSuchElementException:
                     continue
 
-            return None
+            # METHOD 2: Try h3 + p structure for location if not found via METHOD 1
+            if not venue_name:
+                try:
+                    headings = self.driver.find_elements(By.TAG_NAME, "h3")
+                    for h3 in headings:
+                        if "location" in h3.text.lower():
+                            # Try to find p element after h3
+                            try:
+                                p_element = h3.find_element(By.XPATH, "following-sibling::p[1]")
+                                links = p_element.find_elements(By.TAG_NAME, "a")
+
+                                if len(links) >= 1:
+                                    venue_name = links[0].text.strip()
+
+                                if len(links) >= 2:
+                                    maps_url = links[1].get_attribute('href')
+                                    if maps_url and 'google.com/maps' in maps_url:
+                                        address = self.extract_address_from_maps_url(maps_url)
+
+                                if venue_name:
+                                    break
+                            except NoSuchElementException:
+                                continue
+                except NoSuchElementException:
+                    pass
+
+            # Add venue info to result
+            if venue_name:
+                result["venue"] = venue_name
+                result["address"] = address
+
+            return result if result else None
 
         except Exception as e:
             print(f"    ✗ Error scraping event details: {e}")
@@ -506,10 +585,10 @@ class ADEWebScraper:
 
     def scrape_all_event_details(self):
         """
-        Scrape dateEnd and timeEnd for all events in event_urls.
+        Scrape dateEnd, timeEnd, venue, and address for all events in event_urls.
         """
         print(f"\n{'='*60}")
-        print("STEP 3: Scraping Event Details (dateEnd, timeEnd)")
+        print("STEP 3: Scraping Event Details (dateEnd, timeEnd, venue, address)")
         print(f"{'='*60}\n")
 
         total_events = len(self.event_urls)
@@ -524,13 +603,30 @@ class ADEWebScraper:
 
             if details:
                 # Update event data with new fields
-                self.event_urls[event_id]['dateEnd'] = details['dateEnd']
-                self.event_urls[event_id]['timeEnd'] = details['timeEnd']
+                if 'dateEnd' in details:
+                    self.event_urls[event_id]['dateEnd'] = details['dateEnd']
+                if 'timeEnd' in details:
+                    self.event_urls[event_id]['timeEnd'] = details['timeEnd']
+                if 'venue' in details:
+                    self.event_urls[event_id]['venue'] = details['venue']
+                if 'address' in details:
+                    self.event_urls[event_id]['address'] = details['address']
+
                 updated_count += 1
-                print(f"    ✓ Added: dateEnd={details['dateEnd']}, timeEnd={details['timeEnd']}")
+
+                # Build status message
+                status_parts = []
+                if 'dateEnd' in details and 'timeEnd' in details:
+                    status_parts.append(f"dateEnd={details['dateEnd']}, timeEnd={details['timeEnd']}")
+                if 'venue' in details:
+                    status_parts.append(f"venue={details['venue']}")
+                if 'address' in details:
+                    status_parts.append(f"address={details['address']}")
+
+                print(f"    ✓ Added: {', '.join(status_parts)}")
             else:
                 skipped_count += 1
-                print(f"    ℹ No end date/time found - skipping update")
+                print(f"    ℹ No details found - skipping update")
 
             # Save progress every 10 events
             if idx % 10 == 0:
@@ -578,7 +674,7 @@ class ADEWebScraper:
             else:
                 print(f"Mode: ALL ARTISTS")
             if self.scrape_event_details:
-                print(f"Event Details: ENABLED (will scrape dateEnd, timeEnd)")
+                print(f"Event Details: ENABLED (will scrape dateEnd, timeEnd, venue, address)")
             print(f"{'#'*60}\n")
 
             # Check if artists.json already exists and has data
@@ -660,12 +756,12 @@ def main():
     """
     # Run with headless=False to see the browser in action
     # Set filter_by_spotify=False to scrape all artists (not just Spotify-matched ones)
-    # Set scrape_event_details=True to also scrape dateEnd and timeEnd from event pages
+    # scrape_event_details is enabled by default (scrapes dateEnd, timeEnd, venue, address)
     scraper = ADEWebScraper(
         headless=False,
-        delay=1.5,
+        delay=0.35,
         filter_by_spotify=True,
-        scrape_event_details=False  # Set to True to enable event details scraping
+        scrape_event_details=True
     )
     scraper.run()
 

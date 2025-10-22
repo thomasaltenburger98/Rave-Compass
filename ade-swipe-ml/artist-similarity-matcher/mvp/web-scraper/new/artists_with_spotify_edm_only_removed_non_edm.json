@@ -1,0 +1,420 @@
+[
+  {
+    "ade_id": "23441",
+    "ade_name": "AliA (BE)",
+    "spotify_name": "AliA",
+    "all_genres": [
+      "j-pop",
+      "j-rock",
+      "anime"
+    ],
+    "non_edm_genres": [
+      "j-pop",
+      "j-rock",
+      "anime"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: j-pop, j-rock, anime"
+  },
+  {
+    "ade_id": "2681629",
+    "ade_name": "AMARA (NL)",
+    "spotify_name": "Amara",
+    "all_genres": [
+      "norwegian hip hop",
+      "russelåter",
+      "norwegian pop"
+    ],
+    "non_edm_genres": [
+      "norwegian hip hop",
+      "russelåter",
+      "norwegian pop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: norwegian hip hop, russelåter, norwegian pop"
+  },
+  {
+    "ade_id": "2054535",
+    "ade_name": "Automatic Writing (FR)",
+    "spotify_name": "Automatic Writing",
+    "all_genres": [
+      "synthpop"
+    ],
+    "non_edm_genres": [
+      "synthpop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: synthpop"
+  },
+  {
+    "ade_id": "2667383",
+    "ade_name": "BABii",
+    "spotify_name": "BABii",
+    "all_genres": [
+      "hyperpop"
+    ],
+    "non_edm_genres": [
+      "hyperpop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: hyperpop"
+  },
+  {
+    "ade_id": "16723",
+    "ade_name": "CHICH (LU)",
+    "spotify_name": "Chich",
+    "all_genres": [
+      "french rap"
+    ],
+    "non_edm_genres": [
+      "french rap"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: french rap"
+  },
+  {
+    "ade_id": "230835",
+    "ade_name": "Daniel Englisch (NL)",
+    "spotify_name": "Daniel Englisch",
+    "all_genres": [
+      "chinese indie"
+    ],
+    "non_edm_genres": [
+      "chinese indie"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: chinese indie"
+  },
+  {
+    "ade_id": "23179",
+    "ade_name": "Danny L Harle (GB)",
+    "spotify_name": "Danny L Harle",
+    "all_genres": [
+      "hyperpop"
+    ],
+    "non_edm_genres": [
+      "hyperpop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: hyperpop"
+  },
+  {
+    "ade_id": "2191455",
+    "ade_name": "Dany Martinez",
+    "spotify_name": "Dany Martinez",
+    "all_genres": [
+      "latin jazz",
+      "son cubano"
+    ],
+    "non_edm_genres": [
+      "latin jazz",
+      "son cubano"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: latin jazz, son cubano"
+  },
+  {
+    "ade_id": "2708869",
+    "ade_name": "Dungi Sapor (DJ, )",
+    "spotify_name": "DUNGI SAPOR",
+    "all_genres": [
+      "taiwanese indie"
+    ],
+    "non_edm_genres": [
+      "taiwanese indie"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: taiwanese indie"
+  },
+  {
+    "ade_id": "2586344",
+    "ade_name": "Eliza (IE)",
+    "spotify_name": "ELIZA",
+    "all_genres": [
+      "alternative r&b",
+      "neo soul",
+      "uk r&b"
+    ],
+    "non_edm_genres": [
+      "alternative r&b",
+      "neo soul",
+      "uk r&b"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: alternative r&b, neo soul, uk r&b"
+  },
+  {
+    "ade_id": "2697137",
+    "ade_name": "Estrella",
+    "spotify_name": "Estrella",
+    "all_genres": [
+      "tejano"
+    ],
+    "non_edm_genres": [
+      "tejano"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: tejano"
+  },
+  {
+    "ade_id": "2700254",
+    "ade_name": "Harald Uunk (NL)",
+    "spotify_name": "Harald Uunk",
+    "all_genres": [
+      "avant-garde"
+    ],
+    "non_edm_genres": [
+      "avant-garde"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: avant-garde"
+  },
+  {
+    "ade_id": "2685080",
+    "ade_name": "Het Muziek (NL)",
+    "spotify_name": "Het Muziek",
+    "all_genres": [
+      "neoclassical"
+    ],
+    "non_edm_genres": [
+      "neoclassical"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: neoclassical"
+  },
+  {
+    "ade_id": "2671388",
+    "ade_name": "Jason (KR)",
+    "spotify_name": "Jason",
+    "all_genres": [
+      "german hip hop"
+    ],
+    "non_edm_genres": [
+      "german hip hop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: german hip hop"
+  },
+  {
+    "ade_id": "1715103",
+    "ade_name": "Jessie Marcella (GB)",
+    "spotify_name": "Jessie Marcella",
+    "all_genres": [
+      "neoclassical"
+    ],
+    "non_edm_genres": [
+      "neoclassical"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: neoclassical"
+  },
+  {
+    "ade_id": "2732775",
+    "ade_name": "NAZA",
+    "spotify_name": "Naza",
+    "all_genres": [
+      "pop urbaine",
+      "french rap",
+      "french r&b"
+    ],
+    "non_edm_genres": [
+      "pop urbaine",
+      "french rap",
+      "french r&b"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: pop urbaine, french rap, french r&b"
+  },
+  {
+    "ade_id": "2730089",
+    "ade_name": "Neon (Tomorrowland, BE)",
+    "spotify_name": "Neon",
+    "all_genres": [
+      "schlager",
+      "schlagerparty"
+    ],
+    "non_edm_genres": [
+      "schlager",
+      "schlagerparty"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: schlager, schlagerparty"
+  },
+  {
+    "ade_id": "2772042",
+    "ade_name": "NET GALA (KP)",
+    "spotify_name": "NET GALA",
+    "all_genres": [
+      "experimental"
+    ],
+    "non_edm_genres": [
+      "experimental"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: experimental"
+  },
+  {
+    "ade_id": "2619095",
+    "ade_name": "Olaf (NL)",
+    "spotify_name": "Olaf",
+    "all_genres": [
+      "schlager",
+      "schlagerparty"
+    ],
+    "non_edm_genres": [
+      "schlager",
+      "schlagerparty"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: schlager, schlagerparty"
+  },
+  {
+    "ade_id": "2509814",
+    "ade_name": "Omar (UY)",
+    "spotify_name": "OMAR",
+    "all_genres": [
+      "german hip hop"
+    ],
+    "non_edm_genres": [
+      "german hip hop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: german hip hop"
+  },
+  {
+    "ade_id": "2712366",
+    "ade_name": "Piraten Power Hour",
+    "spotify_name": "Piraten Power Hour",
+    "all_genres": [
+      "hollands"
+    ],
+    "non_edm_genres": [
+      "hollands"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: hollands"
+  },
+  {
+    "ade_id": "2585727",
+    "ade_name": "Prance (NL)",
+    "spotify_name": "Prance",
+    "all_genres": [
+      "progressive rock"
+    ],
+    "non_edm_genres": [
+      "progressive rock"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: progressive rock"
+  },
+  {
+    "ade_id": "2722701",
+    "ade_name": "R.TEE (SK)",
+    "spotify_name": "R.Tee",
+    "all_genres": [
+      "k-rap"
+    ],
+    "non_edm_genres": [
+      "k-rap"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: k-rap"
+  },
+  {
+    "ade_id": "2776914",
+    "ade_name": "Ramana (Magiër, mentalist, mysterie-entertainer, )",
+    "spotify_name": "Ramana",
+    "all_genres": [
+      "devotional"
+    ],
+    "non_edm_genres": [
+      "devotional"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: devotional"
+  },
+  {
+    "ade_id": "3505",
+    "ade_name": "RDJ (NL)",
+    "spotify_name": "RDJ",
+    "all_genres": [
+      "rap chrétien",
+      "christian"
+    ],
+    "non_edm_genres": [
+      "rap chrétien",
+      "christian"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: rap chrétien, christian"
+  },
+  {
+    "ade_id": "2755337",
+    "ade_name": "Reece Spooner",
+    "spotify_name": "Reece Spooner",
+    "all_genres": [
+      "contemporary r&b"
+    ],
+    "non_edm_genres": [
+      "contemporary r&b"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: contemporary r&b"
+  },
+  {
+    "ade_id": "2539751",
+    "ade_name": "Tatiana (GB)",
+    "spotify_name": "Tatiana",
+    "all_genres": [
+      "villancicos",
+      "lullaby",
+      "children's music",
+      "christmas"
+    ],
+    "non_edm_genres": [
+      "villancicos",
+      "lullaby",
+      "children's music",
+      "christmas"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: villancicos, lullaby, children's music, christmas"
+  },
+  {
+    "ade_id": "2688563",
+    "ade_name": "The Blackburns (US)",
+    "spotify_name": "The Blackburns",
+    "all_genres": [
+      "power pop"
+    ],
+    "non_edm_genres": [
+      "power pop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: power pop"
+  },
+  {
+    "ade_id": "25577",
+    "ade_name": "The Love Team (US)",
+    "spotify_name": "The Love Team",
+    "all_genres": [
+      "sludge metal"
+    ],
+    "non_edm_genres": [
+      "sludge metal"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: sludge metal"
+  },
+  {
+    "ade_id": "1491107",
+    "ade_name": "Vuur (NL)",
+    "spotify_name": "VUUR",
+    "all_genres": [
+      "progressive metal",
+      "symphonic metal",
+      "gothic metal"
+    ],
+    "non_edm_genres": [
+      "progressive metal",
+      "symphonic metal",
+      "gothic metal"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: progressive metal, symphonic metal, gothic metal"
+  },
+  {
+    "ade_id": "2772367",
+    "ade_name": "Wanka",
+    "spotify_name": "Wanka",
+    "all_genres": [
+      "acid rock"
+    ],
+    "non_edm_genres": [
+      "acid rock"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: acid rock"
+  },
+  {
+    "ade_id": "2673672",
+    "ade_name": "XIA (KR)",
+    "spotify_name": "XIA",
+    "all_genres": [
+      "k-ballad"
+    ],
+    "non_edm_genres": [
+      "k-ballad"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: k-ballad"
+  }
+]

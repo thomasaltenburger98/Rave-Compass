@@ -1,0 +1,670 @@
+[
+  {
+    "ade_id": "2767772",
+    "ade_name": "Adil",
+    "spotify_name": "Adil",
+    "all_genres": [
+      "desi hip hop",
+      "hindi hip hop",
+      "hindi indie",
+      "indian indie"
+    ],
+    "non_edm_genres": [
+      "desi hip hop",
+      "hindi hip hop",
+      "hindi indie",
+      "indian indie"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: desi hip hop, hindi hip hop, hindi indie, indian indie"
+  },
+  {
+    "ade_id": "22662",
+    "ade_name": "Afra (NL)",
+    "spotify_name": "Afra",
+    "all_genres": [
+      "turkish pop"
+    ],
+    "non_edm_genres": [
+      "turkish pop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: turkish pop"
+  },
+  {
+    "ade_id": "2194509",
+    "ade_name": "AMANDLA (NL)",
+    "spotify_name": "Amandla",
+    "all_genres": [
+      "neo-psychedelic"
+    ],
+    "non_edm_genres": [
+      "neo-psychedelic"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: neo-psychedelic"
+  },
+  {
+    "ade_id": "2778220",
+    "ade_name": "Bibiza",
+    "spotify_name": "BIBIZA",
+    "all_genres": [
+      "german indie",
+      "german indie pop",
+      "neue deutsche welle"
+    ],
+    "non_edm_genres": [
+      "german indie",
+      "german indie pop",
+      "neue deutsche welle"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: german indie, german indie pop, neue deutsche welle"
+  },
+  {
+    "ade_id": "2670250",
+    "ade_name": "CARBALLO (MX)",
+    "spotify_name": "Carballo",
+    "all_genres": [
+      "latin hip hop"
+    ],
+    "non_edm_genres": [
+      "latin hip hop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: latin hip hop"
+  },
+  {
+    "ade_id": "12857",
+    "ade_name": "Chocolate Brown (NL)",
+    "spotify_name": "Chocolate Brown",
+    "all_genres": [
+      "country blues"
+    ],
+    "non_edm_genres": [
+      "country blues"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: country blues"
+  },
+  {
+    "ade_id": "2738525",
+    "ade_name": "Chuck Bass",
+    "spotify_name": "Chuck Bass",
+    "all_genres": [
+      "screamo"
+    ],
+    "non_edm_genres": [
+      "screamo"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: screamo"
+  },
+  {
+    "ade_id": "2706914",
+    "ade_name": "Coco (NL)",
+    "spotify_name": "CoCo",
+    "all_genres": [
+      "canzone napoletana",
+      "neomelodico",
+      "italian trap"
+    ],
+    "non_edm_genres": [
+      "canzone napoletana",
+      "neomelodico",
+      "italian trap"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: canzone napoletana, neomelodico, italian trap"
+  },
+  {
+    "ade_id": "14307",
+    "ade_name": "Dano (NL)",
+    "spotify_name": "Dano",
+    "all_genres": [
+      "argentine trap",
+      "latin hip hop"
+    ],
+    "non_edm_genres": [
+      "argentine trap",
+      "latin hip hop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: argentine trap, latin hip hop"
+  },
+  {
+    "ade_id": "21149",
+    "ade_name": "Dave Lambert (BE)",
+    "spotify_name": "Dave Lambert",
+    "all_genres": [
+      "vocal jazz"
+    ],
+    "non_edm_genres": [
+      "vocal jazz"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: vocal jazz"
+  },
+  {
+    "ade_id": "2294867",
+    "ade_name": "DESIREE (Artist, ZA)",
+    "spotify_name": "Desiree",
+    "all_genres": [
+      "brazilian trap"
+    ],
+    "non_edm_genres": [
+      "brazilian trap"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: brazilian trap"
+  },
+  {
+    "ade_id": "2671118",
+    "ade_name": "DJ Roach (US)",
+    "spotify_name": "dj roach",
+    "all_genres": [
+      "underground hip hop"
+    ],
+    "non_edm_genres": [
+      "underground hip hop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: underground hip hop"
+  },
+  {
+    "ade_id": "2738537",
+    "ade_name": "DJANGO",
+    "spotify_name": "Django",
+    "all_genres": [
+      "french rap"
+    ],
+    "non_edm_genres": [
+      "french rap"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: french rap"
+  },
+  {
+    "ade_id": "2712365",
+    "ade_name": "DONNIE",
+    "spotify_name": "Donnie",
+    "all_genres": [
+      "hollands",
+      "nederpop"
+    ],
+    "non_edm_genres": [
+      "hollands",
+      "nederpop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: hollands, nederpop"
+  },
+  {
+    "ade_id": "2161673",
+    "ade_name": "Dr. FeelGood (NL)",
+    "spotify_name": "Dr. Feelgood",
+    "all_genres": [
+      "proto-punk",
+      "blues rock"
+    ],
+    "non_edm_genres": [
+      "proto-punk",
+      "blues rock"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: proto-punk, blues rock"
+  },
+  {
+    "ade_id": "1844985",
+    "ade_name": "Eileen (NL)",
+    "spotify_name": "Eileen",
+    "all_genres": [
+      "french pop"
+    ],
+    "non_edm_genres": [
+      "french pop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: french pop"
+  },
+  {
+    "ade_id": "2547430",
+    "ade_name": "Enclave (GB)",
+    "spotify_name": "Enclave",
+    "all_genres": [
+      "thrash metal",
+      "speed metal"
+    ],
+    "non_edm_genres": [
+      "thrash metal",
+      "speed metal"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: thrash metal, speed metal"
+  },
+  {
+    "ade_id": "1790459",
+    "ade_name": "Fat Tony",
+    "spotify_name": "Fat Tony",
+    "all_genres": [
+      "cloud rap"
+    ],
+    "non_edm_genres": [
+      "cloud rap"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: cloud rap"
+  },
+  {
+    "ade_id": "2531555",
+    "ade_name": "Federica Caracciolo (IT)",
+    "spotify_name": "Federica Caracciolo",
+    "all_genres": [
+      "bachata"
+    ],
+    "non_edm_genres": [
+      "bachata"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: bachata"
+  },
+  {
+    "ade_id": "2737682",
+    "ade_name": "FRIDAY",
+    "spotify_name": "Friday",
+    "all_genres": [
+      "thai pop",
+      "thai rock"
+    ],
+    "non_edm_genres": [
+      "thai pop",
+      "thai rock"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: thai pop, thai rock"
+  },
+  {
+    "ade_id": "2573582",
+    "ade_name": "Hiro (DJ, JP)",
+    "spotify_name": "Hiro",
+    "all_genres": [
+      "french r&b",
+      "pop urbaine",
+      "zouk",
+      "ndombolo",
+      "coupé décalé",
+      "kompa",
+      "french rap"
+    ],
+    "non_edm_genres": [
+      "french r&b",
+      "pop urbaine",
+      "zouk",
+      "ndombolo",
+      "coupé décalé",
+      "kompa",
+      "french rap"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: french r&b, pop urbaine, zouk, ndombolo, coupé décalé, kompa, french rap"
+  },
+  {
+    "ade_id": "1671853",
+    "ade_name": "Indrid (US)",
+    "spotify_name": "Indrid",
+    "all_genres": [
+      "alternative metal"
+    ],
+    "non_edm_genres": [
+      "alternative metal"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: alternative metal"
+  },
+  {
+    "ade_id": "2664455",
+    "ade_name": "Jackyl",
+    "spotify_name": "Jackyl",
+    "all_genres": [
+      "glam metal"
+    ],
+    "non_edm_genres": [
+      "glam metal"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: glam metal"
+  },
+  {
+    "ade_id": "22169",
+    "ade_name": "JAEL (NL)",
+    "spotify_name": "JAEL",
+    "all_genres": [
+      "maluku"
+    ],
+    "non_edm_genres": [
+      "maluku"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: maluku"
+  },
+  {
+    "ade_id": "25891",
+    "ade_name": "James Hall (US)",
+    "spotify_name": "James Hall",
+    "all_genres": [
+      "gospel"
+    ],
+    "non_edm_genres": [
+      "gospel"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: gospel"
+  },
+  {
+    "ade_id": "21201",
+    "ade_name": "JEANS (NL)",
+    "spotify_name": "JEANS",
+    "all_genres": [
+      "retro pop",
+      "latin pop"
+    ],
+    "non_edm_genres": [
+      "retro pop",
+      "latin pop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: retro pop, latin pop"
+  },
+  {
+    "ade_id": "334617",
+    "ade_name": "KIMONO (Dj Duo, NL)",
+    "spotify_name": "Kimono",
+    "all_genres": [
+      "portuguese hip hop"
+    ],
+    "non_edm_genres": [
+      "portuguese hip hop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: portuguese hip hop"
+  },
+  {
+    "ade_id": "9067",
+    "ade_name": "Konstantin (DE)",
+    "spotify_name": "Konstantin",
+    "all_genres": [
+      "folk pop"
+    ],
+    "non_edm_genres": [
+      "folk pop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: folk pop"
+  },
+  {
+    "ade_id": "2704352",
+    "ade_name": "KRN (GB)",
+    "spotify_name": "KRN",
+    "all_genres": [
+      "french r&b",
+      "pop urbaine"
+    ],
+    "non_edm_genres": [
+      "french r&b",
+      "pop urbaine"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: french r&b, pop urbaine"
+  },
+  {
+    "ade_id": "26154",
+    "ade_name": "Lebowski (NL)",
+    "spotify_name": "Lebowski",
+    "all_genres": [
+      "italian trap"
+    ],
+    "non_edm_genres": [
+      "italian trap"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: italian trap"
+  },
+  {
+    "ade_id": "22063",
+    "ade_name": "Makossa (NL)",
+    "spotify_name": "Makossa",
+    "all_genres": [
+      "ndombolo",
+      "rumba congolaise",
+      "coupé décalé"
+    ],
+    "non_edm_genres": [
+      "ndombolo",
+      "rumba congolaise",
+      "coupé décalé"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: ndombolo, rumba congolaise, coupé décalé"
+  },
+  {
+    "ade_id": "2739358",
+    "ade_name": "Marsix",
+    "spotify_name": "MARSIX",
+    "all_genres": [
+      "gufeng"
+    ],
+    "non_edm_genres": [
+      "gufeng"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: gufeng"
+  },
+  {
+    "ade_id": "2715815",
+    "ade_name": "Mazin (US)",
+    "spotify_name": "Mazin",
+    "all_genres": [
+      "brazilian hip hop"
+    ],
+    "non_edm_genres": [
+      "brazilian hip hop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: brazilian hip hop"
+  },
+  {
+    "ade_id": "2734680",
+    "ade_name": "Meera",
+    "spotify_name": "Meera",
+    "all_genres": [
+      "indian indie",
+      "hindi indie"
+    ],
+    "non_edm_genres": [
+      "indian indie",
+      "hindi indie"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: indian indie, hindi indie"
+  },
+  {
+    "ade_id": "2714977",
+    "ade_name": "Milano (NL)",
+    "spotify_name": "Milano",
+    "all_genres": [
+      "german hip hop"
+    ],
+    "non_edm_genres": [
+      "german hip hop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: german hip hop"
+  },
+  {
+    "ade_id": "2690321",
+    "ade_name": "Moin (GB)",
+    "spotify_name": "Moin",
+    "all_genres": [
+      "noise rock"
+    ],
+    "non_edm_genres": [
+      "noise rock"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: noise rock"
+  },
+  {
+    "ade_id": "2667741",
+    "ade_name": "Mordi (AU)",
+    "spotify_name": "Mordi",
+    "all_genres": [
+      "afro soul",
+      "alté",
+      "afro r&b"
+    ],
+    "non_edm_genres": [
+      "afro soul",
+      "alté",
+      "afro r&b"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: afro soul, alté, afro r&b"
+  },
+  {
+    "ade_id": "2313157",
+    "ade_name": "Mowgli (NL)",
+    "spotify_name": "Mowgli",
+    "all_genres": [
+      "dansk rap",
+      "dansk pop"
+    ],
+    "non_edm_genres": [
+      "dansk rap",
+      "dansk pop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: dansk rap, dansk pop"
+  },
+  {
+    "ade_id": "2551864",
+    "ade_name": "Mu540 (BR)",
+    "spotify_name": "Mu540",
+    "all_genres": [
+      "brazilian trap",
+      "trap funk",
+      "trap",
+      "brazilian hip hop"
+    ],
+    "non_edm_genres": [
+      "brazilian trap",
+      "trap funk",
+      "trap",
+      "brazilian hip hop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: brazilian trap, trap funk, trap, brazilian hip hop"
+  },
+  {
+    "ade_id": "2458361",
+    "ade_name": "Prabhu Edouard (IN)",
+    "spotify_name": "Prabhu Edouard",
+    "all_genres": [
+      "traditional music"
+    ],
+    "non_edm_genres": [
+      "traditional music"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: traditional music"
+  },
+  {
+    "ade_id": "22253",
+    "ade_name": "Quest (IT)",
+    "spotify_name": "Quest",
+    "all_genres": [
+      "opm",
+      "pinoy indie",
+      "pinoy hip hop",
+      "pinoy r&b"
+    ],
+    "non_edm_genres": [
+      "opm",
+      "pinoy indie",
+      "pinoy hip hop",
+      "pinoy r&b"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: opm, pinoy indie, pinoy hip hop, pinoy r&b"
+  },
+  {
+    "ade_id": "14796",
+    "ade_name": "Richard Parker (NL)",
+    "spotify_name": "Richard Parker",
+    "all_genres": [
+      "nz reggae"
+    ],
+    "non_edm_genres": [
+      "nz reggae"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: nz reggae"
+  },
+  {
+    "ade_id": "2529800",
+    "ade_name": "SAIDAH (GB)",
+    "spotify_name": "Saidah",
+    "all_genres": [
+      "sholawat"
+    ],
+    "non_edm_genres": [
+      "sholawat"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: sholawat"
+  },
+  {
+    "ade_id": "2772469",
+    "ade_name": "Soothsayer",
+    "spotify_name": "Soothsayer",
+    "all_genres": [
+      "thrash metal",
+      "speed metal"
+    ],
+    "non_edm_genres": [
+      "thrash metal",
+      "speed metal"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: thrash metal, speed metal"
+  },
+  {
+    "ade_id": "1494317",
+    "ade_name": "SYREETA (DJ/Producer, GB)",
+    "spotify_name": "Syreeta",
+    "all_genres": [
+      "motown"
+    ],
+    "non_edm_genres": [
+      "motown"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: motown"
+  },
+  {
+    "ade_id": "2684186",
+    "ade_name": "TAJI (JP)",
+    "spotify_name": "Taji",
+    "all_genres": [
+      "chinese hip hop",
+      "taiwanese pop"
+    ],
+    "non_edm_genres": [
+      "chinese hip hop",
+      "taiwanese pop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: chinese hip hop, taiwanese pop"
+  },
+  {
+    "ade_id": "2543941",
+    "ade_name": "TANK (CN)",
+    "spotify_name": "Tank",
+    "all_genres": [
+      "r&b"
+    ],
+    "non_edm_genres": [
+      "r&b"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: r&b"
+  },
+  {
+    "ade_id": "2780460",
+    "ade_name": "Tara",
+    "spotify_name": "Tara",
+    "all_genres": [
+      "dark r&b"
+    ],
+    "non_edm_genres": [
+      "dark r&b"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: dark r&b"
+  },
+  {
+    "ade_id": "2772782",
+    "ade_name": "Thierry Ganz (SR)",
+    "spotify_name": "Thierry Ganz",
+    "all_genres": [
+      "neo soul"
+    ],
+    "non_edm_genres": [
+      "neo soul"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: neo soul"
+  },
+  {
+    "ade_id": "1647573",
+    "ade_name": "YONDI (NL)",
+    "spotify_name": "Yondi",
+    "all_genres": [
+      "pinoy hip hop"
+    ],
+    "non_edm_genres": [
+      "pinoy hip hop"
+    ],
+    "reason": "Hat nur Nicht-EDM-Genres: pinoy hip hop"
+  }
+]

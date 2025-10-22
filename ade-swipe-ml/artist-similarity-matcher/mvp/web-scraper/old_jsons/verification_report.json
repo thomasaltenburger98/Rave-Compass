@@ -1,0 +1,1586 @@
+{
+  "total_events": 628,
+  "verified": 501,
+  "errors": 127,
+  "discrepancies": [
+    {
+      "event_id": "2764699",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/teletech-x-fym-at-free-your-mind-club/2764699/",
+      "title": "Teletech x FYM at Free Your Mind Club",
+      "discrepancies": {
+        "location": {
+          "stored": "Escape Club",
+          "extracted": "Escape Club (Free Your Mind Club)"
+        }
+      }
+    },
+    {
+      "event_id": "2693057",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/rooftop-tapes/2693057/",
+      "title": "Boogie Tapes Invites Pete Tong | Friends x 750",
+      "discrepancies": {
+        "location": {
+          "stored": "nhow Amsterdam RAI",
+          "extracted": "nhow Amsterdam RAI (24th Floor Nhow Amsterdam RAI)"
+        }
+      }
+    },
+    {
+      "event_id": "2763242",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/movement-x-just-movement-label-showcase/2763242/",
+      "title": "Movement X Just Movement Label Showcase",
+      "discrepancies": {
+        "title": {
+          "stored": "Movement X Just Movement Label Showcase",
+          "extracted": "Movement Recordings X Just Movement Label Showcase"
+        }
+      }
+    },
+    {
+      "event_id": "2698944",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/recode-atlantis-studio/2698944/",
+      "title": "Recode - Networking & Drinks - DJ Showcase | Friends x 750",
+      "discrepancies": {
+        "location": {
+          "stored": "Atlantis Studio",
+          "extracted": "Atlantis Studio (Neve Room)"
+        }
+      }
+    },
+    {
+      "event_id": "2735647",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/interplay-x-effective/2735647/",
+      "title": "INTERPLAY x EFFECTIVE ADE Showcase 2025",
+      "discrepancies": {
+        "title": {
+          "stored": "INTERPLAY x EFFECTIVE ADE Showcase 2025",
+          "extracted": "INTERPLAY x EFFECTIVE"
+        }
+      }
+    },
+    {
+      "event_id": "2765144",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/insomniac-records-arcane-present-eli-brown/2765144/",
+      "title": "Insomniac Records x Arcane x Beatport present: Sunset Sessions with Eli Brown — INVITE ONLY",
+      "discrepancies": {
+        "title": {
+          "stored": "Insomniac Records x Arcane x Beatport present: Sunset Sessions with Eli Brown — INVITE ONLY",
+          "extracted": "Insomniac Records x Arcane presents: Sunset Sessions with Eli brown - INVITE ONLY"
+        },
+        "location": {
+          "stored": "NIO House Amsterdam",
+          "extracted": "NIO House Amsterdam (Pop up)"
+        }
+      }
+    },
+    {
+      "event_id": "2657067",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/50hertz-club-train-friday-sunset-trip-1830-2230/2657067/",
+      "title": "AMÉMÉ presents: One Tribe Sunset Train",
+      "discrepancies": {
+        "time": {
+          "stored": "18:00",
+          "extracted": "17:45"
+        },
+        "timeEnd": {
+          "stored": "22:00",
+          "extracted": "21:45"
+        }
+      }
+    },
+    {
+      "event_id": "2668824",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/curated-by-lflf/2668824/",
+      "title": "Curated by LFLF",
+      "discrepancies": {
+        "time": {
+          "stored": "23:00",
+          "extracted": null
+        }
+      }
+    },
+    {
+      "event_id": "2678370",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/houseu/2678370/",
+      "title": "HouseU",
+      "discrepancies": {
+        "location": {
+          "stored": "Heineken Hoek",
+          "extracted": "Heineken Hoek (Grand Cafe)"
+        }
+      }
+    },
+    {
+      "event_id": "2673917",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/berg-audio-ade/2673917/",
+      "title": "Berg Audio",
+      "discrepancies": {
+        "location": {
+          "stored": "",
+          "extracted": "B. Club"
+        }
+      }
+    },
+    {
+      "event_id": "2688648",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/artists-ai-and-the-6.8-trillion-wellness-opportunity/2688648/",
+      "title": "Artists, AI and the $6.8 Trillion Wellness Opportunity",
+      "discrepancies": {
+        "location": {
+          "stored": "Rosewood Amsterdam",
+          "extracted": "Rosewood Amsterdam (Grand Library)"
+        }
+      }
+    },
+    {
+      "event_id": "2748582",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/arrmada-invites-joris-voorn-friends/2748582/",
+      "title": "Arrmada invites Joris Voorn & Friends",
+      "discrepancies": {
+        "title": {
+          "stored": "Arrmada invites Joris Voorn & Friends",
+          "extracted": "Armada invites Joris Voorn & Friends"
+        }
+      }
+    },
+    {
+      "event_id": "2686699",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/ade-x-rave-in-the-church/2686699/",
+      "title": "Rave In The Church",
+      "discrepancies": {
+        "timeEnd": {
+          "stored": "05:00",
+          "extracted": "06:00"
+        }
+      }
+    },
+    {
+      "event_id": "2688318",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/anotr-no-art-sona-independent-international-in-control/2688318/",
+      "title": "ANOTR, No Art & SONA | Independent, International & In Control",
+      "discrepancies": {
+        "location": {
+          "stored": "Rosewood Amsterdam",
+          "extracted": "Rosewood Amsterdam (Ballroom)"
+        }
+      }
+    },
+    {
+      "event_id": "2733019",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/%EC%95%94%EC%8A%A4%ED%85%8C%EB%A5%B4%EB%8B%B4%EC%9D%98-%EC%98%A4%EB%B9%A0/2733019/",
+      "title": "OPPA In Amsterdam | Friends x 750",
+      "discrepancies": {
+        "location": {
+          "stored": "Ganbei Karaoke",
+          "extracted": "Ganbei Karaoke (Korte Leidsedwarsstraat 45, 1017 PW AMSTERDAM)"
+        }
+      }
+    },
+    {
+      "event_id": "2676058",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/ade-random-vinyl-marathon-thursday-23-10-25/2676058/",
+      "title": "Random Vinyl Marathon Thursday 23/10 | Friends x 750",
+      "discrepancies": {
+        "location": {
+          "stored": "Q-Factory",
+          "extracted": "Q-Factory (Studio -1.01)"
+        }
+      }
+    },
+    {
+      "event_id": "2685210",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/walls-and-skin-goes-ade-again/2685210/",
+      "title": "Walls And Skin Goes Again | Friends x 750",
+      "discrepancies": {
+        "title": {
+          "stored": "Walls And Skin Goes Again | Friends x 750",
+          "extracted": "Walls And Skin Goes Again | Saturday | Friends x 750"
+        }
+      }
+    },
+    {
+      "event_id": "2667034",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/vm-x-synesthesia/2667034/",
+      "title": "VM x SYNESTHESIA with Argia, Hardt Antoine, Ivory",
+      "discrepancies": {
+        "location": {
+          "stored": "Generator Amsterdam",
+          "extracted": "Generator Amsterdam (Generator Amsterdam x Oosterbar x Auditorium)"
+        }
+      }
+    },
+    {
+      "event_id": "2694595",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/armada-music-presents-armin-van-buuren-hannah-laing-joris-voorn-on-defying-genre-boundaries/2694595/",
+      "title": "Armada Music Presents: Armin van Buuren, Hannah Laing & Joris Voorn on Defying Genre Boundaries",
+      "discrepancies": {
+        "location": {
+          "stored": "Rosewood Amsterdam",
+          "extracted": "Rosewood Amsterdam (Ballroom)"
+        }
+      }
+    },
+    {
+      "event_id": "2749524",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/armada-university/2749524/",
+      "title": "Armada University - Arodes",
+      "discrepancies": {
+        "location": {
+          "stored": "Mossel & Gin",
+          "extracted": "Mossel & Gin (The Mezzanine)"
+        }
+      }
+    },
+    {
+      "event_id": "2657043",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/50hertz-house-techno-club-rembrandt-square-friday-afternoon-1600-2200/2657043/",
+      "title": "Purple Tea Records & Deep Tech Los Angeles Records Showcase",
+      "discrepancies": {
+        "time": {
+          "stored": "00:00",
+          "extracted": "12:00"
+        }
+      }
+    },
+    {
+      "event_id": "2690511",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/drama-club-x-zerothree/2690511/",
+      "title": "Drama Club x Zerothree",
+      "discrepancies": {
+        "location": {
+          "stored": "Hotel Arena",
+          "extracted": "Hotel Arena (The Chapel)"
+        }
+      }
+    },
+    {
+      "event_id": "2748349",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/afro-house-production-masterclass-techniques-history-with-shimza-friends/2748349/",
+      "title": "Afro House Production Masterclass: Techniques & History with Shimza & friends",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Sound Chapel)"
+        }
+      }
+    },
+    {
+      "event_id": "2670958",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/the-gardens-of-babylon-presents-the-seekers-of-light-ade-2025-saturday-by-day/2670958/",
+      "title": "The Gardens of Babylon Presents: The Seekers of Light",
+      "discrepancies": {
+        "title": {
+          "stored": "The Gardens of Babylon Presents: The Seekers of Light",
+          "extracted": "The Gardens of Babylon Presents: The Seekers of Light [SOLD OUT]"
+        },
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde (De Unie, De Liefde, Het Restaurant, De Wester (Transformatorhuis))"
+        }
+      }
+    },
+    {
+      "event_id": "2749706",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/producer-course-by-bad-boombox/2749706/",
+      "title": "Producer Course by Bad Boombox",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Boombox)"
+        }
+      }
+    },
+    {
+      "event_id": "2699135",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/demo-pitch-wednesday/2699135/",
+      "title": "Demo Pitches | Wednesday",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (Lab Living)"
+        }
+      }
+    },
+    {
+      "event_id": "2685209",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/walls-and-skin-goes-ade-again/2685209/",
+      "title": "Walls And Skin Goes Again | Friends x 750",
+      "discrepancies": {
+        "title": {
+          "stored": "Walls And Skin Goes Again | Friends x 750",
+          "extracted": "Walls And Skin Goes Again | Friday | Friends x 750"
+        }
+      }
+    },
+    {
+      "event_id": "2763766",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/killacutz-x-king-street-sounds/2763766/",
+      "title": "Killacutz X King Street Sounds | Friends x 750",
+      "discrepancies": {
+        "title": {
+          "stored": "Killacutz X King Street Sounds | Friends x 750",
+          "extracted": "Killacutz X King Street Sounds"
+        }
+      }
+    },
+    {
+      "event_id": "2705108",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/ade-takeover-auditorium-x-oosterbar-melodic-techno-night/2705108/",
+      "title": "Rave in the Lecture Hall | Melodic & Techno",
+      "discrepancies": {
+        "location": {
+          "stored": "Auditorium",
+          "extracted": "Auditorium (Oosterbar)"
+        }
+      }
+    },
+    {
+      "event_id": "2765189",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/factory-93-records-x-insomniac-records-present-ben-sterling/2765189/",
+      "title": "Insomniac Records x Arcane x Beatport present: Sunset Sessions with Ben Sterling — INVITE ONLY",
+      "discrepancies": {
+        "title": {
+          "stored": "Insomniac Records x Arcane x Beatport present: Sunset Sessions with Ben Sterling — INVITE ONLY",
+          "extracted": "Factory 93 records x Insomniac Records Presents: Sunset Sessions with Ben Sterling - INVITE ONLY"
+        }
+      }
+    },
+    {
+      "event_id": "2737582",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/villa-mixtape-vol-01-by-beraber-adriana-lucid/2737582/",
+      "title": "Villa Mixtape Vol. 01 by Beraber & ADRIANA LUCID",
+      "discrepancies": {
+        "title": {
+          "stored": "Villa Mixtape Vol. 01 by Beraber & ADRIANA LUCID",
+          "extracted": "404 - Page not found"
+        },
+        "date": {
+          "stored": "Saturday, October 25",
+          "extracted": null
+        },
+        "time": {
+          "stored": "11:00",
+          "extracted": null
+        },
+        "location": {
+          "stored": "Villa",
+          "extracted": null
+        },
+        "timeEnd": {
+          "stored": "17:00",
+          "extracted": null
+        },
+        "dateEnd": {
+          "stored": "2025-10-25",
+          "extracted": null
+        }
+      }
+    },
+    {
+      "event_id": "2737597",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/villa-mixtape-vol-01-by-beraber-adriana-lucid/2737597/",
+      "title": "Villa Mixtape Vol. 01 by Beraber & ADRIANA LUCID",
+      "discrepancies": {
+        "title": {
+          "stored": "Villa Mixtape Vol. 01 by Beraber & ADRIANA LUCID",
+          "extracted": "404 - Page not found"
+        },
+        "date": {
+          "stored": "Sunday, October 26",
+          "extracted": null
+        },
+        "time": {
+          "stored": "11:00",
+          "extracted": null
+        },
+        "location": {
+          "stored": "Villa",
+          "extracted": null
+        },
+        "timeEnd": {
+          "stored": "17:00",
+          "extracted": null
+        },
+        "dateEnd": {
+          "stored": "2025-10-26",
+          "extracted": null
+        }
+      }
+    },
+    {
+      "event_id": "2685126",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/cosmic-junction-city-2-city-planet-2-planet/2685126/",
+      "title": "Cosmic Junction: City 2 City Planet 2 Planet",
+      "discrepancies": {
+        "location": {
+          "stored": "Q-Factory",
+          "extracted": "Q-Factory (Q-factory - The Basement)"
+        }
+      }
+    },
+    {
+      "event_id": "2701491",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/blackout-x-rolling-in-the-deep/2701491/",
+      "title": "Blackout x Rolling In The Deep",
+      "discrepancies": {
+        "location": {
+          "stored": "Der Hintergarten",
+          "extracted": "Der Hintergarten (Der Hintergarten)"
+        }
+      }
+    },
+    {
+      "event_id": "2704782",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/from-the-baile-to-the-world-the-journey-of-brazilian-funk/2704782/",
+      "title": "From the Baile to the World: The Journey of Brazilian Funk",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Teekenzaal 1)"
+        }
+      }
+    },
+    {
+      "event_id": "2749270",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/detroit-to-design-inside-rolands-artist-driven-evolution/2749270/",
+      "title": "Detroit to Design: Inside Roland’s Artist-Driven Evolution",
+      "discrepancies": {
+        "location": {
+          "stored": "Pacific Amsterdam",
+          "extracted": "Pacific Amsterdam (The Auditory)"
+        }
+      }
+    },
+    {
+      "event_id": "2694439",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/beyond-the-hype-building-a-sustainable-narrative-for-african-electronic-music/2694439/",
+      "title": "Beyond the Hype: Building a Sustainable Narrative for African Electronic Music",
+      "discrepancies": {
+        "time": {
+          "stored": "14:30",
+          "extracted": "13:30"
+        },
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Teekenzaal 1)"
+        },
+        "timeEnd": {
+          "stored": "15:15",
+          "extracted": "14:15"
+        }
+      }
+    },
+    {
+      "event_id": "2738082",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/bon-voyage-friday-24th-of-october/2738082/",
+      "title": "Bon Voyage, Friday 24th of October",
+      "discrepancies": {
+        "time": {
+          "stored": "21:00",
+          "extracted": null
+        }
+      }
+    },
+    {
+      "event_id": "2671884",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/for-love-health-of-house-de-wester/2671884/",
+      "title": "For Love and Health of House X Schaduwlicht | Friends x 750",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "De Wester (De Wester)"
+        }
+      }
+    },
+    {
+      "event_id": "2740493",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/a-new-ai-driven-a-v-dimension-by-chlar-kernel/2740493/",
+      "title": "A New AI-Driven A/V Dimension by Chlär: KERNEL",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Boombox)"
+        }
+      }
+    },
+    {
+      "event_id": "2686662",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/masterclass-liebing-slaters-remix-philosophy/2686662/",
+      "title": "Masterclass | Liebing & Slater's Remix Philosophy",
+      "discrepancies": {
+        "location": {
+          "stored": "Rosewood Amsterdam",
+          "extracted": "Rosewood Amsterdam (Grand Library)"
+        }
+      }
+    },
+    {
+      "event_id": "2740141",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/chris-stussy-kettama-enzo-siragusa-from-rave-roots-to-todays-house-floor/2740141/",
+      "title": "Chris Stussy, KETTAMA & Enzo Siragusa: From Rave Roots to Today’s House Floor",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Zuilenzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2734665",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/power-of-production/2734665/",
+      "title": "Power of Production: How Amsterdam Sets the Benchmark for European Clubbing",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Zuilenzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2736612",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/change-the-beat-x-nightvision/2736612/",
+      "title": "Change The Beat x Nightvision",
+      "discrepancies": {
+        "location": {
+          "stored": "Panama",
+          "extracted": "Panama (Studio Room)"
+        }
+      }
+    },
+    {
+      "event_id": "2676083",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/ade-random-vinyl-marathon-24-10-25/2676083/",
+      "title": "Random Vinyl Marathon Friday 24/10",
+      "discrepancies": {
+        "title": {
+          "stored": "Random Vinyl Marathon Friday 24/10",
+          "extracted": "Random Vinyl Marathon Friday 24/10 | Friends x 750"
+        },
+        "location": {
+          "stored": "Q-Factory",
+          "extracted": "Q-Factory (Studio -1.01)"
+        }
+      }
+    },
+    {
+      "event_id": "2687932",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/spinnin-deep/2687932/",
+      "title": "Spinnin' Deep",
+      "discrepancies": {
+        "location": {
+          "stored": "TufTuf Amsterdam",
+          "extracted": "TufTuf Amsterdam (TufTuf)"
+        }
+      }
+    },
+    {
+      "event_id": "2675607",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/opalo/2675607/",
+      "title": "Opalo",
+      "discrepancies": {
+        "title": {
+          "stored": "Opalo",
+          "extracted": "Ópalo"
+        }
+      }
+    },
+    {
+      "event_id": "2683249",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/culture-collective-x-der-hintergraten/2683249/",
+      "title": "Culture Collective x Der Hintergraten",
+      "discrepancies": {
+        "location": {
+          "stored": "Der Hintergarten",
+          "extracted": "Der Hintergarten (Der Hintergarten)"
+        }
+      }
+    },
+    {
+      "event_id": "2714375",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/the-crave-x-ilian-tape/2714375/",
+      "title": "The Crave x Ilian Tape",
+      "discrepancies": {
+        "location": {
+          "stored": "Der Hintergarten",
+          "extracted": "Der Hintergarten (Der Hintegarten)"
+        }
+      }
+    },
+    {
+      "event_id": "2665678",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/moxy-muzik-x-darius-syrossian-ade/2665678/",
+      "title": "MOXY Muzik x Darius Syrossian",
+      "discrepancies": {
+        "location": {
+          "stored": "Escape Club",
+          "extracted": "Escape Club (Free Your Mind Club)"
+        }
+      }
+    },
+    {
+      "event_id": "2738135",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/how-i-play-live-with-dasha-rush-hosted-by-dj-mag/2738135/",
+      "title": "How I Play Live with Dasha Rush hosted by DJ Mag",
+      "discrepancies": {
+        "time": {
+          "stored": "",
+          "extracted": "14:15"
+        },
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Boombox)"
+        },
+        "timeEnd": {
+          "stored": null,
+          "extracted": "15:00"
+        },
+        "dateEnd": {
+          "stored": null,
+          "extracted": "2025-10-24"
+        }
+      }
+    },
+    {
+      "event_id": "2688586",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/state-of-the-live-industry/2688586/",
+      "title": "State of the Live Industry",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Zuilenzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2736133",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/organic-synthesis/2736133/",
+      "title": "Organic Synthesis",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Teekenzaal 1)"
+        }
+      }
+    },
+    {
+      "event_id": "2687323",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/the-politics-of-dancing/2687323/",
+      "title": "The Politics of Dancing",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Teekenzaal 1)"
+        }
+      }
+    },
+    {
+      "event_id": "2735250",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/ai-in-arts-culture/2735250/",
+      "title": "AI in Arts & Culture",
+      "discrepancies": {
+        "location": {
+          "stored": "Rosewood Amsterdam",
+          "extracted": "Rosewood Amsterdam (Grand Library)"
+        }
+      }
+    },
+    {
+      "event_id": "2687309",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/rock-and-roll-people-in-a-disco-world/2687309/",
+      "title": "Rock and Roll People in a Disco World",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Koepelzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2690207",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/demolition/2690207/",
+      "title": "Demolition XXVIII",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Zuilenzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2722198",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/audiomack-africas-streaming-boom-a-global-strategy/2722198/",
+      "title": "Audiomack | Africa’s Streaming Boom: A Global Strategy",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Zuilenzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2747685",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/eardrums-killacutz-vinyl-showcase/2747685/",
+      "title": "Eardrums & Killacutz presents | Friends x 750",
+      "discrepancies": {
+        "location": {
+          "stored": "Rokin 75",
+          "extracted": "Rokin 75 (Rokin 75 Basement)"
+        }
+      }
+    },
+    {
+      "event_id": "2676029",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/ade-random-vinyl-marathon-wednesday-22-10-25/2676029/",
+      "title": "Random Vinyl Marathon | Friends x 750",
+      "discrepancies": {
+        "location": {
+          "stored": "Q-Factory",
+          "extracted": "Q-Factory (Studio -1.01)"
+        }
+      }
+    },
+    {
+      "event_id": "2678566",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/foxx-records-10-year-anniversary/2678566/",
+      "title": "Foxx Records 10 Year Anniversary",
+      "discrepancies": {
+        "location": {
+          "stored": "The Tequila Club",
+          "extracted": "The Tequila Club (Mainfloor)"
+        }
+      }
+    },
+    {
+      "event_id": "2671938",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/momentum-house-of-frequencies-studio-room/2671938/",
+      "title": "Momentum – House of Frequencies – Studio Room",
+      "discrepancies": {
+        "location": {
+          "stored": "Panama",
+          "extracted": "Panama (Studio Room)"
+        }
+      }
+    },
+    {
+      "event_id": "2699041",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/recode-networking-drinks-dj-showcase-thursday/2699041/",
+      "title": "Recode - Networking & Drinks - DJ Showcase | Friends x 750",
+      "discrepancies": {
+        "location": {
+          "stored": "Atlantis Studio",
+          "extracted": "Atlantis Studio (Neve Room)"
+        }
+      }
+    },
+    {
+      "event_id": "2747399",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/plan-music-art-voya-present/2747399/",
+      "title": "Plan Music&Art & Voya Present | Friends x 750",
+      "discrepancies": {
+        "location": {
+          "stored": "Le Flaneur",
+          "extracted": "Le Flaneur (The Book Store)"
+        }
+      }
+    },
+    {
+      "event_id": "2690880",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/immersive-music-magic-shaping-the-future-of-immersive-performance/2690880/",
+      "title": "Immersive Music & Magic: Shaping the Future of Immersive Performance",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Zuilenzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2732496",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/beyond-the-booth-voices-from-the-lake-on-the-art-of-live-performance/2732496/",
+      "title": "Beyond the Booth: Voices From The Lake on the Art of Live Performance",
+      "discrepancies": {
+        "location": {
+          "stored": "Rosewood Amsterdam",
+          "extracted": "Rosewood Amsterdam (Ballroom)"
+        }
+      }
+    },
+    {
+      "event_id": "2731645",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/cartel-label-night-initial-music-young-gunz/2731645/",
+      "title": "Cartel Label Night - Initial Music & Young Gunz",
+      "discrepancies": {
+        "title": {
+          "stored": "Cartel Label Night - Initial Music & Young Gunz",
+          "extracted": "Cartel Label Night - Initial Music, Splendid & Young Gunz"
+        }
+      }
+    },
+    {
+      "event_id": "2714639",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/bumastemra-ai-as-creative-partner-finding-balance-in-electronic-music/2714639/",
+      "title": "AI as Creative Partner: Finding Balance in Electronic Music",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Husly Lounge)"
+        }
+      }
+    },
+    {
+      "event_id": "2715036",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/plan-music-art-voya-present/2715036/",
+      "title": "Plan Music&Art & Voya Present | Friends x 750",
+      "discrepancies": {
+        "location": {
+          "stored": "Le Flaneur",
+          "extracted": "Le Flaneur (The Book Store)"
+        }
+      }
+    },
+    {
+      "event_id": "2700400",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/kolt/2700400/",
+      "title": "KØLT",
+      "discrepancies": {
+        "time": {
+          "stored": "22:00",
+          "extracted": null
+        }
+      }
+    },
+    {
+      "event_id": "2739990",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/armada-invites-superstrings-friends/2739990/",
+      "title": "Armada Invites SUPERSTRINGS & friends",
+      "discrepancies": {
+        "title": {
+          "stored": "Armada Invites SUPERSTRINGS & friends",
+          "extracted": "404 - Page not found"
+        },
+        "date": {
+          "stored": "Thursday, October 23",
+          "extracted": null
+        },
+        "time": {
+          "stored": "23:59",
+          "extracted": null
+        },
+        "location": {
+          "stored": "Lagerwal",
+          "extracted": null
+        },
+        "timeEnd": {
+          "stored": "04:30",
+          "extracted": null
+        },
+        "dateEnd": {
+          "stored": "2025-10-24",
+          "extracted": null
+        }
+      }
+    },
+    {
+      "event_id": "2686986",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/a-fireside-chat-with-dj-kicks-modeselektor-eris-drew/2686986/",
+      "title": "A Fireside Chat with DJ-Kicks' Modeselektor & Eris Drew",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Zuilenzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2749380",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/live-track-breakdown-with-estiva/2749380/",
+      "title": "Live Track Breakdown with Estiva",
+      "discrepancies": {
+        "location": {
+          "stored": "Pacific Amsterdam",
+          "extracted": "Pacific Amsterdam (The Attic)"
+        }
+      }
+    },
+    {
+      "event_id": "2749230",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/why-residencies-are-the-foundation/2749230/",
+      "title": "Why Residencies are the Foundation",
+      "discrepancies": {
+        "location": {
+          "stored": "Pacific Amsterdam",
+          "extracted": "Pacific Amsterdam (The Auditory)"
+        }
+      }
+    },
+    {
+      "event_id": "2709932",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/allesio-x-cranesessions/2709932/",
+      "title": "Alesio x Cranesessions",
+      "discrepancies": {
+        "title": {
+          "stored": "Alesio x Cranesessions",
+          "extracted": "404 - Page not found"
+        },
+        "date": {
+          "stored": "Sunday, October 26",
+          "extracted": null
+        },
+        "time": {
+          "stored": "18:00",
+          "extracted": null
+        },
+        "location": {
+          "stored": "Faralda Crane Hotel",
+          "extracted": null
+        },
+        "timeEnd": {
+          "stored": "23:00",
+          "extracted": null
+        },
+        "dateEnd": {
+          "stored": "2025-10-26",
+          "extracted": null
+        }
+      }
+    },
+    {
+      "event_id": "2728011",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/ready-set-contest-get-f2f-with-240kmh-seedj/2728011/",
+      "title": "Ready, set, Contest! Get FACE 2 FACE with 240 KM / H & Seedj",
+      "discrepancies": {
+        "time": {
+          "stored": "",
+          "extracted": "17:00"
+        },
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Boombox)"
+        },
+        "timeEnd": {
+          "stored": null,
+          "extracted": "18:15"
+        },
+        "dateEnd": {
+          "stored": null,
+          "extracted": "2025-10-23"
+        }
+      }
+    },
+    {
+      "event_id": "2747789",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/studio-time-with-funk-tribu/2747789/",
+      "title": "Studio Time with Funk Tribu",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Boombox)"
+        }
+      }
+    },
+    {
+      "event_id": "2748688",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/the-manchester-sound-the-hacienda-was-then-but-what-is-now/2748688/",
+      "title": "The Manchester Sound - The Hacienda was then, but what is now?",
+      "discrepancies": {
+        "location": {
+          "stored": "Radio Radio",
+          "extracted": "Radio Radio - Lab Village (The Listening Bar)"
+        }
+      }
+    },
+    {
+      "event_id": "2748723",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/a-history-of-hardcore-through-vinyl/2748723/",
+      "title": "A History of Hardcore through Vinyl",
+      "discrepancies": {
+        "location": {
+          "stored": "Radio Radio",
+          "extracted": "Radio Radio - Lab Village (The Listening Bar)"
+        }
+      }
+    },
+    {
+      "event_id": "2657505",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/audioholics-ade/2657505/",
+      "title": "Audioholics",
+      "discrepancies": {
+        "location": {
+          "stored": "",
+          "extracted": "B. Club"
+        }
+      }
+    },
+    {
+      "event_id": "2748770",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/more-than-sound-stories-meaning-and-connection-through-vinyl-with-herve/2748770/",
+      "title": "More than Sound - Stories, Meaning and Connection Through Vinyl with Hervé",
+      "discrepancies": {
+        "location": {
+          "stored": "Radio Radio",
+          "extracted": "Radio Radio - Lab Village (The Listening Bar)"
+        }
+      }
+    },
+    {
+      "event_id": "2745229",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/arte-como-amante-track-breakdown-with-indira-paganotto-hosted-by-dj-mag/2745229/",
+      "title": "'Arte Como Amante' Track Breakdown with Indira Paganotto hosted by DJ Mag",
+      "discrepancies": {
+        "title": {
+          "stored": "'Arte Como Amante' Track Breakdown with Indira Paganotto hosted by DJ Mag",
+          "extracted": "An Exclusive Listen and Look into the Unrealesed Album 'Arte Como Amante' with Indira Paganotto & DJ Mag"
+        },
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Boombox)"
+        }
+      }
+    },
+    {
+      "event_id": "2694097",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/backspin-ade-showcase/2694097/",
+      "title": "Backspin Showcase",
+      "discrepancies": {
+        "location": {
+          "stored": "Der Hintergarten",
+          "extracted": "Der Hintergarten (Der Hintergarten)"
+        }
+      }
+    },
+    {
+      "event_id": "2665762",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/kiasmos-dj-nils-hoffmann-live-sainte-vie-live/2665762/",
+      "title": "Kiasmos (DJ), Nils Hoffmann (live), Sainte Vie (live)",
+      "discrepancies": {
+        "location": {
+          "stored": "",
+          "extracted": "B. Club"
+        }
+      }
+    },
+    {
+      "event_id": "2747473",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/morning-ambient-session-jeans/2747473/",
+      "title": "Morning Ambient Session: JEANS",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Boombox)"
+        }
+      }
+    },
+    {
+      "event_id": "2747911",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/finding-mindfulness-in-music-with-jeans-solsync/2747911/",
+      "title": "Finding Mindfulness in Music with JEANS & Solsync",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Boombox)"
+        }
+      }
+    },
+    {
+      "event_id": "2748442",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/building-your-safety-rider-with-jenny-cara-deborah-x/2748442/",
+      "title": "Building Your Safety Rider with Jenny Cara & DEBORAH X",
+      "discrepancies": {
+        "location": {
+          "stored": "Radio Radio",
+          "extracted": "Radio Radio - Lab Village (The Workshop)"
+        }
+      }
+    },
+    {
+      "event_id": "2748423",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/sharpening-your-mecha-production-tools-with-yazzus-jensen-interceptor/2748423/",
+      "title": "Sharpening your Mecha Production Tools with Yazzus & Jensen Interceptor",
+      "discrepancies": {
+        "location": {
+          "stored": "Radio Radio",
+          "extracted": "Radio Radio - Lab Village (The Workshop)"
+        }
+      }
+    },
+    {
+      "event_id": "2691545",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/meet-the-managers/2691545/",
+      "title": "Meet the Managers",
+      "discrepancies": {
+        "time": {
+          "stored": "14:00",
+          "extracted": "13:45"
+        },
+        "location": {
+          "stored": "Pulitzer Amsterdam",
+          "extracted": "Pulitzer Amsterdam (Garden Room)"
+        }
+      }
+    },
+    {
+      "event_id": "2737725",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/the-making-of-kettamas-debut-album-archangel/2737725/",
+      "title": "The Making of KETTAMA’s Debut Album: Archangel",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Boombox)"
+        }
+      }
+    },
+    {
+      "event_id": "2707404",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/conneqtingthedots-presents-the-paradigm-shift-album-launch/2707404/",
+      "title": "ConneQtingTheDots Presents THE PARADIGM SHIFT Album Launch & Warm up Jam Session | Friends x 750",
+      "discrepancies": {
+        "title": {
+          "stored": "ConneQtingTheDots Presents THE PARADIGM SHIFT Album Launch & Warm up Jam Session | Friends x 750",
+          "extracted": "ConneQtingTheDots Presents THE PARADIGM SHIFT Album PreLaunch & Warm up Jam Session | Friends x 750"
+        }
+      }
+    },
+    {
+      "event_id": "2748306",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/beyond-the-beat-shaping-the-future-of-rhythm-with-roland/2748306/",
+      "title": "Beyond the Beat: Shaping the Future of Rhythm with Roland",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Sound Chapel)"
+        }
+      }
+    },
+    {
+      "event_id": "2747774",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/building-the-basshall-world-with-kybba/2747774/",
+      "title": "Building the Basshall World with Kybba",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Boombox)"
+        }
+      }
+    },
+    {
+      "event_id": "2748262",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/how-to-create-your-wave-with-lammer-kyle-starkey/2748262/",
+      "title": "How to Create Your Wave with LAMMER & Kyle Starkey",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Sound Chapel)"
+        }
+      }
+    },
+    {
+      "event_id": "2662284",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/overbruggen-x-appetite/2662284/",
+      "title": "Overbruggen x Appetite",
+      "discrepancies": {
+        "title": {
+          "stored": "Overbruggen x Appetite",
+          "extracted": "Overbruggen x Appetite w/ Luke Dean, L.P. Rhythm, Liam Palmer, Elliot Schooling & more"
+        }
+      }
+    },
+    {
+      "event_id": "2748462",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/an-ode-to-the-pioneers-with-lara-somogyi-kate-simko/2748462/",
+      "title": "An Ode to The Pioneers with Lara Somogyi & Kate Simko",
+      "discrepancies": {
+        "location": {
+          "stored": "Radio Radio",
+          "extracted": "Radio Radio - Lab Village (The Listening Bar)"
+        }
+      }
+    },
+    {
+      "event_id": "2748809",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/deconstructing-djing-with-richie-hawtin/2748809/",
+      "title": "Music Rights on Tour",
+      "discrepancies": {
+        "location": {
+          "stored": "Mossel & Gin",
+          "extracted": "Mossel & Gin (The Mezzanine)"
+        }
+      }
+    },
+    {
+      "event_id": "2765126",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/armada-university-laura-van-dam/2765126/",
+      "title": "Armada University - Laura van Dam",
+      "discrepancies": {
+        "location": {
+          "stored": "Mossel & Gin",
+          "extracted": "Mossel & Gin (The Mezzanine)"
+        }
+      }
+    },
+    {
+      "event_id": "2738340",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/getting-into-solitary-daze-with-maceo-plex/2738340/",
+      "title": "Getting Into 'Solitary Daze' with Maceo Plex",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Sound Chapel)"
+        }
+      }
+    },
+    {
+      "event_id": "2764924",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/miirabelle-by-era-x-pfr/2764924/",
+      "title": "Miirabelle by ERA x PFR",
+      "discrepancies": {
+        "location": {
+          "stored": "Rosewood Amsterdam",
+          "extracted": "Rosewood Amsterdam (Courtyard)"
+        }
+      }
+    },
+    {
+      "event_id": "2749431",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/live-track-breakdown-with-mees-salome/2749431/",
+      "title": "Live Track Breakdown with Mees Salomé",
+      "discrepancies": {
+        "location": {
+          "stored": "Pacific Amsterdam",
+          "extracted": "Pacific Amsterdam (The Attic)"
+        }
+      }
+    },
+    {
+      "event_id": "2688340",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/a-deep-dive-into-kompakts-winning-formula/2688340/",
+      "title": "A Deep Dive into Kompakt’s Winning Formula",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Teekenzaal 1)"
+        }
+      }
+    },
+    {
+      "event_id": "2657401",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/olivier-weiter-b2b-miss-melera-all-night-long/2657401/",
+      "title": "Olivier Weiter b2b Miss Melera - all night long",
+      "discrepancies": {
+        "location": {
+          "stored": "",
+          "extracted": "B. Club"
+        }
+      }
+    },
+    {
+      "event_id": "2691467",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/meet-the-event-organisers-and-promoters/2691467/",
+      "title": "Meet the Event Organisers and Promoters",
+      "discrepancies": {
+        "time": {
+          "stored": "14:00",
+          "extracted": "13:45"
+        },
+        "location": {
+          "stored": "Pulitzer Amsterdam",
+          "extracted": "Pulitzer Amsterdam (Garden Room)"
+        }
+      }
+    },
+    {
+      "event_id": "2764433",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/aphelion-ade-2025-daytime-edition/2764433/",
+      "title": "Aphelion ADE 2025 – Daytime Edition",
+      "discrepancies": {
+        "title": {
+          "stored": "Aphelion ADE 2025 – Daytime Edition",
+          "extracted": "Aphelion 2025 – Daytime Edition"
+        }
+      }
+    },
+    {
+      "event_id": "2681905",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/amsterdam-techno-sessions-ade-special/2681905/",
+      "title": "Amsterdam Techno Sessions",
+      "discrepancies": {
+        "time": {
+          "stored": "22:00",
+          "extracted": null
+        }
+      }
+    },
+    {
+      "event_id": "2749393",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/serum-2-sound-design-session-with-yan-lhert-mxv/2749393/",
+      "title": "Serum 2 Sound Design Session with Yan Lhert & MXV",
+      "discrepancies": {
+        "location": {
+          "stored": "Pacific Amsterdam",
+          "extracted": "Pacific Amsterdam (The Attic)"
+        }
+      }
+    },
+    {
+      "event_id": "2688537",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/inside-menas-booming-music-scene-what-you-need-to-know/2688537/",
+      "title": "Inside MENA's Booming Music Scene: What You Need to Know",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Teekenzaal 1)"
+        }
+      }
+    },
+    {
+      "event_id": "2724579",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/niels-orens-live/2724579/",
+      "title": "Niels Orens (live)",
+      "discrepancies": {
+        "location": {
+          "stored": "Concertgebouw",
+          "extracted": "Concertgebouw (Basement / Koorzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2748699",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/deconstructing-djing-with-richie-hawtin/2748699/",
+      "title": "Creating the Future with NI: Sound Design Beyond Samples",
+      "discrepancies": {
+        "location": {
+          "stored": "Mossel & Gin",
+          "extracted": "Mossel & Gin (The Mezzanine)"
+        }
+      }
+    },
+    {
+      "event_id": "2685166",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/walls-skin-goes-ade-again/2685166/",
+      "title": "Walls And Skin Goes Again | Friends x 750",
+      "discrepancies": {
+        "title": {
+          "stored": "Walls And Skin Goes Again | Friends x 750",
+          "extracted": "Walls And Skin Goes Again | Thursday | Friends x 750"
+        }
+      }
+    },
+    {
+      "event_id": "2748335",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/from-rekordbox-to-booth-with-novah/2748335/",
+      "title": "From Rekordbox to Booth with Novah",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Sound Chapel)"
+        }
+      }
+    },
+    {
+      "event_id": "2748433",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/behind-the-decks-with-octo-octa-learning-the-art-of-vinyl/2748433/",
+      "title": "Behind the Decks with Octo Octa: Learning the Art of Vinyl",
+      "discrepancies": {
+        "location": {
+          "stored": "Radio Radio",
+          "extracted": "Radio Radio - Lab Village (The Workshop)"
+        }
+      }
+    },
+    {
+      "event_id": "2701782",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/partiboi69-live/2701782/",
+      "title": "Partiboi69 LIVE",
+      "discrepancies": {
+        "title": {
+          "stored": "Partiboi69 LIVE",
+          "extracted": "404 - Page not found"
+        },
+        "date": {
+          "stored": "Thursday, October 23",
+          "extracted": null
+        },
+        "time": {
+          "stored": "18:00",
+          "extracted": null
+        },
+        "location": {
+          "stored": "Levenslang Amsterdam",
+          "extracted": null
+        },
+        "timeEnd": {
+          "stored": "22:00",
+          "extracted": null
+        },
+        "dateEnd": {
+          "stored": "2025-10-23",
+          "extracted": null
+        }
+      }
+    },
+    {
+      "event_id": "2749245",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/african-gold-behind-the-doc-with-philou-louzolo-wietske-overdijk/2749245/",
+      "title": "AFRICAN GOLD: Behind the Doc with Philou Louzolo & Wietske Overdijk",
+      "discrepancies": {
+        "location": {
+          "stored": "Pacific Amsterdam",
+          "extracted": "Pacific Amsterdam (The Auditory)"
+        }
+      }
+    },
+    {
+      "event_id": "2748288",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/get-into-kuduro-with-pongo/2748288/",
+      "title": "Get into Kuduro with Pongo",
+      "discrepancies": {
+        "location": {
+          "stored": "WestWeelde",
+          "extracted": "WestWeelde - Lab Village (The Sound Chapel)"
+        }
+      }
+    },
+    {
+      "event_id": "2748651",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/deconstructing-djing-with-richie-hawtin/2748651/",
+      "title": "Richie Hawtin in Conversation with Native Instruments",
+      "discrepancies": {
+        "location": {
+          "stored": "Mossel & Gin",
+          "extracted": "Mossel & Gin (The Mezzanine)"
+        }
+      }
+    },
+    {
+      "event_id": "2749367",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/wyld-x-technobible/2749367/",
+      "title": "WYLD Pop Up Pre-Party| Friends x 750",
+      "discrepancies": {
+        "location": {
+          "stored": "The Hoxton",
+          "extracted": "The Hoxton (Lotti's Bar)"
+        }
+      }
+    },
+    {
+      "event_id": "2686918",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/beyond-the-dance-floor-the-power-of-diversification-and-the-story-behind-sasha-and-leonardo-da-vinci/2686918/",
+      "title": "Beyond the Dance Floor | The Power of Diversification and The Story Behind Sasha and Leonardo da Vinci",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Teekenzaal 1)"
+        }
+      }
+    },
+    {
+      "event_id": "2706924",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/urban-vibes-j5-store/2706924/",
+      "title": "Urban Vibes @J5 Store | Friends x 750",
+      "discrepancies": {
+        "time": {
+          "stored": "14:00",
+          "extracted": "13:00"
+        }
+      }
+    },
+    {
+      "event_id": "2686686",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/skepta-x-mas-tiempo/2686686/",
+      "title": "Skepta x Mas Tiempo",
+      "discrepancies": {
+        "title": {
+          "stored": "Skepta x Mas Tiempo",
+          "extracted": "In Conversation with Skepta: From Bars to Beats"
+        },
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Zuilenzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2690430",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/spotify-essential-insider-knowledge-on-the-rise-of-afro-house/2690430/",
+      "title": "Spotify | Essential Insider Knowledge on the Rise of Afro House",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Zuilenzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2733516",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/dnb-xl-the-ade-special/2733516/",
+      "title": "DnB XL",
+      "discrepancies": {
+        "time": {
+          "stored": "00:00",
+          "extracted": "23:30"
+        },
+        "location": {
+          "stored": "Der Hintergarten",
+          "extracted": "Der Hintergarten (Der Hintergarten)"
+        },
+        "dateEnd": {
+          "stored": "2025-10-24",
+          "extracted": "2025-10-25"
+        }
+      }
+    },
+    {
+      "event_id": "2686809",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/youtube-essential-insider-knowledge/2686809/",
+      "title": "YouTube | Essential Insider Knowledge",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Shaffyzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2686779",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/inside-the-rise-of-vintage-culture-branding-vision-and-global-impact/2686779/",
+      "title": "Inside the Rise of Vintage Culture: Branding, Vision, and Global Impact",
+      "discrepancies": {
+        "location": {
+          "stored": "Felix Meritis",
+          "extracted": "Felix Meritis (Zuilenzaal)"
+        }
+      }
+    },
+    {
+      "event_id": "2748839",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/building-your-business-how-to-start-a-sustainable-career-in-dance-music/2748839/",
+      "title": "Building your Business: How to Start a Sustainable Career in Dance Music",
+      "discrepancies": {
+        "location": {
+          "stored": "The Loft",
+          "extracted": "The Loft Stage at Westergas"
+        }
+      }
+    },
+    {
+      "event_id": "2760138",
+      "url": "https://www.amsterdam-dance-event.nl/en/program/2025/sonic-tonic-collective-ade-takeover-record-fair-at-feed-day-2-besakar-bookings-takeover/2760138/",
+      "title": "Sonic Tonic Collective Takeover & Record Fair at FEED — Day 2: Beskar Booking Takeover | Friends x 750",
+      "discrepancies": {
+        "title": {
+          "stored": "Sonic Tonic Collective Takeover & Record Fair at FEED — Day 2: Beskar Booking Takeover | Friends x 750",
+          "extracted": "Sonic Tonic Collective Takeover & Record Fair at FEED — Day 2: Beskar Bookings Takeover | Friends x 750"
+        }
+      }
+    }
+  ],
+  "error_types": {
+    "title": 24,
+    "date": 5,
+    "time": 18,
+    "location": 105,
+    "dateEnd": 8,
+    "timeEnd": 10,
+    "page_not_found": 0,
+    "extraction_failed": 0
+  }
+}

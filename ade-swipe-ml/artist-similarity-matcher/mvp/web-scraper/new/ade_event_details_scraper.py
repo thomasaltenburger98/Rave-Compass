@@ -11,7 +11,9 @@ Updates event_urls.json with the new fields only if extraction is successful.
 
 import json
 import time
+import re
 from datetime import datetime, timedelta
+from urllib.parse import unquote
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
@@ -117,6 +119,24 @@ class ADEEventDetailsScraper:
             print(f"    ⚠ Error calculating end date: {e}")
             return None
 
+    def extract_address_from_maps_url(self, maps_url):
+        """
+        Extract address from Google Maps URL.
+        Example: https://www.google.com/maps/search/?api=1&query=Johan Huizingalaan 763a, Amsterdam
+        Returns: "Johan Huizingalaan 763a, Amsterdam"
+        """
+        try:
+            # Extract query parameter
+            match = re.search(r'query=([^&]+)', maps_url)
+            if match:
+                # URL decode
+                address = unquote(match.group(1))
+                return address
+            return None
+        except Exception as e:
+            print(f"    ⚠ Error parsing maps URL: {e}")
+            return None
+
     def scrape_event_details(self, event_id, event_data):
         """
         Scrape additional details for a specific event.
@@ -126,7 +146,7 @@ class ADEEventDetailsScraper:
             event_data (dict): Event data with URL
 
         Returns:
-            dict: Dictionary with dateEnd and timeEnd or None if extraction fails
+            dict: Dictionary with dateEnd, timeEnd, venue, and address or None if extraction fails
         """
         event_url = event_data.get('url')
         if not event_url:
@@ -136,14 +156,18 @@ class ADEEventDetailsScraper:
             self.driver.get(event_url)
             time.sleep(self.delay)
 
-            # Find the date info bar item
+            # Find the info bar items
             info_bar_items = self.driver.find_elements(By.CSS_SELECTOR, "div.ade-info-bar__item")
+
+            result = {}
 
             for item in info_bar_items:
                 try:
                     # Check if this is the date section
                     heading = item.find_element(By.CSS_SELECTOR, "h2.ade-info-bar__heading")
-                    if heading.text.strip().lower() == "date":
+                    heading_text = heading.text.strip().lower()
+
+                    if heading_text == "date":
                         # Extract date
                         date_element = item.find_element(By.CSS_SELECTOR, "span.ade-info-bar__data-date")
                         date_str = date_element.text.strip()
@@ -154,42 +178,80 @@ class ADEEventDetailsScraper:
 
                         # Split by <br> - get the line after the date
                         lines = data_text.split('\n')
-                        if len(lines) < 2:
-                            return None
+                        if len(lines) >= 2:
+                            time_range = lines[1].strip()
 
-                        time_range = lines[1].strip()
+                            # Parse time range (format: "23:30 - 07:00")
+                            if ' - ' in time_range:
+                                start_time, end_time = time_range.split(' - ')
+                                start_time = start_time.strip()
+                                end_time = end_time.strip()
 
-                        # Parse time range (format: "23:30 - 07:00")
-                        if ' - ' not in time_range:
-                            return None
+                                # Validate time format (HH:MM)
+                                if ':' in start_time and ':' in end_time:
+                                    # Parse start date
+                                    start_date = self.parse_date_string(date_str)
+                                    if start_date:
+                                        # Calculate end date
+                                        date_end = self.calculate_end_date(start_date, start_time, end_time)
+                                        if date_end:
+                                            result["dateEnd"] = date_end
+                                            result["timeEnd"] = end_time
 
-                        start_time, end_time = time_range.split(' - ')
-                        start_time = start_time.strip()
-                        end_time = end_time.strip()
+                    elif heading_text == "location":
+                        # Extract venue name and address
+                        data_div = item.find_element(By.CSS_SELECTOR, "div.ade-info-bar__data")
+                        links = data_div.find_elements(By.CSS_SELECTOR, "a.ade-info-bar__data-link")
 
-                        # Validate time format (HH:MM)
-                        if ':' not in start_time or ':' not in end_time:
-                            return None
+                        if len(links) >= 1:
+                            venue_name = links[0].text.strip()
+                            if venue_name:
+                                result["venue"] = venue_name
 
-                        # Parse start date
-                        start_date = self.parse_date_string(date_str)
-                        if not start_date:
-                            return None
-
-                        # Calculate end date
-                        date_end = self.calculate_end_date(start_date, start_time, end_time)
-                        if not date_end:
-                            return None
-
-                        return {
-                            "dateEnd": date_end,
-                            "timeEnd": end_time
-                        }
+                        if len(links) >= 2:
+                            maps_url = links[1].get_attribute('href')
+                            if maps_url and 'google.com/maps' in maps_url:
+                                address = self.extract_address_from_maps_url(maps_url)
+                                if address:
+                                    result["address"] = address
 
                 except NoSuchElementException:
                     continue
 
-            return None
+            # Return result if we got at least some data
+            if result:
+                return result
+
+            # Fallback: Try h3 + p structure for location (METHOD 2 from venue scraper)
+            if "venue" not in result:
+                try:
+                    headings = self.driver.find_elements(By.TAG_NAME, "h3")
+                    for h3 in headings:
+                        if "location" in h3.text.lower():
+                            try:
+                                p_element = h3.find_element(By.XPATH, "following-sibling::p[1]")
+                                links = p_element.find_elements(By.TAG_NAME, "a")
+
+                                if len(links) >= 1:
+                                    venue_name = links[0].text.strip()
+                                    if venue_name:
+                                        result["venue"] = venue_name
+
+                                if len(links) >= 2:
+                                    maps_url = links[1].get_attribute('href')
+                                    if maps_url and 'google.com/maps' in maps_url:
+                                        address = self.extract_address_from_maps_url(maps_url)
+                                        if address:
+                                            result["address"] = address
+
+                                if result.get("venue"):
+                                    break
+                            except NoSuchElementException:
+                                continue
+                except NoSuchElementException:
+                    pass
+
+            return result if result else None
 
         except Exception as e:
             print(f"    ✗ Error scraping event details: {e}")
@@ -200,7 +262,7 @@ class ADEEventDetailsScraper:
         Scrape details for all events in event_urls.json
         """
         print(f"\n{'='*60}")
-        print("Scraping Event Details (dateEnd, timeEnd)")
+        print("Scraping Event Details (dateEnd, timeEnd, venue, address)")
         print(f"{'='*60}\n")
 
         total_events = len(self.event_urls)
@@ -215,13 +277,30 @@ class ADEEventDetailsScraper:
 
             if details:
                 # Update event data with new fields
-                self.event_urls[event_id]['dateEnd'] = details['dateEnd']
-                self.event_urls[event_id]['timeEnd'] = details['timeEnd']
+                if 'dateEnd' in details:
+                    self.event_urls[event_id]['dateEnd'] = details['dateEnd']
+                if 'timeEnd' in details:
+                    self.event_urls[event_id]['timeEnd'] = details['timeEnd']
+                if 'venue' in details:
+                    self.event_urls[event_id]['venue'] = details['venue']
+                if 'address' in details:
+                    self.event_urls[event_id]['address'] = details['address']
+
                 updated_count += 1
-                print(f"    ✓ Added: dateEnd={details['dateEnd']}, timeEnd={details['timeEnd']}")
+
+                # Build status message
+                fields_updated = []
+                if 'dateEnd' in details and 'timeEnd' in details:
+                    fields_updated.append(f"dateEnd={details['dateEnd']}, timeEnd={details['timeEnd']}")
+                if 'venue' in details:
+                    fields_updated.append(f"venue={details['venue']}")
+                if 'address' in details:
+                    fields_updated.append(f"address={details['address']}")
+
+                print(f"    ✓ Added: {', '.join(fields_updated)}")
             else:
                 skipped_count += 1
-                print(f"    ℹ No end date/time found - skipping update")
+                print(f"    ℹ No details found - skipping update")
 
             # Save progress every 10 events
             if idx % 10 == 0:
@@ -291,7 +370,7 @@ def main():
     Main entry point for the scraper.
     """
     # Run with headless=False to see the browser in action
-    scraper = ADEEventDetailsScraper(headless=True, delay=1.0)
+    scraper = ADEEventDetailsScraper(headless=True, delay=0.25)
     scraper.run()
 
 
