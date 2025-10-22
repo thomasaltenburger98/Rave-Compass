@@ -939,7 +939,7 @@ async function main() {
   console.log('🎵 Starting complete dataset import...\n');
 
   // Phase 0: Database Backup
-  await backupDatabase();
+  //await backupDatabase();
 
   // Phase 1: Taxonomy
   console.log('Phase 1: Creating taxonomy...');
