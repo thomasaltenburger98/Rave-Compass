@@ -405,6 +405,15 @@ export class EventsService {
 
     const AND: Prisma.EventWhereInput[] = [];
 
+    // Filter out past events (events where endAt has already passed)
+    // Assuming DB stores Amsterdam timezone datetime, compare with current Amsterdam time
+    const now = new Date();
+    AND.push({
+      endAt: {
+        gte: now,
+      },
+    });
+
     // Add festival selection filter if user has selected a festival
     if (userId) {
       const userFestivalSelection =
