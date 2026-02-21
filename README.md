@@ -268,3 +268,4 @@ This guarantees that even after hundreds of swipes, the user still occasionally 
 
 Artist and event data is ingested from:
 - **Spotify** – artist metadata and audio previews
+- **Official ADE website** – get event data of ADE festival
