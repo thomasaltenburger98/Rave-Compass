@@ -3,6 +3,15 @@
 I have developed **Rave Compass** for discovering artists and events at the Amsterdam Dance Event (ADE). The user can swipe through tracks to build a taste profile, get personalized event recommendations, and plan his/her festival schedule, all in one place.
 Later on my goal is to include data from other music events and festivals, besides ADE. 
 
+## Screenshots
+
+<p align="left">
+  <img src="./0x0ss-3.png" height="400"/>
+  <img src="./0x0ss.png" height="400"/>
+  <img src="./0x0ss-2.png" height="400"/>
+  <img src="./0x0ss-4.png" height="400"/>
+</p>
+
 ---
 
 ## Main Features
