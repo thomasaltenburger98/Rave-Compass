@@ -166,17 +166,7 @@ If there are disliked artists in the lineup, a **soft penalty** is applied inste
 
 **Stage 2 — Genre similarity (indirect signal)**
 
-Both the user's feedback history and the event's lineup are converted into genre frequency vectors. For example:
-
-```
-User genre vector:  {"techno": 0.6, "melodic techno": 0.3, "trance": 0.1}
-Event genre vector: {"techno": 0.7, "hard techno": 0.3}
-
-genre_score = cosine_similarity(user_vector, event_vector)
-            = (0.6×0.7) / (|user_vector| × |event_vector|)  ≈ 0.62
-```
-
-Cosine similarity measures the *angle* between two vectors — a score of 1.0 means perfectly aligned taste, 0.0 means no overlap. It normalizes by vector magnitude, making scores comparable regardless of lineup size (a large festival with 30 artists in the same genre scores the same as a small club night with 5 artists in that genre).
+Both the user's feedback history and the event's lineup are converted into genre frequency vectors. Cosine similarity measures the *angle* between these two vectors — a score of 1.0 means perfectly aligned taste, 0.0 means no overlap. It normalizes by vector magnitude, making scores comparable regardless of lineup size (a large festival with 30 artists in the same genre scores the same as a small club night with 5 artists in that genre).
 
 **Combining the scores**
 
