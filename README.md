@@ -92,7 +92,7 @@ The ML pipeline is split into two distinct problems: (1) **which artists to show
 
 #### Why not just pick artists randomly?
 
-With ~966 artists spanning 238 genres, random sampling is heavily biased toward popular genres like techno and house. A user who only rates techno artists ends up with a shallow profile. The clustering approach solves this by ensuring **all genre clusters get covered before doubling-down on favourites**.
+With ~966 artists spanning 238 genres, random sampling is heavily biased toward popular genres like techno and house. A user who only rates techno artists ends up with a shallow profile. The clustering approach solves this by ensuring **all genre clusters get covered before doubling-down on favorites**.
 
 #### How it works — step by step
 
@@ -159,7 +159,7 @@ liked_artists    = {"Amelie Lens", "Charlotte de Witte", ...}
 event_lineup     = {"Amelie Lens", "SPFDJ", "Reinier Zonneveld"}
 
 liked_count      = 1   # Amelie Lens is in the lineup
-artist_score     = 1 / 3 = 0.33  # normalised by lineup size
+artist_score     = 1 / 3 = 0.33  # normalized by lineup size
 ```
 
 If there are disliked artists in the lineup, a **soft penalty** is applied instead (`dislike_penalty × 0.5`). The penalty is intentionally weaker than a full negative score so that one bad artist doesn't completely bury a great event.
@@ -184,7 +184,7 @@ Cosine similarity measures the *angle* between two vectors — a score of 1.0 me
 # artist_score ranges from -0.25 (disliked artists) to +1.0 (full lineup liked)
 # genre_score ranges from 0 to 1 (cosine similarity)
 raw_score    = 0.7 × 0.33  +  0.3 × 0.62  =  0.23 + 0.19  =  0.42
-final_score  = sigmoid(raw_score)           ≈  0.60
+final_score  = sigmoid(raw_score)           ≈  0.70
 
 # Example with disliked artists (raw_score goes negative):
 raw_score    = 0.7 × (-0.25) + 0.3 × 0.62 = -0.175 + 0.186 = 0.011
