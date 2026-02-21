@@ -1,6 +1,7 @@
 # Rave Compass
 
-**Rave Compass** is a mobile app for discovering artists and events at the Amsterdam Dance Event (ADE). Swipe through tracks to build a taste profile, get personalized event recommendations, and plan your festival schedule — all in one place.
+I have developed **Rave Compass** for discovering artists and events at the Amsterdam Dance Event (ADE). The user can swipe through tracks to build a taste profile, get personalized event recommendations, and plan his/her festival schedule, all in one place.
+Later on my goal is to include data from other music events and festivals, besides ADE. 
 
 ---
 
