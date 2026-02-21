@@ -268,7 +268,7 @@ This guarantees that even after hundreds of swipes, the user still occasionally 
     └── artist-similarity-matcher/
         └── mvp/
             ├── recommendation-service/   # FastAPI ML service (production)
-            └── web-scraper/              # Data ingestion scripts
+            └── web-scraper/              # Data ingestion scripts (to get event and artist/song data)
 ```
 
 ---
@@ -277,8 +277,3 @@ This guarantees that even after hundreds of swipes, the user still occasionally 
 
 Artist and event data is ingested from:
 - **Spotify** – artist metadata and audio previews
-- **Last.fm** – genre tags and artist similarity
-- **MusicBrainz** – canonical artist IDs
-- **Discogs** – supplementary genre data
-- **Deezer** – audio previews
-- **YouTube** – artist video content
